@@ -45,6 +45,7 @@ import androidx.credentials.exceptions.NoCredentialException
 import com.example.core.ai.configureAppCheck
 import com.example.core.auth.GuestAuthPolicy
 import com.example.core.auth.GuestSession
+import com.example.di.AppContainer
 import com.example.core.interaction.BackPressAction
 import com.example.core.interaction.BackPressPolicy
 import com.example.presentation.ui.KitchenStudioScreen
@@ -174,7 +175,13 @@ suspend fun signOutUser(context: Context, auth: FirebaseAuth) {
 
 class MainActivity : ComponentActivity() {
 
-    private val editorViewModel: KitchenEditorViewModel by viewModels()
+    // Slice 9 (v2.0 Phase A) — manual DI: one container owns the Room
+    // database, repository and settings singletons; the ViewModel is built
+    // from them via its factory instead of its default constructor params.
+    private val appContainer: AppContainer by lazy { AppContainer(application) }
+    private val editorViewModel: KitchenEditorViewModel by viewModels {
+        appContainer.editorViewModelFactory()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
