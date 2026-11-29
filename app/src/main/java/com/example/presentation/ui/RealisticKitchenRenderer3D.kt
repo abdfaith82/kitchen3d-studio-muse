@@ -58,7 +58,7 @@ fun projectClippedPolygon(
  * Architectural 3D Visualization (ArchViz) rendering style modes for the real-time 3D viewport.
  */
 enum class ArchVizRenderMode(val labelAr: String, val badgeAr: String) {
-    PHOTOREAL_DAYLIGHT("واقعي PBR نهاري", "V-Ray Daylight"),
+    PHOTOREAL_DAYLIGHT("واقعي PBR نهاري", "PBR Daylight"),
     LUXURY_NIGHT_3000K("إضاءة ليلية 3000K", "Night 3000K LED"),
     ARCHITECTURAL_CLAY("ماكيت معماري Clay", "Clay + AO Maquette"),
     TECHNICAL_XRAY("مخطط شفاف X-Ray", "CAD Wireframe X-Ray")
@@ -133,8 +133,24 @@ object RealisticKitchenRenderer3D {
         b: Vector3,
         project: (Vector3) -> Pair<Offset, Float>?,
         color: Color,
-        strokeWidth: Float = 2f
+        strokeWidth: Float = 2f,
+        // Phase B Slice 7 — with a camera-space projector the segment is
+        // clipped at the near plane instead of being dropped whole when
+        // one endpoint sits behind the camera. Null keeps the old
+        // behaviour (callers without a camera basis).
+        cameraSpace: CameraSpaceProjector? = null
     ) {
+        if (cameraSpace != null) {
+            val clipped = NearPlaneClipper.clipSegment(
+                cameraSpace.toCameraSpace(a),
+                cameraSpace.toCameraSpace(b),
+                cameraSpace.nearMm
+            ) ?: return
+            val sa = cameraSpace.projectCameraSpace(clipped.first)?.first ?: return
+            val sb = cameraSpace.projectCameraSpace(clipped.second)?.first ?: return
+            drawLine(color = color, start = sa, end = sb, strokeWidth = strokeWidth)
+            return
+        }
         val sa = project(a)?.first ?: return
         val sb = project(b)?.first ?: return
         drawLine(color = color, start = sa, end = sb, strokeWidth = strokeWidth)
@@ -303,7 +319,7 @@ object RealisticKitchenRenderer3D {
                     project,
                     tileGridColor,
                     1.2f
-                )
+                , cameraSpace = cameraSpace)
                 gx += tileStep
             }
             var gz = tileStep
@@ -314,7 +330,7 @@ object RealisticKitchenRenderer3D {
                     project,
                     tileGridColor,
                     1.2f
-                )
+                , cameraSpace = cameraSpace)
                 gz += tileStep
             }
 
@@ -332,14 +348,14 @@ object RealisticKitchenRenderer3D {
                             project,
                             Color(0x2EB48A4E), // Warm Calacatta gold vein
                             1.6f
-                        )
+                        , cameraSpace = cameraSpace)
                         drawLine3D(
                             Vector3(vx + 150f, 1.5f, vz + 110f),
                             Vector3(vx + 400f, 1.5f, vz + 80f),
                             project,
                             Color(0x2464748B),
                             1.1f
-                        )
+                        , cameraSpace = cameraSpace)
                         vz += 600f
                     }
                     vx += 600f
@@ -390,9 +406,9 @@ object RealisticKitchenRenderer3D {
 
             // Wall-Floor Baseboard Ambient Occlusion Shadow Lines
             val aoColor = if (archVizMode == ArchVizRenderMode.TECHNICAL_XRAY) Color(0x8838BDF8) else Color(0x66020617)
-            drawLine3D(Vector3(0f, 3f, 0f), Vector3(room.widthMm, 3f, 0f), project, aoColor, 3.5f)
-            drawLine3D(Vector3(0f, 3f, 0f), Vector3(0f, 3f, room.depthMm), project, aoColor, 3.5f)
-            drawLine3D(Vector3(room.widthMm, 3f, 0f), Vector3(room.widthMm, 3f, room.depthMm), project, aoColor, 3.5f)
+            drawLine3D(Vector3(0f, 3f, 0f), Vector3(room.widthMm, 3f, 0f), project, aoColor, 3.5f, cameraSpace = cameraSpace)
+            drawLine3D(Vector3(0f, 3f, 0f), Vector3(0f, 3f, room.depthMm), project, aoColor, 3.5f, cameraSpace = cameraSpace)
+            drawLine3D(Vector3(room.widthMm, 3f, 0f), Vector3(room.widthMm, 3f, room.depthMm), project, aoColor, 3.5f, cameraSpace = cameraSpace)
 
             drawPath(floorPath, color = if (archVizMode == ArchVizRenderMode.TECHNICAL_XRAY) Color(0xFF38BDF8) else Color(0xFF475569), style = Stroke(width = 2f))
         }
@@ -416,8 +432,8 @@ object RealisticKitchenRenderer3D {
         val d = room.depthMm
 
         // Vertical Wall-Corner Ambient Occlusion (AO) creases for realistic room depth
-        drawLine3D(Vector3(2f, 0f, 2f), Vector3(2f, h, 2f), project, Color(0x550F172A), 4f)
-        drawLine3D(Vector3(w - 2f, 0f, 2f), Vector3(w - 2f, h, 2f), project, Color(0x550F172A), 4f)
+        drawLine3D(Vector3(2f, 0f, 2f), Vector3(2f, h, 2f), project, Color(0x550F172A), 4f, cameraSpace = cameraSpace)
+        drawLine3D(Vector3(w - 2f, 0f, 2f), Vector3(w - 2f, h, 2f), project, Color(0x550F172A), 4f, cameraSpace = cameraSpace)
 
         // A. Calacatta Marble Backsplash Slab (between y=850mm and y=1450mm on North, West, East walls)
         val backsplashBottom = 850f
@@ -445,14 +461,14 @@ object RealisticKitchenRenderer3D {
                 project,
                 Color(0x44D4AF37), // Warm gold Calacatta vein
                 1.6f
-            )
+            , cameraSpace = cameraSpace)
             drawLine3D(
                 Vector3(bx + 110f, backsplashBottom + 120f, 5.5f),
                 Vector3(bx + 340f, backsplashTop - 160f, 5.5f),
                 project,
                 Color(0x33CBD5E1),
                 1.0f
-            )
+            , cameraSpace = cameraSpace)
             bx += 520f
         }
 
@@ -476,7 +492,7 @@ object RealisticKitchenRenderer3D {
                 project,
                 Color(0x3CD4AF37),
                 1.4f
-            )
+            , cameraSpace = cameraSpace)
             bz += 540f
         }
 
@@ -500,20 +516,20 @@ object RealisticKitchenRenderer3D {
                 project,
                 Color(0x3CD4AF37),
                 1.4f
-            )
+            , cameraSpace = cameraSpace)
             drawLine3D(
                 Vector3(w - 5.5f, backsplashBottom + 130f, ez + 80f),
                 Vector3(w - 5.5f, backsplashTop - 140f, ez + 310f),
                 project,
                 Color(0x2ECBD5E1),
                 1.0f
-            )
+            , cameraSpace = cameraSpace)
             ez += 540f
         }
 
         // Global Illumination (GI) Soft Warm Indirect Bounce at Wall-Ceiling & Backsplash Junctions
-        drawLine3D(Vector3(0f, backsplashBottom + 2f, 6f), Vector3(w, backsplashBottom + 2f, 6f), project, Color(0x44FDE68A), 2.4f)
-        drawLine3D(Vector3(6f, backsplashBottom + 2f, 0f), Vector3(6f, backsplashBottom + 2f, d), project, Color(0x38FDE68A), 2.2f)
+        drawLine3D(Vector3(0f, backsplashBottom + 2f, 6f), Vector3(w, backsplashBottom + 2f, 6f), project, Color(0x44FDE68A), 2.4f, cameraSpace = cameraSpace)
+        drawLine3D(Vector3(6f, backsplashBottom + 2f, 0f), Vector3(6f, backsplashBottom + 2f, d), project, Color(0x38FDE68A), 2.2f, cameraSpace = cameraSpace)
 
         // Warm 3000K Volumetric Under-Cabinet LED Wash on Wall behind every Wall Cabinet
         elements.filter { it.type.category == ElementCategory.WALL_CABINET }.forEach { wallCab ->
@@ -593,28 +609,28 @@ object RealisticKitchenRenderer3D {
                     project,
                     Color(0xEEFFFFFF),
                     3.8f
-                )
+                , cameraSpace = cameraSpace)
                 drawLine3D(
                     Vector3(w - linMargin, h - 42f, linMargin),
                     Vector3(w - linMargin, h - 42f, d - linMargin),
                     project,
                     Color(0xEEFFFFFF),
                     3.8f
-                )
+                , cameraSpace = cameraSpace)
                 drawLine3D(
                     Vector3(w - linMargin, h - 42f, d - linMargin),
                     Vector3(linMargin, h - 42f, d - linMargin),
                     project,
                     Color(0xEEFFFFFF),
                     3.8f
-                )
+                , cameraSpace = cameraSpace)
                 drawLine3D(
                     Vector3(linMargin, h - 42f, d - linMargin),
                     Vector3(linMargin, h - 42f, linMargin),
                     project,
                     Color(0xEEFFFFFF),
                     3.8f
-                )
+                , cameraSpace = cameraSpace)
             }
         }
 
@@ -718,11 +734,11 @@ object RealisticKitchenRenderer3D {
 
         // Special rendering for Ceiling Chandelier & Ceiling Linear LED Panel
         if (elem.type == KitchenElementType.CEILING_CHANDELIER_MODERN) {
-            renderChandelier3D(obb, project)
+            renderChandelier3D(obb, project, cameraSpace = cameraSpace)
             return
         }
         if (elem.type == KitchenElementType.CEILING_LINEAR_LED_PANEL) {
-            renderCeilingLinearPanel3D(obb, project)
+            renderCeilingLinearPanel3D(obb, project, cameraSpace = cameraSpace)
             return
         }
 
@@ -910,8 +926,8 @@ object RealisticKitchenRenderer3D {
                     strokeColor = Color(0xFFEF4444),
                     strokeWidth = 3.8f
                 )
-                drawLine3D(c0, c2, project, Color(0xFFEF4444), 3.0f)
-                drawLine3D(c1, c3, project, Color(0xFFEF4444), 3.0f)
+                drawLine3D(c0, c2, project, Color(0xFFEF4444), 3.0f, cameraSpace = cameraSpace)
+                drawLine3D(c1, c3, project, Color(0xFFEF4444), 3.0f, cameraSpace = cameraSpace)
             }
         }
 
@@ -938,7 +954,7 @@ object RealisticKitchenRenderer3D {
                 project,
                 Color(0x55FDE047),
                 1.8f
-            )
+            , cameraSpace = cameraSpace)
             // Brushed dark Gola shadow channel directly below countertop (قناة جولا العلوية)
             drawQuad3D(
                 frontPoint(obb, -0.495f, 0.455f, 2.5f),
@@ -977,21 +993,21 @@ object RealisticKitchenRenderer3D {
                     project,
                     Color(0x52B48A4E),
                     1.6f
-                )
+                , cameraSpace = cameraSpace)
                 drawLine3D(
                     topPoint(obb, -0.18f, -0.32f, 5f),
                     topPoint(obb, 0.04f, 0.12f, 5f),
                     project,
                     Color(0x38D4AF37),
                     1.1f
-                )
+                , cameraSpace = cameraSpace)
                 drawLine3D(
                     topPoint(obb, -0.05f, -0.15f, 5f),
                     topPoint(obb, 0.44f, 0.28f, 5f),
                     project,
                     Color(0x4264748B),
                     1.2f
-                )
+                , cameraSpace = cameraSpace)
             } else {
                 // Polished Black Galaxy Granite subtle bronze/silver crystal flecks & clearcoat reflection
                 drawLine3D(
@@ -1000,7 +1016,7 @@ object RealisticKitchenRenderer3D {
                     project,
                     Color(0x28FDE68A),
                     1.2f
-                )
+                , cameraSpace = cameraSpace)
             }
 
 
@@ -1031,7 +1047,7 @@ object RealisticKitchenRenderer3D {
 
             // Subtle, Tasteful Countertop Staging Props (Minimalist Kettle, Small Indoor Plant, Glass Jars)
             if (!isColliding) {
-                renderCountertopStagingProps(elem, obb, project)
+                renderCountertopStagingProps(elem, obb, project, cameraSpace = cameraSpace)
             }
         }
 
@@ -1048,7 +1064,7 @@ object RealisticKitchenRenderer3D {
                     project,
                     if (g % 2 == 0) grainColorDark else grainColorWarm,
                     1.25f
-                )
+                , cameraSpace = cameraSpace)
             }
             // Subtle organic cathedral wood grain arch & satin sheen
             drawLine3D(
@@ -1057,21 +1073,21 @@ object RealisticKitchenRenderer3D {
                 project,
                 grainColorDark,
                 1.1f
-            )
+            , cameraSpace = cameraSpace)
             drawLine3D(
                 frontPoint(obb, 0.0f, 0.26f, 2.8f),
                 frontPoint(obb, 0.22f, -0.28f, 2.8f),
                 project,
                 grainColorDark,
                 1.1f
-            )
+            , cameraSpace = cameraSpace)
             drawLine3D(
                 frontPoint(obb, -0.32f, -0.20f, 3.0f),
                 frontPoint(obb, 0.30f, 0.32f, 3.0f),
                 project,
                 satinHighlight,
                 2.2f
-            )
+            , cameraSpace = cameraSpace)
         }
 
         // E. Type-Specific Architectural Front & Top Details
@@ -1123,14 +1139,14 @@ object RealisticKitchenRenderer3D {
                     project,
                     Color(0xFFFDE047),
                     3.8f
-                )
+                , cameraSpace = cameraSpace)
                 drawLine3D(
                     frontPoint(obb, 0.41f, bottomV + 0.03f, 5.5f),
                     frontPoint(obb, 0.41f, topV - 0.03f, 5.5f),
                     project,
                     Color(0xFFFDE047),
                     3.8f
-                )
+                , cameraSpace = cameraSpace)
 
                 // Internal Illuminated Glass Shelves
                 val shelfCount = if (elem.dimensions.y > 1500f) 4 else 2
@@ -1142,7 +1158,7 @@ object RealisticKitchenRenderer3D {
                         project,
                         Color(0xAAFEF08A),
                         1.8f
-                    )
+                    , cameraSpace = cameraSpace)
                 }
 
                 // Center Mullion if Double Door Glass Vitrine
@@ -1153,7 +1169,7 @@ object RealisticKitchenRenderer3D {
                         project,
                         Color(0xFF090D16),
                         3.0f
-                    )
+                    , cameraSpace = cameraSpace)
                 }
 
                 // Diagonal Glass Reflection Streak
@@ -1163,7 +1179,7 @@ object RealisticKitchenRenderer3D {
                     project,
                     Color(0x44FFFFFF),
                     2.2f
-                )
+                , cameraSpace = cameraSpace)
             }
 
             // --- TALL ILLUMINATED 4-NICHE DISPLAY COLUMN (photo 3) ---
@@ -1225,7 +1241,7 @@ object RealisticKitchenRenderer3D {
                     project,
                     Color(0xFFFDE047),
                     3.5f
-                )
+                , cameraSpace = cameraSpace)
 
                 // Lower wide horizontal lit niche
                 drawQuad3D(
@@ -1245,7 +1261,7 @@ object RealisticKitchenRenderer3D {
                     project,
                     Color(0xFFFDE047),
                     3.5f
-                )
+                , cameraSpace = cameraSpace)
             }
 
             // --- TALL OVEN & MICROWAVE TOWER WITH VENTILATION LOUVERS (photos 1, 2, 3) ---
@@ -1257,14 +1273,14 @@ object RealisticKitchenRenderer3D {
                     project,
                     Color(0xAA0F172A),
                     1.8f
-                )
+                , cameraSpace = cameraSpace)
                 drawLine3D(
                     frontPoint(obb, -0.48f, 0.16f, 4f),
                     frontPoint(obb, 0.48f, 0.16f, 4f),
                     project,
                     Color(0xAA0F172A),
                     1.8f
-                )
+                , cameraSpace = cameraSpace)
 
                 // 2. Microwave Nook / Alcove (v = -0.02 .. 0.15)
                 drawQuad3D(
@@ -1298,7 +1314,7 @@ object RealisticKitchenRenderer3D {
                     project,
                     Color(0xFFE2E8F0),
                     3.0f
-                )
+                , cameraSpace = cameraSpace)
                 // Glowing warm oven interior indicator
                 drawQuad3D(
                     frontPoint(obb, -0.32f, -0.26f, 5.5f),
@@ -1358,7 +1374,7 @@ object RealisticKitchenRenderer3D {
                             project,
                             Color(0xBB0F172A),
                             2.0f
-                        )
+                        , cameraSpace = cameraSpace)
                     }
                     // Centered horizontal architectural bar handle
                     drawLine3D(
@@ -1367,7 +1383,7 @@ object RealisticKitchenRenderer3D {
                         project,
                         handleColor,
                         3.0f
-                    )
+                    , cameraSpace = cameraSpace)
                 }
             }
 
@@ -1393,7 +1409,7 @@ object RealisticKitchenRenderer3D {
                     project,
                     Color(0xFFE2E8F0),
                     3.0f
-                )
+                , cameraSpace = cameraSpace)
                 // Crisp diagonal black-glass specular reflection + warm oven interior glow
                 drawQuad3D(
                     frontPoint(obb, -0.32f, -0.18f, 5.5f),
@@ -1410,7 +1426,7 @@ object RealisticKitchenRenderer3D {
                     project,
                     Color(0x48FFFFFF),
                     2.2f
-                )
+                , cameraSpace = cameraSpace)
                 // Bottom ventilation grille slot
                 drawQuad3D(
                     frontPoint(obb, -0.30f, -0.38f, 5f),
@@ -1433,21 +1449,21 @@ object RealisticKitchenRenderer3D {
                     project,
                     Color(0xBB0F172A),
                     2.0f
-                )
+                , cameraSpace = cameraSpace)
                 drawLine3D(
                     frontPoint(obb, -0.06f, 0.05f, 7f),
                     frontPoint(obb, -0.06f, 0.32f, 7f),
                     project,
                     handleColor,
                     2.8f
-                )
+                , cameraSpace = cameraSpace)
                 drawLine3D(
                     frontPoint(obb, 0.06f, 0.05f, 7f),
                     frontPoint(obb, 0.06f, 0.32f, 7f),
                     project,
                     handleColor,
                     2.8f
-                )
+                , cameraSpace = cameraSpace)
 
                 // Vented louver slots near top of sink doors (as in photo 4)
                 drawLine3D(
@@ -1456,14 +1472,14 @@ object RealisticKitchenRenderer3D {
                     project,
                     Color(0xFF1E293B),
                     3.0f
-                )
+                , cameraSpace = cameraSpace)
                 drawLine3D(
                     frontPoint(obb, 0.14f, 0.36f, 5f),
                     frontPoint(obb, 0.34f, 0.36f, 5f),
                     project,
                     Color(0xFF1E293B),
                     3.0f
-                )
+                , cameraSpace = cameraSpace)
 
                 // Recessed Dark Undermount Sink Basin on Countertop
                 drawQuad3D(
@@ -1482,8 +1498,8 @@ object RealisticKitchenRenderer3D {
                 val faucetBase = topPoint(obb, 0f, -0.36f, 8f)
                 val faucetTop = topPoint(obb, 0f, -0.36f, 290f)
                 val faucetSpout = topPoint(obb, 0f, -0.08f, 220f)
-                drawLine3D(faucetBase, faucetTop, project, Color(0xFFE2E8F0), 3.5f)
-                drawLine3D(faucetTop, faucetSpout, project, Color(0xFFE2E8F0), 3.2f)
+                drawLine3D(faucetBase, faucetTop, project, Color(0xFFE2E8F0), 3.5f, cameraSpace = cameraSpace)
+                drawLine3D(faucetTop, faucetSpout, project, Color(0xFFE2E8F0), 3.2f, cameraSpace = cameraSpace)
             }
 
             // --- INDUCTION & GAS COOKTOPS ---
@@ -1523,7 +1539,7 @@ object RealisticKitchenRenderer3D {
                     project,
                     Color(0xCC0F172A),
                     2.2f
-                )
+                , cameraSpace = cameraSpace)
                 // Upper & lower wide horizontal handles
                 drawLine3D(
                     frontPoint(obb, -0.18f, 0.12f, 7f),
@@ -1531,14 +1547,14 @@ object RealisticKitchenRenderer3D {
                     project,
                     handleColor,
                     2.8f
-                )
+                , cameraSpace = cameraSpace)
                 drawLine3D(
                     frontPoint(obb, -0.18f, -0.34f, 7f),
                     frontPoint(obb, 0.18f, -0.34f, 7f),
                     project,
                     handleColor,
                     2.8f
-                )
+                , cameraSpace = cameraSpace)
             }
 
             // --- REFRIGERATORS (2-Door & 4-Door French Door) ---
@@ -1546,11 +1562,11 @@ object RealisticKitchenRenderer3D {
             KitchenElementType.REFRIGERATOR_FRENCH_DOOR -> {
                 if (elem.type == KitchenElementType.REFRIGERATOR_FRENCH_DOOR) {
                     // Vertical & Horizontal Cross Split
-                    drawLine3D(frontPoint(obb, 0f, -0.48f, 5f), frontPoint(obb, 0f, 0.48f, 5f), project, Color(0xFF0F172A), 2.5f)
-                    drawLine3D(frontPoint(obb, -0.48f, -0.05f, 5f), frontPoint(obb, 0.48f, -0.05f, 5f), project, Color(0xFF0F172A), 2.5f)
+                    drawLine3D(frontPoint(obb, 0f, -0.48f, 5f), frontPoint(obb, 0f, 0.48f, 5f), project, Color(0xFF0F172A), 2.5f, cameraSpace = cameraSpace)
+                    drawLine3D(frontPoint(obb, -0.48f, -0.05f, 5f), frontPoint(obb, 0.48f, -0.05f, 5f), project, Color(0xFF0F172A), 2.5f, cameraSpace = cameraSpace)
                 } else {
                     // Freezer split + ice dispenser
-                    drawLine3D(frontPoint(obb, -0.48f, 0.12f, 5f), frontPoint(obb, 0.48f, 0.12f, 5f), project, Color(0xFF0F172A), 2.5f)
+                    drawLine3D(frontPoint(obb, -0.48f, 0.12f, 5f), frontPoint(obb, 0.48f, 0.12f, 5f), project, Color(0xFF0F172A), 2.5f, cameraSpace = cameraSpace)
                 }
                 // Ice & Water Dispenser Recess
                 drawQuad3D(
@@ -1571,21 +1587,21 @@ object RealisticKitchenRenderer3D {
                     project,
                     Color(0x38FFFFFF),
                     3.5f
-                )
+                , cameraSpace = cameraSpace)
                 drawLine3D(
                     frontPoint(obb, -0.04f, -0.36f, 7.5f),
                     frontPoint(obb, -0.04f, 0.36f, 7.5f),
                     project,
                     Color(0xFFE2E8F0),
                     2.6f
-                )
+                , cameraSpace = cameraSpace)
                 drawLine3D(
                     frontPoint(obb, 0.04f, -0.36f, 7.5f),
                     frontPoint(obb, 0.04f, 0.36f, 7.5f),
                     project,
                     Color(0xFFE2E8F0),
                     2.6f
-                )
+                , cameraSpace = cameraSpace)
             }
 
             // --- CORNER CABINETS (UPPER & LOWER) & STANDARD SINGLE, DOUBLE & TRIPLE DOOR CABINETS ---
@@ -1596,38 +1612,38 @@ object RealisticKitchenRenderer3D {
                 when {
                     elem.type.isCornerUnit -> {
                         // L-Corner / Diagonal 45° Corner vertical recess & twin corner doors
-                        drawLine3D(frontPoint(obb, 0f, bottomV, 4.5f), frontPoint(obb, 0f, topV, 4.5f), project, Color(0xDD0F172A), 2.6f)
-                        drawLine3D(frontPoint(obb, -0.46f, topV, 4.5f), frontPoint(obb, 0f, topV - 0.06f, 4.5f), project, Color(0x8838BDF8), 1.8f)
-                        drawLine3D(frontPoint(obb, 0.46f, topV, 4.5f), frontPoint(obb, 0f, topV - 0.06f, 4.5f), project, Color(0x8838BDF8), 1.8f)
+                        drawLine3D(frontPoint(obb, 0f, bottomV, 4.5f), frontPoint(obb, 0f, topV, 4.5f), project, Color(0xDD0F172A), 2.6f, cameraSpace = cameraSpace)
+                        drawLine3D(frontPoint(obb, -0.46f, topV, 4.5f), frontPoint(obb, 0f, topV - 0.06f, 4.5f), project, Color(0x8838BDF8), 1.8f, cameraSpace = cameraSpace)
+                        drawLine3D(frontPoint(obb, 0.46f, topV, 4.5f), frontPoint(obb, 0f, topV - 0.06f, 4.5f), project, Color(0x8838BDF8), 1.8f, cameraSpace = cameraSpace)
                         val hV1 = if (elem.type.category == ElementCategory.WALL_CABINET) -0.36f else 0.15f
                         val hV2 = if (elem.type.category == ElementCategory.WALL_CABINET) -0.15f else 0.36f
-                        drawLine3D(frontPoint(obb, -0.08f, hV1, 7f), frontPoint(obb, -0.08f, hV2, 7f), project, handleColor, 2.8f)
-                        drawLine3D(frontPoint(obb, 0.08f, hV1, 7f), frontPoint(obb, 0.08f, hV2, 7f), project, handleColor, 2.8f)
+                        drawLine3D(frontPoint(obb, -0.08f, hV1, 7f), frontPoint(obb, -0.08f, hV2, 7f), project, handleColor, 2.8f, cameraSpace = cameraSpace)
+                        drawLine3D(frontPoint(obb, 0.08f, hV1, 7f), frontPoint(obb, 0.08f, hV2, 7f), project, handleColor, 2.8f, cameraSpace = cameraSpace)
                     }
                     elem.customDivisionsCount >= 2 -> {
                         val divs = elem.customDivisionsCount.coerceIn(2, 4)
                         for (d in 1 until divs) {
                             val u = -0.5f + (d.toFloat() / divs.toFloat())
-                            drawLine3D(frontPoint(obb, u, bottomV, 4f), frontPoint(obb, u, topV, 4f), project, Color(0xBB0F172A), 2.0f)
+                            drawLine3D(frontPoint(obb, u, bottomV, 4f), frontPoint(obb, u, topV, 4f), project, Color(0xBB0F172A), 2.0f, cameraSpace = cameraSpace)
                         }
                         val hV1 = if (elem.type.category == ElementCategory.WALL_CABINET) -0.36f else 0.15f
                         val hV2 = if (elem.type.category == ElementCategory.WALL_CABINET) -0.15f else 0.36f
-                        drawLine3D(frontPoint(obb, -0.06f, hV1, 7f), frontPoint(obb, -0.06f, hV2, 7f), project, handleColor, 2.8f)
-                        drawLine3D(frontPoint(obb, 0.06f, hV1, 7f), frontPoint(obb, 0.06f, hV2, 7f), project, handleColor, 2.8f)
+                        drawLine3D(frontPoint(obb, -0.06f, hV1, 7f), frontPoint(obb, -0.06f, hV2, 7f), project, handleColor, 2.8f, cameraSpace = cameraSpace)
+                        drawLine3D(frontPoint(obb, 0.06f, hV1, 7f), frontPoint(obb, 0.06f, hV2, 7f), project, handleColor, 2.8f, cameraSpace = cameraSpace)
                     }
                     elem.dimensions.x >= 1100f -> {
                         // 3-Door Unit (120cm)
-                        drawLine3D(frontPoint(obb, -0.166f, bottomV, 4f), frontPoint(obb, -0.166f, topV, 4f), project, Color(0xBB0F172A), 1.8f)
-                        drawLine3D(frontPoint(obb, 0.166f, bottomV, 4f), frontPoint(obb, 0.166f, topV, 4f), project, Color(0xBB0F172A), 1.8f)
+                        drawLine3D(frontPoint(obb, -0.166f, bottomV, 4f), frontPoint(obb, -0.166f, topV, 4f), project, Color(0xBB0F172A), 1.8f, cameraSpace = cameraSpace)
+                        drawLine3D(frontPoint(obb, 0.166f, bottomV, 4f), frontPoint(obb, 0.166f, topV, 4f), project, Color(0xBB0F172A), 1.8f, cameraSpace = cameraSpace)
                     }
                     elem.dimensions.x >= 750f -> {
                         // 2-Door Unit (80cm / 90cm)
-                        drawLine3D(frontPoint(obb, 0f, bottomV, 4f), frontPoint(obb, 0f, topV, 4f), project, Color(0xBB0F172A), 2.0f)
+                        drawLine3D(frontPoint(obb, 0f, bottomV, 4f), frontPoint(obb, 0f, topV, 4f), project, Color(0xBB0F172A), 2.0f, cameraSpace = cameraSpace)
                         val hV1 = if (elem.type.category == ElementCategory.WALL_CABINET) -0.36f else 0.15f
                         val hV2 = if (elem.type.category == ElementCategory.WALL_CABINET) -0.15f else 0.36f
                         if (elem.type.category != ElementCategory.BRIDGE_CABINET) {
-                            drawLine3D(frontPoint(obb, -0.06f, hV1, 7f), frontPoint(obb, -0.06f, hV2, 7f), project, handleColor, 2.8f)
-                            drawLine3D(frontPoint(obb, 0.06f, hV1, 7f), frontPoint(obb, 0.06f, hV2, 7f), project, handleColor, 2.8f)
+                            drawLine3D(frontPoint(obb, -0.06f, hV1, 7f), frontPoint(obb, -0.06f, hV2, 7f), project, handleColor, 2.8f, cameraSpace = cameraSpace)
+                            drawLine3D(frontPoint(obb, 0.06f, hV1, 7f), frontPoint(obb, 0.06f, hV2, 7f), project, handleColor, 2.8f, cameraSpace = cameraSpace)
                         }
                     }
                     else -> {
@@ -1635,7 +1651,7 @@ object RealisticKitchenRenderer3D {
                         val hV1 = if (elem.type.category == ElementCategory.WALL_CABINET) -0.36f else 0.12f
                         val hV2 = if (elem.type.category == ElementCategory.WALL_CABINET) -0.14f else 0.36f
                         if (elem.type.category != ElementCategory.BRIDGE_CABINET) {
-                            drawLine3D(frontPoint(obb, 0.36f, hV1, 7f), frontPoint(obb, 0.36f, hV2, 7f), project, handleColor, 2.8f)
+                            drawLine3D(frontPoint(obb, 0.36f, hV1, 7f), frontPoint(obb, 0.36f, hV2, 7f), project, handleColor, 2.8f, cameraSpace = cameraSpace)
                         }
                     }
                 }
@@ -1647,9 +1663,9 @@ object RealisticKitchenRenderer3D {
             val ledLeft = frontPoint(obb, -0.48f, -0.49f, -40f)
             val ledRight = frontPoint(obb, 0.48f, -0.49f, -40f)
             // Soft outer golden halo
-            drawLine3D(ledLeft, ledRight, project, Color(0x66F59E0B), 9.0f)
+            drawLine3D(ledLeft, ledRight, project, Color(0x66F59E0B), 9.0f, cameraSpace = cameraSpace)
             // Bright warm LED strip core
-            drawLine3D(ledLeft, ledRight, project, Color(0xFFFEF08A), 3.8f)
+            drawLine3D(ledLeft, ledRight, project, Color(0xFFFEF08A), 3.8f, cameraSpace = cameraSpace)
         }
     }
 
@@ -1658,7 +1674,9 @@ object RealisticKitchenRenderer3D {
      */
     private fun DrawScope.renderChandelier3D(
         obb: OBB,
-        project: (Vector3) -> Pair<Offset, Float>?
+        project: (Vector3) -> Pair<Offset, Float>?,
+        // Phase B Slice 7 — threaded so its lines clip at the near plane too.
+        cameraSpace: CameraSpaceProjector? = null
     ) {
         val topPlateCenter = obb.center + (obb.axisY * obb.halfExtents.y)
         val topProj = project(topPlateCenter)?.first
@@ -1674,7 +1692,7 @@ object RealisticKitchenRenderer3D {
         drops.forEach { (dx, dy, dz) ->
             val cordStart = Vector3(topPlateCenter.x + dx * 0.4f, topPlateCenter.y, topPlateCenter.z + dz * 0.4f)
             val globePos = Vector3(obb.center.x + dx, obb.center.y + dy, obb.center.z + dz)
-            drawLine3D(cordStart, globePos, project, Color(0xFF18181B), 2.0f)
+            drawLine3D(cordStart, globePos, project, Color(0xFF18181B), 2.0f, cameraSpace = cameraSpace)
             val gp = project(globePos)?.first
             if (gp != null) {
                 // Warm pendant glow halo
@@ -1690,22 +1708,24 @@ object RealisticKitchenRenderer3D {
      */
     private fun DrawScope.renderCeilingLinearPanel3D(
         obb: OBB,
-        project: (Vector3) -> Pair<Offset, Float>?
+        project: (Vector3) -> Pair<Offset, Float>?,
+        // Phase B Slice 7 — threaded so its lines clip at the near plane too.
+        cameraSpace: CameraSpaceProjector? = null
     ) {
         val c0 = topPoint(obb, -0.48f, -0.48f, -10f)
         val c1 = topPoint(obb, 0.48f, -0.48f, -10f)
         val c2 = topPoint(obb, 0.48f, 0.48f, -10f)
         val c3 = topPoint(obb, -0.48f, 0.48f, -10f)
         // Outer glow
-        drawLine3D(c0, c1, project, Color(0x66FEF08A), 9f)
-        drawLine3D(c1, c2, project, Color(0x66FEF08A), 9f)
-        drawLine3D(c2, c3, project, Color(0x66FEF08A), 9f)
-        drawLine3D(c3, c0, project, Color(0x66FEF08A), 9f)
+        drawLine3D(c0, c1, project, Color(0x66FEF08A), 9f, cameraSpace = cameraSpace)
+        drawLine3D(c1, c2, project, Color(0x66FEF08A), 9f, cameraSpace = cameraSpace)
+        drawLine3D(c2, c3, project, Color(0x66FEF08A), 9f, cameraSpace = cameraSpace)
+        drawLine3D(c3, c0, project, Color(0x66FEF08A), 9f, cameraSpace = cameraSpace)
         // Core white-warm LED tubes
-        drawLine3D(c0, c1, project, Color.White, 3.8f)
-        drawLine3D(c1, c2, project, Color.White, 3.8f)
-        drawLine3D(c2, c3, project, Color.White, 3.8f)
-        drawLine3D(c3, c0, project, Color.White, 3.8f)
+        drawLine3D(c0, c1, project, Color.White, 3.8f, cameraSpace = cameraSpace)
+        drawLine3D(c1, c2, project, Color.White, 3.8f, cameraSpace = cameraSpace)
+        drawLine3D(c2, c3, project, Color.White, 3.8f, cameraSpace = cameraSpace)
+        drawLine3D(c3, c0, project, Color.White, 3.8f, cameraSpace = cameraSpace)
     }
 
     /**
@@ -1716,7 +1736,9 @@ object RealisticKitchenRenderer3D {
     private fun DrawScope.renderCountertopStagingProps(
         elem: KitchenElement,
         obb: OBB,
-        project: (Vector3) -> Pair<Offset, Float>?
+        project: (Vector3) -> Pair<Offset, Float>?,
+        // Phase B Slice 7 — threaded so the kettle prop lines clip too.
+        cameraSpace: CameraSpaceProjector? = null
     ) {
         val type = elem.type
         // Never place staging props on top of cooktops, hoods, or upper/tall units
@@ -1737,7 +1759,7 @@ object RealisticKitchenRenderer3D {
         if (isIslandOrPeninsula) {
             // Island / Peninsula Staging: Small Indoor Botanical Plant + Minimalist Kettle
             drawIndoorPlantProp3D(obb, u = -0.24f, w = 0.0f, project = project)
-            drawMinimalistKettleProp3D(obb, u = 0.22f, w = 0.06f, project = project)
+            drawMinimalistKettleProp3D(obb, u = 0.22f, w = 0.06f, project = project, cameraSpace = cameraSpace)
             return
         }
 
@@ -1751,7 +1773,7 @@ object RealisticKitchenRenderer3D {
 
         if (type.category == ElementCategory.BASE_CABINET && elem.dimensions.x >= 450f) {
             when (slotVariant) {
-                0 -> drawMinimalistKettleProp3D(obb, u = 0.16f, w = -0.08f, project = project)
+                0 -> drawMinimalistKettleProp3D(obb, u = 0.16f, w = -0.08f, project = project, cameraSpace = cameraSpace)
                 1 -> drawGlassJarsTrioProp3D(obb, u = -0.12f, w = -0.14f, project = project)
                 else -> {
                     drawIndoorPlantProp3D(obb, u = -0.22f, w = -0.12f, project = project)
@@ -1767,7 +1789,9 @@ object RealisticKitchenRenderer3D {
         obb: OBB,
         u: Float,
         w: Float,
-        project: (Vector3) -> Pair<Offset, Float>?
+        project: (Vector3) -> Pair<Offset, Float>?,
+        // Phase B Slice 7 — threaded so its spout/handle lines clip too.
+        cameraSpace: CameraSpaceProjector? = null
     ) {
         val basePt = topPoint(obb, u, w, 6f)
         val topPt = topPoint(obb, u, w, 175f)
@@ -1795,9 +1819,9 @@ object RealisticKitchenRenderer3D {
         drawCircle(color = Color(0xFF334155), radius = 7.5f, center = pTop)
         drawCircle(color = Color(0xFFB45309), radius = 3.6f, center = Offset(pTop.x, pTop.y - 2f))
         // Gooseneck pour-over spout & minimalist handle
-        drawLine3D(topPoint(obb, u + 0.04f, w, 65f), spoutTip, project, Color(0xFF94A3B8), 2.6f)
-        drawLine3D(topPoint(obb, u - 0.04f, w, 145f), handleTop, project, Color(0xFF1E293B), 2.5f)
-        drawLine3D(handleTop, handleBot, project, Color(0xFF1E293B), 2.5f)
+        drawLine3D(topPoint(obb, u + 0.04f, w, 65f), spoutTip, project, Color(0xFF94A3B8), 2.6f, cameraSpace = cameraSpace)
+        drawLine3D(topPoint(obb, u - 0.04f, w, 145f), handleTop, project, Color(0xFF1E293B), 2.5f, cameraSpace = cameraSpace)
+        drawLine3D(handleTop, handleBot, project, Color(0xFF1E293B), 2.5f, cameraSpace = cameraSpace)
     }
 
     private fun DrawScope.drawIndoorPlantProp3D(

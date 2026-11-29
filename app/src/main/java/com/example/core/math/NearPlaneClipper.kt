@@ -45,6 +45,21 @@ object NearPlaneClipper {
         return output
     }
 
+    /**
+     * Phase B Slice 7 — clips a single segment [a] → [b] (camera space)
+     * to the half-space z >= [nearMm]. Returns the clipped endpoints, or
+     * null when the whole segment is behind the near plane. The input is
+     * returned unchanged when it is fully in front.
+     */
+    fun clipSegment(a: Vector3, b: Vector3, nearMm: Float): Pair<Vector3, Vector3>? {
+        val aInside = a.z >= nearMm
+        val bInside = b.z >= nearMm
+        if (aInside && bInside) return a to b
+        if (!aInside && !bInside) return null
+        val cut = intersectNearPlane(a, b, nearMm)
+        return if (aInside) a to cut else cut to b
+    }
+
     /** The point where the segment [a] → [b] crosses the plane z = [nearMm]. */
     private fun intersectNearPlane(a: Vector3, b: Vector3, nearMm: Float): Vector3 {
         // a and b are on opposite sides of the plane here, so b.z != a.z.

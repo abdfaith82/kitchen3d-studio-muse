@@ -1,7 +1,7 @@
 package com.example
 
 import com.example.core.filament.DaylightSimulation
-import com.example.core.filament.FalseColorLuxMap
+import com.example.core.filament.FalseColorBrightnessMap
 import com.example.core.filament.PanoramaEngine
 import com.example.core.filament.SolarPosition
 import org.junit.Assert.assertEquals
@@ -151,17 +151,17 @@ class PanoramaEngineTest {
 
     @Test
     fun `false colour ramp endpoints`() {
-        assertEquals(0xFF00008B.toInt(), FalseColorLuxMap.colorForLuminance(0f))
-        assertEquals(0xFFFF0000.toInt(), FalseColorLuxMap.colorForLuminance(1f))
-        assertEquals(0xFF00C800.toInt(), FalseColorLuxMap.colorForLuminance(0.5f))
+        assertEquals(0xFF00008B.toInt(), FalseColorBrightnessMap.colorForLuminance(0f))
+        assertEquals(0xFFFF0000.toInt(), FalseColorBrightnessMap.colorForLuminance(1f))
+        assertEquals(0xFF00C800.toInt(), FalseColorBrightnessMap.colorForLuminance(0.5f))
     }
 
     @Test
     fun `false colour ramp is opaque and monotonic in red at the bright end`() {
-        val mid = FalseColorLuxMap.colorForLuminance(0.75f)
+        val mid = FalseColorBrightnessMap.colorForLuminance(0.75f)
         assertEquals(0xFF, (mid shr 24) and 0xFF)
         assertEquals(255, (mid shr 16) and 0xFF) // yellow: full red
-        val bright = FalseColorLuxMap.colorForLuminance(0.9f)
+        val bright = FalseColorBrightnessMap.colorForLuminance(0.9f)
         assertTrue(((bright shr 8) and 0xFF) < 215) // red takes over, green falls
     }
 }

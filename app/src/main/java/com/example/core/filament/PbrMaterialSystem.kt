@@ -32,7 +32,10 @@ data class PbrMaterial(
             val r = ((colorHex shr 16) and 0xFF) / 255.0f
             val g = ((colorHex shr 8) and 0xFF) / 255.0f
             val b = (colorHex and 0xFF) / 255.0f
-            // Fast sRGB to linear conversion: approx gamma 2.2
+            // Fast sRGB to linear conversion: approx gamma 2.2 (Phase B Slice 7:
+            // kept deliberately instead of the exact piecewise sRGB curve — the
+            // exact curve shifts every rendered pixel by up to ~2 LSBs; pinned
+            // by Slice7LabelHonestyTest).
             return Vector3(r.pow(2.2f), g.pow(2.2f), b.pow(2.2f))
         }
 

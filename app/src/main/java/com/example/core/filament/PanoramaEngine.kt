@@ -20,9 +20,12 @@ import kotlin.math.tan
  *  2. [DaylightSimulation] — time-of-day → sun position/colour/intensity, so the
  *     render studio can offer a clock slider and named day scenarios instead
  *     of raw azimuth/elevation numbers.
- *  3. [FalseColorLuxMap] — a false-colour (pseudo-colour) lux map: the rendered
- *     bitmap's luminance is re-coloured blue → cyan → green → yellow → red,
- *     the way Kujiale's 伪色图 shows light distribution at a glance.
+ *  3. [FalseColorBrightnessMap] — a false-colour (pseudo-colour)
+ *     relative-brightness map: the rendered bitmap's luminance is
+ *     re-coloured blue → cyan → green → yellow → red, the way Kujiale's
+ *     伪色图 shows light distribution at a glance. Slice 7: it measures
+ *     post-tonemapping sRGB brightness, NOT physical lux — the UI calls
+ *     it a relative brightness map and carries no lux numbers.
  */
 
 /** Equirectangular (2:1) panorama directions. */
@@ -314,8 +317,12 @@ object DaylightSimulation {
     }
 }
 
-/** False-colour lux map: luminance → blue/cyan/green/yellow/red. */
-object FalseColorLuxMap {
+/** False-colour relative-brightness map: luminance → blue/cyan/green/yellow/red.
+ * Slice 7 — the honest (qualified) option, not an HDR rebuild: the HDR
+ * buffer's linear values are NOT calibrated to physical lux, so a lux
+ * scale on the legend would invent numbers. The map stays a relative
+ * distribution view and the UI never calls it lux. */
+object FalseColorBrightnessMap {
 
     // Ramp stops: (t, r, g, b) — t in 0..1.
     private val STOPS = listOf(

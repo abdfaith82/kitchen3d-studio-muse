@@ -43,7 +43,6 @@ data class RealismSettings(
     val softShadows: Boolean = true,
     val softShadowRadius: Float = 0.65f, // 0..1 — wide soft penumbra like photo 2
     val ambientOcclusion: Float = 0.70f, // 0..1 — contact darkening in corners
-    val contactShadows: Boolean = true,
     val reflections: Float = 0.75f, // 0..1 — chrome / steel / glass
     val floorReflection: Float = 0.60f, // 0..1 — polished marble mirror (photos 3, 6)
     val ledGlow: Float = 0.70f, // 0..1.5 — LED strip halo (photos 3, 6)
@@ -95,7 +94,7 @@ object ReferenceRealismEngine {
     fun forPreset(preset: ReferenceKitchenPreset): RealismSettings = when (preset) {
         ReferenceKitchenPreset.COMPACT_L_300 -> RealismSettings(
             softShadows = true, softShadowRadius = 0.45f,
-            ambientOcclusion = 0.55f, contactShadows = true,
+            ambientOcclusion = 0.55f,
             reflections = 0.60f, floorReflection = 0.55f,
             ledGlow = 0.40f, acesToneMapping = true, denoiser = true,
             glassRefraction = false, bloom = 0.45f, vignette = 0.22f,
@@ -103,7 +102,7 @@ object ReferenceRealismEngine {
         )
         ReferenceKitchenPreset.CLASSIC_WHITEWASH_L -> RealismSettings(
             softShadows = true, softShadowRadius = 0.90f,
-            ambientOcclusion = 0.80f, contactShadows = true,
+            ambientOcclusion = 0.80f,
             reflections = 0.45f, floorReflection = 0.30f,
             ledGlow = 0.85f, acesToneMapping = true, denoiser = true,
             glassRefraction = true, bloom = 0.75f, vignette = 0.40f,
@@ -111,7 +110,7 @@ object ReferenceRealismEngine {
         )
         ReferenceKitchenPreset.CHAMPAGNE_SHOWCASE -> RealismSettings(
             softShadows = true, softShadowRadius = 0.60f,
-            ambientOcclusion = 0.70f, contactShadows = true,
+            ambientOcclusion = 0.70f,
             reflections = 0.90f, floorReflection = 0.90f,
             ledGlow = 1.0f, acesToneMapping = true, denoiser = true,
             glassRefraction = true, bloom = 0.85f, vignette = 0.38f,
@@ -119,7 +118,7 @@ object ReferenceRealismEngine {
         )
         ReferenceKitchenPreset.WHITE_SHAKER_U -> RealismSettings(
             softShadows = true, softShadowRadius = 0.55f,
-            ambientOcclusion = 0.65f, contactShadows = true,
+            ambientOcclusion = 0.65f,
             reflections = 0.80f, floorReflection = 0.75f,
             ledGlow = 0.60f, acesToneMapping = true, denoiser = true,
             glassRefraction = true, bloom = 0.60f, vignette = 0.30f,
@@ -127,7 +126,7 @@ object ReferenceRealismEngine {
         )
         ReferenceKitchenPreset.LIGHT_OAK_NICHES -> RealismSettings(
             softShadows = true, softShadowRadius = 0.50f,
-            ambientOcclusion = 0.60f, contactShadows = true,
+            ambientOcclusion = 0.60f,
             reflections = 0.55f, floorReflection = 0.60f,
             ledGlow = 0.45f, acesToneMapping = true, denoiser = true,
             glassRefraction = false, bloom = 0.50f, vignette = 0.25f,
@@ -135,7 +134,7 @@ object ReferenceRealismEngine {
         )
         ReferenceKitchenPreset.MODERN_ISLAND_BAR -> RealismSettings(
             softShadows = true, softShadowRadius = 0.65f,
-            ambientOcclusion = 0.75f, contactShadows = true,
+            ambientOcclusion = 0.75f,
             reflections = 0.85f, floorReflection = 0.85f,
             ledGlow = 1.0f, acesToneMapping = true, denoiser = true,
             glassRefraction = true, bloom = 0.80f, vignette = 0.35f,
