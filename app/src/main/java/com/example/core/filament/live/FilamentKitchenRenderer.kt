@@ -102,8 +102,8 @@ class FilamentKitchenRenderer : SurfaceHolder.Callback {
 
     /** Repeat-wrapped linear filtering: uvScale tiles the texture across a face. */
     private val textureSampler = TextureSampler(
-        TextureSampler.MagFilter.LINEAR,
         TextureSampler.MinFilter.LINEAR,
+        TextureSampler.MagFilter.LINEAR,
         TextureSampler.WrapMode.REPEAT,
     )
 
