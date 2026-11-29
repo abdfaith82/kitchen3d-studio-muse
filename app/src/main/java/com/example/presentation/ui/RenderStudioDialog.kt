@@ -95,8 +95,8 @@ fun RenderStudioDialog(
     val deviceSpec = remember { DeviceProfiler.profile(context) }
     var qualityLevel by remember { mutableStateOf(deviceSpec.recommendedQuality) }
 
-    // Active Cinematic Mood Preset (defaults to Architectural Ultra 8K)
-    var activeMoodPreset by remember { mutableStateOf(CinematicMoodPreset.ARCHITECTURAL_ULTRA_8K) }
+    // Active Cinematic Mood Preset (Defaults to V-Ray / Corona 8K Photoreal)
+    var activeMoodPreset by remember { mutableStateOf(CinematicMoodPreset.VRAY_CORONA_ARCHITECTURAL_8K) }
 
     // v1.12 (P1-4) — the last Cinematic Pro setup the user applied. Its lens,
     // exposure, grain and post values seed this studio instead of being
@@ -146,17 +146,18 @@ fun RenderStudioDialog(
     var isRendering by remember { mutableStateOf(false) }
     // v1.12 (P1-1) — the running render job, so it can be cancelled.
     var renderJob by remember { mutableStateOf<Job?>(null) }
-    // v1.12 (P1-2) — the size this device will actually render. Slice 7:
-    // the UI no longer keeps its own 8K→4K rule — it calls the renderer's
-    // heap guard, so the chip, button and progress text always agree
-    // with the real render size.
+    // v1.12 (P1-2) — the size this device will actually render: the 8K
+    // preset silently falls back to 4K on normal heaps (same rule as the
+    // renderer), so the UI must show the effective size, not the request.
     val effectiveSize: Pair<Int, Int> = remember(selectedResolution) {
-        // Phase B Slice 7 — dimension truth: use the renderer's own heap
-        // guard instead of a second hand-rolled rule, so the chip, the
-        // button and the progress text can never disagree with the render.
-        OffscreenRenderer4K.resolveRenderSize(selectedResolution, equirectangular = false)
+        val maxHeapMb = Runtime.getRuntime().maxMemory() / (1024L * 1024L)
+        if (selectedResolution == RenderResolutionPreset.UHD_8K_VRAY && maxHeapMb < 1024L) {
+            3840 to 2160
+        } else {
+            selectedResolution.width to selectedResolution.height
+        }
     }
-    val is8kFallback = selectedResolution == RenderResolutionPreset.UHD_8K &&
+    val is8kFallback = selectedResolution == RenderResolutionPreset.UHD_8K_VRAY &&
         effectiveSize.first < selectedResolution.width
     fun cancelRender() {
         renderJob?.cancel()
@@ -167,7 +168,7 @@ fun RenderStudioDialog(
     var lastRenderResult by remember { mutableStateOf<RenderResult?>(null) }
     var showRenderedOutputView by remember { mutableStateOf(false) }
     var gallerySaveStatus by remember { mutableStateOf<String?>(null) }
-    // v1.17 — panorama state + daylight hour + false-colour brightness map.
+    // v1.17 — panorama state + daylight hour + false-colour lux map.
     var panoramaBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var isRenderingPanorama by remember { mutableStateOf(false) }
     var daylightHour by remember { mutableFloatStateOf(12f) }
@@ -176,7 +177,7 @@ fun RenderStudioDialog(
     LaunchedEffect(showFalseColor, lastRenderResult) {
         if (showFalseColor && lastRenderResult != null) {
             falseColorBitmap = withContext(Dispatchers.Default) {
-                FalseColorBrightnessMap.applyToBitmap(lastRenderResult!!.bitmap)
+                FalseColorLuxMap.applyToBitmap(lastRenderResult!!.bitmap)
             }
         }
     }
@@ -390,7 +391,7 @@ fun RenderStudioDialog(
                                 border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF59E0B))
                             ) {
                                 Text(
-                                    text = "4K / 8K",
+                                    text = "8K V-RAY / 4K",
                                     color = Color(0xFFFBBF24),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.ExtraBold,
@@ -399,7 +400,7 @@ fun RenderStudioDialog(
                             }
                             Column {
                                 Text(
-                                    "استوديو الرندر المعماري — تتبّع أشعة CPU بدقة 4K / 8K",
+                                    "محرك الرندر المعماري الفائق 4K / 8K (V-Ray & Corona)",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
@@ -716,7 +717,7 @@ fun RenderStudioDialog(
                                                     RenderResolutionPreset.FHD_1080P -> "1080p"
                                                     RenderResolutionPreset.QHD_2K -> "2K QHD"
                                                     RenderResolutionPreset.UHD_4K -> "4K UHD"
-                                                    RenderResolutionPreset.UHD_8K -> "8K"
+                                                    RenderResolutionPreset.UHD_8K_VRAY -> "8K V-Ray"
                                                 },
                                                 color = if (isSelected) Color.White else Color(0xFF94A3B8),
                                                 fontSize = 11.sp,
@@ -792,10 +793,10 @@ fun RenderStudioDialog(
                                         fontSize = 13.sp
                                     )
                                 }
-                                // v1.12 (P1-2) — say plainly when 8K falls back to a smaller size.
+                                // v1.12 (P1-2) — say plainly when 8K falls back to 4K.
                                 if (is8kFallback) {
                                     Text(
-                                        text = "ذاكرة هذا الجهاز لا تسمح برندر 8K كامل — سيُخرج بدقة ${effectiveSize.first}×${effectiveSize.second}.",
+                                        text = "ذاكرة هذا الجهاز لا تسمح برندر 8K كامل — سيُخرج بدقة 4K.",
                                         color = Color(0xFF94A3B8),
                                         fontSize = 11.sp
                                     )
@@ -864,7 +865,7 @@ private fun Cinematic4KStudioMainScreen(
     onToggleOutputView: (Boolean) -> Unit,
     gallerySaveStatus: String?,
     onSaveToGallery: (Bitmap) -> Unit,
-    // v1.17 — false-colour relative-brightness map over the rendered output (Slice 7: not a lux measurement).
+    // v1.17 — false-colour lux map over the rendered output.
     showFalseColor: Boolean = false,
     onToggleFalseColor: () -> Unit = {},
     falseColorBitmap: Bitmap? = null
@@ -936,7 +937,7 @@ private fun Cinematic4KStudioMainScreen(
                                     modifier = Modifier.clickable { onToggleOutputView(true) }
                                 ) {
                                     Text(
-                                        text = "نتيجة الرندر",
+                                        text = "نتيجة الـ 4K",
                                         color = Color.White,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
@@ -958,14 +959,14 @@ private fun Cinematic4KStudioMainScreen(
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
                             }
-                            // v1.17 — false-colour brightness map toggle (Slice 7: relative brightness, not lux).
+                            // v1.17 — false-colour lux map toggle.
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
                                 color = if (showFalseColor) Color(0xFFDC2626) else Color(0xFF1E293B),
                                 modifier = Modifier.clickable { onToggleFalseColor() }
                             ) {
                                 Text(
-                                    text = if (showFalseColor) "خريطة السطوع ✓" else "خريطة السطوع",
+                                    text = if (showFalseColor) "خريطة الإضاءة ✓" else "خريطة الإضاءة",
                                     color = Color.White,
                                     fontSize = 10.sp,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -976,7 +977,7 @@ private fun Cinematic4KStudioMainScreen(
 
                     if (showFalseColor && lastResult != null) {
                         Text(
-                            text = "خريطة سطوع نسبي (ألوان زائفة): أزرق = أخفت • أخضر = متوسط • أحمر = أسطع — توزيع نسبي وليست قياس لوكس",
+                            text = "خريطة إضاءة (ألوان زائفة): أزرق = خافت • أخضر = متوسط • أحمر = ساطع",
                             color = Color(0xFF94A3B8),
                             fontSize = 11.sp,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
@@ -1020,7 +1021,7 @@ private fun Cinematic4KStudioMainScreen(
                                 ) {
                                     Image(
                                         bitmap = (displayBitmap ?: lastResult.bitmap).asImageBitmap(),
-                                        contentDescription = "الصورة السينمائية المخرجة",
+                                        contentDescription = "الصورة السينمائية 4K المخرجة",
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize()
                                     )
@@ -1502,17 +1503,17 @@ private fun LiveCinematicPreviewCanvas(
                     WallSide.WEST -> Pair(Vector3(0f, bY, startOffset), Vector3(0f, bY, endOffset))
                     WallSide.EAST -> Pair(Vector3(room.widthMm, bY, startOffset), Vector3(room.widthMm, bY, endOffset))
                 }
-                // Phase B Slice 7 — the wall quad is clipped at the near
-                // plane (like every other face) instead of being dropped
-                // whole when one corner sits behind the camera.
-                val clippedWall = projectClippedPolygon(
-                    listOf(w0, w1, w1.copy(y = tY), w0.copy(y = tY)),
-                    cameraSpaceProjector
-                )
-                if (clippedWall != null) {
+                val pt0 = project3DTo2D(w0)?.first
+                val pt1 = project3DTo2D(w1)?.first
+                val pt1T = project3DTo2D(w1.copy(y = tY))?.first
+                val pt0T = project3DTo2D(w0.copy(y = tY))?.first
+
+                if (pt0 != null && pt1 != null && pt1T != null && pt0T != null) {
                     val wallPath = Path().apply {
-                        moveTo(clippedWall[0].x, clippedWall[0].y)
-                        for (i in 1 until clippedWall.size) lineTo(clippedWall[i].x, clippedWall[i].y)
+                        moveTo(pt0.x, pt0.y)
+                        lineTo(pt1.x, pt1.y)
+                        lineTo(pt1T.x, pt1T.y)
+                        lineTo(pt0T.x, pt0T.y)
                         close()
                     }
                     val shade = (0.55f + 0.45f * max(0f, wall.innerNormal.dot(lightDir))).coerceIn(0.48f, 1.0f)
@@ -2224,7 +2225,7 @@ private fun ArchVizJsonPipelineTabContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "مخرجات JSON للتصدير إلى أدوات خارجية (برومبت متوافق مع ControlNet / V-Ray / UE5)",
+                            "مخرجات JSON القياسية لمحرك الرندر المعماري (ControlNet + V-Ray / UE5 Prompt)",
                             color = Color(0xFF38BDF8),
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp

@@ -77,6 +77,7 @@ object AppStrings {
     const val ACES = "aces"
     const val DENOISER = "denoiser"
     const val QUALITY = "quality"
+    const val CONTACT_SHADOWS = "contact_shadows"
     const val GLASS_REFRACTION = "glass_refraction"
     const val APPLY_SETTINGS = "apply_settings"
     const val CLOSE = "close"
@@ -88,6 +89,7 @@ object AppStrings {
         REF_TITLE, REF_SUBTITLE, REF_DIMENSIONS, REF_CABINETS, REF_COUNTERTOP,
         REF_LIGHTING, REF_FEATURES, REF_APPLY, REF_APPLIED,
         REAL_TITLE, REAL_SUBTITLE, SOFT_SHADOWS, AMBIENT_OCCLUSION, REFLECTIONS,
+        FLOOR_REFLECTION, LED_GLOW, ACES, DENOISER, QUALITY, CONTACT_SHADOWS,
         GLASS_REFRACTION, APPLY_SETTINGS, CLOSE
     )
 
@@ -126,6 +128,7 @@ object AppStrings {
             ACES to "تصحيح ألوان ACES السينمائي",
             DENOISER to "تنعيم الضجيج (Denoiser)",
             QUALITY to "جودة الرندر",
+            CONTACT_SHADOWS to "ظلال التماس تحت الخزائن",
             GLASS_REFRACTION to "انكسار زجاج الفيترينة",
             APPLY_SETTINGS to "تطبيق إعدادات الواقعية",
             CLOSE to "إغلاق"
@@ -164,6 +167,7 @@ object AppStrings {
             ACES to "ACES cinematic colour grading",
             DENOISER to "Denoiser",
             QUALITY to "Render quality",
+            CONTACT_SHADOWS to "Contact shadows under cabinets",
             GLASS_REFRACTION to "Showcase glass refraction",
             APPLY_SETTINGS to "Apply realism settings",
             CLOSE to "Close"
@@ -202,6 +206,7 @@ object AppStrings {
             ACES to "Étalonnage cinéma ACES",
             DENOISER to "Débruitage",
             QUALITY to "Qualité du rendu",
+            CONTACT_SHADOWS to "Ombres de contact sous les meubles",
             GLASS_REFRACTION to "Réfraction du verre de la vitrine",
             APPLY_SETTINGS to "Appliquer les réglages",
             CLOSE to "Fermer"
@@ -240,6 +245,7 @@ object AppStrings {
             ACES to "Corrección de color ACES",
             DENOISER to "Reducción de ruido",
             QUALITY to "Calidad del render",
+            CONTACT_SHADOWS to "Sombras de contacto bajo los muebles",
             GLASS_REFRACTION to "Refracción del vidrio de la vitrina",
             APPLY_SETTINGS to "Aplicar ajustes de realismo",
             CLOSE to "Cerrar"
@@ -278,6 +284,7 @@ object AppStrings {
             ACES to "Correção de cor ACES",
             DENOISER to "Redução de ruído",
             QUALITY to "Qualidade do render",
+            CONTACT_SHADOWS to "Sombras de contato sob os armários",
             GLASS_REFRACTION to "Refração do vidro da cristaleira",
             APPLY_SETTINGS to "Aplicar ajustes de realismo",
             CLOSE to "Fechar"
@@ -316,6 +323,7 @@ object AppStrings {
             ACES to "ACES sinematik renk düzeltme",
             DENOISER to "Gürültü azaltma",
             QUALITY to "Render kalitesi",
+            CONTACT_SHADOWS to "Dolap altı temas gölgeleri",
             GLASS_REFRACTION to "Vitrin camı kırılması",
             APPLY_SETTINGS to "Gerçekçilik ayarlarını uygula",
             CLOSE to "Kapat"
@@ -354,6 +362,7 @@ object AppStrings {
             ACES to "ACES-Farbkorrektur",
             DENOISER to "Rauschunterdrückung",
             QUALITY to "Renderqualität",
+            CONTACT_SHADOWS to "Kontaktschatten unter Schränken",
             GLASS_REFRACTION to "Lichtbrechung des Vitrinenglases",
             APPLY_SETTINGS to "Realismus-Einstellungen anwenden",
             CLOSE to "Schließen"
@@ -392,6 +401,7 @@ object AppStrings {
             ACES to "Correzione colore ACES",
             DENOISER to "Riduzione del rumore",
             QUALITY to "Qualità del render",
+            CONTACT_SHADOWS to "Ombre di contatto sotto i mobili",
             GLASS_REFRACTION to "Rifrazione del vetro della vetrina",
             APPLY_SETTINGS to "Applica le impostazioni",
             CLOSE to "Chiudi"

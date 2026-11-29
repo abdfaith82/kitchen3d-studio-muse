@@ -1077,8 +1077,9 @@ fun Viewport3D(
                 // transport. The Filament live view grounds cabinets with
                 // real shadow-mapped sun/LED light instead; the old view
                 // keeps its flat shading. (The
-                // realismSettings.contactShadows toggle was removed with
-                // the setting itself (Phase B Slice 7); nothing reads it.)
+                // realismSettings.contactShadows toggle is now unused and
+                // stays only so the setting survives; removing it is
+                // follow-up cleanup.)
                 renderCabinetRealisticDetails(
                     elem = elem,
                     cameraEye = cameraEye,

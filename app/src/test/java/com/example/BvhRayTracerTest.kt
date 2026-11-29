@@ -355,7 +355,7 @@ class BvhRayTracerTest {
         assertEquals(
             3840 to 2160,
             OffscreenRenderer4K.resolveRenderSize(
-                RenderResolutionPreset.UHD_8K,
+                RenderResolutionPreset.UHD_8K_VRAY,
                 equirectangular = false,
                 maxHeapBytes = 1024L * 1024L * 1024L
             )
@@ -373,7 +373,7 @@ class BvhRayTracerTest {
         assertEquals(
             7680 to 4320,
             OffscreenRenderer4K.resolveRenderSize(
-                RenderResolutionPreset.UHD_8K,
+                RenderResolutionPreset.UHD_8K_VRAY,
                 equirectangular = false,
                 maxHeapBytes = 8L * 1024L * 1024L * 1024L
             )
@@ -390,7 +390,7 @@ class BvhRayTracerTest {
         assertEquals(
             2048 to 1024,
             OffscreenRenderer4K.resolveRenderSize(
-                RenderResolutionPreset.UHD_8K,
+                RenderResolutionPreset.UHD_8K_VRAY,
                 equirectangular = true,
                 maxHeapBytes = 256L * 1024L * 1024L
             )

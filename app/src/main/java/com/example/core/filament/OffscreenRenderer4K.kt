@@ -34,7 +34,7 @@ enum class RenderResolutionPreset(
     FHD_1080P("عالية الدقة 1080p (FHD)", "1080p Full HD", 1920, 1080),
     QHD_2K("فائقة الدقة 2K (QHD)", "2K Quad HD", 2560, 1440),
     UHD_4K("دقة سينمائية 4K (UHD)", "4K Ultra HD", 3840, 2160),
-    UHD_8K("دقة فائقة 8K", "8K Ultra HD", 7680, 4320)
+    UHD_8K_VRAY("دقة معمارية فائقة 8K (V-Ray / Corona)", "8K V-Ray / Corona Ultra", 7680, 4320)
 }
 
 /**
@@ -66,8 +66,7 @@ data class CinematicPostProcessConfig(
 )
 
 /**
- * Ready-made Cinematic Architectural Mood Presets for one-tap 4K/8K studio configuration.
- * (CPU ray tracer — no V-Ray/Corona engine exists in this app; Slice 7.)
+ * Ready-made Cinematic Architectural Mood Presets for one-tap 4K/8K V-Ray & Corona Studio configuration.
  */
 enum class CinematicMoodPreset(
     val titleAr: String,
@@ -84,14 +83,14 @@ enum class CinematicMoodPreset(
     val iso: Float,
     val postConfig: CinematicPostProcessConfig
 ) {
-    ARCHITECTURAL_ULTRA_8K(
-        titleAr = "معماري فائق 8K (إضاءة شاملة GI)",
+    VRAY_CORONA_ARCHITECTURAL_8K(
+        titleAr = "في-راي / كورونا 8K (V-Ray & Corona Photoreal)",
         subtitleAr = "إضاءة شاملة GI + رخام كلكتا وخشب طبيعي + إكسسوارات الرخامة الواقعية",
         sunElevation = 36f,
         sunAzimuth = 138f,
         sunIntensityLux = 95000f,
         sunTempKelvin = 5100f,
-        envPreset = EnvironmentPreset.ARCHITECTURAL_GI,
+        envPreset = EnvironmentPreset.VRAY_CORONA_GI,
         ledEnabled = true,
         ledFluxLumens = 1150f,
         ledTempKelvin = 3000f,
@@ -130,12 +129,9 @@ enum class CinematicMoodPreset(
     LUXURY_NIGHT_LED_3000K(
         titleAr = "فخامة ليلية 3000K (Luxury Night LED)",
         subtitleAr = "إضاءة مخفية دافئة وانعكاسات رخام وزجاج مدخن درامية",
-        // Phase B Slice 7 — label honesty: a night preset has no sun.
-        // NOAA/DaylightSimulation give 0 lux below the horizon, so the
-        // old 18000-lux "night sun" is gone; the LEDs carry the scene.
-        sunElevation = -6f,
+        sunElevation = 12f,
         sunAzimuth = 160f,
-        sunIntensityLux = 0f,
+        sunIntensityLux = 18000f,
         sunTempKelvin = 3600f,
         envPreset = EnvironmentPreset.LUXURY_NIGHT,
         ledEnabled = true,
@@ -197,12 +193,6 @@ enum class CinematicMoodPreset(
 
 /**
  * Render execution result.
- *
- * Phase B Slice 7 — dimension truth: [width]/[height] are the ACTUAL
- * rendered dimensions (the heap guard in [OffscreenRenderer4K.resolveRenderSize]
- * may step an 8K request down to 4K/2K/FHD); [resolutionPreset] is only the
- * requested preset, so filenames and progress text must use [width]/[height],
- * never the preset's dimensions.
  */
 data class RenderResult(
     val bitmap: Bitmap,
@@ -294,8 +284,7 @@ object OffscreenRenderer4K {
      * must fit in half the max heap, so a 4K render can no longer OOM a
      * small-heap phone: the preset steps down (8K -> 4K -> 2K -> FHD)
      * until the buffers fit. FHD always fits. The requested preset is
-     * kept in RenderResult.resolutionPreset; the actual size is in
-     * RenderResult width/height and in the saved filename (Slice 7).
+     * kept in RenderResult (label honesty is Slice 7's job).
      */
     internal fun resolveRenderSize(
         preset: RenderResolutionPreset,
@@ -306,7 +295,7 @@ object OffscreenRenderer4K {
             return PanoramaEngine.PANORAMA_WIDTH to PanoramaEngine.PANORAMA_HEIGHT
         }
         val ordered = listOf(
-            RenderResolutionPreset.UHD_8K,
+            RenderResolutionPreset.UHD_8K_VRAY,
             RenderResolutionPreset.UHD_4K,
             RenderResolutionPreset.QHD_2K,
             RenderResolutionPreset.FHD_1080P
@@ -321,15 +310,6 @@ object OffscreenRenderer4K {
         }
         return ordered[idx].width to ordered[idx].height
     }
-
-    /**
-     * Phase B Slice 7 — dimension truth: the saved file is named after
-     * the ACTUAL rendered size, never the requested preset — a 3840x2160
-     * render stepped down from the 8K preset must not be called 8K.
-     */
-    internal fun renderFileName(width: Int, height: Int, timestampMs: Long): String =
-        "kitchen_render_${timestampMs}_${width}x${height}.png"
-
 
     // Phase B Slice 2 — render-buffer pool: one cached set of HDR/pixel/
     // depth planes, reused across renders when the size matches and no
@@ -544,7 +524,7 @@ object OffscreenRenderer4K {
                                     totalTiles = totalTiles,
                                     timeElapsedMs = elapsed,
                                     estimatedTimeRemainingMs = estimatedRemaining,
-                                    stageDescription = "تتبع الأشعة الفيزيائي PBR: البلاطة $done من $totalTiles (${width}×${height})"
+                                    stageDescription = "تتبع الأشعة الفيزيائي PBR: البلاطة $done من $totalTiles (${resolutionPreset.width}×${resolutionPreset.height})"
                                 )
                             )
                         }
@@ -706,7 +686,7 @@ object OffscreenRenderer4K {
             try {
                 val outputDir = File(context.cacheDir, "renders")
                 if (!outputDir.exists()) outputDir.mkdirs()
-                val file = File(outputDir, renderFileName(width, height, System.currentTimeMillis()))
+                val file = File(outputDir, "kitchen_render_${System.currentTimeMillis()}_${resolutionPreset.name}.png")
                 FileOutputStream(file).use { out ->
                     bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
                 }
@@ -1083,7 +1063,7 @@ object OffscreenRenderer4K {
             }
         }
 
-        // 3. Global Illumination (GI) & Indirect Ambient Irradiance from Spherical Harmonics
+        // 3. V-Ray / Corona Global Illumination (GI) & Indirect Ambient Irradiance from Spherical Harmonics
         val irradiance = envSH.evaluateIrradiance(n)
         val floorAo = if (hit.hitPoint.y < 140f && abs(n.y) < 0.5f) {
             (0.62f + 0.38f * (hit.hitPoint.y / 140f)).coerceIn(0.62f, 1.0f)

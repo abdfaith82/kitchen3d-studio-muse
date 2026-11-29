@@ -288,6 +288,7 @@ private fun RealismTab(
         item { RealismSlider("Bloom", realism.bloom, 0f..1.5f) { onRealismChange(realism.copy(bloom = it)) } }
         item {
             RealismSwitch(tr(AppStrings.SOFT_SHADOWS), realism.softShadows) { onRealismChange(realism.copy(softShadows = it)) }
+            RealismSwitch(tr(AppStrings.CONTACT_SHADOWS), realism.contactShadows) { onRealismChange(realism.copy(contactShadows = it)) }
             RealismSwitch(tr(AppStrings.ACES), realism.acesToneMapping) { onRealismChange(realism.copy(acesToneMapping = it)) }
             RealismSwitch(tr(AppStrings.DENOISER), realism.denoiser) { onRealismChange(realism.copy(denoiser = it)) }
             RealismSwitch(tr(AppStrings.GLASS_REFRACTION), realism.glassRefraction) { onRealismChange(realism.copy(glassRefraction = it)) }

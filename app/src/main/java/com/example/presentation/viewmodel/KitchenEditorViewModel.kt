@@ -1727,6 +1727,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                 softShadows = true,
                 softShadowRadius = 0.85f,
                 ambientOcclusion = 0.85f,
+                contactShadows = true,
                 reflections = 0.90f,
                 floorReflection = 0.85f,
                 ledGlow = 0.90f,
