@@ -62,6 +62,11 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+      - name: Show resolved OkHttp version (TEMP diagnostic, Slice 0 step 1)
+        run: |
+          gradle :app:dependencies --configuration debugUnitTestRuntimeClasspath --no-configuration-cache -Djava.awt.headless=true > /tmp/deps.txt || true
+          grep -i "okhttp" /tmp/deps.txt | head -20 || true
+
       - name: Run Unit Tests
         run: |
           gradle :app:testDebugUnitTest --no-configuration-cache -Djava.awt.headless=true
