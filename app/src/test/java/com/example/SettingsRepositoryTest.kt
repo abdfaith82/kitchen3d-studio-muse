@@ -205,10 +205,14 @@ class SettingsRepositoryTest {
             val deadline = System.currentTimeMillis() + 10_000L
             var settings = repo.settings.first()
             // Region pick resets language to English + metric; the toggle
-            // then flips units to imperial. Wait for the async writes.
+            // then flips units to imperial. Wait for the async writes. The
+            // setters launch in viewModelScope (Dispatchers.Main, paused
+            // under Robolectric), so the main looper must be pumped here —
+            // without idle() the writes never run and this times out.
             while (settings.unitSystem != MeasurementUnitSystem.IMPERIAL &&
                 System.currentTimeMillis() < deadline
             ) {
+                shadowOf(Looper.getMainLooper()).idle()
                 Thread.sleep(50)
                 settings = repo.settings.first()
             }
