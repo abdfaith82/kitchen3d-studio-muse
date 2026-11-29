@@ -54,7 +54,11 @@ class FilamentLiveViewTest {
         val source = FilamentLiveMaterial.SOURCE
         assertTrue(source.contains("shadingModel : lit"))
         assertTrue(source.contains("baseColor"))
-        assertTrue(source.contains("material.roughness = materialParams.roughness"))
+        // Slice 4: roughness is still driven by materialParams.roughness,
+        // now modulated by the procedural roughness map (was a plain
+        // `material.roughness = materialParams.roughness` assignment).
+        assertTrue(source.contains("material.roughness = clamp(materialParams.roughness"))
+        assertTrue(source.contains("texture(materialParams.roughnessMap"))
         assertTrue(source.contains("material.metallic = materialParams.metallic"))
         assertTrue(source.contains("prepareMaterial(material)"))
     }
