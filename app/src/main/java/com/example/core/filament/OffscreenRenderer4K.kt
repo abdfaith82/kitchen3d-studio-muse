@@ -254,20 +254,149 @@ object OffscreenRenderer4K {
         // a depth-of-field blur makes no sense on a panorama.
         equirectangular: Boolean = false,
         onProgress: (RenderProgress) -> Unit = {}
-    ): RenderResult = withContext(Dispatchers.Default) {
+    ): RenderResult {
+        val (width, height) = resolveRenderSize(resolutionPreset, equirectangular)
+        return renderSceneSized(
+            context = context,
+            room = room,
+            elements = elements,
+            cameraEye = cameraEye,
+            cameraTarget = cameraTarget,
+            fovDegrees = fovDegrees,
+            sunLight = sunLight,
+            envPreset = envPreset,
+            ledStrips = ledStrips,
+            exposure = exposure,
+            resolutionPreset = resolutionPreset,
+            postProcessConfig = postProcessConfig,
+            enableAntiAliasing = enableAntiAliasing,
+            equirectangular = equirectangular,
+            width = width,
+            height = height,
+            useBvh = true,
+            onProgress = onProgress
+        )
+    }
+
+    /**
+     * Phase B Slice 2 — heap guard: the render buffers (3 HDR float
+     * channels + 1 int pixel plane + the DoF depth plane, ~20 bytes/px)
+     * must fit in half the max heap, so a 4K render can no longer OOM a
+     * small-heap phone: the preset steps down (8K -> 4K -> 2K -> FHD)
+     * until the buffers fit. FHD always fits. The requested preset is
+     * kept in RenderResult (label honesty is Slice 7's job).
+     */
+    internal fun resolveRenderSize(
+        preset: RenderResolutionPreset,
+        equirectangular: Boolean,
+        maxHeapBytes: Long = Runtime.getRuntime().maxMemory()
+    ): Pair<Int, Int> {
+        if (equirectangular) {
+            return PanoramaEngine.PANORAMA_WIDTH to PanoramaEngine.PANORAMA_HEIGHT
+        }
+        val ordered = listOf(
+            RenderResolutionPreset.UHD_8K_VRAY,
+            RenderResolutionPreset.UHD_4K,
+            RenderResolutionPreset.QHD_2K,
+            RenderResolutionPreset.FHD_1080P
+        )
+        var idx = ordered.indexOf(preset).coerceAtLeast(0)
+        while (idx < ordered.size - 1) {
+            val w = ordered[idx].width
+            val h = ordered[idx].height
+            val bytesNeeded = w.toLong() * h.toLong() * 20L
+            if (bytesNeeded <= maxHeapBytes / 2L) break
+            idx++
+        }
+        return ordered[idx].width to ordered[idx].height
+    }
+
+    // Phase B Slice 2 — render-buffer pool: one cached set of HDR/pixel/
+    // depth planes, reused across renders when the size matches and no
+    // other render is using it; a concurrent render just allocates fresh
+    // planes instead of sharing. Every plane is fully overwritten each
+    // render, so reuse can never leak stale pixels.
+    private class RenderBuffers(val width: Int, val height: Int, val dof: Boolean) {
+        val hdrR = FloatArray(width * height)
+        val hdrG = FloatArray(width * height)
+        val hdrB = FloatArray(width * height)
+        val pixels = IntArray(width * height)
+        val depthMm: FloatArray? = if (dof) FloatArray(width * height) { Float.MAX_VALUE } else null
+    }
+
+    private val bufferPoolLock = Any()
+    private var pooledBuffers: RenderBuffers? = null
+    private var pooledBuffersInUse = false
+
+    private fun acquireRenderBuffers(width: Int, height: Int, dof: Boolean): RenderBuffers {
+        synchronized(bufferPoolLock) {
+            val cached = pooledBuffers
+            if (!pooledBuffersInUse && cached != null &&
+                cached.width == width && cached.height == height && cached.dof == dof
+            ) {
+                pooledBuffersInUse = true
+                return cached
+            }
+        }
+        return RenderBuffers(width, height, dof)
+    }
+
+    private fun releaseRenderBuffers(buffers: RenderBuffers) {
+        synchronized(bufferPoolLock) {
+            if (pooledBuffers === buffers) {
+                pooledBuffersInUse = false
+                return
+            }
+            if (pooledBuffers == null) {
+                pooledBuffers = buffers
+            }
+        }
+    }
+
+    /**
+     * Internal render entry point with an explicit pixel size (tests render
+     * small reference scenes through it) and a BVH switch (the benchmark
+     * renders the same scene with the linear scan for comparison). The
+     * public renderScene() always uses the BVH.
+     */
+    internal suspend fun renderSceneSized(
+        context: Context?,
+        room: RoomStructure,
+        elements: List<KitchenElement>,
+        cameraEye: Vector3,
+        cameraTarget: Vector3,
+        fovDegrees: Float = 45f,
+        sunLight: DirectionalSunLight = DirectionalSunLight(),
+        envPreset: EnvironmentPreset = EnvironmentPreset.WARM_INTERIOR,
+        ledStrips: List<LedSpotLight> = emptyList(),
+        exposure: CameraExposure = CameraExposure(),
+        resolutionPreset: RenderResolutionPreset = RenderResolutionPreset.FHD_1080P,
+        postProcessConfig: CinematicPostProcessConfig = CinematicPostProcessConfig(),
+        enableAntiAliasing: Boolean = true,
+        equirectangular: Boolean = false,
+        width: Int,
+        height: Int,
+        useBvh: Boolean = true,
+        statsOut: RayTraceStats? = null,
+        onProgress: (RenderProgress) -> Unit = {}
+    ): RenderResult {
+        val dofRadiusPx = postProcessConfig.depthOfField?.exportBlurRadiusPx(width) ?: 0f
+        val dofEnabled = dofRadiusPx >= 0.75f && !equirectangular
+        val buffers = acquireRenderBuffers(width, height, dofEnabled)
+        try {
+            return withContext(Dispatchers.Default) {
         val startTime = System.currentTimeMillis()
-        val maxHeapMb = Runtime.getRuntime().maxMemory() / (1024L * 1024L)
-        // Memory-safe internal buffer resolution so 8K V-Ray preset never triggers OOM on constrained mobile heaps
-        val useSafe4KBufferFor8K = resolutionPreset == RenderResolutionPreset.UHD_8K_VRAY && maxHeapMb < 1024L
-        val width = if (equirectangular) PanoramaEngine.PANORAMA_WIDTH
-            else if (useSafe4KBufferFor8K) 3840 else resolutionPreset.width
-        val height = if (equirectangular) PanoramaEngine.PANORAMA_HEIGHT
-            else if (useSafe4KBufferFor8K) 2160 else resolutionPreset.height
 
         val envSH = SphericalHarmonics.createPreset(envPreset)
 
         // 1. Compile 3D Scene Geometry into Spatial Bounding Boxes (Strictly preserving structure + optional countertop staging)
         val colliders = buildSceneColliders(room, elements, postProcessConfig.includeCountertopStaging)
+
+        // Phase B Slice 2 — BVH over the colliders, built once per render;
+        // every primary/shadow/AO/reflection ray traverses it instead of
+        // scanning the whole list. stats counts AABB tests for the benchmark.
+        val stats = statsOut ?: RayTraceStats()
+        val bvh = if (useBvh) ColliderBvh(colliders.map { it.aabb }) else null
 
         // 2. Camera Basis Vectors
         val forward = (cameraTarget - cameraEye).normalized()
@@ -291,17 +420,18 @@ object OffscreenRenderer4K {
         val tilesY = (height + tileSize - 1) / tileSize
         val totalTiles = tilesX * tilesY
 
-        val hdrR = FloatArray(width * height)
-        val hdrG = FloatArray(width * height)
-        val hdrB = FloatArray(width * height)
-        val pixels = IntArray(width * height)
+        // Phase B Slice 2 — HDR/pixel planes come from the render buffer
+        // pool (reused across renders when the size matches).
+        val hdrR = buffers.hdrR
+        val hdrG = buffers.hdrG
+        val hdrB = buffers.hdrB
+        val pixels = buffers.pixels
         // v1.13 (DoF) — per-pixel hit distance for the depth-of-field pass.
         // f/2.8 → ~10 px blur radius at 4K, f/5.6 → ~4 px, f/8+ → off.
         // Only allocated when DoF is actually enabled; plain renders pay nothing.
-        val dofConfig = postProcessConfig.depthOfField
-        val dofRadiusPx = dofConfig?.exportBlurRadiusPx(width) ?: 0f
-        val dofEnabled = dofRadiusPx >= 0.75f && !equirectangular
-        val depthMm: FloatArray? = if (dofEnabled) FloatArray(width * height) { Float.MAX_VALUE } else null
+        // DoF radius/enabled were hoisted above (the buffer pool needs
+        // them); the depth plane comes from the pooled buffers.
+        val depthMm: FloatArray? = buffers.depthMm
         val completedTiles = AtomicInteger(0)
         val lastReportedPercent = AtomicInteger(-1)
 
@@ -323,7 +453,9 @@ object OffscreenRenderer4K {
                 envSH = envSH,
                 exposure = exposure,
                 bounce = 0,
-                depthOut = depthOut
+                depthOut = depthOut,
+                bvh = bvh,
+                stats = stats
             )
         }
 
@@ -573,6 +705,10 @@ object OffscreenRenderer4K {
             durationMs = totalTime,
             resolutionPreset = resolutionPreset
         )
+            }
+        } finally {
+            releaseRenderBuffers(buffers)
+        }
     }
 
     /**
@@ -662,7 +798,13 @@ object OffscreenRenderer4K {
      * v1.13 (P1-3) — contact ambient occlusion: 4 rays at 45° around the
      * normal, 500 mm range. Returns 1.0 (open) down to 0.45 (fully enclosed).
      */
-    private fun computeContactAo(point: Vector3, normal: Vector3, colliders: List<BoxCollider>): Float {
+    private fun computeContactAo(
+        point: Vector3,
+        normal: Vector3,
+        colliders: List<BoxCollider>,
+        bvh: ColliderBvh? = null,
+        stats: RayTraceStats? = null
+    ): Float {
         val up = if (abs(normal.y) > 0.9f) Vector3(1f, 0f, 0f) else Vector3.UNIT_Y
         val tangent = normal.cross(up).normalized()
         val bitangent = normal.cross(tangent).normalized()
@@ -674,7 +816,7 @@ object OffscreenRenderer4K {
         )
         var hits = 0
         for (d in dirs) {
-            if (intersectScene(Ray(point + normal * 2.0f, d), colliders, maxDist = 500f) != null) hits++
+            if (intersectScene(Ray(point + normal * 2.0f, d), colliders, maxDist = 500f, bvh = bvh, stats = stats) != null) hits++
         }
         return 1f - 0.55f * (hits / 4f)
     }
@@ -773,9 +915,11 @@ object OffscreenRenderer4K {
         envSH: SphericalHarmonics,
         exposure: CameraExposure,
         bounce: Int,
-        depthOut: FloatArray? = null
+        depthOut: FloatArray? = null,
+        bvh: ColliderBvh? = null,
+        stats: RayTraceStats? = null
     ): Vector3 {
-        val hit = intersectScene(ray, colliders) ?: run {
+        val hit = intersectScene(ray, colliders, bvh = bvh, stats = stats) ?: run {
             // Environment background / sky radiance
             if (bounce == 0) depthOut?.let { it[0] = Float.MAX_VALUE }
             val dirY = ray.direction.y.coerceIn(0f, 1f)
@@ -816,7 +960,7 @@ object OffscreenRenderer4K {
                 val jitter = if (tap == 0) -0.014f else 0.014f
                 val tapDir = (lSun + perp * jitter).normalized()
                 val shadowRay = Ray(hit.hitPoint + n * 2.0f, tapDir)
-                val shadowHit = intersectScene(shadowRay, colliders, maxDist = 15000f)
+                val shadowHit = intersectScene(shadowRay, colliders, maxDist = 15000f, bvh = bvh, stats = stats)
                 if (shadowHit == null || shadowHit.material.transmission >= 0.5f) {
                     sunVisibility += 0.5f
                 }
@@ -887,7 +1031,7 @@ object OffscreenRenderer4K {
         // cone around the normal. A surface under a cabinet or in a corner
         // gets less ambient than an open wall, so cabinets stop looking
         // like they float. Primary rays only; 500 mm range = contact-only.
-        val contactAo = if (bounce == 0) computeContactAo(hit.hitPoint, n, colliders) else 1.0f
+        val contactAo = if (bounce == 0) computeContactAo(hit.hitPoint, n, colliders, bvh, stats) else 1.0f
         val ambientDiffuse = surfaceAlbedo * (irradiance + giWarmBounce) * (1.0f - mat.metallic) * (0.38f * floorAo * contactAo)
         finalRgb = finalRgb + ambientDiffuse
 
@@ -904,7 +1048,9 @@ object OffscreenRenderer4K {
                     ledStrips = ledStrips,
                     envSH = envSH,
                     exposure = exposure,
-                    bounce = bounce + 1
+                    bounce = bounce + 1,
+                    bvh = bvh,
+                    stats = stats
                 )
                 // Add subtle Fresnel glass surface reflection on tinted glass cabinets & jars
                 val glassFresnel = (1.0f - nDotV).pow(4f) * 0.28f
@@ -922,7 +1068,9 @@ object OffscreenRenderer4K {
                 ledStrips = ledStrips,
                 envSH = envSH,
                 exposure = exposure,
-                bounce = bounce + 1
+                bounce = bounce + 1,
+                bvh = bvh,
+                stats = stats
             )
             val fresnelWeight = (0.14f + (1f - mat.roughness) * 0.20f + mat.clearcoat * 0.08f).coerceIn(0f, 0.38f)
             finalRgb = finalRgb * (1f - fresnelWeight) + reflColor * fresnelWeight
@@ -942,12 +1090,33 @@ object OffscreenRenderer4K {
     private fun intersectScene(
         ray: Ray,
         colliders: List<BoxCollider>,
-        maxDist: Float = Float.MAX_VALUE
+        maxDist: Float = Float.MAX_VALUE,
+        bvh: ColliderBvh? = null,
+        stats: RayTraceStats? = null
     ): RayHit? {
+        // Phase B Slice 2 — BVH path: one traversal replaces the linear
+        // scan. The tie rule (later index wins an exact-distance tie) and
+        // the 0.1 mm near cut match the linear scan exactly, so the
+        // closest hit — and therefore the pixel — is identical.
+        if (bvh != null) {
+            val packed = bvh.intersectClosest(ray.origin, ray.direction, maxDist, stats)
+            val idx = packed.toInt()
+            if (idx < 0) return null
+            val dist = Float.fromBits((packed shr 32).toInt())
+            val collider = colliders[idx]
+            val hitPoint = ray.origin + ray.direction * dist
+            return RayHit(
+                distance = dist,
+                hitPoint = hitPoint,
+                normal = collider.aabb.getNormalAt(hitPoint),
+                material = collider.material
+            )
+        }
         var closestDist = maxDist
         var closestHit: RayHit? = null
 
         for (collider in colliders) {
+            stats?.aabbTests?.incrementAndGet()
             val dist = intersectAabb(ray, collider.aabb)
             if (dist != null && dist in 0.1f..closestDist) {
                 closestDist = dist
@@ -968,24 +1137,11 @@ object OffscreenRenderer4K {
     /**
      * Slab method for fast Ray-AABB intersection.
      */
-    private fun intersectAabb(ray: Ray, aabb: AABB): Float? {
-        val invDx = if (abs(ray.direction.x) > 1e-6f) 1.0f / ray.direction.x else 1e6f
-        val invDy = if (abs(ray.direction.y) > 1e-6f) 1.0f / ray.direction.y else 1e6f
-        val invDz = if (abs(ray.direction.z) > 1e-6f) 1.0f / ray.direction.z else 1e6f
-
-        val t1 = (aabb.min.x - ray.origin.x) * invDx
-        val t2 = (aabb.max.x - ray.origin.x) * invDx
-        val t3 = (aabb.min.y - ray.origin.y) * invDy
-        val t4 = (aabb.max.y - ray.origin.y) * invDy
-        val t5 = (aabb.min.z - ray.origin.z) * invDz
-        val t6 = (aabb.max.z - ray.origin.z) * invDz
-
-        val tmin = max(max(min(t1, t2), min(t3, t4)), min(t5, t6))
-        val tmax = min(min(max(t1, t2), max(t3, t4)), max(t5, t6))
-
-        if (tmax < 0 || tmin > tmax) return null
-        return if (tmin > 0) tmin else tmax
-    }
+    // Phase B Slice 2 — the slab test now lives in ColliderBvh.kt as the
+    // shared rayAabbIntersect() so the linear scan and the BVH can never
+    // drift apart; this wrapper keeps the old call site working.
+    private fun intersectAabb(ray: Ray, aabb: AABB): Float? =
+        rayAabbIntersect(ray.origin, ray.direction, aabb)
 
     private fun AABB.getNormalAt(point: Vector3): Vector3 {
         val eps = 2.0f
