@@ -1,6 +1,5 @@
 package com.example.presentation.ui
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -345,11 +344,13 @@ fun AluminumMelamineCalculatorDialog(
                     .fillMaxSize()
                     .padding(14.dp)
             ) {
-                // Header
+                // Header — v1.19: Top alignment (was CenterVertically, which
+                // left the dims chip + close button floating mid-header
+                // because the title wraps to several lines).
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.Top
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -516,7 +517,11 @@ fun AluminumMelamineCalculatorDialog(
                     // (خيار التحكم بالأبعاد القياسية للمواد: قضبان الألمنيوم + ألواح الميلامين)
                     // =========================================================================
                     item {
-                        AnimatedVisibility(visible = isStandardMaterialControlExpanded) {
+                        // v1.19 — plain if instead of AnimatedVisibility: the
+                        // animated wrapper inside the LazyColumn could leave
+                        // this card's area collapsed/empty on open, so the
+                        // board looked hollow. The card now renders directly.
+                        if (isStandardMaterialControlExpanded) {
                             Surface(
                                 color = Color(0xFF1E293B),
                                 shape = RoundedCornerShape(14.dp),

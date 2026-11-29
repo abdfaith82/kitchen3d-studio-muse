@@ -77,7 +77,12 @@ fun SketchCanvasDialog(
     var isInstant3DConversionEnabled by remember { mutableStateOf(true) }
     var isFreehandMultiCornerEnabled by remember { mutableStateOf(true) }
     var autoPopulateKitchenUnits by remember { mutableStateOf(false) }
-    var showLive3DSplitPreview by remember { mutableStateOf(true) }
+    // v1.19 — the live 3D preview now defaults OFF: it used to default ON,
+    // so the 180dp preview strip was always reserved and the v1.14 fix
+    // (free the space when the toggle is off) never showed any change.
+    // The board now fills the dialog on open; the "معاينة 3D حي" chip
+    // turns the preview back on whenever it is wanted.
+    var showLive3DSplitPreview by remember { mutableStateOf(false) }
 
     // Calibration state
     var isCalibrating by remember { mutableStateOf(false) }
@@ -1014,8 +1019,10 @@ fun SketchCanvasDialog(
                             // the sketch board stayed small. Only place it
                             // when the live preview is actually on, and the
                             // canvas takes the whole main area otherwise.
+                            // v1.19 — 150dp is enough for the preview strip,
+                            // giving the canvas 30dp more when it is on.
                             if (showLive3DSplitPreview) {
-                                sketchPreviewPane(Modifier.fillMaxWidth().height(180.dp))
+                                sketchPreviewPane(Modifier.fillMaxWidth().height(150.dp))
                             }
                         }
                     } else {
