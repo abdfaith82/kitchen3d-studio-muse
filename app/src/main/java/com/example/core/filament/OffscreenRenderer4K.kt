@@ -953,7 +953,16 @@ object OffscreenRenderer4K {
             if (bounce == 0) depthOut?.let { it[0] = Float.MAX_VALUE }
             val dirY = ray.direction.y.coerceIn(0f, 1f)
             val skyColor = Vector3(0.5f, 0.7f, 1.0f) * dirY + Vector3(0.9f, 0.95f, 1.0f) * (1f - dirY)
-            return skyColor * (0.2f * exposure.displayScale)
+            // Phase B Slice 6 — the sky must follow the sun: at night
+            // (0 lux) this used to return a daylight-blue sky at full
+            // 0.2 strength, so a night panorama showed blue sky through
+            // the window. Full daylight sky at >= 10k lux, near-black
+            // night sky at 0 lux (a faint 8% floor so it never reads as
+            // a void). Day renders are unchanged: every day preset is
+            // >= 12k lux, and the default sun is 45k.
+            val sunFactor = (sunLight.illuminanceLux / 10_000f).coerceIn(0f, 1f)
+            val skyScale = 0.2f * (0.08f + 0.92f * sunFactor)
+            return skyColor * (skyScale * exposure.displayScale)
         }
         // v1.13 (DoF) — the primary hit distance, for the depth buffer.
         if (bounce == 0) depthOut?.let { it[0] = hit.distance }

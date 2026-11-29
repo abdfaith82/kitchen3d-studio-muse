@@ -13,7 +13,8 @@ import kotlin.math.*
  *  - 7 film looks (ACES filmic, teal & orange, golden hour, nordic…).
  *  - Real cinema lenses (24 / 35 / 50 / 85 / 135 mm) with the true
  *    full-frame field of view, instead of an arbitrary "zoom" number.
- *  - Depth of field (aperture + focus distance + bokeh) and film grain.
+ *  - Depth of field (aperture + focus distance + a single-radius blur
+ *    — no aperture-shaped bokeh) and film grain.
  *  - Cinema aspect ratios (16:9, 2.39:1 CinemaScope, 4:5, 1:1, 9:16).
  *
  * The engine maps every preset back to the values the app already knows
@@ -179,11 +180,19 @@ enum class RenderAspectRatio(
     val isLetterboxed: Boolean get() = this == CINEMASCOPE_2_39_1
 }
 
-/** Depth of field: aperture + focus distance + bokeh strength. */
+/**
+ * Depth of field: aperture + focus distance + blur strength.
+ *
+ * Phase B Slice 6 — label honesty: the export blur is ONE separable box
+ * blur at a single radius (see OffscreenRenderer4K.applyDepthOfField),
+ * blended by depth. There is no aperture-shaped bokeh and no
+ * circle-of-confusion discs, so nothing in this config is named
+ * "bokeh" any more; [blurStrength] only scales that single-radius blur.
+ */
 data class DepthOfFieldConfig(
     val apertureFStop: Float = 5.6f,
     val focusDistanceMm: Float = 2400f,
-    val bokehStrength: Float = 0.5f
+    val blurStrength: Float = 0.5f
 ) {
     /** f/2.8 or faster = shallow, cinematic background separation. */
     val isShallow: Boolean get() = apertureFStop <= 2.8f
@@ -192,7 +201,7 @@ data class DepthOfFieldConfig(
     fun blurAmount(): Float {
         val aperturePart = ((8f - apertureFStop.coerceIn(1.4f, 16f)) / 6.6f).coerceIn(0f, 1f)
         val focusPart = (focusDistanceMm / 6000f).coerceIn(0f, 1f)
-        return (aperturePart * 0.7f + focusPart * 0.3f).coerceIn(0f, 1f) * bokehStrength.coerceIn(0f, 1f)
+        return (aperturePart * 0.7f + focusPart * 0.3f).coerceIn(0f, 1f) * blurStrength.coerceIn(0f, 1f)
     }
 
     /**
@@ -203,7 +212,7 @@ data class DepthOfFieldConfig(
      */
     fun exportBlurRadiusPx(widthPx: Int): Float {
         val aperturePart = ((8f - apertureFStop.coerceIn(1.4f, 16f)) / 6.6f).coerceIn(0f, 1f)
-        return (aperturePart * bokehStrength.coerceIn(0f, 1f) * 24f * (widthPx / 3840f)).coerceIn(0f, 12f)
+        return (aperturePart * blurStrength.coerceIn(0f, 1f) * 24f * (widthPx / 3840f)).coerceIn(0f, 12f)
     }
 }
 

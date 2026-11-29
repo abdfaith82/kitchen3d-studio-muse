@@ -6,10 +6,53 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import com.example.core.math.NearPlaneClipper
 import com.example.core.math.OBB
 import com.example.core.math.Vector3
 import com.example.domain.model.*
 import kotlin.math.*
+
+/**
+ * Phase B Slice 6 — camera-space projector for near-plane clipping.
+ *
+ * The old Canvas projector dropped a whole face when any vertex fell
+ * behind the camera (project() returns null past -400 mm). The live
+ * view now hands drawQuad3D this projector so a straddling face is
+ * clipped at the near plane instead of vanishing: walk up close to a
+ * cabinet, orbit-zoom inside the room, or look up at the ceiling and
+ * the faces stay visible. Filament's own live view is untouched —
+ * Filament clips natively. Callers without a camera basis (the AR
+ * overlay) pass null and keep the old behaviour.
+ */
+class CameraSpaceProjector(
+    /** World point -> camera space (x = right, y = up, z = depth along forward). */
+    val toCameraSpace: (Vector3) -> Vector3,
+    /** Camera-space point -> screen offset + clamped depth (null only far behind). */
+    val projectCameraSpace: (Vector3) -> Pair<Offset, Float>?,
+    /** Near-plane distance in mm; the projector's own clamp uses the same value. */
+    val nearMm: Float = 25f
+)
+
+/**
+ * Projects a world-space polygon through the near-plane clipper and
+ * returns its screen points, or null when the whole polygon is behind
+ * the near plane (fewer than 3 vertices survive the clip).
+ */
+fun projectClippedPolygon(
+    points: List<Vector3>,
+    cameraSpace: CameraSpaceProjector
+): List<Offset>? {
+    val clipped = NearPlaneClipper.clipPolygon(
+        points.map(cameraSpace.toCameraSpace),
+        cameraSpace.nearMm
+    )
+    if (clipped.size < 3) return null
+    val projected = ArrayList<Offset>(clipped.size)
+    for (p in clipped) {
+        projected.add(cameraSpace.projectCameraSpace(p)?.first ?: return null)
+    }
+    return projected
+}
 
 /**
  * Architectural 3D Visualization (ArchViz) rendering style modes for the real-time 3D viewport.
@@ -45,8 +88,25 @@ object RealisticKitchenRenderer3D {
         project: (Vector3) -> Pair<Offset, Float>?,
         fillColor: Color,
         strokeColor: Color? = null,
-        strokeWidth: Float = 1f
+        strokeWidth: Float = 1f,
+        // Phase B Slice 6 — with a camera-space projector a quad
+        // straddling the near plane is clipped, not dropped whole.
+        // Null keeps the old behaviour (callers without a camera basis).
+        cameraSpace: CameraSpaceProjector? = null
     ) {
+        if (cameraSpace != null) {
+            val pts = projectClippedPolygon(listOf(p0, p1, p2, p3), cameraSpace) ?: return
+            val path = Path().apply {
+                moveTo(pts[0].x, pts[0].y)
+                for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
+                close()
+            }
+            drawPath(path, color = fillColor)
+            if (strokeColor != null) {
+                drawPath(path, color = strokeColor, style = Stroke(width = strokeWidth))
+            }
+            return
+        }
         val s0 = project(p0)?.first ?: return
         val s1 = project(p1)?.first ?: return
         val s2 = project(p2)?.first ?: return
@@ -120,7 +180,9 @@ object RealisticKitchenRenderer3D {
         // sunAzimuthDeg/sunElevationDeg that don't exist in this scope — they
         // are parameters now (defaults = the UiState defaults 42°/55°).
         sunAzimuthDeg: Float = 42f,
-        sunElevationDeg: Float = 55f
+        sunElevationDeg: Float = 55f,
+        // Phase B Slice 6 — near-plane clipping for the floor + all quads below.
+        cameraSpace: CameraSpaceProjector? = null
     ) {
         val rawFloorColor = Color(room.floorMaterial.colorHex)
         val floorColor = when (archVizMode) {
@@ -133,31 +195,57 @@ object RealisticKitchenRenderer3D {
             )
             ArchVizRenderMode.PHOTOREAL_DAYLIGHT -> rawFloorColor
         }
-        val p00 = project(Vector3(0f, 0f, 0f))
-        val p10 = project(Vector3(room.widthMm, 0f, 0f))
-        val p11 = project(Vector3(room.widthMm, 0f, room.depthMm))
-        val p01 = project(Vector3(0f, 0f, room.depthMm))
-
-        if (p00 != null && p10 != null && p11 != null && p01 != null) {
-            val floorPath = Path().apply {
-                moveTo(p00.first.x, p00.first.y)
-                lineTo(p10.first.x, p10.first.y)
-                lineTo(p11.first.x, p11.first.y)
-                lineTo(p01.first.x, p01.first.y)
-                close()
+        // Phase B Slice 6 — the floor is the face most likely to straddle
+        // the near plane in walk mode (its far corners fall behind the eye
+        // when you stand in the room and turn): with a projector it is
+        // clipped instead of dropped whole; without one the old
+        // all-or-nothing projection stays.
+        val floorCorners = listOf(
+            Vector3(0f, 0f, 0f),
+            Vector3(room.widthMm, 0f, 0f),
+            Vector3(room.widthMm, 0f, room.depthMm),
+            Vector3(0f, 0f, room.depthMm)
+        )
+        val floorPath: Path? = if (cameraSpace != null) {
+            projectClippedPolygon(floorCorners, cameraSpace)?.let { pts ->
+                Path().apply {
+                    moveTo(pts[0].x, pts[0].y)
+                    for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
+                    close()
+                }
             }
+        } else {
+            val p00 = project(floorCorners[0])
+            val p10 = project(floorCorners[1])
+            val p11 = project(floorCorners[2])
+            val p01 = project(floorCorners[3])
+            if (p00 != null && p10 != null && p11 != null && p01 != null) {
+                Path().apply {
+                    moveTo(p00.first.x, p00.first.y)
+                    lineTo(p10.first.x, p10.first.y)
+                    lineTo(p11.first.x, p11.first.y)
+                    lineTo(p01.first.x, p01.first.y)
+                    close()
+                }
+            } else null
+        }
+
+        if (floorPath != null) {
             // Rich directional gradient across the floor slab
             val darkerFloor = floorColor.copy(
                 red = (floorColor.red * 0.82f).coerceIn(0f, 1f),
                 green = (floorColor.green * 0.82f).coerceIn(0f, 1f),
                 blue = (floorColor.blue * 0.82f).coerceIn(0f, 1f)
             )
+            val floorBounds = floorPath.getBounds()
+            val floorGradStart = Offset(floorBounds.left, floorBounds.top)
+            val floorGradEnd = Offset(floorBounds.right, floorBounds.bottom)
             drawPath(
                 floorPath,
                 brush = Brush.linearGradient(
                     colors = listOf(darkerFloor, floorColor, darkerFloor),
-                    start = p00.first,
-                    end = p11.first
+                    start = floorGradStart,
+                    end = floorGradEnd
                 )
             )
 
@@ -171,8 +259,8 @@ object RealisticKitchenRenderer3D {
                             Color(0xFFFFFBEB).copy(alpha = if (archVizMode == ArchVizRenderMode.LUXURY_NIGHT_3000K) 0.26f else 0.20f),
                             Color(0xFFBAE6FD).copy(alpha = 0.08f)
                         ),
-                        start = p00.first,
-                        end = p11.first
+                        start = floorGradStart,
+                        end = floorGradEnd
                     )
                 )
             }
@@ -194,6 +282,7 @@ object RealisticKitchenRenderer3D {
                     drawQuad3D(
                         fBL, fBR, fOutR, fOutL,
                         project = project,
+                        cameraSpace = cameraSpace,
                         fillColor = reflColor
                     )
                 }
@@ -291,6 +380,7 @@ object RealisticKitchenRenderer3D {
                             castCorners[2],
                             castCorners[3],
                             project = project,
+                            cameraSpace = cameraSpace,
                             fillColor = if (archVizMode == ArchVizRenderMode.ARCHITECTURAL_CLAY) Color(0x360F172A) else Color(0x28020617)
                         )
                     }
@@ -317,7 +407,9 @@ object RealisticKitchenRenderer3D {
         room: RoomStructure,
         elements: List<KitchenElement>,
         project: (Vector3) -> Pair<Offset, Float>?,
-        archVizMode: ArchVizRenderMode = ArchVizRenderMode.PHOTOREAL_DAYLIGHT
+        archVizMode: ArchVizRenderMode = ArchVizRenderMode.PHOTOREAL_DAYLIGHT,
+        // Phase B Slice 6 — near-plane clipping for the ceiling + backsplash quads.
+        cameraSpace: CameraSpaceProjector? = null
     ) {
         val h = room.heightMm
         val w = room.widthMm
@@ -338,6 +430,7 @@ object RealisticKitchenRenderer3D {
             Vector3(w, backsplashTop, 4f),
             Vector3(0f, backsplashTop, 4f),
             project = project,
+            cameraSpace = cameraSpace,
             fillColor = Color(0xFF1F242D).copy(alpha = 0.88f),
             strokeColor = Color(0x6694A3B8),
             strokeWidth = 1.2f
@@ -370,6 +463,7 @@ object RealisticKitchenRenderer3D {
             Vector3(4f, backsplashTop, d),
             Vector3(4f, backsplashTop, 0f),
             project = project,
+            cameraSpace = cameraSpace,
             fillColor = Color(0xFF1B2028).copy(alpha = 0.84f),
             strokeColor = Color(0x5594A3B8),
             strokeWidth = 1.1f
@@ -393,6 +487,7 @@ object RealisticKitchenRenderer3D {
             Vector3(w - 4f, backsplashTop, d),
             Vector3(w - 4f, backsplashTop, 0f),
             project = project,
+            cameraSpace = cameraSpace,
             fillColor = Color(0xFF1B2028).copy(alpha = 0.84f),
             strokeColor = Color(0x5594A3B8),
             strokeWidth = 1.1f
@@ -435,6 +530,7 @@ object RealisticKitchenRenderer3D {
                 rightBottom.copy(y = washTopY),
                 leftBottom.copy(y = washTopY),
                 project = project,
+                cameraSpace = cameraSpace,
                 fillColor = Color(0x38F59E0B)
             )
             drawQuad3D(
@@ -443,6 +539,7 @@ object RealisticKitchenRenderer3D {
                 rightBottom.copy(y = washTopY),
                 leftBottom.copy(y = washTopY),
                 project = project,
+                cameraSpace = cameraSpace,
                 fillColor = Color(0x55FDE047)
             )
             // Bright LED emitter core strip at top of backsplash
@@ -452,6 +549,7 @@ object RealisticKitchenRenderer3D {
                 rightBottom.copy(y = washTopY),
                 leftBottom.copy(y = washTopY),
                 project = project,
+                cameraSpace = cameraSpace,
                 fillColor = Color(0x99FEF9C3)
             )
         }
@@ -466,6 +564,7 @@ object RealisticKitchenRenderer3D {
             Vector3(w, h - 1f, d),
             Vector3(0f, h - 1f, d),
             project = project,
+            cameraSpace = cameraSpace,
             fillColor = Color(0xFFF1F5F9).copy(alpha = 0.42f)
         )
 
@@ -479,6 +578,7 @@ object RealisticKitchenRenderer3D {
                 Vector3(w - trayMargin, h - 40f, d - trayMargin),
                 Vector3(trayMargin, h - 40f, d - trayMargin),
                 project = project,
+                cameraSpace = cameraSpace,
                 fillColor = Color(0x59F8FAFC),
                 strokeColor = Color(0xCCFEF08A), // Hidden cove LED strip glow
                 strokeWidth = 3.5f
@@ -583,7 +683,9 @@ object RealisticKitchenRenderer3D {
         isSelected: Boolean,
         project: (Vector3) -> Pair<Offset, Float>?,
         isColliding: Boolean = false,
-        archVizMode: ArchVizRenderMode = ArchVizRenderMode.PHOTOREAL_DAYLIGHT
+        archVizMode: ArchVizRenderMode = ArchVizRenderMode.PHOTOREAL_DAYLIGHT,
+        // Phase B Slice 6 — near-plane clipping for the cabinet quads.
+        cameraSpace: CameraSpaceProjector? = null
     ) {
         val obb = elem.getOBB()
         val rawColor = when (archVizMode) {
@@ -803,6 +905,7 @@ object RealisticKitchenRenderer3D {
                 drawQuad3D(
                     c0, c1, c2, c3,
                     project = project,
+                    cameraSpace = cameraSpace,
                     fillColor = Color(0x44EF4444),
                     strokeColor = Color(0xFFEF4444),
                     strokeWidth = 3.8f
@@ -823,6 +926,7 @@ object RealisticKitchenRenderer3D {
                 frontPoint(obb, 0.495f, vToeTop, 2f),
                 frontPoint(obb, -0.495f, vToeTop, 2f),
                 project = project,
+                cameraSpace = cameraSpace,
                 fillColor = Color(0xFF0B0F17), // Deep matte black aluminum plinth
                 strokeColor = Color(0xFF020617),
                 strokeWidth = 1.2f
@@ -842,6 +946,7 @@ object RealisticKitchenRenderer3D {
                 frontPoint(obb, 0.495f, 0.495f, 2.5f),
                 frontPoint(obb, -0.495f, 0.495f, 2.5f),
                 project = project,
+                cameraSpace = cameraSpace,
                 fillColor = Color(0xFF18181B)
             )
         }
@@ -858,6 +963,7 @@ object RealisticKitchenRenderer3D {
             drawQuad3D(
                 t0, t1, t2, t3,
                 project = project,
+                cameraSpace = cameraSpace,
                 fillColor = topColor,
                 strokeColor = Color(0x99CBD5E1),
                 strokeWidth = 1.4f
@@ -904,6 +1010,7 @@ object RealisticKitchenRenderer3D {
             drawQuad3D(
                 e0, e1, t2, t3,
                 project = project,
+                cameraSpace = cameraSpace,
                 fillColor = topColor.copy(
                     red = (topColor.red * 0.78f).coerceIn(0f, 1f),
                     green = (topColor.green * 0.78f).coerceIn(0f, 1f),
@@ -919,7 +1026,7 @@ object RealisticKitchenRenderer3D {
                 val u1 = topPoint(obb, 0.50f, -0.48f, 4f)
                 val u2 = topPoint(obb, 0.50f, -0.48f, 55f)
                 val u3 = topPoint(obb, -0.50f, -0.48f, 55f)
-                drawQuad3D(u0, u1, u2, u3, project = project, fillColor = topColor, strokeColor = Color(0x55CBD5E1), strokeWidth = 1f)
+                drawQuad3D(u0, u1, u2, u3, project = project, cameraSpace = cameraSpace, fillColor = topColor, strokeColor = Color(0x55CBD5E1), strokeWidth = 1f)
             }
 
             // Subtle, Tasteful Countertop Staging Props (Minimalist Kettle, Small Indoor Plant, Glass Jars)
@@ -992,6 +1099,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, 0.46f, topV, 4f),
                     frontPoint(obb, -0.46f, topV, 4f),
                     project = project,
+                    cameraSpace = cameraSpace,
                     fillColor = Color(0xDD111827), // Dark smoked glass interior
                     strokeColor = Color(0xFF090D16), // Thick black aluminum frame
                     strokeWidth = 3.5f
@@ -1004,6 +1112,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, 0.42f, topV - 0.03f, 4.5f),
                     frontPoint(obb, -0.42f, topV - 0.03f, 4.5f),
                     project = project,
+                    cameraSpace = cameraSpace,
                     fillColor = Color(0x38F59E0B)
                 )
 
@@ -1073,6 +1182,7 @@ object RealisticKitchenRenderer3D {
                         frontPoint(obb, 0.38f, nt, 4f),
                         frontPoint(obb, -0.38f, nt, 4f),
                         project = project,
+                        cameraSpace = cameraSpace,
                         fillColor = Color(0xFF3E2F20),
                         strokeColor = Color(0xFF1E1610),
                         strokeWidth = 2f
@@ -1084,6 +1194,7 @@ object RealisticKitchenRenderer3D {
                         frontPoint(obb, 0.34f, nt - 0.01f, 5f),
                         frontPoint(obb, -0.34f, nt - 0.01f, 5f),
                         project = project,
+                        cameraSpace = cameraSpace,
                         fillColor = Color(0x55FDE047)
                     )
                     // Top LED Puck Emitter
@@ -1103,6 +1214,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, 0.42f, 0.32f, 4f),
                     frontPoint(obb, -0.25f, 0.32f, 4f),
                     project = project,
+                    cameraSpace = cameraSpace,
                     fillColor = Color(0xFF4A3728),
                     strokeColor = Color(0xFF1F2937),
                     strokeWidth = 2f
@@ -1122,6 +1234,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, 0.42f, -0.04f, 4f),
                     frontPoint(obb, -0.42f, -0.04f, 4f),
                     project = project,
+                    cameraSpace = cameraSpace,
                     fillColor = Color(0xFF4A3728),
                     strokeColor = Color(0xFF1F2937),
                     strokeWidth = 2f
@@ -1160,6 +1273,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, 0.40f, 0.14f, 4f),
                     frontPoint(obb, -0.40f, 0.14f, 4f),
                     project = project,
+                    cameraSpace = cameraSpace,
                     fillColor = Color(0xFF1E293B),
                     strokeColor = Color(0xFF94A3B8),
                     strokeWidth = 1.5f
@@ -1172,6 +1286,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, 0.44f, -0.03f, 4.5f),
                     frontPoint(obb, -0.44f, -0.03f, 4.5f),
                     project = project,
+                    cameraSpace = cameraSpace,
                     fillColor = Color(0xFF090D16),
                     strokeColor = Color(0xFFCBD5E1),
                     strokeWidth = 2f
@@ -1191,6 +1306,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, 0.32f, -0.11f, 5.5f),
                     frontPoint(obb, -0.32f, -0.11f, 5.5f),
                     project = project,
+                    cameraSpace = cameraSpace,
                     fillColor = Color(0x44F59E0B)
                 )
 
@@ -1201,6 +1317,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.08f, -0.34f, 5f),
                     frontPoint(obb, -0.38f, -0.34f, 5f),
                     project = project,
+                    cameraSpace = cameraSpace,
                     fillColor = Color(0xFF090D16)
                 )
                 drawQuad3D(
@@ -1209,6 +1326,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, 0.38f, -0.34f, 5f),
                     frontPoint(obb, 0.08f, -0.34f, 5f),
                     project = project,
+                    cameraSpace = cameraSpace,
                     fillColor = Color(0xFF090D16)
                 )
             }
@@ -1263,6 +1381,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, 0.44f, 0.38f, 5f),
                     frontPoint(obb, -0.44f, 0.38f, 5f),
                     project = project,
+                    cameraSpace = cameraSpace,
                     fillColor = Color(0xFF090D16),
                     strokeColor = Color(0xFFCBD5E1),
                     strokeWidth = 2f
@@ -1282,6 +1401,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, 0.32f, 0.18f, 5.5f),
                     frontPoint(obb, -0.32f, 0.18f, 5.5f),
                     project = project,
+                    cameraSpace = cameraSpace,
                     fillColor = Color(0x36F59E0B)
                 )
                 drawLine3D(
@@ -1298,6 +1418,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, 0.30f, -0.31f, 5f),
                     frontPoint(obb, -0.30f, -0.31f, 5f),
                     project = project,
+                    cameraSpace = cameraSpace,
                     fillColor = Color(0xFF111827)
                 )
             }
@@ -1351,6 +1472,7 @@ object RealisticKitchenRenderer3D {
                     topPoint(obb, 0.36f, 0.28f, 6f),
                     topPoint(obb, -0.36f, 0.28f, 6f),
                     project = project,
+                    cameraSpace = cameraSpace,
                     fillColor = Color(0xFF0F172A),
                     strokeColor = Color(0xFF94A3B8),
                     strokeWidth = 2f
@@ -1437,6 +1559,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.12f, 0.34f, 5.5f),
                     frontPoint(obb, -0.32f, 0.34f, 5.5f),
                     project = project,
+                    cameraSpace = cameraSpace,
                     fillColor = Color(0xFF0F172A),
                     strokeColor = Color(0xFF64748B),
                     strokeWidth = 1.2f

@@ -689,6 +689,32 @@ fun Viewport3D(
                 return Pair(Offset(screenX, screenY), safeZ)
             }
 
+            // Phase B Slice 6 — camera-space projector for near-plane
+            // clipping (walk close to a cabinet, orbit-zoom inside the
+            // room, look up at the ceiling): faces straddling the near
+            // plane are clipped instead of dropped whole. The 25 mm near
+            // plane matches project3DTo2D's clamp above.
+            fun toCameraSpace(p: Vector3): Vector3 {
+                val d = p - cameraEye
+                return Vector3(d.dot(right), d.dot(up), d.dot(forward))
+            }
+
+            fun projectCameraSpace(cam: Vector3): Pair<Offset, Float>? {
+                val safeZ = if (cam.z <= 25f) {
+                    if (cam.z <= -400f) return null
+                    25f
+                } else cam.z
+                val screenX = canvasW * 0.5f + (cam.x / safeZ) * fovScale
+                val screenY = canvasH * 0.5f - (cam.y / safeZ) * fovScale
+                return Pair(Offset(screenX, screenY), safeZ)
+            }
+
+            val cameraSpaceProjector = CameraSpaceProjector(
+                toCameraSpace = ::toCameraSpace,
+                projectCameraSpace = ::projectCameraSpace,
+                nearMm = 25f
+            )
+
             val azRad = Math.toRadians(state.sunAzimuthDeg.toDouble()).toFloat()
             val elRad = Math.toRadians(state.sunElevationDeg.toDouble()).toFloat()
             val lightDir = Vector3(
@@ -703,7 +729,8 @@ fun Viewport3D(
                 project = ::project3DTo2D,
                 archVizMode = archVizMode,
                 sunAzimuthDeg = state.sunAzimuthDeg,
-                sunElevationDeg = state.sunElevationDeg
+                sunElevationDeg = state.sunElevationDeg,
+                cameraSpace = cameraSpaceProjector
             )
 
             // Draw 3D Floor Door-Opening Clearance Zones (when insufficient or selected)
@@ -722,16 +749,16 @@ fun Viewport3D(
                         val c2 = c1 + (zone.frontNormal * depthMm)
                         val c3 = c0 + (zone.frontNormal * depthMm)
 
-                        val p0 = project3DTo2D(c0)?.first
-                        val p1 = project3DTo2D(c1)?.first
-                        val p2 = project3DTo2D(c2)?.first
-                        val p3 = project3DTo2D(c3)?.first
-                        if (p0 != null && p1 != null && p2 != null && p3 != null) {
+                        // Phase B Slice 6 — the zone quad is clipped at
+                        // the near plane instead of dropped whole when a
+                        // corner falls behind the camera.
+                        val zonePts = projectClippedPolygon(
+                            listOf(c0, c1, c2, c3), cameraSpaceProjector
+                        )
+                        if (zonePts != null) {
                             val zonePath = Path().apply {
-                                moveTo(p0.x, p0.y)
-                                lineTo(p1.x, p1.y)
-                                lineTo(p2.x, p2.y)
-                                lineTo(p3.x, p3.y)
+                                moveTo(zonePts[0].x, zonePts[0].y)
+                                for (i in 1 until zonePts.size) lineTo(zonePts[i].x, zonePts[i].y)
                                 close()
                             }
                             val zColor = when {
@@ -814,17 +841,18 @@ fun Viewport3D(
                     val w0Top = w0.copy(y = tY)
                     val w1Top = w1.copy(y = tY)
 
-                    val pt0 = project3DTo2D(w0)
-                    val pt1 = project3DTo2D(w1)
-                    val pt1T = project3DTo2D(w1Top)
-                    val pt0T = project3DTo2D(w0Top)
+                    // Phase B Slice 6 — wall blocks are clipped at the
+                    // near plane (walk mode: the wall beside you no longer
+                    // pops out of existence when a corner passes behind
+                    // the eye).
+                    val wallPts = projectClippedPolygon(
+                        listOf(w0, w1, w1Top, w0Top), cameraSpaceProjector
+                    )
 
-                    if (pt0 != null && pt1 != null && pt1T != null && pt0T != null) {
+                    if (wallPts != null) {
                         val wallPath = Path().apply {
-                            moveTo(pt0.first.x, pt0.first.y)
-                            lineTo(pt1.first.x, pt1.first.y)
-                            lineTo(pt1T.first.x, pt1T.first.y)
-                            lineTo(pt0T.first.x, pt0T.first.y)
+                            moveTo(wallPts[0].x, wallPts[0].y)
+                            for (i in 1 until wallPts.size) lineTo(wallPts[i].x, wallPts[i].y)
                             close()
                         }
                         val shade = (0.58f + 0.42f * max(0f, wall.innerNormal.dot(lightDir))).coerceIn(0.52f, 1.0f)
@@ -844,8 +872,8 @@ fun Viewport3D(
                             wallPath,
                             brush = androidx.compose.ui.graphics.Brush.verticalGradient(
                                 colors = listOf(shadedTop, shadedBottom),
-                                startY = min(pt0T.first.y, pt1T.first.y),
-                                endY = max(pt0.first.y, pt1.first.y)
+                                startY = wallPts.minOf { it.y },
+                                endY = wallPts.maxOf { it.y }
                             )
                         )
                         drawPath(wallPath, color = Color(0x441E293B).copy(alpha = 0.27f * cutawayAlpha), style = Stroke(width = 1.3f))
@@ -872,17 +900,22 @@ fun Viewport3D(
                             Vector3(room.widthMm, opening.sillHeightMm + opening.heightMm, opening.offsetMm + opening.widthMm)
                         )
                     }
-                    val opP0 = project3DTo2D(opStart)
-                    val opP1 = project3DTo2D(Vector3(opEnd.x, opStart.y, opEnd.z))
-                    val opP2 = project3DTo2D(opEnd)
-                    val opP3 = project3DTo2D(Vector3(opStart.x, opEnd.y, opStart.z))
+                    // Phase B Slice 6 — window/door frames are clipped
+                    // at the near plane like the walls.
+                    val framePts = projectClippedPolygon(
+                        listOf(
+                            opStart,
+                            Vector3(opEnd.x, opStart.y, opEnd.z),
+                            opEnd,
+                            Vector3(opStart.x, opEnd.y, opStart.z)
+                        ),
+                        cameraSpaceProjector
+                    )
 
-                    if (opP0 != null && opP1 != null && opP2 != null && opP3 != null) {
+                    if (framePts != null) {
                         val framePath = Path().apply {
-                            moveTo(opP0.first.x, opP0.first.y)
-                            lineTo(opP1.first.x, opP1.first.y)
-                            lineTo(opP2.first.x, opP2.first.y)
-                            lineTo(opP3.first.x, opP3.first.y)
+                            moveTo(framePts[0].x, framePts[0].y)
+                            for (i in 1 until framePts.size) lineTo(framePts[i].x, framePts[i].y)
                             close()
                         }
                         val frameColor = if (opening.type == OpeningType.DOOR) Color(0xCC4A3525) else Color(0xAABAE6FD)
@@ -896,7 +929,8 @@ fun Viewport3D(
                 room = room,
                 elements = elements,
                 project = ::project3DTo2D,
-                archVizMode = archVizMode
+                archVizMode = archVizMode,
+                cameraSpace = cameraSpaceProjector
             )
 
             // Draw live 3D Volumetric Cabinet Ghost Preview when dragging from a menu OR dragging in 3D placement mode
@@ -1053,7 +1087,8 @@ fun Viewport3D(
                     isSelected = isElemSelected,
                     project = ::project3DTo2D,
                     isColliding = isElemColliding,
-                    archVizMode = archVizMode
+                    archVizMode = archVizMode,
+                    cameraSpace = cameraSpaceProjector
                 )
 
                 // Section 1: Draw Direct 3D Axis Gizmo Arrows (X/Y/Z) & On-Canvas Dimension Pill directly above the selected cabinet

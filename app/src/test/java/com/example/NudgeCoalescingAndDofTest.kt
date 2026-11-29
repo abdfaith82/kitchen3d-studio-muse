@@ -71,8 +71,8 @@ class NudgeCoalescingAndDofTest {
     }
 
     // --- DepthOfFieldConfig.exportBlurRadiusPx (DoF in the export) ---
-    // blurAmount() = (aperture*0.7 + focus*0.3) * bokeh, so with the default
-    // focus 2400 mm / bokeh 0.5: f/2.8 -> 0.336, f/8 -> 0.06. The export
+    // blurAmount() = (aperture*0.7 + focus*0.3) * blur strength, so with the default
+    // focus 2400 mm / blur strength 0.5: f/2.8 -> 0.336, f/8 -> 0.06. The export
     // radius is aperture-only: f/8+ is exactly 0.
 
     @Test

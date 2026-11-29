@@ -1437,6 +1437,29 @@ private fun LiveCinematicPreviewCanvas(
             return Pair(Offset(sx, sy), safeZ)
         }
 
+        // Phase B Slice 6 — same near-plane clipping as the live view:
+        // faces straddling the near plane are clipped, not dropped whole.
+        fun toCameraSpace(p: Vector3): Vector3 {
+            val d = p - cameraEye
+            return Vector3(d.dot(right), d.dot(up), d.dot(forward))
+        }
+
+        fun projectCameraSpace(cam: Vector3): Pair<Offset, Float>? {
+            val safeZ = if (cam.z <= 25f) {
+                if (cam.z <= -400f) return null
+                25f
+            } else cam.z
+            val sx = canvasW * 0.5f + (cam.x / safeZ) * fovScale
+            val sy = canvasH * 0.5f - (cam.y / safeZ) * fovScale
+            return Pair(Offset(sx, sy), safeZ)
+        }
+
+        val cameraSpaceProjector = CameraSpaceProjector(
+            toCameraSpace = ::toCameraSpace,
+            projectCameraSpace = ::projectCameraSpace,
+            nearMm = 25f
+        )
+
         val sunAzRad = Math.toRadians(sunAzimuth.toDouble()).toFloat()
         val sunElRad = Math.toRadians(sunElevation.toDouble()).toFloat()
         val lightDir = Vector3(
@@ -1451,7 +1474,8 @@ private fun LiveCinematicPreviewCanvas(
             elements = elements,
             project = ::project3DTo2D,
             sunAzimuthDeg = sunAzimuth,
-            sunElevationDeg = sunElevation
+            sunElevationDeg = sunElevation,
+            cameraSpace = cameraSpaceProjector
         )
 
         // 4. Render Background Walls
@@ -1510,7 +1534,8 @@ private fun LiveCinematicPreviewCanvas(
             renderCeilingAndBacksplashLighting(
                 room = room,
                 elements = elements,
-                project = ::project3DTo2D
+                project = ::project3DTo2D,
+                cameraSpace = cameraSpaceProjector
             )
         }
 
@@ -1526,7 +1551,8 @@ private fun LiveCinematicPreviewCanvas(
                 lightDir = lightDir,
                 isSelected = false,
                 project = ::project3DTo2D,
-                isColliding = false
+                isColliding = false,
+                cameraSpace = cameraSpaceProjector
             )
         }
 
