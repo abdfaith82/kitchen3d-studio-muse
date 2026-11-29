@@ -18,12 +18,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.R
 import com.example.domain.model.*
 
 /**
@@ -107,20 +109,20 @@ fun RoomSettingsDialog(
                     // subtitle was clipped at the right edge (v1.4 video).
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "3. شاشة مقاسات وتفاصيل غرف المطبخ المستقلة",
+                            text = stringResource(R.string.room_title),
                             fontWeight = FontWeight.Bold,
                             fontSize = 17.sp,
                             color = Color.White,
                             maxLines = 2
                         )
                         Text(
-                            text = "أطوال الجدران الفردية، زوايا معالجة عيوب البناء، مناطق أمان النوافذ، وتوزيع نقاط السباكة والغاز والفيش",
+                            text = stringResource(R.string.room_subtitle),
                             fontSize = 11.sp,
                             color = Color(0xFF94A3B8)
                         )
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close), tint = Color(0xFF94A3B8))
                     }
                 }
 
@@ -136,19 +138,19 @@ fun RoomSettingsDialog(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
                         modifier = Modifier.testTag("room_tab_walls"),
-                        text = { Text("أطوال الجدران والزوايا", fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
+                        text = { Text(stringResource(R.string.room_tab_walls), fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
                     )
                     Tab(
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
                         modifier = Modifier.testTag("room_tab_openings"),
-                        text = { Text("النوافذ والأبواب والأمان", fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
+                        text = { Text(stringResource(R.string.room_tab_openings), fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
                     )
                     Tab(
                         selected = selectedTab == 2,
                         onClick = { selectedTab = 2 },
                         modifier = Modifier.testTag("room_tab_utilities"),
-                        text = { Text("نقاط الخدمات (الفيش والسباكة)", fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
+                        text = { Text(stringResource(R.string.room_tab_utilities), fontSize = 11.sp, fontWeight = FontWeight.SemiBold) }
                     )
                 }
 
@@ -167,7 +169,7 @@ fun RoomSettingsDialog(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("الجدار المحدد:", color = Color(0xFF94A3B8), fontSize = 11.sp, maxLines = 1)
+                    Text(stringResource(R.string.room_selected_wall), color = Color(0xFF94A3B8), fontSize = 11.sp, maxLines = 1)
                     WallSide.values().forEach { side ->
                         val wallObj = room.walls.find { it.side == side }
                         FilterChip(
@@ -175,7 +177,7 @@ fun RoomSettingsDialog(
                             onClick = { selectedWallSide = side },
                             label = {
                                 Text(
-                                    "${side.title} • ${((wallObj?.lengthMm ?: 0f) / 10f).toInt()} سم",
+                                    stringResource(R.string.room_wall_chip, side.title, ((wallObj?.lengthMm ?: 0f) / 10f).toInt()),
                                     fontSize = 10.sp,
                                     maxLines = 1
                                 )
@@ -209,7 +211,7 @@ fun RoomSettingsDialog(
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
                                         Text(
-                                            "شكل تصميم المطبخ (L-Shape / U-Shape / مستطيل):",
+                                            stringResource(R.string.room_layout_shape),
                                             color = Color(0xFF38BDF8),
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold
@@ -252,13 +254,13 @@ fun RoomSettingsDialog(
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Text(
-                                                    "ضبط الجدار الفردي: ${currentWall.side.title}",
+                                                    stringResource(R.string.room_adjust_wall, currentWall.side.title),
                                                     color = Color.White,
                                                     fontSize = 13.sp,
                                                     fontWeight = FontWeight.Bold
                                                 )
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    Text("تفعيل الجدار بالرسم", color = Color(0xFFCBD5E1), fontSize = 11.sp)
+                                                    Text(stringResource(R.string.room_enable_wall_drawing), color = Color(0xFFCBD5E1), fontSize = 11.sp)
                                                     Spacer(modifier = Modifier.width(6.dp))
                                                     Switch(
                                                         checked = currentWall.isEnabled,
@@ -284,7 +286,7 @@ fun RoomSettingsDialog(
                                                 OutlinedTextField(
                                                     value = wallLengthCmText,
                                                     onValueChange = { wallLengthCmText = it },
-                                                    label = { Text("طول الجدار الفردي (سم)", fontSize = 11.sp) },
+                                                    label = { Text(stringResource(R.string.room_wall_length_label), fontSize = 11.sp) },
                                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f).testTag("individual_wall_length_cm_input")
@@ -292,7 +294,7 @@ fun RoomSettingsDialog(
                                                 OutlinedTextField(
                                                     value = wallCornerAngleText,
                                                     onValueChange = { wallCornerAngleText = it },
-                                                    label = { Text("زاوية الالتقاء (70°–135° لعيوب البناء)", fontSize = 11.sp) },
+                                                    label = { Text(stringResource(R.string.room_corner_angle_label), fontSize = 11.sp) },
                                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f).testTag("wall_corner_angle_input")
@@ -318,7 +320,7 @@ fun RoomSettingsDialog(
                                             ) {
                                                 Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                                                 Spacer(modifier = Modifier.width(6.dp))
-                                                Text("تطبيق طول الجدار وزاوية معالجة عيوب البناء")
+                                                Text(stringResource(R.string.room_apply_wall))
                                             }
                                         }
                                     }
@@ -333,24 +335,24 @@ fun RoomSettingsDialog(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
-                                        Text("أبعاد الغرفة الإجمالية والارتفاع العام:", color = Color(0xFF94A3B8), fontSize = 12.sp)
+                                        Text(stringResource(R.string.room_overall_dims), color = Color(0xFF94A3B8), fontSize = 12.sp)
 
                                         DimensionSlider(
-                                            label = "العرض الكلي (X): ${(widthMm / 10f).toInt()} سم (${widthMm.toInt()} مم)",
+                                            label = stringResource(R.string.room_width_label, (widthMm / 10f).toInt(), widthMm.toInt()),
                                             value = widthMm,
                                             range = 1800f..8000f,
                                             onValueChange = { widthMm = it }
                                         )
 
                                         DimensionSlider(
-                                            label = "العمق الكلي (Z): ${(depthMm / 10f).toInt()} سم (${depthMm.toInt()} مم)",
+                                            label = stringResource(R.string.room_depth_label, (depthMm / 10f).toInt(), depthMm.toInt()),
                                             value = depthMm,
                                             range = 1800f..7000f,
                                             onValueChange = { depthMm = it }
                                         )
 
                                         DimensionSlider(
-                                            label = "ارتفاع السقف (Y): ${(heightMm / 10f).toInt()} سم (${heightMm.toInt()} مم)",
+                                            label = stringResource(R.string.room_height_label, (heightMm / 10f).toInt(), heightMm.toInt()),
                                             value = heightMm,
                                             range = 2200f..3800f,
                                             onValueChange = { heightMm = it }
@@ -361,7 +363,7 @@ fun RoomSettingsDialog(
                                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
                                             modifier = Modifier.fillMaxWidth().testTag("apply_room_dimensions")
                                         ) {
-                                            Text("تطبيق أبعاد الغرفة / Apply Dimensions")
+                                            Text(stringResource(R.string.room_apply_dims))
                                         }
                                     }
                                 }
@@ -385,13 +387,13 @@ fun RoomSettingsDialog(
                                         Spacer(modifier = Modifier.width(10.dp))
                                         Column {
                                             Text(
-                                                "منطقة أمان الشباك المفعّلة تلقائياً (Window Safety Zone)",
+                                                stringResource(R.string.room_window_safety_title),
                                                 color = Color(0xFFFDE68A),
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 12.sp
                                             )
                                             Text(
-                                                "تمنع تركيب خزائن علوية مصمتة أمام أو فوق الشباك لحماية الإضاءة والتهوية، وتسمح بوضع حوض المجلى والخزائن السفلية أسفله مباشرة.",
+                                                stringResource(R.string.room_window_safety_body),
                                                 color = Color(0xFFCBD5E1),
                                                 fontSize = 11.sp
                                             )
@@ -409,7 +411,7 @@ fun RoomSettingsDialog(
                                     ) {
                                         Column(modifier = Modifier.padding(12.dp)) {
                                             Text(
-                                                "إدخال يدوي لفتحة معمارية على ${currentWall.side.title}:",
+                                                stringResource(R.string.room_add_opening, currentWall.side.title),
                                                 color = Color(0xFF38BDF8),
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold
@@ -443,7 +445,7 @@ fun RoomSettingsDialog(
                                                 OutlinedTextField(
                                                     value = openingOffsetCmText,
                                                     onValueChange = { openingOffsetCmText = it },
-                                                    label = { Text("البعد من الزاوية (سم)", fontSize = 10.sp) },
+                                                    label = { Text(stringResource(R.string.room_offset_label), fontSize = 10.sp) },
                                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
@@ -451,7 +453,7 @@ fun RoomSettingsDialog(
                                                 OutlinedTextField(
                                                     value = openingWidthCmText,
                                                     onValueChange = { openingWidthCmText = it },
-                                                    label = { Text("العرض (سم)", fontSize = 10.sp) },
+                                                    label = { Text(stringResource(R.string.room_width_cm_label), fontSize = 10.sp) },
                                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
@@ -465,7 +467,7 @@ fun RoomSettingsDialog(
                                                 OutlinedTextField(
                                                     value = openingHeightCmText,
                                                     onValueChange = { openingHeightCmText = it },
-                                                    label = { Text("الارتفاع (سم)", fontSize = 10.sp) },
+                                                    label = { Text(stringResource(R.string.room_height_cm_label), fontSize = 10.sp) },
                                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
@@ -473,7 +475,7 @@ fun RoomSettingsDialog(
                                                 OutlinedTextField(
                                                     value = openingSillCmText,
                                                     onValueChange = { openingSillCmText = it },
-                                                    label = { Text("ارتفاع الجلسة عن الأرض (سم)", fontSize = 10.sp) },
+                                                    label = { Text(stringResource(R.string.room_sill_label), fontSize = 10.sp) },
                                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
@@ -495,7 +497,7 @@ fun RoomSettingsDialog(
                                                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
                                                     modifier = Modifier.weight(1f)
                                                 ) {
-                                                    Text("+ إضافة بالمقاس اليدوي", fontSize = 11.sp)
+                                                    Text(stringResource(R.string.room_add_manual), fontSize = 11.sp)
                                                 }
                                                 OutlinedButton(
                                                     onClick = {
@@ -503,7 +505,7 @@ fun RoomSettingsDialog(
                                                     },
                                                     modifier = Modifier.testTag("add_door_button")
                                                 ) {
-                                                    Text("+ باب 90سم", fontSize = 11.sp)
+                                                    Text(stringResource(R.string.room_add_door), fontSize = 11.sp)
                                                 }
                                                 OutlinedButton(
                                                     onClick = {
@@ -511,7 +513,7 @@ fun RoomSettingsDialog(
                                                     },
                                                     modifier = Modifier.testTag("add_window_button")
                                                 ) {
-                                                    Text("+ شباك 120سم", fontSize = 11.sp)
+                                                    Text(stringResource(R.string.room_add_window), fontSize = 11.sp)
                                                 }
                                             }
                                         }
@@ -529,20 +531,20 @@ fun RoomSettingsDialog(
                                     ) {
                                         Column {
                                             Text(
-                                                text = "${op.type.title}: عرض ${(op.widthMm / 10f).toInt()} سم × ارتفاع ${(op.heightMm / 10f).toInt()} سم",
+                                                text = stringResource(R.string.room_opening_dims, op.type.title, (op.widthMm / 10f).toInt(), (op.heightMm / 10f).toInt()),
                                                 color = Color.White,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.SemiBold
                                             )
                                             Text(
-                                                text = "البعد: ${(op.offsetMm / 10f).toInt()} سم | جلسة: ${(op.sillHeightMm / 10f).toInt()} سم" +
-                                                        if (op.type == OpeningType.WINDOW) " | [منطقة أمان الشباك نشطة]" else "",
+                                                text = stringResource(R.string.room_opening_offset, (op.offsetMm / 10f).toInt(), (op.sillHeightMm / 10f).toInt()) +
+                                                        if (op.type == OpeningType.WINDOW) stringResource(R.string.room_window_safety_active) else "",
                                                 color = Color(0xFF38BDF8),
                                                 fontSize = 10.sp
                                             )
                                         }
                                         IconButton(onClick = { onRemoveOpening(currentWall.id, op.id) }) {
-                                            Icon(Icons.Default.Delete, contentDescription = "حذف", tint = Color(0xFFEF4444))
+                                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_delete), tint = Color(0xFFEF4444))
                                         }
                                     }
                                 }
@@ -561,13 +563,13 @@ fun RoomSettingsDialog(
                                     ) {
                                         Column(modifier = Modifier.padding(12.dp)) {
                                             Text(
-                                                "توزيع نقاط الخدمات يدوياً على ${currentWall.side.title}:",
+                                                stringResource(R.string.room_utilities_title, currentWall.side.title),
                                                 color = Color(0xFF34D399),
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
-                                                "تحديد دقيق لمواضع السباكة والصرف، الغاز، التهوية، ومقابس الكهرباء (الفيش) في منطقة الـ 60 سم الفاصلة (ارتفاع 85 إلى 145 سم) لضمان عدم تغطيتها بالخزائن.",
+                                                stringResource(R.string.room_utilities_body),
                                                 color = Color(0xFFCBD5E1),
                                                 fontSize = 11.sp
                                             )
@@ -602,7 +604,7 @@ fun RoomSettingsDialog(
                                                 OutlinedTextField(
                                                     value = utilityOffsetCmText,
                                                     onValueChange = { utilityOffsetCmText = it },
-                                                    label = { Text("البعد الأفقي عن بداية الجدار (سم)", fontSize = 10.sp) },
+                                                    label = { Text(stringResource(R.string.room_utility_offset_label), fontSize = 10.sp) },
                                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f).testTag("utility_offset_cm_input")
@@ -613,8 +615,8 @@ fun RoomSettingsDialog(
                                                     label = {
                                                         Text(
                                                             if (selectedUtilityType.mustStayInBacksplash60cmZone)
-                                                                "الارتفاع (منطقة الـ60سم: 85–145 سم)"
-                                                            else "الارتفاع عن الأرض (سم)",
+                                                                stringResource(R.string.room_elevation_backsplash)
+                                                            else stringResource(R.string.room_elevation_floor),
                                                             fontSize = 10.sp
                                                         )
                                                     },
@@ -643,7 +645,7 @@ fun RoomSettingsDialog(
                                             ) {
                                                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                                 Spacer(modifier = Modifier.width(6.dp))
-                                                Text("إضافة نقطة خدمة (${selectedUtilityType.arabicTitle}) على المخطط")
+                                                Text(stringResource(R.string.room_add_utility, selectedUtilityType.arabicTitle))
                                             }
                                         }
                                     }
@@ -667,14 +669,14 @@ fun RoomSettingsDialog(
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
-                                                text = "البعد الأفقي: ${pt.offsetCm.toInt()} سم | الارتفاع: ${pt.elevationCm.toInt()} سم" +
-                                                        if (pt.isInBacksplash60cmZone) " (ضمن منطقة الـ 60 سم الفاصلة الآمنة)" else "",
+                                                text = stringResource(R.string.room_utility_dims, pt.offsetCm.toInt(), pt.elevationCm.toInt()) +
+                                                        if (pt.isInBacksplash60cmZone) stringResource(R.string.room_utility_in_zone) else "",
                                                 color = Color(0xFF34D399),
                                                 fontSize = 11.sp
                                             )
                                         }
                                         IconButton(onClick = { onRemoveUtilityPoint(currentWall.id, pt.id) }) {
-                                            Icon(Icons.Default.Delete, contentDescription = "حذف", tint = Color(0xFFEF4444))
+                                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_delete), tint = Color(0xFFEF4444))
                                         }
                                     }
                                 }
@@ -693,7 +695,7 @@ fun RoomSettingsDialog(
                         onClick = onDismiss,
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7))
                     ) {
-                        Text("إغلاق وحفظ الإعدادات / Done", color = Color.White)
+                        Text(stringResource(R.string.room_close_save), color = Color.White)
                     }
                 }
             }

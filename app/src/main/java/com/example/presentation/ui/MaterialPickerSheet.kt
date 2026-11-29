@@ -8,6 +8,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,6 +33,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,11 +42,11 @@ import com.example.R
 import com.example.domain.model.FinishCategory
 import com.example.domain.model.MaterialFinish
 
-enum class MaterialTarget(val title: String) {
-    CABINET("الخزائن المحددة"),
-    COUNTERTOP("أسطح العمل والرخام"),
-    FLOOR("أرضية المطبخ"),
-    WALL("طلاء الجدران")
+enum class MaterialTarget(@StringRes val titleRes: Int) {
+    CABINET(R.string.materials_target_cabinets),
+    COUNTERTOP(R.string.materials_target_countertop),
+    FLOOR(R.string.materials_target_floor),
+    WALL(R.string.materials_target_wall)
 }
 
 /**
@@ -102,9 +104,10 @@ fun MaterialPickerSheet(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val defaultCustomMaterialName = stringResource(R.string.materials_default_captured_name)
     var target by remember { mutableStateOf(MaterialTarget.CABINET) }
     var capturedTextureBitmap by remember { mutableStateOf<Bitmap?>(null) }
-    var customMaterialName by remember { mutableStateOf("خامة ميلامين/خشب مصورة بالكاميرا") }
+    var customMaterialName by remember { mutableStateOf(defaultCustomMaterialName) }
 
     val applyFinishToTarget: (MaterialFinish) -> Unit = { finish ->
         when (target) {
@@ -186,19 +189,19 @@ fun MaterialPickerSheet(
             ) {
                 Column {
                     Text(
-                        text = "مكتبة الخامات وتصوير العينات بالكاميرا",
+                        text = stringResource(R.string.materials_title),
                         fontWeight = FontWeight.Bold,
                         fontSize = 17.sp,
                         color = Color.White
                     )
                     Text(
-                        text = "صوّر أي عينة ميلامين أو خشب أو رخام بالكاميرا لتطبيق لونها وخامتها مباشرة على الخزائن 3D",
+                        text = stringResource(R.string.materials_subtitle),
                         fontSize = 11.sp,
                         color = Color(0xFF94A3B8)
                     )
                 }
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close), tint = Color(0xFF94A3B8))
                 }
             }
 
@@ -226,7 +229,7 @@ fun MaterialPickerSheet(
                         capturedTextureBitmap?.let { bmp ->
                             Image(
                                 bitmap = bmp.asImageBitmap(),
-                                contentDescription = "عينة مصورة",
+                                contentDescription = stringResource(R.string.materials_captured_sample_desc),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(44.dp)
@@ -246,16 +249,16 @@ fun MaterialPickerSheet(
 
                         Column {
                             Text(
-                                text = "إدخال خامة حقيقية بالكاميرا",
+                                text = stringResource(R.string.materials_camera_input_title),
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp
                             )
                             Text(
                                 text = if (capturedTextureBitmap != null)
-                                    "تم التقاط الخامة وتطبيقها على ${target.title} ✓"
+                                    stringResource(R.string.materials_captured_applied, stringResource(target.titleRes))
                                 else
-                                    "التقط صورة للون الميلامين أو الرخام من الواقع",
+                                    stringResource(R.string.materials_capture_prompt),
                                 color = if (capturedTextureBitmap != null) Color(0xFF34D399) else Color(0xFF94A3B8),
                                 fontSize = 10.sp
                             )
@@ -283,7 +286,7 @@ fun MaterialPickerSheet(
                         ) {
                             Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("تصوير بالكاميرا", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.materials_capture_camera), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
 
                         OutlinedButton(
@@ -299,7 +302,7 @@ fun MaterialPickerSheet(
                         ) {
                             Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(15.dp), tint = Color(0xFF38BDF8))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("المعرض", fontSize = 11.sp, color = Color(0xFF38BDF8))
+                            Text(stringResource(R.string.materials_gallery), fontSize = 11.sp, color = Color(0xFF38BDF8))
                         }
                     }
                 }
@@ -308,7 +311,7 @@ fun MaterialPickerSheet(
             Spacer(modifier = Modifier.height(10.dp))
 
             // Target selector (Cabinet / Countertop / Floor / Wall)
-            Text("تطبيق الخامة على:", color = Color(0xFF94A3B8), fontSize = 12.sp)
+            Text(stringResource(R.string.materials_apply_to), color = Color(0xFF94A3B8), fontSize = 12.sp)
             Spacer(modifier = Modifier.height(6.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -318,7 +321,7 @@ fun MaterialPickerSheet(
                     FilterChip(
                         selected = target == t,
                         onClick = { target = t },
-                        label = { Text(t.title, fontSize = 11.sp) },
+                        label = { Text(stringResource(t.titleRes), fontSize = 11.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = Color(0xFF0284C7),
                             selectedLabelColor = Color.White,
@@ -333,7 +336,7 @@ fun MaterialPickerSheet(
 
             // Photorealistic Generated Material Swatches (رخام، خشب، جرانيت)
             Text(
-                text = "نماذج الخامات الواقعية المولدة (Photorealistic Swatches):",
+                text = stringResource(R.string.materials_swatches_title),
                 color = Color(0xFF38BDF8),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold
@@ -345,17 +348,17 @@ fun MaterialPickerSheet(
             ) {
                 val photoSwatches = listOf(
                     Triple(
-                        "رخام كرارا إيطالي",
+                        stringResource(R.string.materials_swatch_carrara),
                         R.drawable.img_texture_carrara_marble_1794207893112,
                         MaterialFinish.CARRARA_MARBLE
                     ),
                     Triple(
-                        "خشب بلوط طبيعي",
+                        stringResource(R.string.materials_swatch_oak),
                         R.drawable.img_texture_natural_oak_wood_1794207893591,
                         MaterialFinish.NATURAL_OAK
                     ),
                     Triple(
-                        "جرانيت جالاكسي",
+                        stringResource(R.string.materials_swatch_granite),
                         R.drawable.img_texture_black_galaxy_granite_1794207894395,
                         MaterialFinish.BLACK_GRANITE
                     )
@@ -447,13 +450,13 @@ fun MaterialPickerSheet(
                                     color = Color.White
                                 )
                                 Text(
-                                    text = if (finish.id.startsWith("cam_mat_")) "خامة مخصصة ملتقطة بالكاميرا" else finish.category.title,
+                                    text = if (finish.id.startsWith("cam_mat_")) stringResource(R.string.materials_custom_captured) else finish.category.title,
                                     fontSize = 11.sp,
                                     color = if (finish.id.startsWith("cam_mat_")) Color(0xFF34D399) else Color(0xFF94A3B8)
                                 )
                             }
                             Text(
-                                text = "تطبيق",
+                                text = stringResource(R.string.materials_apply),
                                 color = Color(0xFF38BDF8),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold

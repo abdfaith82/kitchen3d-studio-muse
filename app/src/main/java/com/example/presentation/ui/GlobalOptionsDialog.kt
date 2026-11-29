@@ -30,9 +30,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.camera.CameraMode
 import com.example.core.units.MeasurementUnitSystem
 import com.example.presentation.viewmodel.ActiveDialog
@@ -79,13 +81,13 @@ fun GlobalOptionsDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "⚙️ خيارات عالمية",
+                    text = stringResource(R.string.options_title),
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp,
                     color = Color.White
                 )
                 IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp)) {
-                    Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close), tint = Color(0xFF94A3B8))
                 }
             }
         },
@@ -99,13 +101,13 @@ fun GlobalOptionsDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "خيارات التطبيقات العالمية في مكان واحد — كل صف يغيّر الاستوديو فوراً.",
+                    text = stringResource(R.string.options_subtitle),
                     fontSize = 12.sp,
                     color = Color(0xFF94A3B8)
                 )
 
                 // View mode (like Planner 5D / Homestyler top switch)
-                Text("العرض", color = Color(0xFF38BDF8), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.options_view), color = Color(0xFF38BDF8), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     ViewMode.entries.forEach { mode ->
                         val selected = state.viewMode == mode
@@ -130,7 +132,7 @@ fun GlobalOptionsDialog(
                 }
 
                 // Units (metric / imperial — like RoomSketcher / IKEA planner)
-                Text("وحدات القياس", color = Color(0xFF38BDF8), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.options_units), color = Color(0xFF38BDF8), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     MeasurementUnitSystem.entries.forEach { system ->
                         val selected = state.unitSystem == system
@@ -155,19 +157,19 @@ fun GlobalOptionsDialog(
                 }
 
                 OptionSwitchRow(
-                    label = "إظهار المقاسات الحية على العناصر",
+                    label = stringResource(R.string.options_live_dims),
                     checked = state.showLiveDimensions,
                     onToggle = onToggleLiveDimensions,
                     testTag = "global_option_live_dimensions"
                 )
                 OptionSwitchRow(
-                    label = "الالتصاق الذكي 1 مم (Snap)",
+                    label = stringResource(R.string.options_snap),
                     checked = state.isSmartSnappingEnabled,
                     onToggle = onToggleSmartSnapping,
                     testTag = "global_option_smart_snapping"
                 )
                 OptionSwitchRow(
-                    label = "دوران تلقائي للكاميرا (عرض تقديمي)",
+                    label = stringResource(R.string.options_autorotate),
                     checked = state.isCameraAutoRotate,
                     onToggle = onToggleAutoRotate,
                     testTag = "global_option_autorotate"
@@ -189,7 +191,7 @@ fun GlobalOptionsDialog(
                     ) {
                         Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Visibility, contentDescription = null, tint = Color(0xFFC084FC), modifier = Modifier.size(15.dp))
-                            Text(" 🚶 جولة مشي داخل المطبخ", color = Color(0xFFE9D5FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.options_walkthrough), color = Color(0xFFE9D5FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -210,7 +212,7 @@ fun GlobalOptionsDialog(
                     ) {
                         Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.WbSunny, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(15.dp))
-                            Text(" منظر واقعي", color = Color(0xFFFBBF24), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.options_realistic), color = Color(0xFFFBBF24), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     Surface(
@@ -224,13 +226,13 @@ fun GlobalOptionsDialog(
                     ) {
                         Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Language, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(15.dp))
-                            Text(" اللغات والمناطق 🌍", color = Color(0xFFE2E8F0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.options_languages), color = Color(0xFFE2E8F0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "تلميح: زر الرجوع يغلق أي نافذة أولاً، ولا يخرج من التطبيق إلا بعد تحذير.",
+                    text = stringResource(R.string.options_back_hint),
                     fontSize = 11.sp,
                     color = Color(0xFF64748B)
                 )

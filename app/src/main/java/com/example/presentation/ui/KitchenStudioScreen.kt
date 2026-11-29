@@ -24,6 +24,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -34,6 +35,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.R
 import com.example.core.camera.CameraMode
 import com.example.core.camera.CameraNavigationPreset
 import com.example.core.geometry.GrowthTourEngine
@@ -175,7 +177,7 @@ fun KitchenStudioScreen(
                         ) {
                             Icon(
                                 Icons.Default.PieChart,
-                                contentDescription = "توزيع التكاليف",
+                                contentDescription = stringResource(R.string.main_cost_distribution_desc),
                                 tint = Color(0xFF34D399),
                                 modifier = Modifier.size(14.dp)
                             )
@@ -195,7 +197,7 @@ fun KitchenStudioScreen(
                     ) {
                         Icon(
                             Icons.Default.FolderSpecial,
-                            contentDescription = "إدارة المشاريع والمزامنة السحابية Firestore",
+                            contentDescription = stringResource(R.string.main_projects_sync_desc),
                             tint = Color(0xFF38BDF8)
                         )
                     }
@@ -218,12 +220,12 @@ fun KitchenStudioScreen(
                             ) {
                                 Icon(
                                     Icons.Default.Person,
-                                    contentDescription = "وضع الضيف",
+                                    contentDescription = stringResource(R.string.main_guest_mode_desc),
                                     tint = Color(0xFF34D399),
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Text(
-                                    text = "ضيف — على الجهاز فقط",
+                                    text = stringResource(R.string.main_guest_only),
                                     color = Color(0xFF34D399),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.ExtraBold
@@ -237,7 +239,7 @@ fun KitchenStudioScreen(
                             ) {
                                 Icon(
                                     Icons.Default.Login,
-                                    contentDescription = "تسجيل الدخول بحساب Google لحفظ المشاريع سحابياً",
+                                    contentDescription = stringResource(R.string.main_sign_in_google_desc),
                                     tint = Color(0xFF34D399)
                                 )
                             }
@@ -251,7 +253,7 @@ fun KitchenStudioScreen(
                         ) {
                             Icon(
                                 Icons.Default.Logout,
-                                contentDescription = if (state.isGuestMode) "الخروج من وضع الضيف" else "تسجيل الخروج من حساب Google",
+                                contentDescription = if (state.isGuestMode) stringResource(R.string.main_sign_out_guest) else stringResource(R.string.main_sign_out_google),
                                 tint = Color(0xFFF87171)
                             )
                         }
@@ -264,7 +266,7 @@ fun KitchenStudioScreen(
                     ) {
                         Icon(
                             if (state.isCleanCanvasMode) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                            contentDescription = "إخفاء/إظهار لوحات التحكم",
+                            contentDescription = stringResource(R.string.main_toggle_panels_desc),
                             tint = if (state.isCleanCanvasMode) Color(0xFFF59E0B) else Color(0xFF34D399)
                         )
                     }
@@ -276,7 +278,7 @@ fun KitchenStudioScreen(
                     ) {
                         Icon(
                             if (state.isCollapsibleSidebarOpen) Icons.Default.ViewSidebar else Icons.Default.MenuOpen,
-                            contentDescription = "طي/فتح اللوحة الجانبية النحيفة",
+                            contentDescription = stringResource(R.string.main_toggle_sidebar_desc),
                             tint = if (state.isCollapsibleSidebarOpen) Color(0xFF34D399) else Color(0xFF94A3B8)
                         )
                     }
@@ -288,7 +290,7 @@ fun KitchenStudioScreen(
                     ) {
                         Icon(
                             Icons.Default.AutoAwesome,
-                            contentDescription = "مهندس المطابخ الذكي بـ Gemini AI",
+                            contentDescription = stringResource(R.string.main_gemini_desc),
                             tint = Color(0xFFC084FC)
                         )
                     }
@@ -300,7 +302,7 @@ fun KitchenStudioScreen(
                     ) {
                         Icon(
                             Icons.Default.Build,
-                            contentDescription = "مكتبة الإكسسوارات الداخلية الذكية",
+                            contentDescription = stringResource(R.string.main_accessories_desc),
                             tint = Color(0xFFFBBF24)
                         )
                     }
@@ -316,7 +318,7 @@ fun KitchenStudioScreen(
                             .testTag("top_bar_unit_system_toggle_btn")
                     ) {
                         Text(
-                            text = if (state.unitSystem == com.example.core.units.MeasurementUnitSystem.METRIC) "📏 متري" else "📏 إمبراطوري",
+                            text = if (state.unitSystem == com.example.core.units.MeasurementUnitSystem.METRIC) stringResource(R.string.main_unit_metric) else stringResource(R.string.main_unit_imperial),
                             color = Color(0xFF7DD3FC),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
@@ -331,7 +333,7 @@ fun KitchenStudioScreen(
                     ) {
                         Icon(
                             Icons.Default.ViewColumn,
-                            contentDescription = "أداة شرائح الفيلر والفواصل التلقائية بدقة 1مم",
+                            contentDescription = stringResource(R.string.main_filler_desc),
                             tint = Color(0xFF2DD4BF)
                         )
                     }
@@ -343,7 +345,7 @@ fun KitchenStudioScreen(
                     ) {
                         Icon(
                             Icons.Default.Calculate,
-                            contentDescription = "حاسبة بروفايلات الألمنيوم والميلامين",
+                            contentDescription = stringResource(R.string.main_aluminum_calc_desc),
                             tint = Color(0xFF38BDF8)
                         )
                     }
@@ -355,7 +357,7 @@ fun KitchenStudioScreen(
                     ) {
                         Icon(
                             Icons.Default.Straighten,
-                            contentDescription = "تعشيق وقص قضبان الألمنيوم القياسية",
+                            contentDescription = stringResource(R.string.main_bar_nesting_desc),
                             tint = Color(0xFF10B981)
                         )
                     }
@@ -368,7 +370,7 @@ fun KitchenStudioScreen(
                     ) {
                         Icon(
                             Icons.Default.Undo,
-                            contentDescription = "تراجع (Undo)",
+                            contentDescription = stringResource(R.string.main_undo_desc),
                             tint = if (state.undoRedoState.canUndo) Color(0xFF38BDF8) else Color(0xFF475569)
                         )
                     }
@@ -381,7 +383,7 @@ fun KitchenStudioScreen(
                     ) {
                         Icon(
                             Icons.Default.Redo,
-                            contentDescription = "إعادة (Redo)",
+                            contentDescription = stringResource(R.string.main_redo_desc),
                             tint = if (state.undoRedoState.canRedo) Color(0xFF38BDF8) else Color(0xFF475569)
                         )
                     }
@@ -421,7 +423,7 @@ fun KitchenStudioScreen(
                                 activeContentColor = Color.White
                             )
                         ) {
-                            Text("منقسم", fontSize = 11.sp)
+                            Text(stringResource(R.string.main_split_view), fontSize = 11.sp)
                         }
                     }
 
@@ -430,7 +432,7 @@ fun KitchenStudioScreen(
                         onClick = { viewModel.openDialog(ActiveDialog.SketchCanvas) },
                         modifier = Modifier.testTag("open_sketch_button")
                     ) {
-                        Icon(Icons.Default.Gesture, contentDescription = "سكتش المخطط", tint = Color(0xFF38BDF8))
+                        Icon(Icons.Default.Gesture, contentDescription = stringResource(R.string.main_sketch_desc), tint = Color(0xFF38BDF8))
                     }
 
                     // AR / Photo Perspective Overlay Button
@@ -438,7 +440,7 @@ fun KitchenStudioScreen(
                         onClick = { viewModel.openDialog(ActiveDialog.PerspectiveOverlay) },
                         modifier = Modifier.testTag("open_ar_overlay_button")
                     ) {
-                        Icon(Icons.Default.ViewInAr, contentDescription = "منظور فوق صورة", tint = Color(0xFFF59E0B))
+                        Icon(Icons.Default.ViewInAr, contentDescription = stringResource(R.string.main_perspective_desc), tint = Color(0xFFF59E0B))
                     }
 
                     // Local 3D Importer Button
@@ -446,7 +448,7 @@ fun KitchenStudioScreen(
                         onClick = { viewModel.openDialog(ActiveDialog.ModelImporterDialog) },
                         modifier = Modifier.testTag("open_importer_button")
                     ) {
-                        Icon(Icons.Default.FolderOpen, contentDescription = "استيراد 3D / DXF", tint = Color(0xFF34D399))
+                        Icon(Icons.Default.FolderOpen, contentDescription = stringResource(R.string.main_import_desc), tint = Color(0xFF34D399))
                     }
 
                     // Parametric Cabinet Customizer Button
@@ -454,7 +456,7 @@ fun KitchenStudioScreen(
                         onClick = { viewModel.openDialog(ActiveDialog.ParametricCabinet) },
                         modifier = Modifier.testTag("open_parametric_cabinet_button")
                     ) {
-                        Icon(Icons.Default.Tune, contentDescription = "تخصيص الخزانة الإجرائي", tint = Color(0xFFF59E0B))
+                        Icon(Icons.Default.Tune, contentDescription = stringResource(R.string.main_parametric_desc), tint = Color(0xFFF59E0B))
                     }
 
                     // v1.16 — Smart Layout Generator Button
@@ -462,7 +464,7 @@ fun KitchenStudioScreen(
                         onClick = { viewModel.openDialog(ActiveDialog.SmartLayout) },
                         modifier = Modifier.testTag("open_smart_layout_button")
                     ) {
-                        Icon(Icons.Default.AutoAwesome, contentDescription = "التخطيط الذكي", tint = Color(0xFF8B5CF6))
+                        Icon(Icons.Default.AutoAwesome, contentDescription = stringResource(R.string.main_smart_layout_desc), tint = Color(0xFF8B5CF6))
                     }
 
                     // v1.16 — Smart Tiling Calculator Button
@@ -470,7 +472,7 @@ fun KitchenStudioScreen(
                         onClick = { viewModel.openDialog(ActiveDialog.SmartTiling) },
                         modifier = Modifier.testTag("open_smart_tiling_button")
                     ) {
-                        Icon(Icons.Default.GridOn, contentDescription = "التبليط الذكي", tint = Color(0xFF0EA5E9))
+                        Icon(Icons.Default.GridOn, contentDescription = stringResource(R.string.main_smart_tiling_desc), tint = Color(0xFF0EA5E9))
                     }
 
                     // v1.17 — Growth Animation Tour Button
@@ -478,7 +480,7 @@ fun KitchenStudioScreen(
                         onClick = { viewModel.openDialog(ActiveDialog.GrowthTour) },
                         modifier = Modifier.testTag("open_growth_tour_button")
                     ) {
-                        Icon(Icons.Default.PlayCircle, contentDescription = "جولة النمو", tint = Color(0xFF8B5CF6))
+                        Icon(Icons.Default.PlayCircle, contentDescription = stringResource(R.string.main_growth_tour_desc), tint = Color(0xFF8B5CF6))
                     }
 
                     // v1.18 — Water & Electric Button
@@ -486,7 +488,7 @@ fun KitchenStudioScreen(
                         onClick = { viewModel.openDialog(ActiveDialog.WaterElectric) },
                         modifier = Modifier.testTag("open_water_electric_button")
                     ) {
-                        Icon(Icons.Default.WaterDrop, contentDescription = "الماء والكهرباء", tint = Color(0xFF38BDF8))
+                        Icon(Icons.Default.WaterDrop, contentDescription = stringResource(R.string.main_water_electric_desc), tint = Color(0xFF38BDF8))
                     }
 
                     // v1.18 — Cut List Button
@@ -494,7 +496,7 @@ fun KitchenStudioScreen(
                         onClick = { viewModel.openDialog(ActiveDialog.CutList) },
                         modifier = Modifier.testTag("open_cut_list_button")
                     ) {
-                        Icon(Icons.Default.ListAlt, contentDescription = "قائمة القطع", tint = Color(0xFFF59E0B))
+                        Icon(Icons.Default.ListAlt, contentDescription = stringResource(R.string.main_cut_list_desc), tint = Color(0xFFF59E0B))
                     }
 
                     // 2D Nesting CAM Cut List Optimizer Button
@@ -502,7 +504,7 @@ fun KitchenStudioScreen(
                         onClick = { viewModel.openDialog(ActiveDialog.NestingOptimizer) },
                         modifier = Modifier.testTag("open_nesting_button")
                     ) {
-                        Icon(Icons.Default.ContentCut, contentDescription = "قائمة القص والتعشيق CAM", tint = Color(0xFF38BDF8))
+                        Icon(Icons.Default.ContentCut, contentDescription = stringResource(R.string.main_nesting_desc), tint = Color(0xFF38BDF8))
                     }
 
                     // PBR Render & Lighting Studio 4K Button
@@ -510,7 +512,7 @@ fun KitchenStudioScreen(
                         onClick = { viewModel.openDialog(ActiveDialog.RenderStudio) },
                         modifier = Modifier.testTag("open_render_studio_button")
                     ) {
-                        Icon(Icons.Default.CameraAlt, contentDescription = "استوديو الرندر 4K والإضاءة", tint = Color(0xFFA855F7))
+                        Icon(Icons.Default.CameraAlt, contentDescription = stringResource(R.string.main_render_desc), tint = Color(0xFFA855F7))
                     }
 
                     // Cinematic Pro Studio Button (رندر سينمائي + ستايلات عالمية + كاميرا احترافية)
@@ -518,7 +520,7 @@ fun KitchenStudioScreen(
                         onClick = { viewModel.openDialog(ActiveDialog.CinematicPro) },
                         modifier = Modifier.testTag("open_cinematic_pro_button")
                     ) {
-                        Icon(Icons.Default.MovieCreation, contentDescription = "الاستوديو السينمائي الاحترافي والستايلات العالمية", tint = Color(0xFFF472B6))
+                        Icon(Icons.Default.MovieCreation, contentDescription = stringResource(R.string.main_cinematic_desc), tint = Color(0xFFF472B6))
                     }
 
                     // Global Studio v2.0 Button (لغات عالمية + مطابخ مرجعية + واقعية)
@@ -526,7 +528,7 @@ fun KitchenStudioScreen(
                         onClick = { viewModel.openDialog(ActiveDialog.GlobalStudio) },
                         modifier = Modifier.testTag("open_global_studio_button")
                     ) {
-                        Icon(Icons.Default.Public, contentDescription = "الاستوديو العالمي: لغات ومطابخ مرجعية وواقعية", tint = Color(0xFF22D3EE))
+                        Icon(Icons.Default.Public, contentDescription = stringResource(R.string.main_global_studio_desc), tint = Color(0xFF22D3EE))
                     }
 
                     // Global Options v1.4 Button (خيارات التطبيقات العالمية في مكان واحد)
@@ -534,7 +536,7 @@ fun KitchenStudioScreen(
                         onClick = { viewModel.openDialog(ActiveDialog.GlobalOptions) },
                         modifier = Modifier.testTag("open_global_options_button")
                     ) {
-                        Icon(Icons.Default.Settings, contentDescription = "خيارات عالمية: العرض والوحدات والمشي والدوران", tint = Color(0xFF34D399))
+                        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.main_global_options_desc), tint = Color(0xFF34D399))
                     }
 
                     // Bill of Materials Export Icon
@@ -542,7 +544,7 @@ fun KitchenStudioScreen(
                         onClick = { viewModel.openDialog(ActiveDialog.BillOfMaterialsDialog) },
                         modifier = Modifier.testTag("open_bom_button")
                     ) {
-                        Icon(Icons.Default.ReceiptLong, contentDescription = "جدول الكميات BOM", tint = Color(0xFF10B981))
+                        Icon(Icons.Default.ReceiptLong, contentDescription = stringResource(R.string.main_bom_desc), tint = Color(0xFF10B981))
                     }
 
                     // Quick JSON Files & Elements Export Button
@@ -553,7 +555,7 @@ fun KitchenStudioScreen(
                         },
                         modifier = Modifier.testTag("open_json_export_button")
                     ) {
-                        Icon(Icons.Default.DataObject, contentDescription = "استخراج الملفات والعناصر JSON", tint = Color(0xFF34D399))
+                        Icon(Icons.Default.DataObject, contentDescription = stringResource(R.string.main_export_json_desc), tint = Color(0xFF34D399))
                     }
 
                     // Export & Packaging Studio Button (PDF Blueprint, DXF, JSON, .room Package, JPG)
@@ -564,7 +566,7 @@ fun KitchenStudioScreen(
                         },
                         modifier = Modifier.testTag("open_export_studio_button")
                     ) {
-                        Icon(Icons.Default.Share, contentDescription = "تصدير المخططات وحزم المشاريع", tint = Color(0xFF38BDF8))
+                        Icon(Icons.Default.Share, contentDescription = stringResource(R.string.main_export_desc), tint = Color(0xFF38BDF8))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -591,97 +593,97 @@ fun KitchenStudioScreen(
                 ) {
                     BottomStudioAction(
                         icon = Icons.Default.AddBox,
-                        label = "الكتالوج",
+                        label = stringResource(R.string.main_bottom_catalog),
                         tag = "btn_open_catalog",
                         onClick = { viewModel.openDialog(ActiveDialog.Catalog) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.PhotoCameraFront,
-                        label = "تصميم خزانة 360°",
+                        label = stringResource(R.string.main_bottom_cabinet_360),
                         tag = "btn_open_photo_cabinet_designer",
                         onClick = { viewModel.openDialog(ActiveDialog.PhotoCabinetDesigner) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.AutoAwesome,
-                        label = "ذكاء Gemini",
+                        label = stringResource(R.string.main_bottom_gemini),
                         tag = "btn_open_gemini_ai_designer",
                         onClick = { viewModel.openDialog(ActiveDialog.GeminiAiDesigner) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.Movie,
-                        label = "صور وفيديو",
+                        label = stringResource(R.string.main_bottom_media),
                         tag = "btn_open_kitchen_media",
                         onClick = { viewModel.openDialog(ActiveDialog.KitchenMedia) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.Build,
-                        label = "إكسسوارات ذكية",
+                        label = stringResource(R.string.main_bottom_accessories),
                         tag = "btn_open_smart_accessories",
                         onClick = { viewModel.openDialog(ActiveDialog.SmartAccessories) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.ViewColumn,
-                        label = "فيلر 1مم",
+                        label = stringResource(R.string.main_bottom_filler),
                         tag = "btn_open_cabinet_filler",
                         onClick = { viewModel.openDialog(ActiveDialog.CabinetFillerTool) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.Calculate,
-                        label = "ألمنيوم وميلامين",
+                        label = stringResource(R.string.main_bottom_aluminum),
                         tag = "btn_open_alu_melamine_calc",
                         onClick = { viewModel.openDialog(ActiveDialog.AluminumMelamineCalculator) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.Straighten,
-                        label = "تعشيق القضبان",
+                        label = stringResource(R.string.main_bottom_bar_nesting),
                         tag = "btn_open_alu_bar_nesting",
                         onClick = { viewModel.openDialog(ActiveDialog.AluminumBarNesting) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.Gesture,
-                        label = "سكتش 3D",
+                        label = stringResource(R.string.main_bottom_sketch),
                         tag = "btn_open_sketch",
                         onClick = { viewModel.openDialog(ActiveDialog.SketchCanvas) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.CameraEnhance,
-                        label = "رندر 4K",
+                        label = stringResource(R.string.main_bottom_render),
                         tag = "btn_open_render_4k",
                         onClick = { viewModel.openDialog(ActiveDialog.RenderStudio) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.PhotoCamera,
-                        label = "كاميرا 3D",
+                        label = stringResource(R.string.main_bottom_camera),
                         tag = "btn_open_ar_overlay",
                         onClick = { viewModel.openDialog(ActiveDialog.PerspectiveOverlay) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.Palette,
-                        label = "الخامات",
+                        label = stringResource(R.string.main_bottom_materials),
                         tag = "btn_open_materials",
                         onClick = { viewModel.openDialog(ActiveDialog.Materials) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.FolderOpen,
-                        label = "استيراد 3D",
+                        label = stringResource(R.string.main_bottom_import),
                         tag = "btn_open_importer",
                         onClick = { viewModel.openDialog(ActiveDialog.ModelImporterDialog) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.MeetingRoom,
-                        label = "الغرفة",
+                        label = stringResource(R.string.main_bottom_room),
                         tag = "btn_open_room",
                         onClick = { viewModel.openDialog(ActiveDialog.RoomSettings) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.Layers,
-                        label = "الطبقات",
+                        label = stringResource(R.string.main_bottom_layers),
                         tag = "btn_open_layers",
                         onClick = { viewModel.openDialog(ActiveDialog.Layers) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.DataObject,
-                        label = "تصدير JSON",
+                        label = stringResource(R.string.main_bottom_export_json),
                         tag = "btn_open_json_export",
                         onClick = {
                             exportStudioInitialTab = ExportTab.JSON_DATA
@@ -690,13 +692,13 @@ fun KitchenStudioScreen(
                     )
                     BottomStudioAction(
                         icon = Icons.Default.FolderSpecial,
-                        label = "المشاريع",
+                        label = stringResource(R.string.main_bottom_projects),
                         tag = "btn_open_projects_manager",
                         onClick = { viewModel.openProjectsManager() }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.DashboardCustomize,
-                        label = "نماذج",
+                        label = stringResource(R.string.main_bottom_templates),
                         tag = "btn_open_templates",
                         onClick = { showTemplatesDialog = true }
                     )
@@ -984,8 +986,8 @@ fun KitchenStudioScreen(
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(Icons.Default.ChevronRight, contentDescription = "إظهار اللوحة الجانبية", tint = Color(0xFF38BDF8), modifier = Modifier.size(18.dp))
-                        Text("المقاسات", color = Color.White, fontSize = 9.sp)
+                        Icon(Icons.Default.ChevronRight, contentDescription = stringResource(R.string.main_show_sidebar_desc), tint = Color(0xFF38BDF8), modifier = Modifier.size(18.dp))
+                        Text(stringResource(R.string.main_dimensions), color = Color.White, fontSize = 9.sp)
                     }
                 }
             }
@@ -1060,7 +1062,7 @@ fun KitchenStudioScreen(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Icon(
                                     Icons.Default.Close,
-                                    contentDescription = "إغلاق التنبيه",
+                                    contentDescription = stringResource(R.string.main_dismiss_alert_desc),
                                     tint = Color(0xFF94A3B8),
                                     modifier = Modifier
                                         .size(15.dp)
@@ -1150,7 +1152,7 @@ fun KitchenStudioScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(Icons.Default.Visibility, contentDescription = null, tint = Color(0xFF34D399), modifier = Modifier.size(16.dp))
-                        Text("إظهار الأدوات", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.main_show_tools), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1181,40 +1183,40 @@ fun KitchenStudioScreen(
                             onClick = { viewModel.duplicateSelectedElements() },
                             modifier = Modifier.size(30.dp).testTag("duplicate_button")
                         ) {
-                            Icon(Icons.Default.ContentCopy, contentDescription = "تكرار", tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.main_duplicate_desc), tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
                         }
                         // v1.4 — Scale: enlarge / shrink the selected element (was missing entirely)
                         IconButton(
                             onClick = { viewModel.scaleSelectedElements(1f / 1.10f) },
                             modifier = Modifier.size(30.dp).testTag("quick_scale_down")
                         ) {
-                            Icon(Icons.Default.ZoomOut, contentDescription = "تصغير العنصر", tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.ZoomOut, contentDescription = stringResource(R.string.main_zoom_out_desc), tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
                         }
                         IconButton(
                             onClick = { viewModel.scaleSelectedElements(1.10f) },
                             modifier = Modifier.size(30.dp).testTag("quick_scale_up")
                         ) {
-                            Icon(Icons.Default.ZoomIn, contentDescription = "تكبير العنصر", tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.ZoomIn, contentDescription = stringResource(R.string.main_zoom_in_desc), tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
                         }
                         IconButton(
                             onClick = { viewModel.deleteSelectedElements() },
                             modifier = Modifier.size(30.dp).testTag("delete_button")
                         ) {
-                            Icon(Icons.Default.Delete, contentDescription = "حذف", tint = Color(0xFFEF4444), modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_delete), tint = Color(0xFFEF4444), modifier = Modifier.size(16.dp))
                         }
                         if (state.selectedElementIds.size >= 2) {
                             IconButton(
                                 onClick = { viewModel.groupSelectedElements() },
                                 modifier = Modifier.size(30.dp).testTag("group_button")
                             ) {
-                                Icon(Icons.Default.GroupWork, contentDescription = "تجميع", tint = Color(0xFF10B981), modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.GroupWork, contentDescription = stringResource(R.string.main_group_desc), tint = Color(0xFF10B981), modifier = Modifier.size(16.dp))
                             }
                         }
                         IconButton(
                             onClick = { viewModel.clearSelection() },
                             modifier = Modifier.size(30.dp)
                         ) {
-                            Icon(Icons.Default.Close, contentDescription = "إلغاء التحديد", tint = Color.Gray, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.main_clear_selection_desc), tint = Color.Gray, modifier = Modifier.size(16.dp))
                         }
                     }
 
@@ -1286,9 +1288,9 @@ fun KitchenStudioScreen(
                             val worldCoord = dragResolvedWorldCoord
                             Text(
                                 text = if (worldCoord != null) {
-                                    "أفلت للإدراج عند (${worldCoord.first.roundToInt()}، ${worldCoord.second.roundToInt()} مم)"
+                                    stringResource(R.string.main_drop_hint, worldCoord.first.roundToInt(), worldCoord.second.roundToInt())
                                 } else {
-                                    "اسحب إلى مكان التركيب في المخطط"
+                                    stringResource(R.string.main_drag_hint)
                                 },
                                 color = Color(0xFF34D399),
                                 fontSize = 10.sp,
@@ -1705,53 +1707,61 @@ fun KitchenStudioScreen(
         null -> {}
     }
 
+    // Slice 7 — template titles resolved once so the dialog and the
+    // confirm dialog below share the same resource strings.
+    val templateRoyalTitle = stringResource(R.string.main_template_royal_title)
+    val templateChampagneTitle = stringResource(R.string.main_template_champagne_title)
+    val templateIslandTitle = stringResource(R.string.main_template_island_title)
+    val templateUTitle = stringResource(R.string.main_template_u_title)
+    val templateLinearTitle = stringResource(R.string.main_template_linear_title)
+
     // Templates Dialog
     if (showTemplatesDialog) {
         AlertDialog(
             onDismissRequest = { showTemplatesDialog = false },
-            title = { Text("نماذج وتصاميم مطابخ معمارية جاهزة", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.main_templates_title), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     TemplateItem(
-                        title = "مطبخ ملكي مزدوج للتاج مع فيترينة ونيش LED",
-                        desc = "خزائن تاج للسقف، عمود 4 فتحات نيش مضاءة، فيترينة زجاج أسود وبرج فرن",
+                        title = templateRoyalTitle,
+                        desc = stringResource(R.string.main_template_royal_desc),
                         onClick = {
-                            pendingTemplate = "template_l_shape" to "مطبخ ملكي مزدوج للتاج مع فيترينة ونيش LED"
+                            pendingTemplate = "template_l_shape" to templateRoyalTitle
                         }
                     )
                     TemplateItem(
-                        title = "مطبخ شامبين أكريليك مع بار مضاء وفيترينة LED",
-                        desc = "خزائن شامبين لامعة، تاج زجاجي مضاء، بار بفتحات نيش وإضاءة سقف خطية",
+                        title = templateChampagneTitle,
+                        desc = stringResource(R.string.main_template_champagne_desc),
                         onClick = {
-                            pendingTemplate = "template_luxury_vitrine" to "مطبخ شامبين أكريليك مع بار مضاء وفيترينة LED"
+                            pendingTemplate = "template_luxury_vitrine" to templateChampagneTitle
                         }
                     )
                     TemplateItem(
-                        title = "مطبخ الجزيرة الفاخر (Chef's Island)",
-                        desc = "جزيرة وسطية رخامية مع أبراج مؤونة وفرن مدمج",
+                        title = templateIslandTitle,
+                        desc = stringResource(R.string.main_template_island_desc),
                         onClick = {
-                            pendingTemplate = "template_island" to "مطبخ الجزيرة الفاخر (Chef's Island)"
+                            pendingTemplate = "template_island" to templateIslandTitle
                         }
                     )
                     TemplateItem(
-                        title = "مطبخ متكامل شكل U-Shape",
-                        desc = "مثلث حركة مريح مع استغلال أمثل للجدران",
+                        title = templateUTitle,
+                        desc = stringResource(R.string.main_template_u_desc),
                         onClick = {
-                            pendingTemplate = "template_u_shape" to "مطبخ متكامل شكل U-Shape"
+                            pendingTemplate = "template_u_shape" to templateUTitle
                         }
                     )
                     TemplateItem(
-                        title = "مطبخ خطي للشقق (Linear Studio)",
-                        desc = "مطبخ أنيق على جدار واحد بمظهر ناعم وعصري",
+                        title = templateLinearTitle,
+                        desc = stringResource(R.string.main_template_linear_desc),
                         onClick = {
-                            pendingTemplate = "template_linear" to "مطبخ خطي للشقق (Linear Studio)"
+                            pendingTemplate = "template_linear" to templateLinearTitle
                         }
                     )
                 }
             },
             confirmButton = {
                 TextButton(onClick = { showTemplatesDialog = false }) {
-                    Text("إلغاء")
+                    Text(stringResource(R.string.common_cancel))
                 }
             },
             containerColor = Color(0xFF0F172A),
@@ -1765,9 +1775,9 @@ fun KitchenStudioScreen(
     if (pendingTemplate != null) {
         AlertDialog(
             onDismissRequest = { pendingTemplate = null },
-            title = { Text("تطبيق نموذج جاهز؟", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.main_apply_template_title), fontWeight = FontWeight.Bold) },
             text = {
-                Text("سيستبدل نموذج «${pendingTemplate!!.second}» مطبخك الحالي بالكامل (الغرفة والخزائن). يمكنك التراجع عنه فوراً من زر التراجع ↩️.")
+                Text(stringResource(R.string.main_apply_template_body, pendingTemplate!!.second))
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -1776,12 +1786,12 @@ fun KitchenStudioScreen(
                     showTemplatesDialog = false
                     viewModel.loadTemplate(templateId)
                 }) {
-                    Text("تطبيق النموذج")
+                    Text(stringResource(R.string.main_apply_template))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingTemplate = null }) {
-                    Text("إلغاء")
+                    Text(stringResource(R.string.common_cancel))
                 }
             },
             containerColor = Color(0xFF0F172A),
@@ -1796,21 +1806,21 @@ fun KitchenStudioScreen(
         val (config, elements) = pendingSmartLayout!!
         AlertDialog(
             onDismissRequest = { pendingSmartLayout = null },
-            title = { Text("تطبيق التخطيط الذكي؟", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.main_apply_layout_title), fontWeight = FontWeight.Bold) },
             text = {
-                Text("سيستبدل التخطيط الذكي «${config.shape.titleAr}» مطبخك الحالي بالكامل (${elements.size} وحدة جديدة). يمكنك التراجع عنه فوراً من زر التراجع ↩️.")
+                Text(stringResource(R.string.main_apply_layout_body, config.shape.titleAr, elements.size))
             },
             confirmButton = {
                 TextButton(onClick = {
                     pendingSmartLayout = null
                     viewModel.applySmartLayout(elements, config.shape.titleAr)
                 }) {
-                    Text("تطبيق التخطيط")
+                    Text(stringResource(R.string.main_apply_layout))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingSmartLayout = null }) {
-                    Text("إلغاء")
+                    Text(stringResource(R.string.common_cancel))
                 }
             },
             containerColor = Color(0xFF0F172A),
@@ -1843,16 +1853,14 @@ private fun CollapsibleSlimGlassSidebar(
         else allCatalogTypes.filter { it.category == sidebarCategoryFilter }
     }
 
-    val sidebarCategories: List<Pair<ElementCategory?, String>> = remember {
-        listOf(
-            null to "الكل",
-            ElementCategory.BASE_CABINET to "سفلية",
-            ElementCategory.WALL_CABINET to "علوية",
-            ElementCategory.TALL_UNIT to "أبراج",
-            ElementCategory.APPLIANCE to "أجهزة",
-            ElementCategory.ISLAND_AND_SURFACE to "جزر"
-        )
-    }
+    val sidebarCategories: List<Pair<ElementCategory?, String>> = listOf(
+        null to stringResource(R.string.main_category_all),
+        ElementCategory.BASE_CABINET to stringResource(R.string.main_category_base),
+        ElementCategory.WALL_CABINET to stringResource(R.string.main_category_wall),
+        ElementCategory.TALL_UNIT to stringResource(R.string.main_category_tall),
+        ElementCategory.APPLIANCE to stringResource(R.string.main_category_appliance),
+        ElementCategory.ISLAND_AND_SURFACE to stringResource(R.string.main_category_island)
+    )
 
     Surface(
         modifier = Modifier
@@ -1875,7 +1883,7 @@ private fun CollapsibleSlimGlassSidebar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "قائمة العناصر والمقاسات",
+                    text = stringResource(R.string.main_sidebar_title),
                     color = Color.White,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
@@ -1884,7 +1892,7 @@ private fun CollapsibleSlimGlassSidebar(
                     onClick = onHideSidebar,
                     modifier = Modifier.size(22.dp).testTag("hide_sidebar_inside_btn")
                 ) {
-                    Icon(Icons.Default.ChevronLeft, contentDescription = "إخفاء", tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.ChevronLeft, contentDescription = stringResource(R.string.main_hide_desc), tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
                 }
             }
 
@@ -1892,20 +1900,20 @@ private fun CollapsibleSlimGlassSidebar(
 
             if (selected != null) {
                 Text(
-                    text = "المحدد: ${selected.name}",
+                    text = stringResource(R.string.main_selected, selected.name),
                     color = Color(0xFF38BDF8),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "العرض ${(selected.dimensions.x / 10f).toInt()}×الارتفاع ${(selected.dimensions.y / 10f).toInt()}×العمق ${(selected.dimensions.z / 10f).toInt()} سم",
+                    text = stringResource(R.string.main_selected_dims, (selected.dimensions.x / 10f).toInt(), (selected.dimensions.y / 10f).toInt(), (selected.dimensions.z / 10f).toInt()),
                     color = Color.White,
                     fontSize = 10.sp
                 )
                 Text(
                     text = if (selected.type.category == ElementCategory.WALL_CABINET)
-                        "ارتفاع القاع: ${(selected.position.y / 10f).toInt()} سم (سفلية + 60سم)"
-                    else "الارتفاع Y: ${(selected.position.y / 10f).toInt()} سم",
+                        stringResource(R.string.main_bottom_height, (selected.position.y / 10f).toInt())
+                    else stringResource(R.string.main_y_height, (selected.position.y / 10f).toInt()),
                     color = Color(0xFF34D399),
                     fontSize = 9.sp
                 )
@@ -1914,7 +1922,7 @@ private fun CollapsibleSlimGlassSidebar(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("ظهر الخزانة 3D:", color = Color(0xFFCBD5E1), fontSize = 10.sp)
+                    Text(stringResource(R.string.main_cabinet_back), color = Color(0xFFCBD5E1), fontSize = 10.sp)
                     Switch(
                         checked = selected.hasBackPanel,
                         onCheckedChange = { onToggleBackPanel(it) },
@@ -1937,7 +1945,7 @@ private fun CollapsibleSlimGlassSidebar(
                         contentPadding = PaddingValues(2.dp),
                         modifier = Modifier.weight(1f).height(26.dp).testTag("sidebar_increase_height_btn")
                     ) {
-                        Text("+ارتفاع 5سم", fontSize = 9.sp)
+                        Text(stringResource(R.string.main_increase_height), fontSize = 9.sp)
                     }
                     OutlinedButton(
                         onClick = {
@@ -1951,14 +1959,14 @@ private fun CollapsibleSlimGlassSidebar(
                         contentPadding = PaddingValues(2.dp),
                         modifier = Modifier.weight(1f).height(26.dp)
                     ) {
-                        Text("+عرض 5سم", fontSize = 9.sp)
+                        Text(stringResource(R.string.main_increase_width), fontSize = 9.sp)
                     }
                 }
                 HorizontalDivider(color = Color.White.copy(alpha = 0.14f), modifier = Modifier.padding(vertical = 4.dp))
             }
 
             Text(
-                text = "اسحب العنصر للمخطط أو اضغط للإدراج:",
+                text = stringResource(R.string.main_drag_or_tap),
                 color = Color(0xFFFBBF24),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold
@@ -2070,13 +2078,13 @@ private fun CollapsibleSlimGlassSidebar(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "${(type.defaultDimensions.x / 10f).toInt()}×${(type.defaultDimensions.z / 10f).toInt()}سم",
+                                        text = stringResource(R.string.main_catalog_dims, (type.defaultDimensions.x / 10f).toInt(), (type.defaultDimensions.z / 10f).toInt()),
                                         color = Color(0xFF38BDF8),
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = "اسحب ✥",
+                                        text = stringResource(R.string.main_drag),
                                         color = Color(0xFFF59E0B),
                                         fontSize = 8.sp,
                                         fontWeight = FontWeight.Bold

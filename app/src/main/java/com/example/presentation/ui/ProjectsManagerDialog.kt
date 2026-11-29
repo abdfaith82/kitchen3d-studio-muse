@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
 import com.example.data.local.entity.ProjectMetadataEntity
 import com.example.presentation.viewmodel.KitchenEditorViewModel
 import java.text.SimpleDateFormat
@@ -92,13 +94,13 @@ fun ProjectsManagerDialog(
                         // phones the long title squeezed the close button off-screen.
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "إدارة المشاريع والمزامنة السحابية (Firestore & Room)",
+                                text = stringResource(R.string.projects_title),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 17.sp,
                                 color = Color.White
                             )
                             Text(
-                                text = "حفظ واسترجاع تصاميم المطابخ ومكوناتها عبر حساب Google في Firestore + التخزين المحلي",
+                                text = stringResource(R.string.projects_subtitle),
                                 fontSize = 11.sp,
                                 color = Color(0xFF94A3B8)
                             )
@@ -109,7 +111,7 @@ fun ProjectsManagerDialog(
                         onClick = onDismiss,
                         modifier = Modifier.testTag("close_projects_manager_btn")
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color.White)
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close), tint = Color.White)
                     }
                 }
 
@@ -146,7 +148,7 @@ fun ProjectsManagerDialog(
                                             color = Color(0xFF10B981).copy(alpha = 0.2f)
                                         ) {
                                             Text(
-                                                text = "المشروع النشط حالياً",
+                                                text = stringResource(R.string.projects_active),
                                                 color = Color(0xFF34D399),
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold,
@@ -168,7 +170,7 @@ fun ProjectsManagerDialog(
                                                 context,
                                                 onFailure = { msg -> Toast.makeText(context, msg, Toast.LENGTH_LONG).show() }
                                             )
-                                            Toast.makeText(context, "جاري تصدير ومشاركة ملف JSON...", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, context.getString(R.string.projects_exporting_json), Toast.LENGTH_SHORT).show()
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
                                         shape = RoundedCornerShape(8.dp),
@@ -182,7 +184,7 @@ fun ProjectsManagerDialog(
                                             tint = Color.White
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("تصدير JSON", fontSize = 12.sp, color = Color.White)
+                                        Text(stringResource(R.string.projects_export_json), fontSize = 12.sp, color = Color.White)
                                     }
                                 }
 
@@ -202,9 +204,9 @@ fun ProjectsManagerDialog(
                                             modifier = Modifier.padding(8.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
-                                            Text("أبعاد الغرفة", fontSize = 10.sp, color = Color(0xFF94A3B8))
+                                            Text(stringResource(R.string.projects_room_dims_label), fontSize = 10.sp, color = Color(0xFF94A3B8))
                                             Text(
-                                                "${(uiState.project.room.widthMm / 1000f)}×${(uiState.project.room.depthMm / 1000f)}×${(uiState.project.room.heightMm / 1000f)} م",
+                                                stringResource(R.string.projects_room_dims_m, (uiState.project.room.widthMm / 1000f), (uiState.project.room.depthMm / 1000f), (uiState.project.room.heightMm / 1000f)),
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color.White
@@ -220,9 +222,9 @@ fun ProjectsManagerDialog(
                                             modifier = Modifier.padding(8.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
-                                            Text("عدد العناصر", fontSize = 10.sp, color = Color(0xFF94A3B8))
+                                            Text(stringResource(R.string.projects_elements_label), fontSize = 10.sp, color = Color(0xFF94A3B8))
                                             Text(
-                                                "${uiState.project.elements.size} عنصر / خزانة",
+                                                stringResource(R.string.projects_elements_count, uiState.project.elements.size),
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color(0xFF38BDF8)
@@ -238,9 +240,9 @@ fun ProjectsManagerDialog(
                                             modifier = Modifier.padding(8.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
-                                            Text("الحفظ التلقائي", fontSize = 10.sp, color = Color(0xFF94A3B8))
+                                            Text(stringResource(R.string.projects_autosave_label), fontSize = 10.sp, color = Color(0xFF94A3B8))
                                             Text(
-                                                if (uiState.autoSaveState.status == com.example.data.local.autosave.AutoSaveStatus.SAVING) "جاري الحفظ..." else "محفوظ محلياً",
+                                                if (uiState.autoSaveState.status == com.example.data.local.autosave.AutoSaveStatus.SAVING) stringResource(R.string.projects_saving) else stringResource(R.string.projects_saved_local),
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color(0xFF34D399)
@@ -253,7 +255,7 @@ fun ProjectsManagerDialog(
 
                                 // Save As New Project
                                 Text(
-                                    text = "حفظ التصميم الحالي كنسخة جديدة في قاعدة البيانات:",
+                                    text = stringResource(R.string.projects_save_as_hint),
                                     fontSize = 12.sp,
                                     color = Color(0xFFCBD5E1)
                                 )
@@ -266,7 +268,7 @@ fun ProjectsManagerDialog(
                                     OutlinedTextField(
                                         value = newProjectName,
                                         onValueChange = { newProjectName = it },
-                                        placeholder = { Text("أدخل اسم المشروع الجديد...", color = Color(0xFF64748B), fontSize = 13.sp) },
+                                        placeholder = { Text(stringResource(R.string.projects_name_hint), color = Color(0xFF64748B), fontSize = 13.sp) },
                                         singleLine = true,
                                         modifier = Modifier
                                             .weight(1f)
@@ -282,10 +284,10 @@ fun ProjectsManagerDialog(
 
                                     Button(
                                         onClick = {
-                                            val name = if (newProjectName.isNotBlank()) newProjectName else "مطبخ جديد ${dateFormat.format(Date())}"
+                                            val name = if (newProjectName.isNotBlank()) newProjectName else context.getString(R.string.projects_default_name, dateFormat.format(Date()))
                                             viewModel.saveCurrentProjectAs(name)
                                             newProjectName = ""
-                                            Toast.makeText(context, "تم حفظ المشروع '$name' في Room بنجاح!", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, context.getString(R.string.projects_saved_toast, name), Toast.LENGTH_SHORT).show()
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
                                         shape = RoundedCornerShape(10.dp),
@@ -295,7 +297,7 @@ fun ProjectsManagerDialog(
                                     ) {
                                         Icon(Icons.Default.Save, contentDescription = null, tint = Color.White)
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("حفظ باسم", fontWeight = FontWeight.Bold, color = Color.White)
+                                        Text(stringResource(R.string.projects_save_as), fontWeight = FontWeight.Bold, color = Color.White)
                                     }
                                 }
 
@@ -317,13 +319,13 @@ fun ProjectsManagerDialog(
                                     ) {
                                         Icon(Icons.Default.AddBox, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("مشروع فارغ جديد", fontSize = 12.sp)
+                                        Text(stringResource(R.string.projects_new_blank), fontSize = 12.sp)
                                     }
 
                                     OutlinedButton(
                                         onClick = {
                                             viewModel.triggerImmediateAutoSave()
-                                            Toast.makeText(context, "تم حفظ نقطة استرجاع (Snapshot) فورية!", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, context.getString(R.string.projects_snapshot_toast), Toast.LENGTH_SHORT).show()
                                         },
                                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF38BDF8)),
                                         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF38BDF8)),
@@ -334,7 +336,7 @@ fun ProjectsManagerDialog(
                                     ) {
                                         Icon(Icons.Default.BookmarkAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("حفظ نقطة استرجاع", fontSize = 12.sp)
+                                        Text(stringResource(R.string.projects_save_checkpoint), fontSize = 12.sp)
                                     }
                                 }
 
@@ -358,9 +360,9 @@ fun ProjectsManagerDialog(
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = if (uiState.isCloudSyncing)
-                                            "جاري المزامنة مع Firestore..."
+                                            stringResource(R.string.projects_syncing)
                                         else
-                                            "حفظ التصميم ومكونات المطبخ في Firestore السحابي (${String.format(Locale.US, "$%.0f", uiState.costDistribution.totalCostUsd)})",
+                                            stringResource(R.string.projects_save_cloud, String.format(Locale.US, "$%.0f", uiState.costDistribution.totalCostUsd)),
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 12.sp,
                                         color = Color.White
@@ -414,13 +416,13 @@ fun ProjectsManagerDialog(
                                         )
                                         Column {
                                             Text(
-                                                text = "تصاميم حسابك في سحابة Firestore (${uiState.cloudDesigns.size})",
+                                                text = stringResource(R.string.projects_cloud_designs, uiState.cloudDesigns.size),
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 14.sp,
                                                 color = Color.White
                                             )
                                             Text(
-                                                text = "الحساب: ${uiState.currentUserEmail ?: uiState.currentUserDisplayName ?: "متصل"} • المكونات المحفوظة: ${uiState.cloudComponents.size}",
+                                                text = stringResource(R.string.projects_account, uiState.currentUserEmail ?: uiState.currentUserDisplayName ?: stringResource(R.string.projects_account_connected), uiState.cloudComponents.size),
                                                 fontSize = 10.sp,
                                                 color = Color(0xFF94A3B8)
                                             )
@@ -432,7 +434,7 @@ fun ProjectsManagerDialog(
 
                                 if (uiState.cloudDesigns.isEmpty()) {
                                     Text(
-                                        text = "لا توجد تصاميم محفوظة في حسابك على Firestore بعد. اضغط على 'حفظ التصميم ومكونات المطبخ في Firestore السحابي' أعلاه لحفظ تصميمك الحالي.",
+                                        text = stringResource(R.string.projects_no_cloud_designs),
                                         fontSize = 11.sp,
                                         color = Color(0xFF94A3B8)
                                     )
@@ -464,7 +466,7 @@ fun ProjectsManagerDialog(
                                                         Text(
                                                             text = String.format(
                                                                 Locale.US,
-                                                                "الأبعاد: %.0f×%.0f سم | %d وحدة | الإجمالي: $%.0f",
+                                                                stringResource(R.string.projects_cloud_design_dims),
                                                                 cloudDesign.roomWidthCm,
                                                                 cloudDesign.roomDepthCm,
                                                                 cloudDesign.elementCount,
@@ -481,7 +483,7 @@ fun ProjectsManagerDialog(
                                                         ) {
                                                             Icon(
                                                                 Icons.Default.Delete,
-                                                                contentDescription = "حذف سحابي",
+                                                                contentDescription = stringResource(R.string.projects_delete_cloud_desc),
                                                                 tint = Color(0xFFEF4444),
                                                                 modifier = Modifier.size(18.dp)
                                                             )
@@ -491,7 +493,7 @@ fun ProjectsManagerDialog(
                                                                 viewModel.loadDesignFromFirestore(cloudDesign)
                                                                 Toast.makeText(
                                                                     context,
-                                                                    "تم استرجاع '${cloudDesign.title}' من Firestore!",
+                                                                    context.getString(R.string.projects_restored_toast, cloudDesign.title),
                                                                     Toast.LENGTH_SHORT
                                                                 ).show()
                                                             },
@@ -499,7 +501,7 @@ fun ProjectsManagerDialog(
                                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                                             modifier = Modifier.height(34.dp)
                                                         ) {
-                                                            Text("استرجاع وتعديل", fontSize = 11.sp, color = Color.White)
+                                                            Text(stringResource(R.string.projects_restore_edit), fontSize = 11.sp, color = Color.White)
                                                         }
                                                     }
                                                 }
@@ -524,14 +526,14 @@ fun ProjectsManagerDialog(
                             ) {
                                 Icon(Icons.Default.Storage, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(20.dp))
                                 Text(
-                                    text = "المشاريع المحفوظة محلياً (${savedProjects.size})",
+                                    text = stringResource(R.string.projects_local_projects, savedProjects.size),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 15.sp,
                                     color = Color.White
                                 )
                             }
                             Text(
-                                text = "مخزنة في SQLite Room",
+                                text = stringResource(R.string.projects_stored_room),
                                 fontSize = 11.sp,
                                 color = Color(0xFF64748B)
                             )
@@ -554,8 +556,8 @@ fun ProjectsManagerDialog(
                                 ) {
                                     Icon(Icons.Default.CloudQueue, contentDescription = null, tint = Color(0xFF64748B), modifier = Modifier.size(40.dp))
                                     Spacer(modifier = Modifier.height(8.dp))
-                                    Text("لا توجد مشاريع سابقة محفوظة بعد", color = Color(0xFF94A3B8), fontSize = 14.sp)
-                                    Text("احفظ مشروعك الحالي بواسطة الزر أعلاه للرجوع إليه دون إنترنت في أي وقت", color = Color(0xFF64748B), fontSize = 11.sp)
+                                    Text(stringResource(R.string.projects_no_local), color = Color(0xFF94A3B8), fontSize = 14.sp)
+                                    Text(stringResource(R.string.projects_no_local_hint), color = Color(0xFF64748B), fontSize = 11.sp)
                                 }
                             }
                         }
@@ -568,7 +570,7 @@ fun ProjectsManagerDialog(
                                 formattedDate = dateFormat.format(Date(projectMeta.updatedAt)),
                                 onLoad = {
                                     viewModel.loadSavedProject(projectMeta.id)
-                                    Toast.makeText(context, "تم فتح المشروع '${projectMeta.name}'", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.getString(R.string.projects_opened_toast, projectMeta.name), Toast.LENGTH_SHORT).show()
                                 },
                                 onExportJson = {
                                     viewModel.exportAndShareProjectJson(
@@ -576,7 +578,7 @@ fun ProjectsManagerDialog(
                                         projectMeta.id,
                                         onFailure = { msg -> Toast.makeText(context, msg, Toast.LENGTH_LONG).show() }
                                     )
-                                    Toast.makeText(context, "جاري تصدير المشروع '${projectMeta.name}' كملف JSON...", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.getString(R.string.projects_exporting_project_toast, projectMeta.name), Toast.LENGTH_SHORT).show()
                                 },
                                 onDelete = {
                                     projectToDeleteId = projectMeta.id
@@ -594,10 +596,10 @@ fun ProjectsManagerDialog(
         val targetProj = savedProjects.find { it.id == projectToDeleteId }
         AlertDialog(
             onDismissRequest = { projectToDeleteId = null },
-            title = { Text("تأكيد حذف المشروع", fontWeight = FontWeight.Bold, color = Color.White) },
+            title = { Text(stringResource(R.string.projects_confirm_delete_title), fontWeight = FontWeight.Bold, color = Color.White) },
             text = {
                 Text(
-                    "هل أنت متأكد من حذف المشروع '${targetProj?.name ?: ""}' نهائياً من قاعدة البيانات المحلية؟ لن يمكن التراجع عن هذه العملية.",
+                    stringResource(R.string.projects_confirm_delete_body, targetProj?.name ?: ""),
                     color = Color(0xFFCBD5E1)
                 )
             },
@@ -606,18 +608,18 @@ fun ProjectsManagerDialog(
                     onClick = {
                         projectToDeleteId?.let { id ->
                             viewModel.deleteSavedProject(id)
-                            Toast.makeText(context, "تم حذف المشروع بنجاح", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.projects_deleted_toast), Toast.LENGTH_SHORT).show()
                         }
                         projectToDeleteId = null
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444))
                 ) {
-                    Text("حذف نهائي", color = Color.White)
+                    Text(stringResource(R.string.projects_delete_final), color = Color.White)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { projectToDeleteId = null }) {
-                    Text("إلغاء", color = Color(0xFF94A3B8))
+                    Text(stringResource(R.string.common_cancel), color = Color(0xFF94A3B8))
                 }
             },
             containerColor = Color(0xFF1E293B)
@@ -628,28 +630,28 @@ fun ProjectsManagerDialog(
     if (showNewBlankConfirmation) {
         AlertDialog(
             onDismissRequest = { showNewBlankConfirmation = false },
-            title = { Text("بدء مشروع جديد فارغ", fontWeight = FontWeight.Bold, color = Color.White) },
+            title = { Text(stringResource(R.string.projects_new_blank_title), fontWeight = FontWeight.Bold, color = Color.White) },
             text = {
                 Text(
-                    "سيتم تهيئة مساحة تصميم فارغة بأبعاد الغرفة الحالية. تأكد من حفظ مشروعك الحالي أولاً إذا أردت الاحتفاظ به.",
+                    stringResource(R.string.projects_new_blank_body),
                     color = Color(0xFFCBD5E1)
                 )
             },
             confirmButton = {
                 Button(
                     onClick = {
-                        viewModel.createNewBlankProject("تصميم مطبخ جديد ${dateFormat.format(Date())}")
+                        viewModel.createNewBlankProject(context.getString(R.string.projects_new_blank_default_name, dateFormat.format(Date())))
                         showNewBlankConfirmation = false
-                        Toast.makeText(context, "تم إنشاء مساحة تصميم فارغة جديدة", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.projects_blank_created_toast), Toast.LENGTH_SHORT).show()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7))
                 ) {
-                    Text("إنشاء تصميم جديد", color = Color.White)
+                    Text(stringResource(R.string.projects_create_new), color = Color.White)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showNewBlankConfirmation = false }) {
-                    Text("إلغاء", color = Color(0xFF94A3B8))
+                    Text(stringResource(R.string.common_cancel), color = Color(0xFF94A3B8))
                 }
             },
             containerColor = Color(0xFF1E293B)
@@ -705,7 +707,7 @@ private fun SavedProjectCard(
                                 color = Color(0xFF0284C7).copy(alpha = 0.25f)
                             ) {
                                 Text(
-                                    text = "مفتوح الآن",
+                                    text = stringResource(R.string.projects_open_now),
                                     color = Color(0xFF38BDF8),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
@@ -716,7 +718,7 @@ private fun SavedProjectCard(
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "آخر تحديث: $formattedDate • ${(projectMeta.roomWidthMm / 1000f)}×${(projectMeta.roomDepthMm / 1000f)}×${(projectMeta.roomHeightMm / 1000f)} م",
+                        text = stringResource(R.string.projects_last_updated, formattedDate, (projectMeta.roomWidthMm / 1000f), (projectMeta.roomDepthMm / 1000f), (projectMeta.roomHeightMm / 1000f)),
                         fontSize = 11.sp,
                         color = Color(0xFF94A3B8)
                     )
@@ -736,7 +738,7 @@ private fun SavedProjectCard(
                     ) {
                         Icon(
                             Icons.Default.Share,
-                            contentDescription = "تصدير كملف JSON",
+                            contentDescription = stringResource(R.string.projects_export_json_desc),
                             tint = Color(0xFF38BDF8),
                             modifier = Modifier.size(18.dp)
                         )
@@ -751,7 +753,7 @@ private fun SavedProjectCard(
                     ) {
                         Icon(
                             Icons.Default.Delete,
-                            contentDescription = "حذف المشروع",
+                            contentDescription = stringResource(R.string.projects_delete_project_desc),
                             tint = Color(0xFFEF4444),
                             modifier = Modifier.size(18.dp)
                         )
@@ -775,7 +777,7 @@ private fun SavedProjectCard(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = if (isCurrentlyActive) "مفتوح" else "فتح",
+                            text = if (isCurrentlyActive) stringResource(R.string.projects_open) else stringResource(R.string.projects_open_action),
                             fontSize = 12.sp,
                             color = Color.White
                         )
