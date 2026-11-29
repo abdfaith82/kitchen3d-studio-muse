@@ -122,10 +122,15 @@ fun chooseVideoSourceFile(referenceFile: File?, generatedFile: File?): File? =
 fun saveBitmapToCacheFile(context: Context, bitmap: Bitmap, name: String): File? {
     return try {
         val file = File(context.cacheDir, name)
+        var compressed = false
         file.outputStream().use { out ->
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 92, out)
+            compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, 92, out)
         }
-        if (file.exists() && file.length() > 1024) file else null
+        // Only a failed compress() or an empty file means the save failed:
+        // a valid JPEG of a small / flat image is legitimately < 1 KB
+        // (a blank 64x64 at q92 is ~690 bytes), so the old > 1024 gate
+        // wrongly returned null for real photos of plain subjects.
+        if (compressed && file.exists() && file.length() > 0) file else null
     } catch (_: Exception) {
         null
     }

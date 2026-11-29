@@ -75,11 +75,13 @@ class DoorSwingArcTest {
     @Test
     fun arcHitsWideLeafBeyondCorridorReach() {
         // A: 1200 mm cabinet with a single 1200 mm leaf (divisions = 1).
-        // B sits 800 mm in front — beyond the 650 mm corridor requirement,
-        // so the corridor check stays silent, but the 1200 mm leaf sweeps
-        // into it.
+        // B sits 900 mm in front — beyond the 850 mm walkway minimum the
+        // corridor check enforces (the old 800 mm only cleared the 650 mm
+        // door-swing minimum, so the corridor check fired a WARNING),
+        // but still inside the 1200 mm leaf's sweep (nearest corner
+        // ~949 mm from the hinge < 1175 mm disc), so only the arc fires.
         val a = cab("a", KitchenElementType.BASE_WIDE_DOUBLE_120, 1500f, 300f, w = 1200f, divisions = 1)
-        val b = cab("b", KitchenElementType.BASE_SINGLE_DOOR, 1500f, 1700f)
+        val b = cab("b", KitchenElementType.BASE_SINGLE_DOOR, 1500f, 1800f)
         val report = ErgonomicValidationEngine.validate(room, listOf(a, b))
 
         val arc = report.issues.filter { it.code == ErgonomicRuleCode.DOOR_SWING_ARC_COLLISION }

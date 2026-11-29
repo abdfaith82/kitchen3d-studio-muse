@@ -130,7 +130,12 @@ class SmartLayoutEngineTest {
             val a = el.getAABB()
             val onSouthWall = a.max.z > room.depthMm - 600f
             if (!onSouthWall) continue
-            val crossesDoor = a.min.x < 1700f && a.max.x > 400f
+            // 1 mm tolerance: the engine reserves 400–1700 exactly, but a
+            // unit flush on the boundary (the 400 mm sliver west of the
+            // door) measures ~0.00003 mm past it — float noise from
+            // sin(pi) in the 180-degree rotation's OBB corners — not a
+            // real intrusion. Any genuine crossing (>= 1 mm) still fails.
+            val crossesDoor = a.min.x < 1700f - 1f && a.max.x > 400f + 1f
             assertTrue("${el.type} crosses the south door span", !crossesDoor)
         }
         assertLayoutSound(result)

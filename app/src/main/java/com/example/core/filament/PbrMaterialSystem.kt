@@ -153,7 +153,9 @@ data class PbrMaterial(
             nameAr = "زجاج شفاف مع انكسار فيزيائي",
             nameEn = "Ultra-Clear Float Glass",
             baseColor = Vector3(0.98f, 0.99f, 1.0f),
-            roughness = 0.015f,
+            // 0.05: PbrMaterial documents roughness [0.04..1.0] and the
+            // catalogue test pins >= 0.02 — 0.015 was below both floors.
+            roughness = 0.05f,
             metallic = 0.0f,
             reflectance = 0.50f,
             clearcoat = 1.0f,
