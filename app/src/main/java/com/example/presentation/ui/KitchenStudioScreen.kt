@@ -74,6 +74,53 @@ fun KitchenStudioScreen(
     }
     var exportStudioInitialTab by remember { mutableStateOf(ExportTab.PDF_BLUEPRINT) }
 
+    // Phase C Slice 1 — single dispatcher for every top-bar action (see
+    // TopBarActions.kt). Each branch performs exactly what the old
+    // IconButton in the top bar did: same ViewModel call / same dialog.
+    val handleTopBarAction: (String) -> Unit = { id ->
+        when (id) {
+            TopBarActionIds.UNDO -> viewModel.undo()
+            TopBarActionIds.REDO -> viewModel.redo()
+            TopBarActionIds.CLEAN_CANVAS -> viewModel.toggleCleanCanvasMode()
+            TopBarActionIds.LIVE_COST_BADGE, TopBarActionIds.BILL_OF_MATERIALS -> viewModel.openDialog(ActiveDialog.BillOfMaterialsDialog)
+            TopBarActionIds.PROJECTS_MANAGER -> viewModel.openProjectsManager()
+            TopBarActionIds.UPGRADE_TO_ACCOUNT -> onUpgradeToAccount?.invoke()
+            TopBarActionIds.SIGN_OUT -> onSignOut?.invoke()
+            TopBarActionIds.TOGGLE_SIDEBAR -> viewModel.toggleCollapsibleSidebar()
+            TopBarActionIds.GEMINI_AI_DESIGNER -> viewModel.openDialog(ActiveDialog.GeminiAiDesigner)
+            TopBarActionIds.SMART_ACCESSORIES -> viewModel.openDialog(ActiveDialog.SmartAccessories)
+            TopBarActionIds.UNIT_SYSTEM_TOGGLE -> viewModel.toggleUnitSystem()
+            TopBarActionIds.CABINET_FILLER -> viewModel.openDialog(ActiveDialog.CabinetFillerTool)
+            TopBarActionIds.ALU_MELAMINE_CALCULATOR -> viewModel.openDialog(ActiveDialog.AluminumMelamineCalculator)
+            TopBarActionIds.ALUMINUM_BAR_NESTING -> viewModel.openDialog(ActiveDialog.AluminumBarNesting)
+            TopBarActionIds.VIEW_MODE_3D -> viewModel.setViewMode(ViewMode.PERSPECTIVE_3D)
+            TopBarActionIds.VIEW_MODE_2D -> viewModel.setViewMode(ViewMode.FLOORPLAN_2D)
+            TopBarActionIds.VIEW_MODE_SPLIT -> viewModel.setViewMode(ViewMode.SPLIT_VIEW)
+            TopBarActionIds.SKETCH_CANVAS -> viewModel.openDialog(ActiveDialog.SketchCanvas)
+            TopBarActionIds.PERSPECTIVE_OVERLAY -> viewModel.openDialog(ActiveDialog.PerspectiveOverlay)
+            TopBarActionIds.MODEL_IMPORTER -> viewModel.openDialog(ActiveDialog.ModelImporterDialog)
+            TopBarActionIds.PARAMETRIC_CABINET -> viewModel.openDialog(ActiveDialog.ParametricCabinet)
+            TopBarActionIds.SMART_LAYOUT -> viewModel.openDialog(ActiveDialog.SmartLayout)
+            TopBarActionIds.SMART_TILING -> viewModel.openDialog(ActiveDialog.SmartTiling)
+            TopBarActionIds.GROWTH_TOUR -> viewModel.openDialog(ActiveDialog.GrowthTour)
+            TopBarActionIds.WATER_ELECTRIC -> viewModel.openDialog(ActiveDialog.WaterElectric)
+            TopBarActionIds.CUT_LIST -> viewModel.openDialog(ActiveDialog.CutList)
+            TopBarActionIds.NESTING_OPTIMIZER -> viewModel.openDialog(ActiveDialog.NestingOptimizer)
+            TopBarActionIds.RENDER_STUDIO -> viewModel.openDialog(ActiveDialog.RenderStudio)
+            TopBarActionIds.CINEMATIC_PRO -> viewModel.openDialog(ActiveDialog.CinematicPro)
+            TopBarActionIds.GLOBAL_STUDIO -> viewModel.openDialog(ActiveDialog.GlobalStudio)
+            TopBarActionIds.GLOBAL_OPTIONS -> viewModel.openDialog(ActiveDialog.GlobalOptions)
+            TopBarActionIds.EXPORT_JSON -> {
+                exportStudioInitialTab = ExportTab.JSON_DATA
+                viewModel.openDialog(ActiveDialog.ExportStudio)
+            }
+            TopBarActionIds.EXPORT_STUDIO -> {
+                exportStudioInitialTab = ExportTab.PDF_BLUEPRINT
+                viewModel.openDialog(ActiveDialog.ExportStudio)
+            }
+        }
+    }
+
     // External Menu Drag-and-Drop State (from Sidebar or Top Visual Bar directly into 3D/2D Workspace)
     var draggingCatalogType by remember { mutableStateOf<KitchenElementType?>(null) }
     var dragFingerRootOffset by remember { mutableStateOf<Offset?>(null) }
@@ -159,14 +206,34 @@ fun KitchenStudioScreen(
                     }
                 },
                 actions = {
-                    // Live Automatic Total Cost Badge (حساب إجمالي التكلفة تلقائياً بناءً على الوحدات المختارة)
+                    // Phase C Slice 1 — top bar redesign (audit F1): at most 4 core
+                    // controls in the bar + an overflow menu (⋮) holding every other
+                    // action. The full action list lives in TopBarActions.kt and is
+                    // guarded by TopBarActionsTest (old 34 == core 4 + menu 30).
+                    val topBarActions = buildTopBarActions(
+                        TopBarActionInput(
+                            canUndo = state.undoRedoState.canUndo,
+                            canRedo = state.undoRedoState.canRedo,
+                            isCleanCanvasMode = state.isCleanCanvasMode,
+                            isSidebarOpen = state.isCollapsibleSidebarOpen,
+                            isMetric = state.unitSystem == com.example.core.units.MeasurementUnitSystem.METRIC,
+                            viewMode = state.viewMode,
+                            isGuestMode = state.isGuestMode,
+                            hasSignOut = onSignOut != null,
+                            hasUpgrade = onUpgradeToAccount != null
+                        ),
+                        onAction = handleTopBarAction
+                    )
+
+                    // Core: live total-cost badge (status control, kept in the bar;
+                    // tap opens the bill of materials, as before).
                     Surface(
                         shape = RoundedCornerShape(8.dp),
                         color = Color(0xFF064E3B),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF10B981)),
                         modifier = Modifier
                             .padding(horizontal = 4.dp)
-                            .clickable { viewModel.openDialog(ActiveDialog.BillOfMaterialsDialog) }
+                            .clickable { handleTopBarAction(TopBarActionIds.LIVE_COST_BADGE) }
                             .testTag("top_bar_live_total_cost_badge")
                     ) {
                         Row(
@@ -189,383 +256,77 @@ fun KitchenStudioScreen(
                         }
                     }
 
-                    // Projects Manager (Firestore Cloud Sync & Room Offline Storage)
-                    IconButton(
-                        onClick = { viewModel.openProjectsManager() },
-                        modifier = Modifier.testTag("top_bar_open_projects_btn")
-                    ) {
-                        Icon(
-                            Icons.Default.FolderSpecial,
-                            contentDescription = stringResource(R.string.main_projects_sync_desc),
-                            tint = Color(0xFF38BDF8)
-                        )
-                    }
-
-                    // Guest Mode v1.3 — visible chip + one-tap upgrade to a Google account.
-                    if (state.isGuestMode) {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = Color(0xFF064E3B),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF10B981)),
-                            modifier = Modifier
-                                .padding(horizontal = 4.dp)
-                                .clickable { onUpgradeToAccount?.invoke() }
-                                .testTag("guest_mode_chip")
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    Icons.Default.Person,
-                                    contentDescription = stringResource(R.string.main_guest_mode_desc),
-                                    tint = Color(0xFF34D399),
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.main_guest_only),
-                                    color = Color(0xFF34D399),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.ExtraBold
-                                )
-                            }
-                        }
-                        if (onUpgradeToAccount != null) {
-                            IconButton(
-                                onClick = onUpgradeToAccount,
-                                modifier = Modifier.testTag("upgrade_to_account_btn")
-                            ) {
-                                Icon(
-                                    Icons.Default.Login,
-                                    contentDescription = stringResource(R.string.main_sign_in_google_desc),
-                                    tint = Color(0xFF34D399)
-                                )
-                            }
-                        }
-                    }
-
-                    if (onSignOut != null) {
+                    // Core IconButtons: Undo, Redo, Clean Canvas (from the list).
+                    for (descriptor in topBarActions) {
+                        if (!descriptor.isCore || descriptor.id == TopBarActionIds.LIVE_COST_BADGE) continue
+                        val coreLabelRes = descriptor.labelRes
+                        val coreLabel = if (coreLabelRes != null) stringResource(coreLabelRes) else descriptor.labelText.orEmpty()
                         IconButton(
-                            onClick = onSignOut,
-                            modifier = Modifier.testTag("top_bar_sign_out_btn")
+                            onClick = descriptor.onClick,
+                            enabled = descriptor.enabled,
+                            modifier = Modifier.testTag(descriptor.testTag)
                         ) {
                             Icon(
-                                Icons.Default.Logout,
-                                contentDescription = if (state.isGuestMode) stringResource(R.string.main_sign_out_guest) else stringResource(R.string.main_sign_out_google),
-                                tint = Color(0xFFF87171)
+                                descriptor.icon,
+                                contentDescription = coreLabel,
+                                tint = descriptor.tint
                             )
                         }
                     }
 
-                    // Clean Canvas Mode Toggle (إخفاء/إظهار جميع اللوحات العائمة لرؤية التصميم بالكامل)
-                    IconButton(
-                        onClick = { viewModel.toggleCleanCanvasMode() },
-                        modifier = Modifier.testTag("toggle_clean_canvas_btn")
-                    ) {
-                        Icon(
-                            if (state.isCleanCanvasMode) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                            contentDescription = stringResource(R.string.main_toggle_panels_desc),
-                            tint = if (state.isCleanCanvasMode) Color(0xFFF59E0B) else Color(0xFF34D399)
-                        )
-                    }
-
-                    // Section 1: Single-Click Collapsible Sidebar Toggle Button (إخفاء/إظهار اللوحة الجانبية بضغطة زر واحدة)
-                    IconButton(
-                        onClick = { viewModel.toggleCollapsibleSidebar() },
-                        modifier = Modifier.testTag("toggle_collapsible_sidebar_btn")
-                    ) {
-                        Icon(
-                            if (state.isCollapsibleSidebarOpen) Icons.Default.ViewSidebar else Icons.Default.MenuOpen,
-                            contentDescription = stringResource(R.string.main_toggle_sidebar_desc),
-                            tint = if (state.isCollapsibleSidebarOpen) Color(0xFF34D399) else Color(0xFF94A3B8)
-                        )
-                    }
-
-                    // Gemini AI Kitchen Designer Button (Firebase AI Logic)
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.GeminiAiDesigner) },
-                        modifier = Modifier.testTag("open_gemini_ai_designer_button")
-                    ) {
-                        Icon(
-                            Icons.Default.AutoAwesome,
-                            contentDescription = stringResource(R.string.main_gemini_desc),
-                            tint = Color(0xFFC084FC)
-                        )
-                    }
-
-                    // Smart Internal Kitchen Accessories Library Button (Auto-BOM Link)
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.SmartAccessories) },
-                        modifier = Modifier.testTag("open_smart_accessories_button")
-                    ) {
-                        Icon(
-                            Icons.Default.Build,
-                            contentDescription = stringResource(R.string.main_accessories_desc),
-                            tint = Color(0xFFFBBF24)
-                        )
-                    }
-
-                    // Metric vs Imperial Unit System Switcher Pill
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFF1E293B),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF38BDF8)),
-                        modifier = Modifier
-                            .padding(horizontal = 2.dp)
-                            .clickable { viewModel.toggleUnitSystem() }
-                            .testTag("top_bar_unit_system_toggle_btn")
-                    ) {
-                        Text(
-                            text = if (state.unitSystem == com.example.core.units.MeasurementUnitSystem.METRIC) stringResource(R.string.main_unit_metric) else stringResource(R.string.main_unit_imperial),
-                            color = Color(0xFF7DD3FC),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
-                        )
-                    }
-
-                    // Dedicated Automatic 1mm Cabinet Filler & Spacer Tool Button
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.CabinetFillerTool) },
-                        modifier = Modifier.testTag("open_cabinet_filler_button")
-                    ) {
-                        Icon(
-                            Icons.Default.ViewColumn,
-                            contentDescription = stringResource(R.string.main_filler_desc),
-                            tint = Color(0xFF2DD4BF)
-                        )
-                    }
-
-                    // Dedicated Aluminum & Melamine Calculator Button
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.AluminumMelamineCalculator) },
-                        modifier = Modifier.testTag("open_alu_melamine_calc_button")
-                    ) {
-                        Icon(
-                            Icons.Default.Calculate,
-                            contentDescription = stringResource(R.string.main_aluminum_calc_desc),
-                            tint = Color(0xFF38BDF8)
-                        )
-                    }
-
-                    // Dedicated 1D Aluminum Bar Nesting Optimizer Button
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.AluminumBarNesting) },
-                        modifier = Modifier.testTag("open_aluminum_bar_nesting_button")
-                    ) {
-                        Icon(
-                            Icons.Default.Straighten,
-                            contentDescription = stringResource(R.string.main_bar_nesting_desc),
-                            tint = Color(0xFF10B981)
-                        )
-                    }
-
-                    // Undo Button
-                    IconButton(
-                        onClick = { viewModel.undo() },
-                        enabled = state.undoRedoState.canUndo,
-                        modifier = Modifier.testTag("undo_button")
-                    ) {
-                        Icon(
-                            Icons.Default.Undo,
-                            contentDescription = stringResource(R.string.main_undo_desc),
-                            tint = if (state.undoRedoState.canUndo) Color(0xFF38BDF8) else Color(0xFF475569)
-                        )
-                    }
-
-                    // Redo Button
-                    IconButton(
-                        onClick = { viewModel.redo() },
-                        enabled = state.undoRedoState.canRedo,
-                        modifier = Modifier.testTag("redo_button")
-                    ) {
-                        Icon(
-                            Icons.Default.Redo,
-                            contentDescription = stringResource(R.string.main_redo_desc),
-                            tint = if (state.undoRedoState.canRedo) Color(0xFF38BDF8) else Color(0xFF475569)
-                        )
-                    }
-
-                    // View Mode Switcher
-                    SingleChoiceSegmentedButtonRow(
-                        modifier = Modifier.height(32.dp).padding(end = 4.dp)
-                    ) {
-                        SegmentedButton(
-                            selected = state.viewMode == ViewMode.PERSPECTIVE_3D,
-                            onClick = { viewModel.setViewMode(ViewMode.PERSPECTIVE_3D) },
-                            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3),
-                            colors = SegmentedButtonDefaults.colors(
-                                activeContainerColor = Color(0xFF0284C7),
-                                activeContentColor = Color.White
-                            )
+                    // Overflow menu (⋮): every remaining action.
+                    var overflowExpanded by remember { mutableStateOf(false) }
+                    Box {
+                        IconButton(
+                            onClick = { overflowExpanded = true },
+                            modifier = Modifier.testTag("top_bar_overflow_btn")
                         ) {
-                            Text("3D", fontSize = 11.sp)
-                        }
-                        SegmentedButton(
-                            selected = state.viewMode == ViewMode.FLOORPLAN_2D,
-                            onClick = { viewModel.setViewMode(ViewMode.FLOORPLAN_2D) },
-                            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3),
-                            colors = SegmentedButtonDefaults.colors(
-                                activeContainerColor = Color(0xFF0284C7),
-                                activeContentColor = Color.White
+                            Icon(
+                                Icons.Default.MoreVert,
+                                contentDescription = stringResource(R.string.main_overflow_menu_desc),
+                                tint = Color.White
                             )
-                        ) {
-                            Text("2D", fontSize = 11.sp)
                         }
-                        SegmentedButton(
-                            selected = state.viewMode == ViewMode.SPLIT_VIEW,
-                            onClick = { viewModel.setViewMode(ViewMode.SPLIT_VIEW) },
-                            shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3),
-                            colors = SegmentedButtonDefaults.colors(
-                                activeContainerColor = Color(0xFF0284C7),
-                                activeContentColor = Color.White
-                            )
+                        DropdownMenu(
+                            expanded = overflowExpanded,
+                            onDismissRequest = { overflowExpanded = false },
+                            containerColor = Color(0xFF0F172A)
                         ) {
-                            Text(stringResource(R.string.main_split_view), fontSize = 11.sp)
+                            for (descriptor in topBarActions) {
+                                if (descriptor.isCore || !descriptor.visible) continue
+                                val menuLabelRes = descriptor.labelRes
+                                val menuLabel = if (menuLabelRes != null) stringResource(menuLabelRes) else descriptor.labelText.orEmpty()
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = menuLabel,
+                                            color = Color.White,
+                                            fontSize = 13.sp
+                                        )
+                                    },
+                                    onClick = {
+                                        overflowExpanded = false
+                                        descriptor.onClick()
+                                    },
+                                    leadingIcon = {
+                                        Icon(descriptor.icon, contentDescription = null, tint = descriptor.tint)
+                                    },
+                                    trailingIcon = if (descriptor.selected) {
+                                        {
+                                            Icon(
+                                                Icons.Default.Check,
+                                                contentDescription = null,
+                                                tint = Color(0xFF34D399)
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    enabled = descriptor.enabled,
+                                    modifier = Modifier.testTag("top_bar_overflow_item_${descriptor.id}")
+                                )
+                            }
                         }
-                    }
-
-                    // Sketch to 3D Button
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.SketchCanvas) },
-                        modifier = Modifier.testTag("open_sketch_button")
-                    ) {
-                        Icon(Icons.Default.Gesture, contentDescription = stringResource(R.string.main_sketch_desc), tint = Color(0xFF38BDF8))
-                    }
-
-                    // AR / Photo Perspective Overlay Button
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.PerspectiveOverlay) },
-                        modifier = Modifier.testTag("open_ar_overlay_button")
-                    ) {
-                        Icon(Icons.Default.ViewInAr, contentDescription = stringResource(R.string.main_perspective_desc), tint = Color(0xFFF59E0B))
-                    }
-
-                    // Local 3D Importer Button
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.ModelImporterDialog) },
-                        modifier = Modifier.testTag("open_importer_button")
-                    ) {
-                        Icon(Icons.Default.FolderOpen, contentDescription = stringResource(R.string.main_import_desc), tint = Color(0xFF34D399))
-                    }
-
-                    // Parametric Cabinet Customizer Button
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.ParametricCabinet) },
-                        modifier = Modifier.testTag("open_parametric_cabinet_button")
-                    ) {
-                        Icon(Icons.Default.Tune, contentDescription = stringResource(R.string.main_parametric_desc), tint = Color(0xFFF59E0B))
-                    }
-
-                    // v1.16 — Smart Layout Generator Button
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.SmartLayout) },
-                        modifier = Modifier.testTag("open_smart_layout_button")
-                    ) {
-                        Icon(Icons.Default.AutoAwesome, contentDescription = stringResource(R.string.main_smart_layout_desc), tint = Color(0xFF8B5CF6))
-                    }
-
-                    // v1.16 — Smart Tiling Calculator Button
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.SmartTiling) },
-                        modifier = Modifier.testTag("open_smart_tiling_button")
-                    ) {
-                        Icon(Icons.Default.GridOn, contentDescription = stringResource(R.string.main_smart_tiling_desc), tint = Color(0xFF0EA5E9))
-                    }
-
-                    // v1.17 — Growth Animation Tour Button
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.GrowthTour) },
-                        modifier = Modifier.testTag("open_growth_tour_button")
-                    ) {
-                        Icon(Icons.Default.PlayCircle, contentDescription = stringResource(R.string.main_growth_tour_desc), tint = Color(0xFF8B5CF6))
-                    }
-
-                    // v1.18 — Water & Electric Button
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.WaterElectric) },
-                        modifier = Modifier.testTag("open_water_electric_button")
-                    ) {
-                        Icon(Icons.Default.WaterDrop, contentDescription = stringResource(R.string.main_water_electric_desc), tint = Color(0xFF38BDF8))
-                    }
-
-                    // v1.18 — Cut List Button
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.CutList) },
-                        modifier = Modifier.testTag("open_cut_list_button")
-                    ) {
-                        Icon(Icons.Default.ListAlt, contentDescription = stringResource(R.string.main_cut_list_desc), tint = Color(0xFFF59E0B))
-                    }
-
-                    // 2D Nesting CAM Cut List Optimizer Button
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.NestingOptimizer) },
-                        modifier = Modifier.testTag("open_nesting_button")
-                    ) {
-                        Icon(Icons.Default.ContentCut, contentDescription = stringResource(R.string.main_nesting_desc), tint = Color(0xFF38BDF8))
-                    }
-
-                    // PBR Render & Lighting Studio 4K Button
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.RenderStudio) },
-                        modifier = Modifier.testTag("open_render_studio_button")
-                    ) {
-                        Icon(Icons.Default.CameraAlt, contentDescription = stringResource(R.string.main_render_desc), tint = Color(0xFFA855F7))
-                    }
-
-                    // Cinematic Pro Studio Button (رندر سينمائي + ستايلات عالمية + كاميرا احترافية)
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.CinematicPro) },
-                        modifier = Modifier.testTag("open_cinematic_pro_button")
-                    ) {
-                        Icon(Icons.Default.MovieCreation, contentDescription = stringResource(R.string.main_cinematic_desc), tint = Color(0xFFF472B6))
-                    }
-
-                    // Global Studio v2.0 Button (لغات عالمية + مطابخ مرجعية + واقعية)
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.GlobalStudio) },
-                        modifier = Modifier.testTag("open_global_studio_button")
-                    ) {
-                        Icon(Icons.Default.Public, contentDescription = stringResource(R.string.main_global_studio_desc), tint = Color(0xFF22D3EE))
-                    }
-
-                    // Global Options v1.4 Button (خيارات التطبيقات العالمية في مكان واحد)
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.GlobalOptions) },
-                        modifier = Modifier.testTag("open_global_options_button")
-                    ) {
-                        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.main_global_options_desc), tint = Color(0xFF34D399))
-                    }
-
-                    // Bill of Materials Export Icon
-                    IconButton(
-                        onClick = { viewModel.openDialog(ActiveDialog.BillOfMaterialsDialog) },
-                        modifier = Modifier.testTag("open_bom_button")
-                    ) {
-                        Icon(Icons.Default.ReceiptLong, contentDescription = stringResource(R.string.main_bom_desc), tint = Color(0xFF10B981))
-                    }
-
-                    // Quick JSON Files & Elements Export Button
-                    IconButton(
-                        onClick = {
-                            exportStudioInitialTab = ExportTab.JSON_DATA
-                            viewModel.openDialog(ActiveDialog.ExportStudio)
-                        },
-                        modifier = Modifier.testTag("open_json_export_button")
-                    ) {
-                        Icon(Icons.Default.DataObject, contentDescription = stringResource(R.string.main_export_json_desc), tint = Color(0xFF34D399))
-                    }
-
-                    // Export & Packaging Studio Button (PDF Blueprint, DXF, JSON, .room Package, JPG)
-                    IconButton(
-                        onClick = {
-                            exportStudioInitialTab = ExportTab.PDF_BLUEPRINT
-                            viewModel.openDialog(ActiveDialog.ExportStudio)
-                        },
-                        modifier = Modifier.testTag("open_export_studio_button")
-                    ) {
-                        Icon(Icons.Default.Share, contentDescription = stringResource(R.string.main_export_desc), tint = Color(0xFF38BDF8))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

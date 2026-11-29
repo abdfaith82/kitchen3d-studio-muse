@@ -39,6 +39,7 @@
     <string name="main_bom_desc">جدول الكميات BOM</string>
     <string name="main_export_json_desc">استخراج الملفات والعناصر JSON</string>
     <string name="main_export_desc">تصدير المخططات وحزم المشاريع</string>
+    <string name="main_overflow_menu_desc">قائمة المزيد من الإجراءات</string>
     <string name="main_bottom_catalog">الكتالوج</string>
     <string name="main_bottom_cabinet_360">تصميم خزانة 360°</string>
     <string name="main_bottom_gemini">ذكاء Gemini</string>

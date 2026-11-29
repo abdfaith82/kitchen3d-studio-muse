@@ -38,6 +38,7 @@
     <string name="main_bom_desc">Bill of materials (BOM)</string>
     <string name="main_export_json_desc">Extract files and JSON items</string>
     <string name="main_export_desc">Export plans and project packages</string>
+    <string name="main_overflow_menu_desc">More actions menu</string>
     <string name="main_bottom_catalog">Catalog</string>
     <string name="main_bottom_cabinet_360">360° cabinet design</string>
     <string name="main_bottom_gemini">Gemini AI</string>
