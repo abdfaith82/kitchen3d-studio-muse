@@ -113,11 +113,13 @@ class Slice6PanoramaCameraTest {
 
     @Test
     fun `corner ray at fov 90 is 45 degrees off axis per component`() {
-        // Square view, fov 90: the corner ray is (-1, +1, +1) normalized.
+        // Square view, fov 90: the corner ray is (+1, +1, +1) normalized.
+        // Screen-left is world +X here: right = forward x up = -X when
+        // looking down +Z, so the left edge (nx < 0) maps to +X.
         val corner = SphericalPanoramaProjection.viewDirection(0, 0, 100, 100, 0f, 0f, 90f)
         val expected = 1f / sqrt(3f)
         assertEquals(expected, corner.dot(Vector3(0f, 0f, 1f)), 0.02f)
-        assertEquals(-expected, corner.x, 0.02f)
+        assertEquals(expected, corner.x, 0.02f)
         assertEquals(expected, corner.y, 0.02f)
     }
 

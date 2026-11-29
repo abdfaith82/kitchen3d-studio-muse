@@ -56,14 +56,21 @@ class Slice6NightPanoramaTest {
         LedSpotLight(id = "test_led_2", positionMm = Vector3(1500f, 900f, 1500f))
     )
 
-    private fun renderPanorama(sunLux: Float, leds: List<LedSpotLight>) = runBlocking {
+    private fun renderPanorama(
+        sunLux: Float,
+        leds: List<LedSpotLight>,
+        sunAzimuthDeg: Float = 45f
+    ) = runBlocking {
         OffscreenRenderer4K.renderSceneSized(
             context = null,
             room = room,
             elements = emptyList(),
             cameraEye = PanoramaEngine.panoramaEye(room.widthMm, room.depthMm),
             cameraTarget = Vector3(room.widthMm * 0.5f, room.heightMm * 0.34f, room.depthMm * 0.5f),
-            sunLight = DirectionalSunLight(illuminanceLux = sunLux),
+            sunLight = DirectionalSunLight(
+                azimuthDegrees = sunAzimuthDeg,
+                illuminanceLux = sunLux
+            ),
             ledStrips = leds,
             enableAntiAliasing = false,
             equirectangular = true,
@@ -103,8 +110,14 @@ class Slice6NightPanoramaTest {
 
     @Test
     fun `night panorama is lit by LED and ambient, not pitch black, and dimmer than day`() {
+        // The day reference uses a NORTH sun (azimuth 0°): the default
+        // 45° sun sits in the south, so its rays cannot enter through
+        // the north window and a default-azimuth day interior is
+        // ambient-only — dimmer than the LED night, which would flip
+        // this comparison backwards. A north sun lights the north wall
+        // and throws a real sun patch through the window.
         val night = pixelsOf(renderPanorama(sunLux = 0f, leds = nightLeds))
-        val day = pixelsOf(renderPanorama(sunLux = 45000f, leds = emptyList()))
+        val day = pixelsOf(renderPanorama(sunLux = 45000f, leds = emptyList(), sunAzimuthDeg = 0f))
         val nightMean = meanLuminance(night, 256, 0, 256, 0, 128)
         val dayMean = meanLuminance(day, 256, 0, 256, 0, 128)
         assertTrue("night panorama is pitch black (mean $nightMean)", nightMean > 0.005)
