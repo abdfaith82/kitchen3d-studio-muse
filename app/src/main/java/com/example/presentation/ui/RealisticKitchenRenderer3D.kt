@@ -734,11 +734,11 @@ object RealisticKitchenRenderer3D {
 
         // Special rendering for Ceiling Chandelier & Ceiling Linear LED Panel
         if (elem.type == KitchenElementType.CEILING_CHANDELIER_MODERN) {
-            renderChandelier3D(obb, project)
+            renderChandelier3D(obb, project, cameraSpace = cameraSpace)
             return
         }
         if (elem.type == KitchenElementType.CEILING_LINEAR_LED_PANEL) {
-            renderCeilingLinearPanel3D(obb, project)
+            renderCeilingLinearPanel3D(obb, project, cameraSpace = cameraSpace)
             return
         }
 
@@ -1047,7 +1047,7 @@ object RealisticKitchenRenderer3D {
 
             // Subtle, Tasteful Countertop Staging Props (Minimalist Kettle, Small Indoor Plant, Glass Jars)
             if (!isColliding) {
-                renderCountertopStagingProps(elem, obb, project)
+                renderCountertopStagingProps(elem, obb, project, cameraSpace = cameraSpace)
             }
         }
 
@@ -1674,7 +1674,9 @@ object RealisticKitchenRenderer3D {
      */
     private fun DrawScope.renderChandelier3D(
         obb: OBB,
-        project: (Vector3) -> Pair<Offset, Float>?
+        project: (Vector3) -> Pair<Offset, Float>?,
+        // Phase B Slice 7 — threaded so its lines clip at the near plane too.
+        cameraSpace: CameraSpaceProjector? = null
     ) {
         val topPlateCenter = obb.center + (obb.axisY * obb.halfExtents.y)
         val topProj = project(topPlateCenter)?.first
@@ -1706,7 +1708,9 @@ object RealisticKitchenRenderer3D {
      */
     private fun DrawScope.renderCeilingLinearPanel3D(
         obb: OBB,
-        project: (Vector3) -> Pair<Offset, Float>?
+        project: (Vector3) -> Pair<Offset, Float>?,
+        // Phase B Slice 7 — threaded so its lines clip at the near plane too.
+        cameraSpace: CameraSpaceProjector? = null
     ) {
         val c0 = topPoint(obb, -0.48f, -0.48f, -10f)
         val c1 = topPoint(obb, 0.48f, -0.48f, -10f)
@@ -1732,7 +1736,9 @@ object RealisticKitchenRenderer3D {
     private fun DrawScope.renderCountertopStagingProps(
         elem: KitchenElement,
         obb: OBB,
-        project: (Vector3) -> Pair<Offset, Float>?
+        project: (Vector3) -> Pair<Offset, Float>?,
+        // Phase B Slice 7 — threaded so the kettle prop lines clip too.
+        cameraSpace: CameraSpaceProjector? = null
     ) {
         val type = elem.type
         // Never place staging props on top of cooktops, hoods, or upper/tall units
@@ -1753,7 +1759,7 @@ object RealisticKitchenRenderer3D {
         if (isIslandOrPeninsula) {
             // Island / Peninsula Staging: Small Indoor Botanical Plant + Minimalist Kettle
             drawIndoorPlantProp3D(obb, u = -0.24f, w = 0.0f, project = project)
-            drawMinimalistKettleProp3D(obb, u = 0.22f, w = 0.06f, project = project)
+            drawMinimalistKettleProp3D(obb, u = 0.22f, w = 0.06f, project = project, cameraSpace = cameraSpace)
             return
         }
 
@@ -1767,7 +1773,7 @@ object RealisticKitchenRenderer3D {
 
         if (type.category == ElementCategory.BASE_CABINET && elem.dimensions.x >= 450f) {
             when (slotVariant) {
-                0 -> drawMinimalistKettleProp3D(obb, u = 0.16f, w = -0.08f, project = project)
+                0 -> drawMinimalistKettleProp3D(obb, u = 0.16f, w = -0.08f, project = project, cameraSpace = cameraSpace)
                 1 -> drawGlassJarsTrioProp3D(obb, u = -0.12f, w = -0.14f, project = project)
                 else -> {
                     drawIndoorPlantProp3D(obb, u = -0.22f, w = -0.12f, project = project)
@@ -1783,7 +1789,9 @@ object RealisticKitchenRenderer3D {
         obb: OBB,
         u: Float,
         w: Float,
-        project: (Vector3) -> Pair<Offset, Float>?
+        project: (Vector3) -> Pair<Offset, Float>?,
+        // Phase B Slice 7 — threaded so its spout/handle lines clip too.
+        cameraSpace: CameraSpaceProjector? = null
     ) {
         val basePt = topPoint(obb, u, w, 6f)
         val topPt = topPoint(obb, u, w, 175f)
