@@ -72,7 +72,7 @@ class GeminiDirectClientTest {
             roomWidthMm = 3800f,
             roomDepthMm = 3400f,
             roomHeightMm = 2600f,
-            layoutShape = RoomLayoutShape.RECTANGLE,
+            layoutShape = RoomLayoutShape.RECTANGULAR,
             stylePreference = com.example.core.ai.KitchenAiStylePreference.ROYAL_OAK_AND_CHARCOAL,
             includeIsland = false,
             customNotes = "",
