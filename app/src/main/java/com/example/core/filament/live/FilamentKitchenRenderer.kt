@@ -21,10 +21,12 @@ import com.google.android.filament.Scene
 import com.google.android.filament.Skybox
 import com.google.android.filament.SwapChain
 import com.google.android.filament.Texture
+import com.google.android.filament.TextureSampler
 import com.google.android.filament.VertexBuffer
 import com.google.android.filament.View
 import com.google.android.filament.Viewport
 import com.google.android.filament.filamat.MaterialBuilder
+import com.example.core.filament.ProceduralTexture
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -85,8 +87,25 @@ class FilamentKitchenRenderer : SurfaceHolder.Callback {
     private var skybox: Skybox? = null
     private var indirectLight: IndirectLight? = null
 
-    /** Material instances cached by "colorHex_roughness_metallic". */
+    /** Material instances cached by "colorHex_roughness_metallic_textureKind_anisotropy_bumpDepth". */
     private val instanceCache = mutableMapOf<String, MaterialInstance>()
+
+    /**
+     * Slice 4 — procedural textures, generated ONCE per finish and
+     * cached beside the material instances (never per frame, never per
+     * part). One entry holds the base-colour modulation map and the
+     * roughness map for one finish.
+     */
+    private data class CachedTextures(val baseColor: Texture, val roughness: Texture)
+
+    private val textureCache = mutableMapOf<String, CachedTextures>()
+
+    /** Repeat-wrapped linear filtering: uvScale tiles the texture across a face. */
+    private val textureSampler = TextureSampler(
+        TextureSampler.MagFilter.LINEAR,
+        TextureSampler.MinFilter.LINEAR,
+        TextureSampler.WrapMode.REPEAT,
+    )
 
     /** Entities created by the last [rebuildSceneParts] (destroyed on rebuild). */
     private val sceneEntities = mutableListOf<Int>()
@@ -212,6 +231,18 @@ class FilamentKitchenRenderer : SurfaceHolder.Callback {
                     }
                 }
                 instanceCache.clear()
+                // Slice 4: destroy the cached procedural textures too.
+                for (textures in textureCache.values) {
+                    try {
+                        engine.destroyTexture(textures.baseColor)
+                    } catch (_: Exception) {
+                    }
+                    try {
+                        engine.destroyTexture(textures.roughness)
+                    } catch (_: Exception) {
+                    }
+                }
+                textureCache.clear()
                 unitVertexBuffer?.let { engine.destroyVertexBuffer(it) }
                 unitIndexBuffer?.let { engine.destroyIndexBuffer(it) }
                 view?.let { engine.destroyView(it) }
@@ -337,15 +368,89 @@ class FilamentKitchenRenderer : SurfaceHolder.Callback {
 
     private fun materialInstanceFor(part: LivePart): MaterialInstance {
         val material = material ?: error("material not ready")
-        val key = "${part.colorHex}_${part.roughness}_${part.metallic}"
+        val key = "${part.colorHex}_${part.roughness}_${part.metallic}_${part.textureKind}_${part.anisotropy}_${part.bumpDepth}"
         return instanceCache.getOrPut(key) {
             material.createInstance().apply {
                 val c = part.baseColorLinear
                 setParameter("baseColor", c[0], c[1], c[2])
                 setParameter("roughness", part.roughness)
                 setParameter("metallic", part.metallic)
+                // Slice 4: brushed-metal anisotropy + per-part UV tiling.
+                setParameter("anisotropy", part.anisotropy)
+                setParameter("uvScale", uvScaleU(part), uvScaleV(part))
+                val textures = textureFor(part)
+                setParameter("baseColorMap", textures.baseColor, textureSampler)
+                setParameter("roughnessMap", textures.roughness, textureSampler)
             }
         }
+    }
+
+    /**
+     * Slice 4 — UV tiling for one part, in tiles per face (one tile ≈
+     * 1 m, so grain scale is the same on a 60 cm door and a 4 m wall).
+     * U follows the face's long horizontal extent; V follows its height
+     * — except for near-flat slabs (floor, countertop), whose visible
+     * face is the top, so V follows the other horizontal extent instead
+     * of the 20–38 mm thickness (which would smear the texture).
+     */
+    private fun uvScaleU(part: LivePart): Float =
+        maxOf(part.sizeM[0], part.sizeM[2]).coerceAtLeast(0.05f)
+
+    private fun uvScaleV(part: LivePart): Float =
+        if (part.sizeM[1] >= 0.1f) {
+            part.sizeM[1]
+        } else {
+            minOf(part.sizeM[0], part.sizeM[2])
+        }.coerceAtLeast(0.05f)
+
+    /**
+     * Slice 4 — procedural textures for one part's finish, generated
+     * once and cached. The finish is rebuilt from the part's stored
+     * colour/roughness/metallic/anisotropy/bumpDepth (the mapper already
+     * resolved the catalogue finish, so the renderer needs no model
+     * access here).
+     */
+    private fun textureFor(part: LivePart): CachedTextures {
+        val key = "${part.colorHex}_${part.textureKind}_${part.bumpDepth}"
+        return textureCache.getOrPut(key) {
+            val engine = engine ?: error("engine not ready")
+            val finish = com.example.domain.model.MaterialFinish(
+                id = "live_${part.textureKind.name.lowercase()}",
+                name = part.textureKind.name,
+                category = com.example.domain.model.FinishCategory.SOLID_COLOR,
+                colorHex = part.colorHex,
+                roughness = part.roughness,
+                metallic = part.metallic,
+                anisotropy = part.anisotropy,
+                bumpDepth = part.bumpDepth,
+            )
+            val size = ProceduralTexture.TEXTURE_SIZE_PX
+            val baseBytes = ProceduralTexture.generateBaseColorTexture(part.textureKind, finish, size)
+            val roughBytes = ProceduralTexture.generateRoughnessTexture(part.textureKind, finish, size)
+            CachedTextures(
+                baseColor = uploadTexture(engine, baseBytes, size),
+                roughness = uploadTexture(engine, roughBytes, size),
+            )
+        }
+    }
+
+    /** Uploads one RGBA8 2D texture; the buffer is retained for the engine's lifetime. */
+    private fun uploadTexture(engine: Engine, bytes: ByteArray, size: Int): Texture {
+        val buffer = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder())
+            .apply { put(bytes); flip() }
+        retainedBuffers.add(buffer)
+        val texture = Texture.Builder()
+            .width(size)
+            .height(size)
+            .levels(1)
+            .sampler(Texture.Sampler.SAMPLER_2D)
+            .format(Texture.InternalFormat.RGBA8)
+            .build(engine)
+        texture.setImage(
+            engine, 0,
+            Texture.PixelBufferDescriptor(buffer, Texture.Format.RGBA, Texture.Type.UBYTE),
+        )
+        return texture
     }
 
     private fun applyCamera() {
@@ -392,8 +497,9 @@ class FilamentKitchenRenderer : SurfaceHolder.Callback {
         val vertexBuffer = VertexBuffer.Builder()
             .bufferCount(1)
             .vertexCount(FilamentLiveMesh.UNIT_BOX_VERTEX_COUNT)
-            .attribute(VertexBuffer.VertexAttribute.POSITION, 0, VertexBuffer.AttributeType.FLOAT3, 0, 28)
-            .attribute(VertexBuffer.VertexAttribute.TANGENTS, 0, VertexBuffer.AttributeType.FLOAT4, 12, 28)
+            .attribute(VertexBuffer.VertexAttribute.POSITION, 0, VertexBuffer.AttributeType.FLOAT3, 0, FilamentLiveMesh.STRIDE_BYTES)
+            .attribute(VertexBuffer.VertexAttribute.TANGENTS, 0, VertexBuffer.AttributeType.FLOAT4, 12, FilamentLiveMesh.STRIDE_BYTES)
+            .attribute(VertexBuffer.VertexAttribute.UV0, 0, VertexBuffer.AttributeType.FLOAT2, FilamentLiveMesh.UV_OFFSET_BYTES, FilamentLiveMesh.STRIDE_BYTES)
             .build(engine)
         vertexBuffer.setBufferAt(engine, 0, vertices)
         unitVertexBuffer = vertexBuffer

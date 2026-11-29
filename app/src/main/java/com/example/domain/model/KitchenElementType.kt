@@ -109,4 +109,40 @@ enum class KitchenElementType(
 
     val isCornerUnit: Boolean
         get() = code.contains("corner")
+
+    /**
+     * Phase B Slice 4 — explicit glass-front property. This REPLACES the
+     * old `el.name.contains("زجاج")` detection in the exporter: a
+     * user-renamed vitrine stays glass, and a plain cabinet renamed to
+     * contain "زجاج" does NOT turn to glass. The set is exactly the
+     * types the old name check matched (element names default to
+     * [title], which contains زجاج / فيترينة / نيش for these types) —
+     * including BUILTIN_OVEN, whose black-glass door the old check
+     * also caught.
+     */
+    val isGlassFront: Boolean
+        get() = this == WALL_HORIZONTAL_BI_FOLD_100 ||
+            this == WALL_GLASS_DOOR ||
+            this == WALL_GLASS_BLACK_FRAME ||
+            this == WALL_CORNER_DIAGONAL_65 ||
+            this == BRIDGE_GLASS_LED_90 ||
+            this == TALL_GLASS_VITRINE_LED ||
+            this == TALL_DOUBLE_VITRINE_LED ||
+            this == TALL_NICHE_DISPLAY_COLUMN ||
+            this == PENINSULA_LIT_NICHES ||
+            this == BUILTIN_OVEN
+
+    /**
+     * Phase B Slice 4 — explicit drawer-unit property. Replaces the old
+     * `elem.name.contains("أدراج") || type == BASE_3_DRAWERS` checks in
+     * the DXF/JSON exporters and the cut-list builder. The set is
+     * exactly the types the old check matched (titles containing
+     * "أدراج"): BASE_2_DEEP_DRAWERS is deliberately NOT here — its
+     * title says "درجين", so the old check treated it as a shelved
+     * unit, and that pre-existing cut-list behaviour is preserved.
+     */
+    val isDrawerUnit: Boolean
+        get() = this == BASE_3_DRAWERS ||
+            this == BASE_3_DRAWERS_90 ||
+            this == BASE_4_DRAWERS
 }

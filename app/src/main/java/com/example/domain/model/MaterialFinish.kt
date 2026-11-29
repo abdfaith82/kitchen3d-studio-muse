@@ -23,14 +23,26 @@ data class MaterialFinish(
     val category: FinishCategory,
     val colorHex: Long,
     val roughness: Float = 0.5f,
-    val metallic: Float = 0.0f
+    val metallic: Float = 0.0f,
+    /**
+     * Phase B Slice 4 — directional brushed reflection, -1..1 (Filament
+     * lit `material.anisotropy`). Honoured by the live material and by
+     * the exporter's brushed-steel streak. 0 for everything unbrushed.
+     */
+    val anisotropy: Float = 0.0f,
+    /**
+     * Phase B Slice 4 — relief depth, 0..1. Honoured by the exporter
+     * (scales the procedural grain/vein amplitude) and by the live
+     * roughness texture (scales its contrast). 0 = flat, no relief.
+     */
+    val bumpDepth: Float = 0.0f
 ) {
     companion object {
         // Wood finishes
-        val NATURAL_OAK = MaterialFinish("oak", "بلوط طبيعي معرق (Natural Oak)", FinishCategory.WOOD, 0xFFC8A165, 0.55f, 0.0f)
-        val WALNUT_DARK = MaterialFinish("walnut", "جوز أمريكي داكن (Dark Walnut)", FinishCategory.WOOD, 0xFF4A3525, 0.50f, 0.0f)
-        val ASH_WOOD = MaterialFinish("ash", "خشب الدردار الفاتح (Nordic Ash)", FinishCategory.WOOD, 0xFFDECDB4, 0.60f, 0.0f)
-        val SMOKED_ELM = MaterialFinish("smoked_elm", "خشب دردار مدخن دافئ (Smoked Elm)", FinishCategory.WOOD, 0xFF8C6D53, 0.55f, 0.0f)
+        val NATURAL_OAK = MaterialFinish("oak", "بلوط طبيعي معرق (Natural Oak)", FinishCategory.WOOD, 0xFFC8A165, 0.55f, 0.0f, 0.0f, 0.55f)
+        val WALNUT_DARK = MaterialFinish("walnut", "جوز أمريكي داكن (Dark Walnut)", FinishCategory.WOOD, 0xFF4A3525, 0.50f, 0.0f, 0.0f, 0.40f)
+        val ASH_WOOD = MaterialFinish("ash", "خشب الدردار الفاتح (Nordic Ash)", FinishCategory.WOOD, 0xFFDECDB4, 0.60f, 0.0f, 0.0f, 0.45f)
+        val SMOKED_ELM = MaterialFinish("smoked_elm", "خشب دردار مدخن دافئ (Smoked Elm)", FinishCategory.WOOD, 0xFF8C6D53, 0.55f, 0.0f, 0.0f, 0.50f)
 
         // Modern Solid, Acrylic & Architectural Wall Paint colors
         val WHITE_HIGH_GLOSS = MaterialFinish("white_gloss", "أبيض أكريليك ناصع (Pure White)", FinishCategory.SOLID_COLOR, 0xFFF8FAFC, 0.08f, 0.05f)
@@ -50,24 +62,24 @@ data class MaterialFinish(
         val WALL_OLIVE_SAGE = MaterialFinish("wall_olive_sage", "دهان زيتوني مريمية (Olive Sage)", FinishCategory.SOLID_COLOR, 0xFF7D8C78, 0.72f, 0.0f)
 
         // Stone / Countertops
-        val CARRARA_MARBLE = MaterialFinish("carrara", "رخام كرارا أبيض بعروق (Carrara)", FinishCategory.STONE, 0xFFEFF3F8, 0.12f, 0.08f)
-        val BLACK_GRANITE = MaterialFinish("black_granite", "جرانيت جالاكسي أسود لامع (Black Galaxy)", FinishCategory.STONE, 0xFF141518, 0.10f, 0.18f)
-        val CALACATTA_GOLD = MaterialFinish("calacatta_gold", "كوارتز كالاكاتا جولد (Calacatta Gold)", FinishCategory.STONE, 0xFFF5F2EB, 0.10f, 0.08f)
-        val TERRAZZO = MaterialFinish("terrazzo", "تيرازو إيطالي عصري (Terrazzo)", FinishCategory.STONE, 0xFFD8D2C2, 0.35f, 0.05f)
+        val CARRARA_MARBLE = MaterialFinish("carrara", "رخام كرارا أبيض بعروق (Carrara)", FinishCategory.STONE, 0xFFEFF3F8, 0.12f, 0.08f, 0.0f, 0.05f)
+        val BLACK_GRANITE = MaterialFinish("black_granite", "جرانيت جالاكسي أسود لامع (Black Galaxy)", FinishCategory.STONE, 0xFF141518, 0.10f, 0.18f, 0.0f, 0.15f)
+        val CALACATTA_GOLD = MaterialFinish("calacatta_gold", "كوارتز كالاكاتا جولد (Calacatta Gold)", FinishCategory.STONE, 0xFFF5F2EB, 0.10f, 0.08f, 0.0f, 0.05f)
+        val TERRAZZO = MaterialFinish("terrazzo", "تيرازو إيطالي عصري (Terrazzo)", FinishCategory.STONE, 0xFFD8D2C2, 0.35f, 0.05f, 0.0f, 0.30f)
 
         // Metal & Smoked Glass
-        val STAINLESS_STEEL = MaterialFinish("stainless", "ستانلس ستيل مصقول (Brushed Inox)", FinishCategory.METAL, 0xFF94A3B8, 0.22f, 0.88f)
-        val BRUSHED_BRASS = MaterialFinish("brass", "نحاس ذهبي مفرش (Brushed Brass)", FinishCategory.METAL, 0xFFD4AF37, 0.28f, 0.85f)
+        val STAINLESS_STEEL = MaterialFinish("stainless", "ستانلس ستيل مصقول (Brushed Inox)", FinishCategory.METAL, 0xFF94A3B8, 0.22f, 0.88f, 0.60f, 0.10f)
+        val BRUSHED_BRASS = MaterialFinish("brass", "نحاس ذهبي مفرش (Brushed Brass)", FinishCategory.METAL, 0xFFD4AF37, 0.28f, 0.85f, 0.50f, 0.10f)
         val SMOKED_GLASS_ALU = MaterialFinish("smoked_glass", "زجاج فحمي بإطار ألومنيوم أسود (Smoked Vitrine)", FinishCategory.METAL, 0xFF1E252D, 0.05f, 0.35f)
 
         // Flooring (ألوان وخامات الأرضيات)
-        val PARQUET_OAK_FLOOR = MaterialFinish("floor_parquet", "باركيه خشب سنديان دافئ", FinishCategory.FLOOR_TILES, 0xFFB9935A, 0.40f, 0.0f)
-        val HERRINGBONE_OAK_FLOOR = MaterialFinish("floor_herringbone", "باركيه شيفرون عسلي فاخر (Herringbone)", FinishCategory.FLOOR_TILES, 0xFFA47B48, 0.38f, 0.0f)
-        val GREY_SLATE_FLOOR = MaterialFinish("floor_slate", "بورسلان رمادي فحمي مطفي", FinishCategory.FLOOR_TILES, 0xFF3F4E58, 0.50f, 0.0f)
-        val MARBLE_WHITE_FLOOR = MaterialFinish("floor_marble", "بورسلان رخامي كالاكاتا لامع", FinishCategory.FLOOR_TILES, 0xFFF4F1EA, 0.08f, 0.05f)
-        val BEIGE_TRAVERTINE_FLOOR = MaterialFinish("floor_travertine", "بورسلان بيج ترافرتين دافئ (Warm Cream)", FinishCategory.FLOOR_TILES, 0xFFE5DAC9, 0.12f, 0.03f)
-        val CONCRETE_LOFT_FLOOR = MaterialFinish("floor_concrete", "بورسلان خرساني مودرن (Microcement Loft)", FinishCategory.FLOOR_TILES, 0xFF949A9E, 0.55f, 0.02f)
-        val DARK_EMPERADOR_FLOOR = MaterialFinish("floor_emperador", "رخام إمبرادور بني داكن لامع", FinishCategory.FLOOR_TILES, 0xFF3D2E26, 0.10f, 0.06f)
+        val PARQUET_OAK_FLOOR = MaterialFinish("floor_parquet", "باركيه خشب سنديان دافئ", FinishCategory.FLOOR_TILES, 0xFFB9935A, 0.40f, 0.0f, 0.0f, 0.50f)
+        val HERRINGBONE_OAK_FLOOR = MaterialFinish("floor_herringbone", "باركيه شيفرون عسلي فاخر (Herringbone)", FinishCategory.FLOOR_TILES, 0xFFA47B48, 0.38f, 0.0f, 0.0f, 0.50f)
+        val GREY_SLATE_FLOOR = MaterialFinish("floor_slate", "بورسلان رمادي فحمي مطفي", FinishCategory.FLOOR_TILES, 0xFF3F4E58, 0.50f, 0.0f, 0.0f, 0.30f)
+        val MARBLE_WHITE_FLOOR = MaterialFinish("floor_marble", "بورسلان رخامي كالاكاتا لامع", FinishCategory.FLOOR_TILES, 0xFFF4F1EA, 0.08f, 0.05f, 0.0f, 0.05f)
+        val BEIGE_TRAVERTINE_FLOOR = MaterialFinish("floor_travertine", "بورسلان بيج ترافرتين دافئ (Warm Cream)", FinishCategory.FLOOR_TILES, 0xFFE5DAC9, 0.12f, 0.03f, 0.0f, 0.35f)
+        val CONCRETE_LOFT_FLOOR = MaterialFinish("floor_concrete", "بورسلان خرساني مودرن (Microcement Loft)", FinishCategory.FLOOR_TILES, 0xFF949A9E, 0.55f, 0.02f, 0.0f, 0.40f)
+        val DARK_EMPERADOR_FLOOR = MaterialFinish("floor_emperador", "رخام إمبرادور بني داكن لامع", FinishCategory.FLOOR_TILES, 0xFF3D2E26, 0.10f, 0.06f, 0.0f, 0.05f)
 
         val WALL_PALETTE = listOf(
             WHITE_HIGH_GLOSS,

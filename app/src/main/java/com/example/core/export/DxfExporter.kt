@@ -216,7 +216,10 @@ object DxfExporter {
             )
         }
         return cabinetElements.map { elem ->
-            val isDrawerUnit = elem.name.contains("أدراج") || elem.type == KitchenElementType.BASE_3_DRAWERS
+            // Slice 4: explicit type property, not a name check — a
+            // renamed drawer unit keeps its drawers, and a plain cabinet
+            // renamed to contain "أدراج" does not gain any.
+            val isDrawerUnit = elem.type.isDrawerUnit
             ParametricCabinet(
                 id = elem.id,
                 name = elem.name,

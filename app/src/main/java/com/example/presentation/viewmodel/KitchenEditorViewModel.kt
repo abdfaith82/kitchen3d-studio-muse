@@ -1934,7 +1934,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             )
         }
         return candidates.map { elem ->
-            val isDrawerUnit = elem.name.contains("أدراج") || elem.type == KitchenElementType.BASE_3_DRAWERS
+            // Slice 4: explicit type property, not a name check (see DxfExporter).
+            val isDrawerUnit = elem.type.isDrawerUnit
             ParametricCabinet(
                 id = elem.id,
                 name = elem.name,

@@ -8,19 +8,27 @@ package com.example.core.filament.live
  * × rotation-Y × scale). One VertexBuffer/IndexBuffer pair is shared by
  * all entities, so a 60-part kitchen costs one geometry upload.
  *
- * Layout per vertex (7 floats, stride 28 bytes): position xyz + tangent
- * xyzw — the same layout as the Slice 1 spike, so the renderer setup is
- * identical. Face order and CCW winding match the spike box; the live
- * material uses `cullingMode : none` anyway, so winding can never hide
- * a face.
+ * Layout per vertex (9 floats, stride 36 bytes): position xyz + tangent
+ * xyzw + uv — the same layout as the Slice 1 spike, plus the UVs Slice 4
+ * added for the procedural textures. Face order and CCW winding match
+ * the spike box; the live material uses `cullingMode : none` anyway, so
+ * winding can never hide a face. Each face's four vertices are
+ * bottom-left, bottom-right, top-right, top-left, so their UVs are
+ * (0,0), (1,0), (1,1), (0,1) in the same order.
  */
 object FilamentLiveMesh {
 
     const val UNIT_BOX_VERTEX_COUNT: Int = 24
     const val UNIT_BOX_INDEX_COUNT: Int = 36
 
-    /** Floats per vertex: 3 position + 4 tangent. */
-    const val FLOATS_PER_VERTEX: Int = 7
+    /** Floats per vertex: 3 position + 4 tangent + 2 uv. */
+    const val FLOATS_PER_VERTEX: Int = 9
+
+    /** Vertex stride in bytes (9 floats × 4). */
+    const val STRIDE_BYTES: Int = 36
+
+    /** Byte offset of the UV attribute inside one vertex (7 floats × 4). */
+    const val UV_OFFSET_BYTES: Int = 28
 
     private const val H: Float = 0.5f
 
@@ -30,35 +38,35 @@ object FilamentLiveMesh {
      */
     fun unitBoxVertices(): FloatArray = floatArrayOf(
         // +Z front, tangent (1, 0, 0, +1)
-        -H, -H, H, 1f, 0f, 0f, 1f,
-        H, -H, H, 1f, 0f, 0f, 1f,
-        H, H, H, 1f, 0f, 0f, 1f,
-        -H, H, H, 1f, 0f, 0f, 1f,
+        -H, -H, H, 1f, 0f, 0f, 1f, 0f, 0f,
+        H, -H, H, 1f, 0f, 0f, 1f, 1f, 0f,
+        H, H, H, 1f, 0f, 0f, 1f, 1f, 1f,
+        -H, H, H, 1f, 0f, 0f, 1f, 0f, 1f,
         // -Z back, tangent (-1, 0, 0, +1)
-        H, -H, -H, -1f, 0f, 0f, 1f,
-        -H, -H, -H, -1f, 0f, 0f, 1f,
-        -H, H, -H, -1f, 0f, 0f, 1f,
-        H, H, -H, -1f, 0f, 0f, 1f,
+        H, -H, -H, -1f, 0f, 0f, 1f, 0f, 0f,
+        -H, -H, -H, -1f, 0f, 0f, 1f, 1f, 0f,
+        -H, H, -H, -1f, 0f, 0f, 1f, 1f, 1f,
+        H, H, -H, -1f, 0f, 0f, 1f, 0f, 1f,
         // +X right, tangent (0, 1, 0, +1)
-        H, -H, H, 0f, 1f, 0f, 1f,
-        H, -H, -H, 0f, 1f, 0f, 1f,
-        H, H, -H, 0f, 1f, 0f, 1f,
-        H, H, H, 0f, 1f, 0f, 1f,
+        H, -H, H, 0f, 1f, 0f, 1f, 0f, 0f,
+        H, -H, -H, 0f, 1f, 0f, 1f, 1f, 0f,
+        H, H, -H, 0f, 1f, 0f, 1f, 1f, 1f,
+        H, H, H, 0f, 1f, 0f, 1f, 0f, 1f,
         // -X left, tangent (0, 1, 0, +1)
-        -H, -H, -H, 0f, 1f, 0f, 1f,
-        -H, -H, H, 0f, 1f, 0f, 1f,
-        -H, H, H, 0f, 1f, 0f, 1f,
-        -H, H, -H, 0f, 1f, 0f, 1f,
+        -H, -H, -H, 0f, 1f, 0f, 1f, 0f, 0f,
+        -H, -H, H, 0f, 1f, 0f, 1f, 1f, 0f,
+        -H, H, H, 0f, 1f, 0f, 1f, 1f, 1f,
+        -H, H, -H, 0f, 1f, 0f, 1f, 0f, 1f,
         // +Y top, tangent (1, 0, 0, +1)
-        -H, H, H, 1f, 0f, 0f, 1f,
-        H, H, H, 1f, 0f, 0f, 1f,
-        H, H, -H, 1f, 0f, 0f, 1f,
-        -H, H, -H, 1f, 0f, 0f, 1f,
+        -H, H, H, 1f, 0f, 0f, 1f, 0f, 0f,
+        H, H, H, 1f, 0f, 0f, 1f, 1f, 0f,
+        H, H, -H, 1f, 0f, 0f, 1f, 1f, 1f,
+        -H, H, -H, 1f, 0f, 0f, 1f, 0f, 1f,
         // -Y bottom, tangent (1, 0, 0, +1)
-        -H, -H, -H, 1f, 0f, 0f, 1f,
-        H, -H, -H, 1f, 0f, 0f, 1f,
-        H, -H, H, 1f, 0f, 0f, 1f,
-        -H, -H, H, 1f, 0f, 0f, 1f,
+        -H, -H, -H, 1f, 0f, 0f, 1f, 0f, 0f,
+        H, -H, -H, 1f, 0f, 0f, 1f, 1f, 0f,
+        H, -H, H, 1f, 0f, 0f, 1f, 1f, 1f,
+        -H, -H, H, 1f, 0f, 0f, 1f, 0f, 1f,
     )
 
     /** Two triangles per face: (0, 1, 2) + (0, 2, 3), offset by 4. */

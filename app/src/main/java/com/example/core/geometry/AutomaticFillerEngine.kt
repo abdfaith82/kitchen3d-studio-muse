@@ -109,10 +109,11 @@ object AutomaticFillerEngine {
      * Checks if an element is a previously generated or catalog filler strip.
      */
     fun isFillerElement(element: KitchenElement): Boolean {
+        // Slice 4: the name checks are gone — a filler is a filler by
+        // TYPE (or by its generated "filler_…" id), so renaming a plain
+        // cabinet to contain "فيلر" no longer makes the engine delete it.
         return element.type.isFillerStrip ||
-            element.id.startsWith("filler_") ||
-            element.name.contains("فيلر") ||
-            element.name.contains("فاصل")
+            element.id.startsWith("filler_")
     }
 
     /**

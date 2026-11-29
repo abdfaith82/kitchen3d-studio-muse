@@ -721,24 +721,23 @@ object OffscreenRenderer4K {
         var albedo = hit.material.baseColor
 
         // 1. 600x600mm Floor Porcelain Tile Grout Seams & Calacatta Marble Veins
+        // (Slice 4: the grout grid is real 600 mm tiling and stays; the
+        // vein wave is now ridged fBm, not a periodic sin(), so it never
+        // repeats every ~1 m.)
         if (abs(hit.normal.y) > 0.9f && p.y in -5f..5f) {
             val gx = abs(p.x % 600f)
             val gz = abs(p.z % 600f)
             if (gx < 3.0f || gx > 597.0f || gz < 3.0f || gz > 597.0f) {
                 return albedo * 0.42f // Recessed dark grout line
             }
-            val wave = sin((p.x * 0.0065f) + (p.z * 0.0052f) + sin(p.x * 0.014f) * 1.6f)
-            val veinMask = (1f - abs(wave)).pow(10f)
+            val veinMask = ProceduralTexture.marbleVeins(p, ProceduralTexture.SEED_FLOOR_MARBLE).first
             albedo = albedo * (1f - veinMask * 0.22f) + Vector3(0.76f, 0.62f, 0.36f) * (veinMask * 0.22f)
         }
 
         // 2. Calacatta / Carrara Marble Countertops & Backsplashes
+        // (Slice 4: ridged-fBm veins replace the periodic sin() stripes.)
         if (id.contains("carrara") || id.contains("calacatta") || id.contains("marble")) {
-            val phase = (p.x * 0.009f) + (p.z * 0.008f) + (p.y * 0.007f) +
-                    sin(p.x * 0.021f + p.z * 0.017f) * 1.4f
-            val primaryVein = (1f - abs(sin(phase))).pow(12f)
-            val secondaryVein = (1f - abs(cos(phase * 1.7f))).pow(16f)
-            val fineVein = (1f - abs(sin(phase * 2.9f + cos(p.x * 0.03f)))).pow(20f)
+            val (primaryVein, secondaryVein, fineVein) = ProceduralTexture.marbleVeins(p)
             val goldTint = Vector3(0.76f, 0.60f, 0.34f)
             val greyTint = Vector3(0.45f, 0.48f, 0.52f)
             albedo = albedo * (1f - primaryVein * 0.30f) + goldTint * (primaryVein * 0.30f)
@@ -747,19 +746,20 @@ object OffscreenRenderer4K {
         }
 
         // 2B. Polished Black Galaxy Granite Countertops (Subtle Gold/Silver Mineral Flecks)
+        // (Slice 4: thresholded fBm flecks replace the periodic sin() product.)
         if (id.contains("granite")) {
-            val fleckNoise = sin(p.x * 0.18f) * cos(p.z * 0.18f) * sin((p.x + p.z) * 0.11f)
-            if (fleckNoise > 0.72f) {
-                val fleckIntensity = ((fleckNoise - 0.72f) / 0.28f).coerceIn(0f, 1f)
-                albedo = albedo + Vector3(0.55f, 0.44f, 0.26f) * (fleckIntensity * 0.35f)
+            val fleckNoise = ProceduralTexture.graniteFleck(p)
+            if (fleckNoise > 0f) {
+                albedo = albedo + Vector3(0.55f, 0.44f, 0.26f) * (fleckNoise * 0.35f)
             }
         }
 
         // 3. Natural Wood Grain Fibers & Cathedral Grain Arches (Oak / Walnut)
+        // (Slice 4: domain-warped fBm grain replaces the periodic sin()
+        // rings. hit.material.bumpDepth is the relief amplitude — this is
+        // the read that retires the "stored but never read" finding.)
         if (id.contains("oak") || id.contains("walnut") || id.contains("wood")) {
-            val ring = sin((p.x * 0.045f) + sin(p.y * 0.012f) * 2.4f + cos(p.z * 0.035f))
-            val microFiber = cos(p.x * 0.22f + p.y * 0.04f) * 0.05f
-            val grainFactor = (0.90f + 0.14f * ring + microFiber).coerceIn(0.72f, 1.12f)
+            val grainFactor = ProceduralTexture.woodGrainFactor(p, hit.material.bumpDepth)
             albedo = Vector3(
                 (albedo.x * grainFactor).coerceIn(0f, 1f),
                 (albedo.y * grainFactor).coerceIn(0f, 1f),
@@ -768,8 +768,11 @@ object OffscreenRenderer4K {
         }
 
         // 4. Brushed Stainless Steel Anisotropic Micro-Grain (Appliances & Kettle)
+        // (Slice 4: fBm streaks replace the periodic sin() brush. The
+        // streak strength grows with hit.material.anisotropy — the other
+        // half of the "stored but never read" finding.)
         if (id.contains("stainless") || id.contains("chrome") || id.contains("kettle")) {
-            val brush = sin(p.y * 0.65f + p.x * 0.15f) * 0.04f
+            val brush = ProceduralTexture.brushedStreak(p, hit.material.anisotropy)
             albedo = Vector3(
                 (albedo.x + brush).coerceIn(0f, 1f),
                 (albedo.y + brush).coerceIn(0f, 1f),
@@ -778,8 +781,9 @@ object OffscreenRenderer4K {
         }
 
         // 5. Organic Botanical Indoor Plant Foliage Variation
+        // (Slice 4: fBm speckle replaces the periodic sin() leaf pattern.)
         if (id.contains("plant_foliage")) {
-            val leafVar = sin(p.x * 0.09f) * cos(p.y * 0.09f) * 0.08f
+            val leafVar = ProceduralTexture.foliageVariation(p)
             albedo = Vector3(
                 (albedo.x + leafVar * 0.5f).coerceIn(0f, 1f),
                 (albedo.y + leafVar).coerceIn(0f, 1f),
@@ -1631,7 +1635,9 @@ object OffscreenRenderer4K {
             }
 
             // Glass door & emissive vertical LED strips for Vitrines and Glass Wall/Bridge Cabinets
-            if (el.name.contains("زجاج") || el.name.contains("فيترينة") || el.name.contains("نيش")) {
+            // Slice 4: explicit type property — a renamed vitrine stays
+            // glass, a plain cabinet renamed to contain "زجاج" does not.
+            if (el.type.isGlassFront) {
                 val glassAabb = AABB(
                     min = Vector3(aabb.min.x + 18f, aabb.min.y + 18f, aabb.max.z + 1f),
                     max = Vector3(aabb.max.x - 18f, aabb.max.y - 18f, aabb.max.z + 10f)

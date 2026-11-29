@@ -1,6 +1,8 @@
 package com.example.core.filament.live
 
 import com.example.core.camera.CameraMode
+import com.example.core.filament.ProceduralTexture
+import com.example.core.filament.ProceduralTextureKind
 import com.example.core.math.Vector3
 import com.example.domain.model.ElementCategory
 import com.example.domain.model.KitchenElement
@@ -44,8 +46,13 @@ import kotlin.math.sin
  *  - Wall corner angles are ignored (walls stay axis-aligned); openings
  *    ARE honoured — each wall is split into solid segments around its
  *    windows/doors, so a window stays a hole, not a solid wall.
- *  - No toe-kick recess, no staging props, no textures yet (Slice 4):
- *    the carcass reaches the floor and faces are flat colours.
+ *  - No toe-kick recess, no staging props. Slice 4 added textures:
+ *    every part carries a procedural texture kind (wood grain, marble
+ *    veins, granite flecks, brushed metal) generated once per finish
+ *    and a glass-like glossy front for [KitchenElementType.isGlassFront]
+ *    types — but true glass transmission still needs a second material
+ *    (a later slice), so a vitrine reads as bright glossy glass, not
+ *    see-through.
  */
 data class LivePart(
     /** Centre of the part in metres (room corner origin, Y up). */
@@ -66,6 +73,12 @@ data class LivePart(
     val receiveShadows: Boolean,
     /** Debug label, e.g. "elem-12:carcass" or "wall_north:seg-1". */
     val label: String,
+    /** Slice 4: which procedural texture the renderer uploads for this part. */
+    val textureKind: ProceduralTextureKind = ProceduralTextureKind.PLAIN,
+    /** Slice 4: directional brushed reflection, honoured by the live material. */
+    val anisotropy: Float = 0f,
+    /** Slice 4: relief depth, honoured by the live roughness texture. */
+    val bumpDepth: Float = 0f,
 )
 
 enum class LiveLightKind { SUN, LED }
@@ -126,6 +139,21 @@ object FilamentLiveSceneMapper {
 
     /** At most this many shadow-casting LED point lights (each costs a cubemap shadow pass). */
     const val MAX_LED_LIGHTS: Int = 2
+
+    /**
+     * Slice 4 — the glass-like door finish for [KitchenElementType.isGlassFront]
+     * types: pale blue-grey, near-mirror roughness, no metal, no texture.
+     * True transmission needs a second Filament material (a later slice);
+     * until then a vitrine reads as bright glossy glass.
+     */
+    val GLASS_FRONT_FINISH: MaterialFinish = MaterialFinish(
+        id = "live_glass_front",
+        name = "واجهة زجاجية (عرض حي)",
+        category = com.example.domain.model.FinishCategory.METAL,
+        colorHex = 0xFFD7E3EA,
+        roughness = 0.05f,
+        metallic = 0.0f,
+    )
 
     private val CABINET_CATEGORIES: Set<ElementCategory> = setOf(
         ElementCategory.BASE_CABINET,
@@ -241,12 +269,35 @@ object FilamentLiveSceneMapper {
         // Cabinet front: a separate door/drawer panel, 18 mm proud of the
         // carcass front, plus a metallic handle bar. Appliances and islands
         // keep a single box — they have no cabinet door in the model.
+        // Slice 4: a glass-front type (KitchenElementType.isGlassFront)
+        // gets a bright, near-mirror door panel instead of a wood one —
+        // the same explicit property the exporter uses, never the name.
         if (element.type.category in CABINET_CATEGORIES && w - 30f >= 100f && h - 40f >= 100f) {
             val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
             val frontDir = Vector3(sin(theta), 0f, cos(theta))
             val panelCenterMm = centerMm + (frontDir * (d * 0.5f + DOOR_PANEL_THICKNESS_MM * 0.5f))
             val panelSizeMm = Vector3(w - 30f, h - 40f, DOOR_PANEL_THICKNESS_MM)
-            parts.add(partFromFinish(element.material, panelCenterMm, panelSizeMm, element.rotationY, true, true, "${element.id}:door"))
+            val doorFinish = if (element.type.isGlassFront) {
+                GLASS_FRONT_FINISH
+            } else {
+                element.material
+            }
+            parts.add(
+                partFromFinish(
+                    doorFinish,
+                    panelCenterMm,
+                    panelSizeMm,
+                    element.rotationY,
+                    true,
+                    true,
+                    "${element.id}:door",
+                    textureKindOverride = if (element.type.isGlassFront) {
+                        ProceduralTextureKind.PLAIN
+                    } else {
+                        null
+                    },
+                )
+            )
             val handleLengthMm = minOf(w * 0.5f, 320f)
             val handleYmm = when (element.type.category) {
                 ElementCategory.BASE_CABINET -> element.position.y + h - 90f
@@ -444,6 +495,7 @@ object FilamentLiveSceneMapper {
         castShadows: Boolean,
         receiveShadows: Boolean,
         label: String,
+        textureKindOverride: ProceduralTextureKind? = null,
     ): LivePart {
         return LivePart(
             centerM = toMeters(centerMm),
@@ -458,6 +510,9 @@ object FilamentLiveSceneMapper {
             castShadows = castShadows,
             receiveShadows = receiveShadows,
             label = label,
+            textureKind = textureKindOverride ?: ProceduralTexture.textureKindForFinish(finish),
+            anisotropy = finish.anisotropy.coerceIn(-1f, 1f),
+            bumpDepth = finish.bumpDepth.coerceIn(0f, 1f),
         )
     }
 
