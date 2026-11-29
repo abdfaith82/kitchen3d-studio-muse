@@ -40,6 +40,8 @@ import com.example.core.filament.CinematicTimeOfDay
 import com.example.core.filament.RealismSettings
 import com.example.core.filament.ReferenceRealismEngine
 import com.example.core.filament.RenderQuality
+import com.example.core.filament.SolarPosition
+import com.example.core.filament.live.FilamentLiveSceneMapper
 import com.example.core.interaction.ElementScalePolicy
 import com.example.core.persistence.ProjectSettleDebouncer
 import com.example.core.i18n.AppLanguage
@@ -202,6 +204,21 @@ data class KitchenEditorUiState(
     val savedMelamineSheetSizes: List<StandardMelamineSheetSize> = StandardMelamineSheetSize.DEFAULT_SIZES,
     val sunAzimuthDeg: Float = 42f,
     val sunElevationDeg: Float = 55f,
+    /**
+     * Phase B Slice 5 — live-view sun intensity in lux. Day presets
+     * and cinematic moods drive it; the night preset sets 0, which
+     * switches the Filament sun (and its shadows) off entirely, so
+     * only the LEDs remain. Kept in sync with
+     * [FilamentLiveSceneMapper.SUN_INTENSITY_LUX].
+     */
+    val sunIntensityLux: Float = FilamentLiveSceneMapper.SUN_INTENSITY_LUX,
+    /**
+     * Phase B Slice 5 — sun location for the NOAA daylight model,
+     * restored from persisted settings (Amman by default, the
+     * region's reference city after a region pick).
+     */
+    val sunLatitudeDeg: Float = SolarPosition.DEFAULT_LATITUDE_DEG,
+    val sunLongitudeDeg: Float = SolarPosition.DEFAULT_LONGITUDE_DEG,
     val artificialLightIntensity: Float = 0.90f,
     val costDistribution: ProjectCostDistribution = KitchenCostCalculator.calculateProjectCostDistribution(project, 0.0),
     val cloudDesigns: List<FirestoreKitchenDesign> = emptyList(),

@@ -90,11 +90,30 @@ class GlobalSettingsController(
                 kitchenRegion = region,
                 appLanguage = region.defaultLanguage,
                 unitSystem = region.defaultUnits,
-                currencyCode = region.currencyCode
+                currencyCode = region.currencyCode,
+                // Phase B Slice 5 — the region's reference city moves the sun too.
+                sunLatitudeDeg = region.latitudeDeg,
+                sunLongitudeDeg = region.longitudeDeg
             )
         }
         // Slice 6 — persist region + its implied language/units/currency atomically.
         scope.launch { settingsRepository.setRegion(region) }
+    }
+
+    /**
+     * Phase B Slice 5 — override the sun location (a manual lat/lon
+     * entry UI calls this): state updates immediately and the values
+     * persist, like the other Global Studio settings.
+     */
+    fun setSunLocation(latitudeDeg: Float, longitudeDeg: Float) {
+        markSettingsTouched()
+        holder.stateFlow.update {
+            it.copy(
+                sunLatitudeDeg = latitudeDeg.coerceIn(-90f, 90f),
+                sunLongitudeDeg = longitudeDeg.coerceIn(-180f, 180f)
+            )
+        }
+        scope.launch { settingsRepository.setLocation(latitudeDeg, longitudeDeg) }
     }
 
     fun setUnitSystem(system: MeasurementUnitSystem) {

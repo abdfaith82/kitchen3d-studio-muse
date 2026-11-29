@@ -39,10 +39,18 @@ import kotlin.math.sin
  * metallic (audit findings 6/7: the old live view ignored both).
  *
  * Known limits of this slice (documented, not hidden):
- *  - No ceiling: a ceiling box would block the directional sun and put
- *    the whole room in shadow. The old view draws a ceiling; the live
- *    view shows open sky above the walls until a later slice adds a
- *    sun-through-window model.
+ *  - Ceiling: the orbit view is a cutaway — it deliberately has no
+ *    ceiling, so the camera can look down into the room. In
+ *    first-person walk mode ([buildSceneParts] with
+ *    `includeCeiling = true`) the ceiling IS there (see [mapCeiling]):
+ *    a shadow-casting slab at room height, so the directional sun can
+ *    only enter through the window/door openings in the walls — the
+ *    sun-through-window model. Without it the sun would shine
+ *    straight through the missing ceiling onto the floor as if the
+ *    room had no roof. The orbit cutaway keeps that dishonesty
+ *    visible (open sky above the walls) instead of hiding it behind
+ *    a ceiling the camera cannot see through; the walk view is the
+ *    honest one.
  *  - Wall corner angles are ignored (walls stay axis-aligned); openings
  *    ARE honoured — each wall is split into solid segments around its
  *    windows/doors, so a window stays a hole, not a solid wall.
@@ -169,14 +177,24 @@ object FilamentLiveSceneMapper {
         elements: List<KitchenElement>,
         sunAzimuthDeg: Float,
         sunElevationDeg: Float,
+        // Phase B Slice 5 — live sun lux (0 at night: the sun and its
+        // shadows switch off, LEDs only).
+        sunIntensityLux: Float = SUN_INTENSITY_LUX,
+        // Phase B Slice 5 — ceiling: true only for the first-person
+        // walk camera (inside the room), where the ceiling is the
+        // sun-through-window model — the shadow-casting slab lets the
+        // sun in only via the wall openings. The orbit view stays a
+        // ceiling-less cutaway so the camera can look in from above.
+        includeCeiling: Boolean = false,
     ): LiveSceneParts {
         val parts = ArrayList<LivePart>()
         parts.add(mapFloor(room))
         parts.addAll(mapWalls(room))
+        if (includeCeiling) parts.add(mapCeiling(room))
         for (element in elements) parts.addAll(mapElement(element))
         return LiveSceneParts(
             parts = parts,
-            sun = mapSun(sunAzimuthDeg, sunElevationDeg),
+            sun = mapSun(sunAzimuthDeg, sunElevationDeg, sunIntensityLux),
             leds = mapLeds(room, elements),
         )
     }
@@ -323,6 +341,34 @@ object FilamentLiveSceneMapper {
 
     // -- Room -------------------------------------------------------------------
 
+    /**
+     * Phase B Slice 5 — the ceiling slab (walk mode only, see
+     * [buildSceneParts]). Same geometry as the exporter's ceiling
+     * collider: a 20 mm white-gypsum slab whose BOTTOM sits at the
+     * room height. It casts shadows, so the directional sun can only
+     * reach the interior through the window/door openings in the
+     * walls — the sun-through-window model. Without it the sun would
+     * shine through the missing roof onto the floor.
+     */
+    fun mapCeiling(room: RoomStructure): LivePart {
+        return partFromFinish(
+            MaterialFinish(
+                id = "live_ceiling",
+                name = "سقف جبس بورد أبيض",
+                category = com.example.domain.model.FinishCategory.SOLID_COLOR,
+                colorHex = 0xFFF2F2F5,
+                roughness = 0.78f,
+                metallic = 0.0f,
+            ),
+            Vector3(room.widthMm * 0.5f, room.heightMm + 10f, room.depthMm * 0.5f),
+            Vector3(room.widthMm, 20f, room.depthMm),
+            0f,
+            true,
+            true,
+            "ceiling",
+        )
+    }
+
     fun mapFloor(room: RoomStructure): LivePart {
         // 20 mm slab whose TOP sits at y = 0 (centre at y = -10 mm).
         return partFromFinish(
@@ -410,7 +456,12 @@ object FilamentLiveSceneMapper {
 
     // -- Lights -----------------------------------------------------------------
 
-    fun mapSun(sunAzimuthDeg: Float, sunElevationDeg: Float): LiveLight {
+    /**
+     * Phase B Slice 5 — [intensityLux] is the live sun's lux (0 at
+     * night). A 0-lux sun contributes nothing and casts no shadows
+     * (castShadows = false), so at night only the LEDs remain.
+     */
+    fun mapSun(sunAzimuthDeg: Float, sunElevationDeg: Float, intensityLux: Float = SUN_INTENSITY_LUX): LiveLight {
         // Direction TO the sun, same formula as Viewport3D's lightDir;
         // Filament wants the direction the light TRAVELS, i.e. its negation.
         val azRad = Math.toRadians(sunAzimuthDeg.toDouble()).toFloat()
@@ -425,9 +476,9 @@ object FilamentLiveSceneMapper {
             positionM = floatArrayOf(toSun.x * 10f, toSun.y * 10f, toSun.z * 10f),
             directionM = floatArrayOf(-toSun.x, -toSun.y, -toSun.z),
             color = floatArrayOf(1f, 0.98f, 0.92f),
-            intensity = SUN_INTENSITY_LUX,
+            intensity = intensityLux.coerceAtLeast(0f),
             falloffM = 0f,
-            castShadows = true,
+            castShadows = intensityLux > 0f,
         )
     }
 

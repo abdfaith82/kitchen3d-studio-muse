@@ -55,6 +55,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import kotlin.math.*
 
 private enum class CinematicCameraShot(
@@ -585,6 +586,9 @@ fun RenderStudioDialog(
                             onSunKelvinChange = { sunKelvin = it },
                             daylightHour = daylightHour,
                             onDaylightHourChange = { daylightHour = it },
+                            sunLatitudeDeg = state.sunLatitudeDeg,
+                            sunLongitudeDeg = state.sunLongitudeDeg,
+                            timeZoneOffsetHours = state.kitchenRegion.timeZoneOffsetHours,
                             selectedEnv = selectedEnvPreset,
                             onSelectEnv = { selectedEnvPreset = it },
                             isLedEnabled = isLedEnabled,
@@ -1626,12 +1630,25 @@ private fun LightingTabContent(
     onLedLumensChange: (Float) -> Unit,
     // v1.17 — time-of-day slider (drives the sun setters above).
     daylightHour: Float,
-    onDaylightHourChange: (Float) -> Unit
+    onDaylightHourChange: (Float) -> Unit,
+    // Phase B Slice 5 — persisted sun location for the NOAA model.
+    sunLatitudeDeg: Float,
+    sunLongitudeDeg: Float,
+    timeZoneOffsetHours: Float
 ) {
     // v1.17 — one tap/slide applies the whole sun setup for an hour of the day.
+    // Phase B Slice 5 — the sun comes from the NOAA model at the persisted
+    // location (state sun lat/lon, region time zone), so the slider, the
+    // export and the panorama all share the real sun for that day.
     fun applyDaylight(h: Float) {
         onDaylightHourChange(h)
-        val s = DaylightSimulation.sunForHour(h)
+        val s = DaylightSimulation.sunForHour(
+            h,
+            sunLatitudeDeg,
+            sunLongitudeDeg,
+            LocalDate.now(),
+            timeZoneOffsetHours
+        )
         onSunAzimuthChange(s.azimuthDegrees)
         onSunElevationChange(s.elevationDegrees)
         onSunKelvinChange(s.colorTemperatureKelvin)
@@ -1689,9 +1706,17 @@ private fun LightingTabContent(
                         Icon(Icons.Default.WbSunny, contentDescription = null, tint = Color(0xFFF59E0B))
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    val daylight = DaylightSimulation.sunForHour(daylightHour)
+                    // Phase B Slice 5 — NOAA sun for the persisted location,
+                    // with the real sunrise/sunset shown next to the hour.
+                    val daylight = DaylightSimulation.sunForHour(
+                        daylightHour,
+                        sunLatitudeDeg,
+                        sunLongitudeDeg,
+                        LocalDate.now(),
+                        timeZoneOffsetHours
+                    )
                     Text(
-                        "الساعة ${DaylightSimulation.hourLabel(daylightHour)} — ${daylight.labelAr} • ارتفاع ${daylight.elevationDegrees.roundToInt()}° • ${daylight.colorTemperatureKelvin.roundToInt()}K",
+                        "الساعة ${DaylightSimulation.hourLabel(daylightHour)} — ${daylight.labelAr} • ارتفاع ${daylight.elevationDegrees.roundToInt()}° • ${daylight.colorTemperatureKelvin.roundToInt()}K • شروق ${DaylightSimulation.hourLabel(daylight.sunriseHour)} • غروب ${DaylightSimulation.hourLabel(daylight.sunsetHour)}",
                         color = Color(0xFFCBD5E1),
                         style = MaterialTheme.typography.bodySmall
                     )

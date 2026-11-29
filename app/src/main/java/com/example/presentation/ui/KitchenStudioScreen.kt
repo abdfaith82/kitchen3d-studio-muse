@@ -761,8 +761,8 @@ fun KitchenStudioScreen(
                         onToggleVrCameraSensor = { viewModel.toggleVrCameraSensorMode() },
                         onUpdateVrCameraSensitivity = { sens -> viewModel.updateVrCameraSensitivity(sens) },
                         onUpdateVrCameraSubMode = { subMode -> viewModel.updateVrCameraSubMode(subMode) },
-                        onUpdateLightingSimulation = { az, el, intensity ->
-                            viewModel.updateLightingSimulation(az, el, intensity)
+                        onUpdateLightingSimulation = { az, el, intensity, sunLux ->
+                            viewModel.updateLightingSimulation(az, el, intensity, sunLux)
                         },
                         onChangeWallFinish = { mat -> viewModel.changeWallFinish(mat) },
                         onChangeFloorMaterial = { mat -> viewModel.changeFloorMaterial(mat) },
@@ -871,8 +871,8 @@ fun KitchenStudioScreen(
                             onToggleVrCameraSensor = { viewModel.toggleVrCameraSensorMode() },
                             onUpdateVrCameraSensitivity = { sens -> viewModel.updateVrCameraSensitivity(sens) },
                             onUpdateVrCameraSubMode = { subMode -> viewModel.updateVrCameraSubMode(subMode) },
-                            onUpdateLightingSimulation = { az, el, intensity ->
-                                viewModel.updateLightingSimulation(az, el, intensity)
+                            onUpdateLightingSimulation = { az, el, intensity, sunLux ->
+                                viewModel.updateLightingSimulation(az, el, intensity, sunLux)
                             },
                             onChangeWallFinish = { mat -> viewModel.changeWallFinish(mat) },
                             onChangeFloorMaterial = { mat -> viewModel.changeFloorMaterial(mat) },

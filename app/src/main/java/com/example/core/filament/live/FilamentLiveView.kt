@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.core.camera.CameraMode
 import com.example.core.geometry.GrowthTourEngine
 import com.example.presentation.viewmodel.KitchenEditorUiState
 
@@ -64,12 +65,22 @@ fun FilamentLiveView(
         if (growthCount != null) GrowthTourEngine.buildOrder(visible).take(growthCount) else visible
     }
 
-    val sceneParts = remember(elements, room, state.sunAzimuthDeg, state.sunElevationDeg) {
+    // Phase B Slice 5 — the scene rebuilds when the sun changes too:
+    // its lux (0 at night switches the sun off) and the ceiling, which
+    // is only included for the walk camera (inside the room), where it
+    // is the sun-through-window model. The orbit view stays a
+    // ceiling-less cutaway.
+    val sceneParts = remember(
+        elements, room,
+        state.sunAzimuthDeg, state.sunElevationDeg, state.sunIntensityLux, state.cameraMode
+    ) {
         FilamentLiveSceneMapper.buildSceneParts(
             room = room,
             elements = elements,
             sunAzimuthDeg = state.sunAzimuthDeg,
             sunElevationDeg = state.sunElevationDeg,
+            sunIntensityLux = state.sunIntensityLux,
+            includeCeiling = state.cameraMode == CameraMode.FIRST_PERSON_WALK,
         )
     }
     val camera = remember(

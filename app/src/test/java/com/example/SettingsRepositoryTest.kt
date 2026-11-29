@@ -102,6 +102,31 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun `region pick moves the sun location to the region reference city`() = runBlocking {
+        val repo = newRepository()
+        repo.setRegion(KitchenRegion.NORTH_AMERICA)
+        val settings = repo.settings.first()
+        assertEquals(40.71f, settings.latitudeDeg, 0.001f)
+        assertEquals(-74.01f, settings.longitudeDeg, 0.001f)
+
+        repo.setRegion(KitchenRegion.MENA_GULF)
+        val mena = repo.settings.first()
+        assertEquals(31.95f, mena.latitudeDeg, 0.001f)
+        assertEquals(35.93f, mena.longitudeDeg, 0.001f)
+    }
+
+    @Test
+    fun `manual sun location survives a write then read round-trip`() = runBlocking {
+        val repo = newRepository()
+        repo.setLocation(52.52f, 13.40f)
+        val settings = repo.settings.first()
+        assertEquals(52.52f, settings.latitudeDeg, 0.001f)
+        assertEquals(13.40f, settings.longitudeDeg, 0.001f)
+        // The region stays untouched by a manual location override.
+        assertEquals(KitchenRegion.MENA_GULF, settings.kitchenRegion)
+    }
+
+    @Test
     fun `setSettings persists all four values atomically`() = runBlocking {
         val repo = newRepository()
         repo.setSettings(

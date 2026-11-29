@@ -110,7 +110,7 @@ fun Viewport3D(
     onToggleVrCameraSensor: (() -> Unit)? = null,
     onUpdateVrCameraSensitivity: ((Float) -> Unit)? = null,
     onUpdateVrCameraSubMode: ((VrCameraNavSubMode) -> Unit)? = null,
-    onUpdateLightingSimulation: ((Float, Float, Float) -> Unit)? = null,
+    onUpdateLightingSimulation: ((Float, Float, Float, Float) -> Unit)? = null,
     onChangeWallFinish: ((MaterialFinish) -> Unit)? = null,
     onChangeFloorMaterial: ((MaterialFinish) -> Unit)? = null,
     // v1.15 — harmony presets now recolour the cabinets too (one tap).
@@ -1036,39 +1036,16 @@ fun Viewport3D(
                 val isElemSelected = elem.id in selectedIds
                 val isElemColliding = (isElemSelected && activeCol?.hasCollision == true) || elem.id in collidingIdSet
 
-                // v1.4 — Soft contact shadow: grounds floor-standing cabinets on the
-                // floor so they stop floating (the single biggest live-view realism
-                // gap — faces were already sun-shaded, but nothing anchored the
-                // cabinets to the floor). Two nested footprint shadows: a wide
-                // faint penumbra + a tight darker core, slightly offset down-screen.
-                // v1.5 — Wall cabinets now cast a fainter footprint shadow on the
-                // floor below them too (their footprint projected down to y = 0):
-                // before, upper cabinets floated with no grounding at all.
-                if (state.realismSettings.contactShadows) {
-                    val isFloorStanding = elem.position.y <= 10f
-                    val bottomCorners = listOf(corners3D[0], corners3D[1], corners3D[2], corners3D[3])
-                    val footCorners = if (isFloorStanding) bottomCorners
-                    else bottomCorners.map { it.copy(y = 0f) }
-                    val projectedFoot = footCorners.mapNotNull { project3DTo2D(it)?.first }
-                    if (projectedFoot.size == 4) {
-                        val footCx = projectedFoot.sumOf { it.x.toDouble() }.toFloat() / 4f
-                        val footCy = projectedFoot.sumOf { it.y.toDouble() }.toFloat() / 4f
-                        fun shadowPath(scale: Float, dyPx: Float): Path = Path().apply {
-                            projectedFoot.forEachIndexed { i, pt ->
-                                val p = Offset(footCx + (pt.x - footCx) * scale, footCy + (pt.y - footCy) * scale + dyPx)
-                                if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y)
-                            }
-                            close()
-                        }
-                        val outerAlpha = if (isFloorStanding) 0.14f else 0.08f
-                        val coreAlpha = if (isFloorStanding) 0.26f else 0.15f
-                        val dyOuter = if (isFloorStanding) 5f else 2f
-                        val dyCore = if (isFloorStanding) 3f else 1f
-                        drawPath(shadowPath(1.12f, dyOuter), color = Color.Black.copy(alpha = outerAlpha))
-                        drawPath(shadowPath(1.0f, dyCore), color = Color.Black.copy(alpha = coreAlpha))
-                    }
-                }
-
+                // Phase B Slice 5 — the old view's fixed-offset contact
+                // shadows are gone: they were fixed-alpha footprint
+                // polygons (a 1.12x penumbra + a core, offset down-screen
+                // by fixed pixels) that faked grounding without any light
+                // transport. The Filament live view grounds cabinets with
+                // real shadow-mapped sun/LED light instead; the old view
+                // keeps its flat shading. (The
+                // realismSettings.contactShadows toggle is now unused and
+                // stays only so the setting survives; removing it is
+                // follow-up cleanup.)
                 renderCabinetRealisticDetails(
                     elem = elem,
                     cameraEye = cameraEye,
@@ -1541,10 +1518,16 @@ fun Viewport3D(
                                 .padding(horizontal = 6.dp, vertical = 3.dp)
                                 .pointerInput(label) {
                                     detectTapGestures {
+                                        // Phase B Slice 5 — the night preset
+                                        // switches the sun OFF (0 lux: no
+                                        // directional light, no night shadows)
+                                        // and leaves only the LEDs; the day
+                                        // presets keep the full 100,000 lux.
                                         onUpdateLightingSimulation?.invoke(
                                             sunAngles.first,
                                             sunAngles.second,
-                                            ledIntensity
+                                            ledIntensity,
+                                            if (ledIntensity > 1.25f) 0f else 100_000f
                                         )
                                         if (ledIntensity > 1.25f) {
                                             archVizMode = ArchVizRenderMode.LUXURY_NIGHT_3000K

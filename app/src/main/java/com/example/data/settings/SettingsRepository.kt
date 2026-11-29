@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.core.i18n.AppLanguage
@@ -41,7 +42,13 @@ data class AppSettings(
     val currencyCode: String = AppSettingsDefaults.CURRENCY_CODE,
     // Phase B Slice 3 — Filament live view flag. Default false: a fresh
     // install keeps the old Canvas live view until the user opts in.
-    val filamentLiveEnabled: Boolean = AppSettingsDefaults.FILAMENT_LIVE_ENABLED
+    val filamentLiveEnabled: Boolean = AppSettingsDefaults.FILAMENT_LIVE_ENABLED,
+    // Phase B Slice 5 — sun location for the NOAA solar model: the
+    // latitude/longitude the daylight simulation uses. Defaults are
+    // Amman (the user's location); picking a region moves them to
+    // that region's reference city, and setLocation overrides them.
+    val latitudeDeg: Float = AppSettingsDefaults.LATITUDE_DEG,
+    val longitudeDeg: Float = AppSettingsDefaults.LONGITUDE_DEG
 ) {
     /** Unknown codes fall back to Arabic — same as [AppLanguage.fromCode]. */
     val appLanguage: AppLanguage get() = AppLanguage.fromCode(languageCode)
@@ -67,15 +74,20 @@ object AppSettingsDefaults {
     const val REGION_NAME = "MENA_GULF"
     const val CURRENCY_CODE = "AED"
     const val FILAMENT_LIVE_ENABLED = false
+    /** Amman, Jordan — the user's location (see SolarPosition). */
+    const val LATITUDE_DEG = 31.95f
+    const val LONGITUDE_DEG = 35.93f
 
     val DEFAULT = AppSettings()
 
-    /** The settings a region pick implies (language + units + currency). */
+    /** The settings a region pick implies (language + units + currency + sun location). */
     fun fromRegion(region: KitchenRegion): AppSettings = AppSettings(
         languageCode = region.defaultLanguage.code,
         unitSystemName = region.defaultUnits.name,
         regionName = region.name,
-        currencyCode = region.currencyCode
+        currencyCode = region.currencyCode,
+        latitudeDeg = region.latitudeDeg,
+        longitudeDeg = region.longitudeDeg
     )
 }
 
@@ -91,6 +103,8 @@ class SettingsRepository(
         val KEY_REGION = stringPreferencesKey("region")
         val KEY_CURRENCY = stringPreferencesKey("currency_code")
         val KEY_FILAMENT_LIVE = booleanPreferencesKey("filament_live_enabled")
+        val KEY_LATITUDE = floatPreferencesKey("latitude_deg")
+        val KEY_LONGITUDE = floatPreferencesKey("longitude_deg")
     }
 
     /** Current settings; emits the defaults when nothing is stored yet. */
@@ -106,7 +120,11 @@ class SettingsRepository(
                 unitSystemName = prefs[KEY_UNITS] ?: AppSettingsDefaults.UNIT_SYSTEM_NAME,
                 regionName = prefs[KEY_REGION] ?: AppSettingsDefaults.REGION_NAME,
                 currencyCode = prefs[KEY_CURRENCY] ?: AppSettingsDefaults.CURRENCY_CODE,
-                filamentLiveEnabled = prefs[KEY_FILAMENT_LIVE] ?: AppSettingsDefaults.FILAMENT_LIVE_ENABLED
+                filamentLiveEnabled = prefs[KEY_FILAMENT_LIVE] ?: AppSettingsDefaults.FILAMENT_LIVE_ENABLED,
+                latitudeDeg = prefs[KEY_LATITUDE]?.takeIf { it.isFinite() && it in -90f..90f }
+                    ?: AppSettingsDefaults.LATITUDE_DEG,
+                longitudeDeg = prefs[KEY_LONGITUDE]?.takeIf { it.isFinite() && it in -180f..180f }
+                    ?: AppSettingsDefaults.LONGITUDE_DEG
             )
         }
 
@@ -125,6 +143,8 @@ class SettingsRepository(
     /**
      * Picking a region adopts its default language + units + currency in a
      * single atomic edit — the same triple the ViewModel applies in memory.
+     * Phase B Slice 5: the region's reference-city coordinates move too,
+     * so the sun follows the region.
      */
     suspend fun setRegion(region: KitchenRegion) {
         val implied = AppSettingsDefaults.fromRegion(region)
@@ -133,6 +153,16 @@ class SettingsRepository(
             prefs[KEY_UNITS] = implied.unitSystemName
             prefs[KEY_REGION] = implied.regionName
             prefs[KEY_CURRENCY] = implied.currencyCode
+            prefs[KEY_LATITUDE] = implied.latitudeDeg
+            prefs[KEY_LONGITUDE] = implied.longitudeDeg
+        }
+    }
+
+    /** Phase B Slice 5 — override the sun location (any manual entry UI calls this). */
+    suspend fun setLocation(latitudeDeg: Float, longitudeDeg: Float) {
+        dataStore.edit { prefs ->
+            prefs[KEY_LATITUDE] = latitudeDeg.coerceIn(-90f, 90f)
+            prefs[KEY_LONGITUDE] = longitudeDeg.coerceIn(-180f, 180f)
         }
     }
 
@@ -152,6 +182,8 @@ class SettingsRepository(
             prefs[KEY_REGION] = settings.regionName
             prefs[KEY_CURRENCY] = settings.currencyCode
             prefs[KEY_FILAMENT_LIVE] = settings.filamentLiveEnabled
+            prefs[KEY_LATITUDE] = settings.latitudeDeg.coerceIn(-90f, 90f)
+            prefs[KEY_LONGITUDE] = settings.longitudeDeg.coerceIn(-180f, 180f)
         }
     }
 }

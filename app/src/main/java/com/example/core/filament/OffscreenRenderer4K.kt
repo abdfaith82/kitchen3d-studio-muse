@@ -226,7 +226,7 @@ object OffscreenRenderer4K {
         val material: PbrMaterial
     )
 
-    private data class BoxCollider(
+    internal data class BoxCollider(
         val aabb: AABB,
         val material: PbrMaterial
     )
@@ -911,6 +911,31 @@ object OffscreenRenderer4K {
         }
     }
 
+    /**
+     * Phase B Slice 5 — LED occlusion: one shadow ray from the surface
+     * point toward the LED. True when an opaque collider blocks the
+     * segment, so LED light can no longer leak through walls and
+     * cabinets (audit finding 5). Glass (transmission >= 0.5) does not
+     * block, mirroring the sun shadow test. The ray stops 2 mm short
+     * of the LED so a strip mounted flush on a surface is not blocked
+     * by the surface it sits on.
+     */
+    internal fun isLedOccluded(
+        surfacePoint: Vector3,
+        surfaceNormal: Vector3,
+        led: LedSpotLight,
+        colliders: List<BoxCollider>,
+        bvh: ColliderBvh? = null,
+        stats: RayTraceStats? = null
+    ): Boolean {
+        val toLed = led.positionMm - surfacePoint
+        val distToLed = toLed.length()
+        if (distToLed < 1f) return false
+        val shadowRay = Ray(surfacePoint + surfaceNormal * 2.0f, toLed.normalized())
+        val hit = intersectScene(shadowRay, colliders, maxDist = distToLed - 2.0f, bvh = bvh, stats = stats)
+        return hit != null && hit.material.transmission < 0.5f
+    }
+
     private fun traceRay(
         ray: Ray,
         colliders: List<BoxCollider>,
@@ -946,10 +971,12 @@ object OffscreenRenderer4K {
             finalRgb = finalRgb + mat.emissiveColor * mat.emissiveIntensity
         }
 
-        // 1. Direct Sunlight
+        // 1. Direct Sunlight (skipped entirely at night: 0 lux means no
+        // directional light and no sun shadows — the exporter must not
+        // trace sun shadow rays for a sun that is off).
         val lSun = sunLight.directionToLight
         val nDotLSun = n.dot(lSun)
-        if (nDotLSun > 0.001f) {
+        if (sunLight.illuminanceLux > 0f && nDotLSun > 0.001f) {
             // v1.11: 2-tap soft shadow — two slightly jittered shadow rays
             // (perpendicular to the sun) averaged, so shadow edges feather
             // instead of cutting hard. 0 = fully shadowed, 1 = fully lit.
@@ -1005,6 +1032,9 @@ object OffscreenRenderer4K {
         ledStrips.forEach { led ->
             val atten = led.computeAttenuation(hit.hitPoint, n)
             if (atten > 0.001f) {
+                // Phase B Slice 5 — LED occlusion: one shadow ray per LED,
+                // so the light cannot leak through walls or cabinets.
+                if (isLedOccluded(hit.hitPoint, n, led, colliders, bvh, stats)) return@forEach
                 val toLed = (led.positionMm - hit.hitPoint).normalized()
                 val h = (v + toLed).normalized()
                 val nDotH = n.dot(h).coerceAtLeast(0f)
@@ -1161,6 +1191,27 @@ object OffscreenRenderer4K {
     }
 
     /**
+     * Phase B Slice 5 — the floor's PBR material, built from the room's
+     * floor finish with its roughness honoured as-is (no forced gloss).
+     * Clearcoat is a polished finish, so only polished floors
+     * (roughness <= 0.25) get it; a matte floor gets none, otherwise
+     * the clearcoat lobe would keep it glossy despite the roughness.
+     */
+    internal fun floorPbrMaterial(room: RoomStructure): PbrMaterial {
+        val finish = room.floorMaterial
+        return PbrMaterial(
+            id = finish.id,
+            nameAr = finish.name,
+            nameEn = finish.id,
+            baseColor = PbrMaterial.hexToLinearRgb(finish.colorHex),
+            roughness = finish.roughness,
+            metallic = finish.metallic,
+            clearcoat = if (finish.roughness <= 0.25f) 0.88f else 0.0f,
+            clearcoatRoughness = 0.05f
+        )
+    }
+
+    /**
      * Converts room structure and kitchen elements into physical PBR colliders.
      * Strictly preserves the exact structural layout, cabinet proportions, and appliance placements.
      */
@@ -1171,23 +1222,16 @@ object OffscreenRenderer4K {
     ): List<BoxCollider> {
         val colliders = mutableListOf<BoxCollider>()
 
-        // 1. Room Floor (Polished Calacatta / Porcelain with Clearcoat reflection)
+        // 1. Room Floor — the material's own roughness (Phase B Slice 5:
+        // the old 0.14 roughness cap forced every floor glossy; a matte
+        // concrete floor at 0.55 rendered like polished marble).
         colliders.add(
             BoxCollider(
                 aabb = AABB(
                     min = Vector3(0f, -20f, 0f),
                     max = Vector3(room.widthMm, 0f, room.depthMm)
                 ),
-                material = PbrMaterial(
-                    id = room.floorMaterial.id,
-                    nameAr = room.floorMaterial.name,
-                    nameEn = room.floorMaterial.id,
-                    baseColor = PbrMaterial.hexToLinearRgb(room.floorMaterial.colorHex),
-                    roughness = room.floorMaterial.roughness.coerceAtMost(0.14f),
-                    metallic = room.floorMaterial.metallic,
-                    clearcoat = 0.88f,
-                    clearcoatRoughness = 0.05f
-                )
+                material = floorPbrMaterial(room)
             )
         )
 

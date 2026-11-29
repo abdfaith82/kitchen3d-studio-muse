@@ -23,8 +23,14 @@ enum class ArchVizRenderMode(val labelAr: String, val badgeAr: String) {
 
 /**
  * Photorealistic 3D architectural renderer for kitchen interiors, ceiling lighting,
- * glossy floor reflections, backsplash LED washes, volumetric window sunbeams,
- * directional cast shadows, and detailed cabinet sub-components.
+ * backsplash LED washes, directional cast shadows, and detailed cabinet sub-components.
+ *
+ * Phase B Slice 5 — the fixed-alpha fakes are gone from this file: the 3x3
+ * floor-reflection circles, the flat window sun patch, the fixed-alpha
+ * penumbra/core contact shadows and the countertop clearcoat reflection.
+ * What remains is flat shading plus the geometry-based directional cast
+ * shadow (footprints projected along the sun vector). Real light lives
+ * in the Filament live view and the CPU ray tracer.
  */
 object RealisticKitchenRenderer3D {
 
@@ -251,99 +257,20 @@ object RealisticKitchenRenderer3D {
                 }
             }
 
-            // Window Daylight Sun Floor Patches (projected solar light shafts on the floor from any window opening)
-            // v1.12 — the patch now follows the sun instead of fixed constants:
-            // its depth into the room is the window height over tan(elevation),
-            // and its sideways skew is the same sun vector's lateral component
-            // (same directionToLight convention as DirectionalSunLight).
+            // Phase B Slice 5 — the sun angles feed the geometry-based
+            // directional cast shadow below (the only sun-driven fake
+            // left in the old view: a real projection of each footprint
+            // along the sun vector, length = height / tan(elevation)).
             val sunElRad = Math.toRadians(sunElevationDeg.toDouble()).toFloat()
             val sunAzRad = Math.toRadians(sunAzimuthDeg.toDouble()).toFloat()
-            // Floor travel of the light: 1200 mm window height × horizontal
-            // travel per unit drop. travelX/travelZ are the floor displacement
-            // of a ray entering through a window.
-            val sunTravelScale = 1200f / sin(sunElRad).coerceAtLeast(0.15f)
-            val sunTravelX = -cos(sunElRad) * sin(sunAzRad) * sunTravelScale
-            val sunTravelZ = -cos(sunElRad) * cos(sunAzRad) * sunTravelScale
-            if (archVizMode == ArchVizRenderMode.PHOTOREAL_DAYLIGHT || archVizMode == ArchVizRenderMode.ARCHITECTURAL_CLAY) {
-                room.walls.filter { it.isEnabled }.forEach { wall ->
-                    wall.openings.filter { it.type == OpeningType.WINDOW }.forEach { win ->
-                        // Depth = travel along the wall's inward normal; skew = travel along the wall.
-                        val (patchDepthRaw, skewShift) = when (wall.side) {
-                            WallSide.NORTH -> Pair(sunTravelZ, sunTravelX)
-                            WallSide.SOUTH -> Pair(-sunTravelZ, sunTravelX)
-                            WallSide.WEST -> Pair(sunTravelX, sunTravelZ)
-                            WallSide.EAST -> Pair(-sunTravelX, sunTravelZ)
-                        }
-                        if (patchDepthRaw <= 20f) return@forEach // the sun does not shine through this wall
-                        val patchDepth = patchDepthRaw.coerceIn(20f, 2600f)
-                        val (s0, s1, s2, s3) = when (wall.side) {
-                            WallSide.NORTH -> listOf(
-                                Vector3(win.offsetMm + 40f, 1.8f, 120f),
-                                Vector3((win.offsetMm + win.widthMm - 40f).coerceAtMost(room.widthMm), 1.8f, 120f),
-                                Vector3((win.offsetMm + win.widthMm + skewShift).coerceAtMost(room.widthMm - 40f), 1.8f, (120f + patchDepth).coerceAtMost(room.depthMm - 40f)),
-                                Vector3((win.offsetMm + skewShift).coerceAtMost(room.widthMm - 80f), 1.8f, (120f + patchDepth).coerceAtMost(room.depthMm - 40f))
-                            )
-                            WallSide.SOUTH -> listOf(
-                                Vector3(win.offsetMm + 40f, 1.8f, room.depthMm - 120f),
-                                Vector3((win.offsetMm + win.widthMm - 40f).coerceAtMost(room.widthMm), 1.8f, room.depthMm - 120f),
-                                Vector3((win.offsetMm + win.widthMm - skewShift).coerceAtLeast(40f), 1.8f, (room.depthMm - 120f - patchDepth).coerceAtLeast(40f)),
-                                Vector3((win.offsetMm - skewShift).coerceAtLeast(40f), 1.8f, (room.depthMm - 120f - patchDepth).coerceAtLeast(40f))
-                            )
-                            WallSide.WEST -> listOf(
-                                Vector3(120f, 1.8f, win.offsetMm + 40f),
-                                Vector3(120f, 1.8f, (win.offsetMm + win.widthMm - 40f).coerceAtMost(room.depthMm)),
-                                Vector3((120f + patchDepth).coerceAtMost(room.widthMm - 40f), 1.8f, (win.offsetMm + win.widthMm + skewShift).coerceAtMost(room.depthMm - 40f)),
-                                Vector3((120f + patchDepth).coerceAtMost(room.widthMm - 40f), 1.8f, (win.offsetMm + skewShift).coerceAtMost(room.depthMm - 80f))
-                            )
-                            WallSide.EAST -> listOf(
-                                Vector3(room.widthMm - 120f, 1.8f, win.offsetMm + 40f),
-                                Vector3(room.widthMm - 120f, 1.8f, (win.offsetMm + win.widthMm - 40f).coerceAtMost(room.depthMm)),
-                                Vector3((room.widthMm - 120f - patchDepth).coerceAtLeast(40f), 1.8f, (win.offsetMm + win.widthMm + skewShift).coerceAtMost(room.depthMm - 40f)),
-                                Vector3((room.widthMm - 120f - patchDepth).coerceAtLeast(40f), 1.8f, (win.offsetMm + skewShift).coerceAtMost(room.depthMm - 80f))
-                            )
-                        }
-                        drawQuad3D(
-                            s0, s1, s2, s3,
-                            project = project,
-                            fillColor = Color(0x30FFFBEB),
-                            strokeColor = Color(0x22FEF08A),
-                            strokeWidth = 1f
-                        )
-                    }
-                }
-            }
 
-            // Glossy Floor Specular Reflections of Ceiling Spotlights & Warm LEDs
-            if (room.floorMaterial.roughness <= 0.28f && archVizMode != ArchVizRenderMode.ARCHITECTURAL_CLAY && archVizMode != ArchVizRenderMode.TECHNICAL_XRAY) {
-                val spotCols = 3
-                val spotRows = 3
-                val haloAlpha = if (archVizMode == ArchVizRenderMode.LUXURY_NIGHT_3000K) 0x44 else 0x28
-                for (r in 1..spotRows) {
-                    for (c in 1..spotCols) {
-                        val rx = (room.widthMm / (spotCols + 1)) * c
-                        val rz = (room.depthMm / (spotRows + 1)) * r
-                        val reflPt = project(Vector3(rx, 2f, rz))?.first
-                        if (reflPt != null) {
-                            drawCircle(
-                                color = Color((haloAlpha shl 24) or 0xFEF08A),
-                                radius = if (archVizMode == ArchVizRenderMode.LUXURY_NIGHT_3000K) 42f else 32f,
-                                center = reflPt
-                            )
-                            drawCircle(
-                                color = Color(0x55FFFFFF),
-                                radius = 12f,
-                                center = reflPt
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Directional Soft Cast Shadows + Multi-Layer Soft Ambient Occlusion (AO) Contact Shadows underneath floor-standing cabinets
+            // Directional Sun Cast Shadows underneath floor-standing cabinets
+            // (geometry-based: each footprint is projected along the sun
+            // vector — the only shadow the old view still draws, now that
+            // the fixed-alpha penumbra/core contact shadows are gone).
             elements.filter { it.position.y <= 50f }.forEach { elem ->
                 val corners = elem.getFloorCorners()
                 if (corners.size == 4) {
-                    val cCenter = elem.position.copy(y = 2.0f)
                     // 1. Directional Sun Cast Shadow (v1.12: follows the sun — the
                     // shadow falls along the light's floor travel, length =
                     // height / tan(elevation), instead of fixed constants).
@@ -368,28 +295,6 @@ object RealisticKitchenRenderer3D {
                         )
                     }
 
-                    // 2. Outer soft penumbra shadow
-                    val outerCorners = corners.map { c ->
-                        val dir = (c - cCenter)
-                        Vector3(c.x + dir.x * 0.08f, 2.0f, c.z + dir.z * 0.08f)
-                    }
-                    drawQuad3D(
-                        outerCorners[0],
-                        outerCorners[1],
-                        outerCorners[2],
-                        outerCorners[3],
-                        project = project,
-                        fillColor = Color(0x38020617)
-                    )
-                    // 3. Core contact AO shadow
-                    drawQuad3D(
-                        corners[0].copy(y = 2.8f),
-                        corners[1].copy(y = 2.8f),
-                        corners[2].copy(y = 2.8f),
-                        corners[3].copy(y = 2.8f),
-                        project = project,
-                        fillColor = if (archVizMode == ArchVizRenderMode.ARCHITECTURAL_CLAY) Color(0x88020617) else Color(0x78020617)
-                    )
                 }
             }
 
@@ -405,7 +310,8 @@ object RealisticKitchenRenderer3D {
 
     /**
      * 2. Renders the gypsum drop ceiling, recessed warm spotlights, linear LED channels,
-     * volumetric window sunbeams, vertical corner Ambient Occlusion, and Calacatta marble backsplash cladding with warm 3000K LED wash.
+     * vertical corner Ambient Occlusion, and Calacatta marble backsplash cladding with warm 3000K LED wash.
+     * (Phase B Slice 5: the "volumetric window sunbeams" — flat floor sun patches — were deleted with the other fakes.)
      */
     fun DrawScope.renderCeilingAndBacksplashLighting(
         room: RoomStructure,
@@ -991,15 +897,6 @@ object RealisticKitchenRenderer3D {
                 )
             }
 
-            // Countertop Clearcoat Specular Reflection of Ceiling Spotlights & Under-Cabinet Warm LEDs
-            val counterReflLeft = topPoint(obb, -0.34f, -0.18f, 5.2f)
-            val counterReflRight = topPoint(obb, 0.34f, -0.18f, 5.2f)
-            drawLine3D(counterReflLeft, counterReflRight, project, Color(0x38FEF08A), 4.5f)
-            val spotReflPt = project(topPoint(obb, 0.12f, 0.08f, 5.5f))?.first
-            if (spotReflPt != null) {
-                drawCircle(color = Color(0x26FEF9C3), radius = 14f, center = spotReflPt)
-                drawCircle(color = Color(0x55FFFFFF), radius = 5f, center = spotReflPt)
-            }
 
             // Front 38mm thick granite/marble edge band
             val e0 = topPoint(obb, -0.51f, 0.53f, -32f)

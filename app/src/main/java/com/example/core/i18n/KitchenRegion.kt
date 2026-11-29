@@ -26,7 +26,17 @@ enum class KitchenRegion(
     val countertopHeightMm: Float,
     val baseCabinetDepthMm: Float,
     val upperCabinetDepthMm: Float,
-    val minWalkwayMm: Float
+    val minWalkwayMm: Float,
+    /**
+     * Phase B Slice 5 — reference-city coordinates for the NOAA solar
+     * model ([SolarPosition]): picking a region also moves the sun to
+     * that region's sky. Time-zone offsets are standard time (no DST
+     * correction — Europe/North America run +1h in summer; Amman,
+     * São Paulo and Tokyo have no DST, so theirs are exact).
+     */
+    val latitudeDeg: Float,
+    val longitudeDeg: Float,
+    val timeZoneOffsetHours: Float
 ) {
     MENA_GULF(
         titleAr = "الشرق الأوسط والخليج 🇦🇪",
@@ -35,7 +45,8 @@ enum class KitchenRegion(
         defaultUnits = MeasurementUnitSystem.METRIC,
         currencyCode = "AED", currencySymbol = "د.إ",
         countertopHeightMm = 900f, baseCabinetDepthMm = 600f,
-        upperCabinetDepthMm = 350f, minWalkwayMm = 1200f
+        upperCabinetDepthMm = 350f, minWalkwayMm = 1200f,
+        latitudeDeg = 31.95f, longitudeDeg = 35.93f, timeZoneOffsetHours = 3f // Amman
     ),
     EUROPE(
         titleAr = "أوروبا 🇪🇺",
@@ -44,7 +55,8 @@ enum class KitchenRegion(
         defaultUnits = MeasurementUnitSystem.METRIC,
         currencyCode = "EUR", currencySymbol = "€",
         countertopHeightMm = 900f, baseCabinetDepthMm = 600f,
-        upperCabinetDepthMm = 350f, minWalkwayMm = 1200f
+        upperCabinetDepthMm = 350f, minWalkwayMm = 1200f,
+        latitudeDeg = 52.52f, longitudeDeg = 13.40f, timeZoneOffsetHours = 1f // Berlin
     ),
     NORTH_AMERICA(
         titleAr = "أمريكا الشمالية 🇺🇸",
@@ -53,7 +65,8 @@ enum class KitchenRegion(
         defaultUnits = MeasurementUnitSystem.IMPERIAL,
         currencyCode = "USD", currencySymbol = "$",
         countertopHeightMm = 914f, baseCabinetDepthMm = 610f,
-        upperCabinetDepthMm = 356f, minWalkwayMm = 1067f
+        upperCabinetDepthMm = 356f, minWalkwayMm = 1067f,
+        latitudeDeg = 40.71f, longitudeDeg = -74.01f, timeZoneOffsetHours = -5f // New York
     ),
     BRAZIL_LATAM(
         titleAr = "البرازيل وأمريكا اللاتينية 🇧🇷",
@@ -62,7 +75,8 @@ enum class KitchenRegion(
         defaultUnits = MeasurementUnitSystem.METRIC,
         currencyCode = "BRL", currencySymbol = "R$",
         countertopHeightMm = 900f, baseCabinetDepthMm = 600f,
-        upperCabinetDepthMm = 350f, minWalkwayMm = 1200f
+        upperCabinetDepthMm = 350f, minWalkwayMm = 1200f,
+        latitudeDeg = -23.55f, longitudeDeg = -46.63f, timeZoneOffsetHours = -3f // São Paulo
     ),
     EAST_ASIA(
         titleAr = "شرق آسيا 🇯🇵",
@@ -71,7 +85,8 @@ enum class KitchenRegion(
         defaultUnits = MeasurementUnitSystem.METRIC,
         currencyCode = "JPY", currencySymbol = "¥",
         countertopHeightMm = 850f, baseCabinetDepthMm = 600f,
-        upperCabinetDepthMm = 350f, minWalkwayMm = 1100f
+        upperCabinetDepthMm = 350f, minWalkwayMm = 1100f,
+        latitudeDeg = 35.68f, longitudeDeg = 139.69f, timeZoneOffsetHours = 9f // Tokyo
     );
 
     fun standardsSummaryAr(): String =

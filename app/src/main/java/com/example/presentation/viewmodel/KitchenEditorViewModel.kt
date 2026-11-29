@@ -187,7 +187,10 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                         kitchenRegion = saved.kitchenRegion,
                         currencyCode = saved.currencyCode,
                         // Phase B Slice 3 — restore the Filament live-view flag.
-                        isFilamentLiveEnabled = saved.filamentLiveEnabled
+                        isFilamentLiveEnabled = saved.filamentLiveEnabled,
+                        // Phase B Slice 5 — restore the persisted sun location.
+                        sunLatitudeDeg = saved.latitudeDeg,
+                        sunLongitudeDeg = saved.longitudeDeg
                     )
                 }
             }
@@ -927,6 +930,10 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     /** Picking a region also adopts its default language + units; either can be overridden after. */
     fun setKitchenRegion(region: KitchenRegion) = settingsController.setKitchenRegion(region)
 
+    /** Phase B Slice 5 — override the persisted sun location (latitude/longitude). */
+    fun setSunLocation(latitudeDeg: Float, longitudeDeg: Float) =
+        settingsController.setSunLocation(latitudeDeg, longitudeDeg)
+
     fun setUnitSystem(system: MeasurementUnitSystem) = settingsController.setUnitSystem(system)
 
     /**
@@ -995,6 +1002,11 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         updateLightingSimulation(
             sunAzimuthDeg = time.sunAzimuth,
             sunElevationDeg = time.sunElevation,
+            // Phase B Slice 5 — the mood's own lux drives the live sun
+            // (a night mood's dim fill is honest here because the mood
+            // states it; the daylight simulation and the night preset
+            // use a true 0 instead).
+            sunIntensityLux = time.sunLux,
             artificialLightIntensity = time.ledIntensity
         )
     }
@@ -2865,13 +2877,17 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     fun updateLightingSimulation(
         sunAzimuthDeg: Float = _uiState.value.sunAzimuthDeg,
         sunElevationDeg: Float = _uiState.value.sunElevationDeg,
-        artificialLightIntensity: Float = _uiState.value.artificialLightIntensity
+        artificialLightIntensity: Float = _uiState.value.artificialLightIntensity,
+        // Phase B Slice 5 — live-view sun lux (0 = night: the Filament
+        // sun and its shadows switch off, LEDs only).
+        sunIntensityLux: Float = _uiState.value.sunIntensityLux
     ) {
         _uiState.update {
             it.copy(
                 sunAzimuthDeg = sunAzimuthDeg.coerceIn(-180f, 180f),
                 sunElevationDeg = sunElevationDeg.coerceIn(5f, 88f),
-                artificialLightIntensity = artificialLightIntensity.coerceIn(0f, 1.5f)
+                artificialLightIntensity = artificialLightIntensity.coerceIn(0f, 1.5f),
+                sunIntensityLux = sunIntensityLux.coerceIn(0f, 150_000f)
             )
         }
     }
