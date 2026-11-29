@@ -25,7 +25,7 @@ android {
     // four ABIs and the x86 ones are dead weight on Abd's phones
     // (arm64/v7a only). ~77 MB -> ~43 MB.
     ndk {
-      abiFilters("arm64-v8a", "armeabi-v7a")
+      abiFilters += listOf("arm64-v8a", "armeabi-v7a")
     }
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
