@@ -1,0 +1,325 @@
+package com.example.presentation.viewmodel
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.data.local.KitchenDatabase
+import com.example.data.local.autosave.AutoSaveTrigger
+import com.example.data.local.autosave.AutoSaveUiState
+import com.example.data.local.autosave.ProjectAutoSaveManager
+import com.example.data.local.entity.AutoSaveSnapshotEntity
+import com.example.data.local.relation.SavedCameraState
+import com.example.core.cam.AluminumBarNestingOptimizer
+import com.example.core.cam.AluminumNestingConfig
+import com.example.core.cam.AluminumNestingResult
+import com.example.core.cam.CabinetryAluminumCutInput
+import com.example.core.cam.CustomMaterialOverridePreset
+import com.example.core.cam.DoorStyle
+import com.example.core.cam.HandleStyle
+import com.example.core.cam.ParametricCabinet
+import com.example.core.cam.StandardMaterialDimensionsConfig
+import com.example.core.cam.StandardMelamineSheetSize
+import com.example.core.command.*
+import com.example.core.geometry.*
+import com.example.core.math.MathUtils
+import com.example.core.math.Vector3
+import com.example.data.repository.KitchenProjectRepositoryImpl
+import com.example.domain.model.*
+import com.example.domain.repository.BillOfMaterials
+import com.example.domain.repository.KitchenProject
+import com.example.domain.repository.KitchenProjectRepository
+import com.example.core.camera.*
+import com.example.core.ai.AiDesignUiState
+import com.example.core.ai.AiApiKeyStore
+import com.example.core.ai.AiProvider
+import com.example.core.ai.GeminiKitchenDesignService
+import com.example.core.ai.KitchenAiStylePreference
+import com.example.core.export.JsonProjectExporter
+import com.example.core.filament.CinematicRenderSettings
+import com.example.core.filament.CinematicTimeOfDay
+import com.example.core.filament.RealismSettings
+import com.example.core.filament.ReferenceRealismEngine
+import com.example.core.filament.RenderQuality
+import com.example.core.interaction.ElementScalePolicy
+import com.example.core.persistence.ProjectSettleDebouncer
+import com.example.core.i18n.AppLanguage
+import com.example.core.i18n.KitchenRegion
+import com.example.core.units.MeasurementUnitSystem
+import com.example.data.settings.SettingsRepository
+import com.example.domain.model.ReferenceKitchenPreset
+import com.example.data.remote.FirestoreKitchenComponent
+import com.example.data.remote.FirestoreKitchenDesign
+import com.example.data.remote.FirestoreKitchenRepository
+import com.example.data.remote.KitchenCostCalculator
+import com.example.data.remote.ProjectCostDistribution
+import android.view.Choreographer
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import java.util.UUID
+import kotlinx.coroutines.CoroutineScope
+
+enum class ViewMode(val title: String) {
+    PERSPECTIVE_3D("3D مجسم"),
+    FLOORPLAN_2D("2D مخطط CAD"),
+    SPLIT_VIEW("شاشة منقسمة")
+}
+
+enum class CameraPreset(val title: String, val yaw: Float, val pitch: Float) {
+    PERSPECTIVE("منظور عام", 35f, 30f),
+    ISOMETRIC("آيزومتري 45°", 45f, 35f),
+    TOP_DOWN("مسقط علوي", 0f, 89f),
+    FRONT("واجهة أمامية", 0f, 5f)
+}
+
+enum class GizmoMode(val title: String) {
+    TRANSLATE("تحريك (Position)"),
+    ROTATE("تدوير (Rotation)"),
+    DIMENSIONS("الأبعاد (Dimensions)")
+}
+
+sealed class ActiveDialog {
+    data object Catalog : ActiveDialog()
+    data object RoomSettings : ActiveDialog()
+    data object Materials : ActiveDialog()
+    data object Layers : ActiveDialog()
+    data object BillOfMaterialsDialog : ActiveDialog()
+    data object Templates : ActiveDialog()
+    data object SketchCanvas : ActiveDialog()
+    data object PerspectiveOverlay : ActiveDialog()
+    data object ModelImporterDialog : ActiveDialog()
+    data object ParametricCabinet : ActiveDialog()
+    data object NestingOptimizer : ActiveDialog()
+    data object RenderStudio : ActiveDialog()
+    data object CinematicPro : ActiveDialog()
+    data object GlobalStudio : ActiveDialog()
+    data object GlobalOptions : ActiveDialog()
+    data object ExportStudio : ActiveDialog()
+    data object ErgonomicInspector : ActiveDialog()
+    data object AutoSaveSettings : ActiveDialog()
+    data object AluminumMelamineCalculator : ActiveDialog()
+    data object AluminumBarNesting : ActiveDialog()
+    data object ProjectsManager : ActiveDialog()
+    data object CabinetFillerTool : ActiveDialog()
+    data object SmartLayout : ActiveDialog()
+    data object SmartTiling : ActiveDialog()
+    data object GrowthTour : ActiveDialog()
+    data object WaterElectric : ActiveDialog()
+    data object CutList : ActiveDialog()
+    data object GeminiAiDesigner : ActiveDialog()
+    data object KitchenMedia : ActiveDialog()
+    data object SmartAccessories : ActiveDialog()
+    data object PhotoCabinetDesigner : ActiveDialog()
+}
+
+data class KitchenEditorUiState(
+    val project: KitchenProject,
+    val selectedElementIds: Set<String> = emptySet(),
+    val isMultiSelectMode: Boolean = false,
+    val isSmartSnappingEnabled: Boolean = true,
+    val snapThresholdMm: Float = 80f,
+    val activeSnapGuideLines: List<SnapGuideLine> = emptyList(),
+    val collisionResult: CollisionResult? = null,
+    val viewMode: ViewMode = ViewMode.PERSPECTIVE_3D,
+    val cameraMode: CameraMode = CameraMode.ORBIT,
+    val cameraYaw: Float = 35f,
+    val cameraPitch: Float = 30f,
+    val cameraZoom: Float = 1.0f,
+    val cameraPanX: Float = 0f,
+    val cameraPanY: Float = 0f,
+    val walkCameraPosition: Vector3 = Vector3(2500f, 1600f, 2500f),
+    val walkLookYaw: Float = 0f,
+    val walkLookPitch: Float = 0f,
+    val isWalkSprinting: Boolean = false,
+    val walkCollisionFeedback: String? = null,
+    val isCameraTweening: Boolean = false,
+    val isCameraAutoRotate: Boolean = false,
+    val activeCameraPreset: CameraNavigationPreset? = null,
+    val activeDialog: ActiveDialog? = null,
+    val undoRedoState: UndoRedoState = UndoRedoState(),
+    val gizmoMode: GizmoMode = GizmoMode.TRANSLATE,
+    val billOfMaterials: BillOfMaterials? = null,
+    val hiddenLayers: Set<LayerType> = emptySet(),
+    val lockedLayers: Set<LayerType> = emptySet(),
+    val isWallCreationMode: Boolean = false,
+    val isFurniturePlacementMode: Boolean = false,
+    val activePlacementType: KitchenElementType = KitchenElementType.BASE_SINGLE_DOOR,
+    val selectedWallSide: WallSide = WallSide.NORTH,
+    val showLiveDimensions: Boolean = true,
+    val showErgonomicOverlay: Boolean = true,
+    val validationReport: ErgonomicValidationReport = ErgonomicValidationEngine.validateProject(project),
+    val autoSaveState: AutoSaveUiState = AutoSaveUiState(),
+    val isCollapsibleSidebarOpen: Boolean = false,
+    val isControlPanelsCollapsed: Boolean = true,
+    val isCleanCanvasMode: Boolean = false,
+    val isTransformBarExpanded: Boolean = false,
+    val customCameraMaterials: List<MaterialFinish> = emptyList(),
+    val safetyConstraintBanner: String? = null,
+    val savedMaterialPresets: List<CustomMaterialOverridePreset> = CustomMaterialOverridePreset.DEFAULT_PRESETS,
+    val activeMaterialPreset: CustomMaterialOverridePreset = CustomMaterialOverridePreset.DEFAULT_PRESETS.first(),
+    val workshopName: String = "ورشة التصميم الهندسي للمطابخ الذكية",
+    val workshopLogoBitmap: android.graphics.Bitmap? = null,
+    val standardAluminumBarLengthMm: Float = 6000f,
+    val availableAluminumBarLengthsMm: List<Float> = listOf(6000f, 5800f, 6500f, 4500f),
+    val customAluminumCutInputs: List<CabinetryAluminumCutInput> = emptyList(),
+    val unitSystem: MeasurementUnitSystem = MeasurementUnitSystem.METRIC,
+    // Global Studio v2.0 — language / region / photorealism state.
+    val appLanguage: AppLanguage = AppLanguage.ARABIC,
+    val kitchenRegion: KitchenRegion = KitchenRegion.MENA_GULF,
+    // Slice 6 (v2.0 Phase A) — currency persisted in DataStore alongside the
+    // region; today it always equals the region's currency (no separate
+    // currency picker exists), default AED = MENA_GULF's currency.
+    val currencyCode: String = "AED",
+    val realismSettings: RealismSettings = RealismSettings(),
+    val appliedReferencePresetId: String? = null,
+    // v1.12 — the last Cinematic Pro setup applied by the user, so Render
+    // Studio can open with the same lens / exposure / grain / post values
+    // instead of silently ignoring them (P1-4).
+    val appliedCinematicSettings: CinematicRenderSettings? = null,
+    val enabledAccessoryIds: Set<String> = InternalAccessoryType.DEFAULT_ENABLED_IDS,
+    val aiDesignState: AiDesignUiState = AiDesignUiState.Idle,
+    // v1.7/v1.8 — AI generation uses direct REST calls with free user keys
+    // (AiApiKeyStore, AndroidKeyStore-encrypted). No Firebase involved.
+    val aiProvider: AiProvider = AiProvider.GEMINI,
+    val hasGeminiApiKey: Boolean = false,
+    val hasGroqApiKey: Boolean = false,
+    val isVrGyroModeEnabled: Boolean = false,
+    // v1.17 — growth tour: when non-null, the 3D viewport shows only the
+    // first N elements in build order (transient presentation, never saved).
+    val growthShownCount: Int? = null,
+    val isVrStereoscopicSplit: Boolean = false,
+    val isVrAutoWalkEnabled: Boolean = false,
+    val isVrCameraSensorEnabled: Boolean = false,
+    val vrCameraSensitivity: Float = 1.0f,
+    val vrCameraSubMode: VrCameraNavSubMode = VrCameraNavSubMode.FULL_OPTICAL_PAN_TILT_WALK,
+    val standardMaterialDimensionsConfig: StandardMaterialDimensionsConfig = StandardMaterialDimensionsConfig(),
+    val savedMelamineSheetSizes: List<StandardMelamineSheetSize> = StandardMelamineSheetSize.DEFAULT_SIZES,
+    val sunAzimuthDeg: Float = 42f,
+    val sunElevationDeg: Float = 55f,
+    val artificialLightIntensity: Float = 0.90f,
+    val costDistribution: ProjectCostDistribution = KitchenCostCalculator.calculateProjectCostDistribution(project, 0.0),
+    val cloudDesigns: List<FirestoreKitchenDesign> = emptyList(),
+    val cloudComponents: List<FirestoreKitchenComponent> = emptyList(),
+    val isCloudSyncing: Boolean = false,
+    val cloudSyncStatusMessage: String? = null,
+    val currentUserUid: String? = null,
+    val currentUserDisplayName: String? = null,
+    val currentUserEmail: String? = null,
+    // Guest Mode v1.3 — enter with no account; local only, no cloud sync.
+    val isGuestMode: Boolean = false,
+    val guestId: String? = null
+) {
+    val singleSelectedElement: KitchenElement?
+        get() = if (selectedElementIds.size == 1) {
+            project.elements.find { it.id == selectedElementIds.first() }
+        } else null
+
+    val selectedElements: List<KitchenElement>
+        get() = project.elements.filter { it.id in selectedElementIds }
+}
+
+/**
+ * Slice 8 (v2.0 Phase A) — ProjectStateHolder: owns the editor state.
+ *
+ * The ViewModel used to own the 82-field [KitchenEditorUiState], the
+ * StateFlow, the drag-settle debouncer and the settled-project block
+ * (validation + BOM + cost + Room write) in one 4,025-line file. The
+ * holder now owns exactly that state machinery; the ViewModel keeps its
+ * exact public API and delegates to it, and feature controllers
+ * (Materials / Camera / GlobalSettings) mutate state through
+ * [stateFlow]. Same package as the ViewModel, so the UiState types
+ * keep their fully-qualified names and every caller compiles unchanged.
+ *
+ * The project-change collector (slice 5 debounce) starts in init: every
+ * new project is handed to the settle debouncer, which persists after
+ * 400 ms of quiet, or immediately via [flushSettleNow] on drag-end.
+ */
+class ProjectStateHolder(
+    private val scope: CoroutineScope,
+    private val repository: KitchenProjectRepository,
+    private val autoSaveManager: ProjectAutoSaveManager,
+    initialProject: KitchenProject = KitchenProjectRepositoryImpl.createLShapedTemplate()
+) {
+    internal val stateFlow = MutableStateFlow(KitchenEditorUiState(project = initialProject))
+    val state: StateFlow<KitchenEditorUiState> = stateFlow.asStateFlow()
+    val value: KitchenEditorUiState get() = stateFlow.value
+    fun update(transform: (KitchenEditorUiState) -> KitchenEditorUiState) {
+        stateFlow.update(transform)
+    }
+
+    // Slice 5 (v2.0 Phase A) — drag settle debouncer: the live drag path
+    // only updates in-memory state per pointer-move event; the project
+    // collector below hands each new project to this debouncer instead of
+    // writing Room immediately. One Job, rescheduled per event; persists
+    // after 400 ms of quiet, or immediately on commitTransformCommand
+    // (drag-end / commit-on-release) via flushSettleNow.
+    private val projectSettleDebouncer = ProjectSettleDebouncer(
+        scope = scope,
+        onSettled = { proj -> settleProject(proj) }
+    )
+
+    init {
+        scope.launch {
+            stateFlow
+                .map { it.project }
+                .distinctUntilChanged()
+                .collect { proj -> projectSettleDebouncer.onProjectChanged(proj) }
+        }
+    }
+
+    fun flushSettleNow(project: KitchenProject) {
+        projectSettleDebouncer.flushNow(project)
+    }
+
+    internal fun currentCameraState(): SavedCameraState {
+        val s = stateFlow.value
+        return SavedCameraState(
+            mode = s.cameraMode.name,
+            yaw = s.cameraYaw,
+            pitch = s.cameraPitch,
+            zoom = s.cameraZoom,
+            panX = s.cameraPanX,
+            panY = s.cameraPanY,
+            walkEyeHeightMm = 1600f,
+            walkPosX = s.walkCameraPosition.x,
+            walkPosY = s.walkCameraPosition.y,
+            walkPosZ = s.walkCameraPosition.z,
+            walkLookYaw = s.walkLookYaw,
+            walkLookPitch = s.walkLookPitch
+        )
+    }
+
+    // Slice 5 — the settled-project block: runs ONCE per settle window (or on
+    // drag-end flush), never per drag event. Ergonomic validation AND the
+    // BOM/cost recompute both run on Dispatchers.Default so they can never
+    // block a drag frame on Main; only the lightweight stateFlow.update and the
+    // single Room write happen back on the caller's (Main) context. Note the
+    // stateFlow.update here only touches validationReport/billOfMaterials/
+    // costDistribution, so the `map { it.project }` collector above does not
+    // re-fire on it.
+    private suspend fun settleProject(proj: KitchenProject) {
+        val report = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            ErgonomicValidationEngine.validateProject(proj)
+        }
+        val (updatedBom, costDist) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val bom = repository.generateBillOfMaterials(proj, stateFlow.value.enabledAccessoryIds)
+            val cost = KitchenCostCalculator.calculateProjectCostDistribution(
+                project = proj,
+                accessoriesCostUsd = bom.accessoriesEstimatedCostUsd.toDouble()
+            )
+            bom to cost
+        }
+        stateFlow.update {
+            it.copy(
+                validationReport = report,
+                billOfMaterials = updatedBom,
+                costDistribution = costDist
+            )
+        }
+        repository.updateProject(proj)
+        autoSaveManager.onProjectStateModified(proj, currentCameraState())
+    }
+}

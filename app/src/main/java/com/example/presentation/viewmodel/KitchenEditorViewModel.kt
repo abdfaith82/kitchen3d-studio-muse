@@ -61,164 +61,6 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-enum class ViewMode(val title: String) {
-    PERSPECTIVE_3D("3D مجسم"),
-    FLOORPLAN_2D("2D مخطط CAD"),
-    SPLIT_VIEW("شاشة منقسمة")
-}
-
-enum class CameraPreset(val title: String, val yaw: Float, val pitch: Float) {
-    PERSPECTIVE("منظور عام", 35f, 30f),
-    ISOMETRIC("آيزومتري 45°", 45f, 35f),
-    TOP_DOWN("مسقط علوي", 0f, 89f),
-    FRONT("واجهة أمامية", 0f, 5f)
-}
-
-enum class GizmoMode(val title: String) {
-    TRANSLATE("تحريك (Position)"),
-    ROTATE("تدوير (Rotation)"),
-    DIMENSIONS("الأبعاد (Dimensions)")
-}
-
-sealed class ActiveDialog {
-    data object Catalog : ActiveDialog()
-    data object RoomSettings : ActiveDialog()
-    data object Materials : ActiveDialog()
-    data object Layers : ActiveDialog()
-    data object BillOfMaterialsDialog : ActiveDialog()
-    data object Templates : ActiveDialog()
-    data object SketchCanvas : ActiveDialog()
-    data object PerspectiveOverlay : ActiveDialog()
-    data object ModelImporterDialog : ActiveDialog()
-    data object ParametricCabinet : ActiveDialog()
-    data object NestingOptimizer : ActiveDialog()
-    data object RenderStudio : ActiveDialog()
-    data object CinematicPro : ActiveDialog()
-    data object GlobalStudio : ActiveDialog()
-    data object GlobalOptions : ActiveDialog()
-    data object ExportStudio : ActiveDialog()
-    data object ErgonomicInspector : ActiveDialog()
-    data object AutoSaveSettings : ActiveDialog()
-    data object AluminumMelamineCalculator : ActiveDialog()
-    data object AluminumBarNesting : ActiveDialog()
-    data object ProjectsManager : ActiveDialog()
-    data object CabinetFillerTool : ActiveDialog()
-    data object SmartLayout : ActiveDialog()
-    data object SmartTiling : ActiveDialog()
-    data object GrowthTour : ActiveDialog()
-    data object WaterElectric : ActiveDialog()
-    data object CutList : ActiveDialog()
-    data object GeminiAiDesigner : ActiveDialog()
-    data object KitchenMedia : ActiveDialog()
-    data object SmartAccessories : ActiveDialog()
-    data object PhotoCabinetDesigner : ActiveDialog()
-}
-
-data class KitchenEditorUiState(
-    val project: KitchenProject,
-    val selectedElementIds: Set<String> = emptySet(),
-    val isMultiSelectMode: Boolean = false,
-    val isSmartSnappingEnabled: Boolean = true,
-    val snapThresholdMm: Float = 80f,
-    val activeSnapGuideLines: List<SnapGuideLine> = emptyList(),
-    val collisionResult: CollisionResult? = null,
-    val viewMode: ViewMode = ViewMode.PERSPECTIVE_3D,
-    val cameraMode: CameraMode = CameraMode.ORBIT,
-    val cameraYaw: Float = 35f,
-    val cameraPitch: Float = 30f,
-    val cameraZoom: Float = 1.0f,
-    val cameraPanX: Float = 0f,
-    val cameraPanY: Float = 0f,
-    val walkCameraPosition: Vector3 = Vector3(2500f, 1600f, 2500f),
-    val walkLookYaw: Float = 0f,
-    val walkLookPitch: Float = 0f,
-    val isWalkSprinting: Boolean = false,
-    val walkCollisionFeedback: String? = null,
-    val isCameraTweening: Boolean = false,
-    val isCameraAutoRotate: Boolean = false,
-    val activeCameraPreset: CameraNavigationPreset? = null,
-    val activeDialog: ActiveDialog? = null,
-    val undoRedoState: UndoRedoState = UndoRedoState(),
-    val gizmoMode: GizmoMode = GizmoMode.TRANSLATE,
-    val billOfMaterials: BillOfMaterials? = null,
-    val hiddenLayers: Set<LayerType> = emptySet(),
-    val lockedLayers: Set<LayerType> = emptySet(),
-    val isWallCreationMode: Boolean = false,
-    val isFurniturePlacementMode: Boolean = false,
-    val activePlacementType: KitchenElementType = KitchenElementType.BASE_SINGLE_DOOR,
-    val selectedWallSide: WallSide = WallSide.NORTH,
-    val showLiveDimensions: Boolean = true,
-    val showErgonomicOverlay: Boolean = true,
-    val validationReport: ErgonomicValidationReport = ErgonomicValidationEngine.validateProject(project),
-    val autoSaveState: AutoSaveUiState = AutoSaveUiState(),
-    val isCollapsibleSidebarOpen: Boolean = false,
-    val isControlPanelsCollapsed: Boolean = true,
-    val isCleanCanvasMode: Boolean = false,
-    val isTransformBarExpanded: Boolean = false,
-    val customCameraMaterials: List<MaterialFinish> = emptyList(),
-    val safetyConstraintBanner: String? = null,
-    val savedMaterialPresets: List<CustomMaterialOverridePreset> = CustomMaterialOverridePreset.DEFAULT_PRESETS,
-    val activeMaterialPreset: CustomMaterialOverridePreset = CustomMaterialOverridePreset.DEFAULT_PRESETS.first(),
-    val workshopName: String = "ورشة التصميم الهندسي للمطابخ الذكية",
-    val workshopLogoBitmap: android.graphics.Bitmap? = null,
-    val standardAluminumBarLengthMm: Float = 6000f,
-    val availableAluminumBarLengthsMm: List<Float> = listOf(6000f, 5800f, 6500f, 4500f),
-    val customAluminumCutInputs: List<CabinetryAluminumCutInput> = emptyList(),
-    val unitSystem: MeasurementUnitSystem = MeasurementUnitSystem.METRIC,
-    // Global Studio v2.0 — language / region / photorealism state.
-    val appLanguage: AppLanguage = AppLanguage.ARABIC,
-    val kitchenRegion: KitchenRegion = KitchenRegion.MENA_GULF,
-    // Slice 6 (v2.0 Phase A) — currency persisted in DataStore alongside the
-    // region; today it always equals the region's currency (no separate
-    // currency picker exists), default AED = MENA_GULF's currency.
-    val currencyCode: String = "AED",
-    val realismSettings: RealismSettings = RealismSettings(),
-    val appliedReferencePresetId: String? = null,
-    // v1.12 — the last Cinematic Pro setup applied by the user, so Render
-    // Studio can open with the same lens / exposure / grain / post values
-    // instead of silently ignoring them (P1-4).
-    val appliedCinematicSettings: CinematicRenderSettings? = null,
-    val enabledAccessoryIds: Set<String> = InternalAccessoryType.DEFAULT_ENABLED_IDS,
-    val aiDesignState: AiDesignUiState = AiDesignUiState.Idle,
-    // v1.7/v1.8 — AI generation uses direct REST calls with free user keys
-    // (AiApiKeyStore, AndroidKeyStore-encrypted). No Firebase involved.
-    val aiProvider: AiProvider = AiProvider.GEMINI,
-    val hasGeminiApiKey: Boolean = false,
-    val hasGroqApiKey: Boolean = false,
-    val isVrGyroModeEnabled: Boolean = false,
-    // v1.17 — growth tour: when non-null, the 3D viewport shows only the
-    // first N elements in build order (transient presentation, never saved).
-    val growthShownCount: Int? = null,
-    val isVrStereoscopicSplit: Boolean = false,
-    val isVrAutoWalkEnabled: Boolean = false,
-    val isVrCameraSensorEnabled: Boolean = false,
-    val vrCameraSensitivity: Float = 1.0f,
-    val vrCameraSubMode: VrCameraNavSubMode = VrCameraNavSubMode.FULL_OPTICAL_PAN_TILT_WALK,
-    val standardMaterialDimensionsConfig: StandardMaterialDimensionsConfig = StandardMaterialDimensionsConfig(),
-    val savedMelamineSheetSizes: List<StandardMelamineSheetSize> = StandardMelamineSheetSize.DEFAULT_SIZES,
-    val sunAzimuthDeg: Float = 42f,
-    val sunElevationDeg: Float = 55f,
-    val artificialLightIntensity: Float = 0.90f,
-    val costDistribution: ProjectCostDistribution = KitchenCostCalculator.calculateProjectCostDistribution(project, 0.0),
-    val cloudDesigns: List<FirestoreKitchenDesign> = emptyList(),
-    val cloudComponents: List<FirestoreKitchenComponent> = emptyList(),
-    val isCloudSyncing: Boolean = false,
-    val cloudSyncStatusMessage: String? = null,
-    val currentUserUid: String? = null,
-    val currentUserDisplayName: String? = null,
-    val currentUserEmail: String? = null,
-    // Guest Mode v1.3 — enter with no account; local only, no cloud sync.
-    val isGuestMode: Boolean = false,
-    val guestId: String? = null
-) {
-    val singleSelectedElement: KitchenElement?
-        get() = if (selectedElementIds.size == 1) {
-            project.elements.find { it.id == selectedElementIds.first() }
-        } else null
-
-    val selectedElements: List<KitchenElement>
-        get() = project.elements.filter { it.id in selectedElementIds }
-}
 
 class KitchenEditorViewModel @JvmOverloads constructor(
     application: Application,
@@ -285,23 +127,32 @@ class KitchenEditorViewModel @JvmOverloads constructor(
 
     // Slice 5 (v2.0 Phase A) — drag settle debouncer: the live drag path
     // (moveElementToTargetPosition / moveSelected) only updates in-memory
-    // _uiState per pointer-move event; the project collector below hands each
-    // new project to this debouncer instead of writing Room immediately.
-    // One Job, rescheduled per event; persists after 400 ms of quiet, or
-    // immediately on commitTransformCommand (drag-end / commit-on-release).
-    // The whole settle block (validation + BOM + cost + Room write) runs in
-    // settleProject, with the heavy compute on Dispatchers.Default.
-    private val projectSettleDebouncer = ProjectSettleDebouncer(
+    // Slice 8 (v2.0 Phase A) — state + settle live in ProjectStateHolder;
+    // feature logic lives in Materials / Camera / GlobalSettings controllers.
+    // This ViewModel keeps its EXACT public API and delegates to them, so
+    // the 7 files that reference it compile unchanged.
+    private val stateHolder = ProjectStateHolder(
         scope = viewModelScope,
-        onSettled = { proj -> settleProject(proj) }
+        repository = repository,
+        autoSaveManager = autoSaveManager
     )
 
-    private val _uiState = MutableStateFlow(
-        KitchenEditorUiState(
-            project = KitchenProjectRepositoryImpl.createLShapedTemplate()
-        )
+    private val _uiState: MutableStateFlow<KitchenEditorUiState> get() = stateHolder.stateFlow
+    val uiState: StateFlow<KitchenEditorUiState> get() = stateHolder.state
+
+    // Slice 6 — true once a settings setter ran (moved up here: the
+    // settings controller below needs the flag at construction time).
+    private var settingsTouchedByUser = false
+
+    private val materialsController = MaterialsController(stateHolder, commandHistory)
+    private val cameraController = CameraController(stateHolder, viewModelScope)
+    private val settingsController = GlobalSettingsController(
+        holder = stateHolder,
+        settingsRepository = settingsRepository,
+        scope = viewModelScope,
+        autoSaveManager = autoSaveManager,
+        markSettingsTouched = { settingsTouchedByUser = true }
     )
-    val uiState: StateFlow<KitchenEditorUiState> = _uiState.asStateFlow()
 
     val savedProjects: StateFlow<List<com.example.data.local.entity.ProjectMetadataEntity>> = repository.getAllSavedProjects()
         .stateIn(
@@ -310,10 +161,6 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             initialValue = emptyList()
         )
 
-    // Slice 6 — true once a settings setter ran. The one-shot startup load
-    // below must not overwrite a choice the user made before the first read
-    // landed; the setters persist, so skipping the stale load is safe.
-    private var settingsTouchedByUser = false
 
     init {
         // v1.7/v1.8 — restore the saved provider key states (encrypted on-device).
@@ -388,20 +235,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                 _uiState.update { it.copy(undoRedoState = historyState) }
             }
         }
-        // Real-time ergonomic validation & periodic/debounced Room auto-save on any project change
-        // Slice 5 — the old collector ran validation + BOM + cost + a full
-        // Room rewrite on EVERY project emission, i.e. on every drag event.
-        // Now it only hands the project to the settle debouncer: live drags
-        // stay in-memory (60fps), and the settle block below runs once after
-        // 400 ms of quiet, or immediately on drag-end via commitTransformCommand.
-        viewModelScope.launch {
-            _uiState
-                .map { it.project }
-                .distinctUntilChanged()
-                .collect { proj ->
-                    projectSettleDebouncer.onProjectChanged(proj)
-                }
-        }
+        // Slice 8 — the project-change collector + settle block now live
+        // in ProjectStateHolder (started when the holder is constructed).
         // Auto-persist camera coordinates to SQLite Room database & update Auto-Save Manager
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             _uiState
@@ -429,54 +264,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         }
     }
 
-    // Slice 5 — the settled-project block: runs ONCE per settle window (or on
-    // drag-end flush), never per drag event. Ergonomic validation AND the
-    // BOM/cost recompute both run on Dispatchers.Default so they can never
-    // block a drag frame on Main; only the lightweight _uiState.update and the
-    // single Room write happen back on the caller's (Main) context. Note the
-    // _uiState.update here only touches validationReport/billOfMaterials/
-    // costDistribution, so the `map { it.project }` collector above does not
-    // re-fire on it.
-    private suspend fun settleProject(proj: KitchenProject) {
-        val report = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            ErgonomicValidationEngine.validateProject(proj)
-        }
-        val (updatedBom, costDist) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            val bom = repository.generateBillOfMaterials(proj, _uiState.value.enabledAccessoryIds)
-            val cost = KitchenCostCalculator.calculateProjectCostDistribution(
-                project = proj,
-                accessoriesCostUsd = bom.accessoriesEstimatedCostUsd.toDouble()
-            )
-            bom to cost
-        }
-        _uiState.update {
-            it.copy(
-                validationReport = report,
-                billOfMaterials = updatedBom,
-                costDistribution = costDist
-            )
-        }
-        repository.updateProject(proj)
-        autoSaveManager.onProjectStateModified(proj, currentSavedCameraState())
-    }
 
-    private fun currentSavedCameraState(): SavedCameraState {
-        val s = _uiState.value
-        return SavedCameraState(
-            mode = s.cameraMode.name,
-            yaw = s.cameraYaw,
-            pitch = s.cameraPitch,
-            zoom = s.cameraZoom,
-            panX = s.cameraPanX,
-            panY = s.cameraPanY,
-            walkEyeHeightMm = 1600f,
-            walkPosX = s.walkCameraPosition.x,
-            walkPosY = s.walkCameraPosition.y,
-            walkPosZ = s.walkCameraPosition.z,
-            walkLookYaw = s.walkLookYaw,
-            walkLookPitch = s.walkLookPitch
-        )
-    }
 
     // ==========================================
     // 1. TRANSFORMATIONS & COMMAND PATTERN
@@ -736,7 +524,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         // no-change early return: a drag that ends where it started still
         // flushes intermediate positions. Undo behavior is untouched below —
         // the 1.5 s nudge coalescing still merges one drag into ONE undo entry.
-        projectSettleDebouncer.flushNow(_uiState.value.project)
+        stateHolder.flushSettleNow(_uiState.value.project)
         val currentElem = _uiState.value.project.elements.find { it.id == elementId } ?: return
         if (currentElem.position == oldPos && currentElem.rotationY == oldRot && currentElem.dimensions == oldDims) return
 
@@ -1111,39 +899,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         commandHistory.execute(cmd)
     }
 
-    fun changeFloorMaterial(material: MaterialFinish) {
-        val oldRoom = _uiState.value.project.room
-        if (oldRoom.floorMaterial == material) return
-        val updatedRoom = oldRoom.copy(floorMaterial = material)
+    fun changeFloorMaterial(material: MaterialFinish) = materialsController.changeFloorMaterial(material)
 
-        val cmd = ModifyRoomLayoutCommand(
-            oldRoom = oldRoom,
-            newRoom = updatedRoom,
-            title = "تغيير خامة الأرضية (${material.name})",
-            description = "تبديل أرضية الغرفة إلى ${material.name}",
-            onApplyRoom = { room ->
-                _uiState.update { it.copy(project = it.project.copy(room = room)) }
-            }
-        )
-        commandHistory.execute(cmd)
-    }
-
-    fun changeWallFinish(material: MaterialFinish) {
-        val oldRoom = _uiState.value.project.room
-        if (oldRoom.wallFinish == material) return
-        val updatedRoom = oldRoom.copy(wallFinish = material)
-
-        val cmd = ModifyRoomLayoutCommand(
-            oldRoom = oldRoom,
-            newRoom = updatedRoom,
-            title = "تغيير خامة الجدران (${material.name})",
-            description = "تبديل كسوة الجدران إلى ${material.name}",
-            onApplyRoom = { room ->
-                _uiState.update { it.copy(project = it.project.copy(room = room)) }
-            }
-        )
-        commandHistory.execute(cmd)
-    }
+    fun changeWallFinish(material: MaterialFinish) = materialsController.changeWallFinish(material)
 
     // ==========================================
     // Cinematic Pro Studio — global styles, cinematic light, camera pose
@@ -1152,49 +910,19 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     // ==========================================
 
     /** Applies a world kitchen style: wall + floor (undoable, one tap). */
-    fun applyGlobalKitchenStyle(style: GlobalKitchenStyle) {
-        changeWallFinish(style.wallFinish)
-        changeFloorMaterial(style.floorMaterial)
-        // v2.0 fix: a style used to stop at wall/floor and leave cabinets as
-        // a text suggestion. It now also recolours every element's cabinet
-        // and countertop finishes (same direct update the material swapper
-        // already uses; room/wall/floor stay undoable commands).
-        applyFinishesToAllElements(style.cabinetFinish, style.countertopFinish)
-    }
+    fun applyGlobalKitchenStyle(style: GlobalKitchenStyle) = materialsController.applyGlobalKitchenStyle(style)
 
     // ==========================================
     // Global Studio v2.0 — language, region, units,
     // reference presets, photorealism
     // ==========================================
 
-    fun setAppLanguage(language: AppLanguage) {
-        settingsTouchedByUser = true
-        _uiState.update { it.copy(appLanguage = language) }
-        // Slice 6 — persist so the choice survives a restart.
-        viewModelScope.launch { settingsRepository.setLanguage(language) }
-    }
+    fun setAppLanguage(language: AppLanguage) = settingsController.setAppLanguage(language)
 
     /** Picking a region also adopts its default language + units; either can be overridden after. */
-    fun setKitchenRegion(region: KitchenRegion) {
-        settingsTouchedByUser = true
-        _uiState.update {
-            it.copy(
-                kitchenRegion = region,
-                appLanguage = region.defaultLanguage,
-                unitSystem = region.defaultUnits,
-                currencyCode = region.currencyCode
-            )
-        }
-        // Slice 6 — persist region + its implied language/units/currency atomically.
-        viewModelScope.launch { settingsRepository.setRegion(region) }
-    }
+    fun setKitchenRegion(region: KitchenRegion) = settingsController.setKitchenRegion(region)
 
-    fun setUnitSystem(system: MeasurementUnitSystem) {
-        settingsTouchedByUser = true
-        _uiState.update { it.copy(unitSystem = system) }
-        // Slice 6 — persist so the choice survives a restart.
-        viewModelScope.launch { settingsRepository.setUnitSystem(system) }
-    }
+    fun setUnitSystem(system: MeasurementUnitSystem) = settingsController.setUnitSystem(system)
 
     /**
      * Recolours every element in the project to the given cabinet /
@@ -1209,53 +937,12 @@ class KitchenEditorViewModel @JvmOverloads constructor(
      * recommended finish (countertops untouched), as one undoable batch
      * command, like applyFinishesToAllElements (v1.12 P1-6).
      */
-    fun applyCabinetFinishToAllElements(cabinetFinish: MaterialFinish) {
-        val selectedIds = _uiState.value.selectedElementIds
-        val before = _uiState.value.project.elements
-        val after = before.map { elem -> elem.copy(material = cabinetFinish) }
-        if (before == after) return
-        val cmd = BatchFloorPlanLayoutCommand(
-            beforeElements = before,
-            afterElements = after,
-            beforeSelection = selectedIds,
-            afterSelection = selectedIds,
-            title = "تطبيق لون الخزائن (${cabinetFinish.name})",
-            description = "تحديث خامة ${after.size} عنصر إلى ${cabinetFinish.name}",
-            category = CommandCategory.MATERIAL_FINISH,
-            onApplyElements = { elems, sel ->
-                _uiState.update { it.copy(project = it.project.copy(elements = elems), selectedElementIds = sel) }
-            }
-        )
-        commandHistory.execute(cmd)
-    }
+    fun applyCabinetFinishToAllElements(cabinetFinish: MaterialFinish) = materialsController.applyCabinetFinishToAllElements(cabinetFinish)
 
     fun applyFinishesToAllElements(
         cabinetFinish: MaterialFinish,
         countertopFinish: MaterialFinish
-    ) {
-        val selectedIds = _uiState.value.selectedElementIds
-        val before = _uiState.value.project.elements
-        val after = before.map { elem ->
-            elem.copy(
-                material = cabinetFinish,
-                countertopMaterial = if (elem.countertopMaterial != null) countertopFinish else null
-            )
-        }
-        if (before == after) return
-        val cmd = BatchFloorPlanLayoutCommand(
-            beforeElements = before,
-            afterElements = after,
-            beforeSelection = selectedIds,
-            afterSelection = selectedIds,
-            title = "تغيير خامات الخزائن وأسطح العمل",
-            description = "تحديث خامة ${after.size} عنصر إلى ${cabinetFinish.name}",
-            category = CommandCategory.MATERIAL_FINISH,
-            onApplyElements = { elems, sel ->
-                _uiState.update { it.copy(project = it.project.copy(elements = elems), selectedElementIds = sel) }
-            }
-        )
-        commandHistory.execute(cmd)
-    }
+    ) = materialsController.applyFinishesToAllElements(cabinetFinish, countertopFinish)
 
     /**
      * One-tap reference kitchen: room size + layout + wall/floor (undoable
@@ -1685,55 +1372,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         }
     }
 
-    fun changeSelectedMaterial(material: MaterialFinish) {
-        val selectedIds = _uiState.value.selectedElementIds
-        if (selectedIds.isEmpty()) return
+    fun changeSelectedMaterial(material: MaterialFinish) = materialsController.changeSelectedMaterial(material)
 
-        val before = _uiState.value.project.elements
-        val after = before.map {
-            if (it.id in selectedIds) it.copy(material = material) else it
-        }
-        if (before == after) return
-
-        val cmd = BatchFloorPlanLayoutCommand(
-            beforeElements = before,
-            afterElements = after,
-            beforeSelection = selectedIds,
-            afterSelection = selectedIds,
-            title = "تغيير خامة الخزائن (${material.name})",
-            description = "تحديث خامة ${selectedIds.size} عنصر إلى ${material.name}",
-            category = CommandCategory.MATERIAL_FINISH,
-            onApplyElements = { elems, sel ->
-                _uiState.update { it.copy(project = it.project.copy(elements = elems), selectedElementIds = sel) }
-            }
-        )
-        commandHistory.execute(cmd)
-    }
-
-    fun changeSelectedCountertop(material: MaterialFinish?) {
-        val selectedIds = _uiState.value.selectedElementIds
-        if (selectedIds.isEmpty()) return
-
-        val before = _uiState.value.project.elements
-        val after = before.map {
-            if (it.id in selectedIds) it.copy(countertopMaterial = material) else it
-        }
-        if (before == after) return
-
-        val cmd = BatchFloorPlanLayoutCommand(
-            beforeElements = before,
-            afterElements = after,
-            beforeSelection = selectedIds,
-            afterSelection = selectedIds,
-            title = "تغيير سطح الرخام (${material?.name ?: "بدون"})",
-            description = "تحديث رخامة ${selectedIds.size} عنصر",
-            category = CommandCategory.MATERIAL_FINISH,
-            onApplyElements = { elems, sel ->
-                _uiState.update { it.copy(project = it.project.copy(elements = elems), selectedElementIds = sel) }
-            }
-        )
-        commandHistory.execute(cmd)
-    }
+    fun changeSelectedCountertop(material: MaterialFinish?) = materialsController.changeSelectedCountertop(material)
 
     // ==========================================
     // 5. LAYERS & VISIBILITY
@@ -1769,8 +1410,6 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     // 6. UI MODES & CAMERA ENGINE
     // ==========================================
 
-    private var cameraAnimationJob: Job? = null
-    private var cameraAutoRotateJob: Job? = null
 
     fun setViewMode(mode: ViewMode) {
         _uiState.update { it.copy(viewMode = mode) }
@@ -1982,114 +1621,16 @@ class KitchenEditorViewModel @JvmOverloads constructor(
      * orbit formula derives from yaw/pitch/zoom/pan — NOT the stale
      * walkCameraPosition the tweens used to lerp from.
      */
-    private fun currentRenderedEye(): Vector3 {
-        val s = _uiState.value
-        return if (s.cameraMode == CameraMode.FIRST_PERSON_WALK) {
-            s.walkCameraPosition
-        } else {
-            CameraTweenEngine.orbitEyeFor(
-                s.project.room,
-                s.cameraYaw,
-                s.cameraPitch,
-                s.cameraZoom,
-                Vector3(s.cameraPanX, s.cameraPanY, 0f)
-            )
-        }
-    }
 
-    fun setCameraMode(mode: CameraMode) {
-        // v1.12 (P1-21) — entering walk mode used to leave the turntable
-        // spinning the hidden orbit yaw, so exiting walk showed the room
-        // rotated far from where the user left it.
-        stopCameraAutoRotate()
-        if (mode == CameraMode.FIRST_PERSON_WALK) {
-            val safeSpawn = WalkthroughCollisionEngine.getSafeWalkSpawnPosition(
-                room = _uiState.value.project.room,
-                elements = _uiState.value.project.elements
-            )
-            _uiState.update {
-                it.copy(
-                    cameraMode = mode,
-                    walkCameraPosition = safeSpawn,
-                    walkLookYaw = it.cameraYaw,
-                    walkLookPitch = 0f,
-                    walkCollisionFeedback = null
-                )
-            }
-        } else {
-            _uiState.update { it.copy(cameraMode = mode) }
-        }
-    }
+    fun setCameraMode(mode: CameraMode) = cameraController.setCameraMode(mode)
 
-    fun updateCameraOrbit(deltaYaw: Float, deltaPitch: Float, fromAutoRotate: Boolean = false) {
-        // v1.6 — a drag arriving mid-tween used to be DROPPED for up to
-        // 320 ms (the button tween blocked it, so the view felt dead right
-        // after tapping a panel button). The user's finger now wins: a
-        // manual orbit cancels the running tween and applies immediately.
-        // The auto-rotate tick is the only caller that must not cancel a
-        // tween (it is already stopped whenever a tween starts).
-        if (_uiState.value.isCameraTweening) {
-            if (fromAutoRotate) return
-            cameraAnimationJob?.cancel()
-            _uiState.update { it.copy(isCameraTweening = false) }
-        }
-        // v1.5 — any manual orbit (drag or panel) stops the turntable, so the
-        // camera never fights the user's finger. The auto-rotate job itself
-        // passes fromAutoRotate = true and is the only caller exempted.
-        if (!fromAutoRotate) stopCameraAutoRotate()
-        _uiState.update {
-            val newYaw = (it.cameraYaw + deltaYaw) % 360f
-            val maxPitch = if (it.cameraMode == CameraMode.TOP_DOWN) 89.8f else 88f
-            val minPitch = if (it.cameraMode == CameraMode.TOP_DOWN) 75f else 5f
-            val newPitch = (it.cameraPitch + deltaPitch).coerceIn(minPitch, maxPitch)
-            it.copy(
-                cameraYaw = (newYaw + 360f) % 360f,
-                cameraPitch = newPitch
-            )
-        }
-    }
+    fun updateCameraOrbit(deltaYaw: Float, deltaPitch: Float, fromAutoRotate: Boolean = false) = cameraController.updateCameraOrbit(deltaYaw, deltaPitch, fromAutoRotate)
 
-    fun updateCameraPan(deltaX: Float, deltaY: Float) {
-        // v1.6 — same as orbit/zoom: a two-finger pan arriving mid-tween
-        // cancels the tween instead of being dropped for 320 ms.
-        if (_uiState.value.isCameraTweening) {
-            cameraAnimationJob?.cancel()
-            _uiState.update { it.copy(isCameraTweening = false) }
-        }
-        // v1.12 (P1-21) — a two-finger pan used to leave the turntable
-        // spinning under the user's fingers.
-        stopCameraAutoRotate()
-        _uiState.update {
-            // v1.12 (P1-20) — the pan was unclamped: a few swipes slid the
-            // kitchen completely off-screen, and the lost view was even saved.
-            // Bound it to half the room's largest dimension.
-            val room = it.project.room
-            val maxPan = maxOf(room.widthMm, room.depthMm) * 0.5f
-            it.copy(
-                cameraPanX = (it.cameraPanX + deltaX).coerceIn(-maxPan, maxPan),
-                cameraPanY = (it.cameraPanY + deltaY).coerceIn(-maxPan, maxPan)
-            )
-        }
-    }
+    fun updateCameraPan(deltaX: Float, deltaY: Float) = cameraController.updateCameraPan(deltaX, deltaY)
 
-    fun resetCameraPan() {
-        _uiState.update { it.copy(cameraPanX = 0f, cameraPanY = 0f) }
-    }
+    fun resetCameraPan() = cameraController.resetCameraPan()
 
-    fun updateCameraZoom(factor: Float, fromAutoRotate: Boolean = false) {
-        // v1.6 — same as updateCameraOrbit: a pinch arriving mid-tween
-        // cancels the tween instead of being dropped for 320 ms.
-        if (_uiState.value.isCameraTweening) {
-            if (fromAutoRotate) return
-            cameraAnimationJob?.cancel()
-            _uiState.update { it.copy(isCameraTweening = false) }
-        }
-        if (!fromAutoRotate) stopCameraAutoRotate()
-        _uiState.update {
-            val newZoom = (it.cameraZoom * factor).coerceIn(0.35f, 4.0f)
-            it.copy(cameraZoom = newZoom)
-        }
-    }
+    fun updateCameraZoom(factor: Float, fromAutoRotate: Boolean = false) = cameraController.updateCameraZoom(factor, fromAutoRotate)
 
     // ==========================================
     // v1.5 — RADICAL movement fix. The #1 complaint in the v1.4 video:
@@ -2106,106 +1647,14 @@ class KitchenEditorViewModel @JvmOverloads constructor(
      * a fixed 16 ms frame, so glides stay smooth on 60/90/120 Hz screens.
      * Cancellation removes the pending callback.
      */
-    private suspend fun awaitNextFrame(): Long = suspendCancellableCoroutine { cont ->
-        val callback = Choreographer.FrameCallback { frameTimeNanos ->
-            if (cont.isActive) cont.resume(frameTimeNanos)
-        }
-        cont.invokeOnCancellation {
-            Choreographer.getInstance().removeFrameCallback(callback)
-        }
-        Choreographer.getInstance().postFrameCallback(callback)
-    }
 
     /**
      * v1.13 — frame-synced pose tween: one state update per vsync, progress
      * from real frame timestamps. [applyPose] receives every interpolated
      * pose, including the final target pose at progress 1.0.
      */
-    private suspend fun runPoseTween(
-        start: CameraPose,
-        target: CameraPose,
-        durationMs: Long,
-        applyPose: (CameraPose) -> Unit
-    ) {
-        val startNanos = awaitNextFrame()
-        while (true) {
-            val now = awaitNextFrame()
-            val progress = ((now - startNanos) / 1_000_000f / durationMs).coerceIn(0f, 1f)
-            val interpolated = CameraTweenEngine.interpolatePose(
-                start = start,
-                target = target,
-                progress = progress,
-                easing = CameraTweenEngine::easeInOutCubic
-            )
-            applyPose(interpolated)
-            if (progress >= 1f) break
-        }
-    }
 
-    fun animateCameraDelta(deltaYaw: Float, deltaPitch: Float, zoomFactor: Float, durationMs: Long = 320L) {
-        stopCameraAutoRotate()
-        cameraAnimationJob?.cancel()
-        val s = _uiState.value
-        val isWalk = s.cameraMode == CameraMode.FIRST_PERSON_WALK
-        val startYaw = if (isWalk) s.walkLookYaw else s.cameraYaw
-        val startPitch = if (isWalk) s.walkLookPitch else s.cameraPitch
-        val maxPitch = if (s.cameraMode == CameraMode.TOP_DOWN) 89.8f else 88f
-        val minPitch = if (s.cameraMode == CameraMode.TOP_DOWN) 75f else 5f
-        val targetYaw = (startYaw + deltaYaw) % 360f
-        val targetPitch = (startPitch + deltaPitch).coerceIn(minPitch, maxPitch)
-        val targetZoom = (s.cameraZoom * zoomFactor).coerceIn(0.35f, 4.0f)
-        if (targetYaw == startYaw && targetPitch == startPitch && targetZoom == s.cameraZoom) return
-        val startPose = CameraPose(
-            mode = s.cameraMode,
-            // v1.12 (P1-19) — start from the eye the viewport actually renders.
-            eyePosition = currentRenderedEye(),
-            yawDegrees = startYaw,
-            pitchDegrees = startPitch,
-            zoomFactor = s.cameraZoom,
-            panOffset = Vector3(s.cameraPanX, s.cameraPanY, 0f)
-        )
-        val targetPose = startPose.copy(
-            yawDegrees = (targetYaw + 360f) % 360f,
-            pitchDegrees = targetPitch,
-            zoomFactor = targetZoom
-        )
-        cameraAnimationJob = viewModelScope.launch {
-            // v1.12 (P1-19) — seed the tween eye before the first frame so the
-            // viewport (which uses it while tweening) never flashes a stale eye.
-            _uiState.update { it.copy(isCameraTweening = true, walkCameraPosition = startPose.eyePosition) }
-            try {
-                // v1.13 — frame-synced: one update per vsync, progress from
-                // real frame times (was: 20 fixed steps with delay(16ms)).
-                runPoseTween(startPose, targetPose, durationMs) { interpolated ->
-                    _uiState.update {
-                        it.copy(
-                            cameraYaw = interpolated.yawDegrees,
-                            cameraPitch = interpolated.pitchDegrees,
-                            cameraZoom = interpolated.zoomFactor,
-                            walkCameraPosition = interpolated.eyePosition,
-                            walkLookYaw = interpolated.yawDegrees,
-                            walkLookPitch = interpolated.pitchDegrees
-                        )
-                    }
-                }
-                _uiState.update {
-                    it.copy(
-                        isCameraTweening = false,
-                        cameraYaw = targetPose.yawDegrees,
-                        cameraPitch = targetPose.pitchDegrees,
-                        cameraZoom = targetPose.zoomFactor,
-                        walkLookYaw = targetPose.yawDegrees,
-                        walkLookPitch = targetPose.pitchDegrees
-                    )
-                }
-            } finally {
-                // v1.6 — a tween cancelled mid-flight (user grabbed the view)
-                // must never leave the camera locked: clear the flag and keep
-                // the pose wherever the tween had reached.
-                _uiState.update { it.copy(isCameraTweening = false) }
-            }
-        }
-    }
+    fun animateCameraDelta(deltaYaw: Float, deltaPitch: Float, zoomFactor: Float, durationMs: Long = 320L) = cameraController.animateCameraDelta(deltaYaw, deltaPitch, zoomFactor, durationMs)
 
     // ==========================================
     // v1.4 — Scale selected elements (was missing entirely:
@@ -2243,29 +1692,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     // manual orbit/zoom/preset cancels it so it never fights the user.
     // ==========================================
 
-    fun toggleCameraAutoRotate() {
-        val turningOn = !_uiState.value.isCameraAutoRotate
-        cameraAutoRotateJob?.cancel()
-        cameraAutoRotateJob = null
-        _uiState.update { it.copy(isCameraAutoRotate = turningOn) }
-        if (!turningOn) return
-        cameraAutoRotateJob = viewModelScope.launch {
-            while (_uiState.value.isCameraAutoRotate) {
-                // v1.5 — 8°/s instead of 20°/s: the old speed spun the room
-                // too fast to follow (seen in the v1.4 video). fromAutoRotate
-                // so the orbit does not cancel itself via updateCameraOrbit.
-                updateCameraOrbit(0.4f, 0f, fromAutoRotate = true)
-                delay(50)
-            }
-        }
-    }
+    fun toggleCameraAutoRotate() = cameraController.toggleCameraAutoRotate()
 
-    fun stopCameraAutoRotate() {
-        if (!_uiState.value.isCameraAutoRotate) return
-        cameraAutoRotateJob?.cancel()
-        cameraAutoRotateJob = null
-        _uiState.update { it.copy(isCameraAutoRotate = false) }
-    }
+    fun stopCameraAutoRotate() = cameraController.stopCameraAutoRotate()
 
     // ==========================================
     // v1.4 — One-tap realistic view (daylight + ULTRA realism).
@@ -2275,7 +1704,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     // ==========================================
 
     fun applyRealisticViewPreset() {
-        stopCameraAutoRotate()
+        cameraController.stopCameraAutoRotate()
         applyRealismSettings(
             RealismSettings(
                 softShadows = true,
@@ -2301,150 +1730,28 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         )
         // v1.5 — smooth glide to the standard perspective instead of an
         // instant jump (same complaint as the orbit buttons).
-        animateCameraToPreset(CameraNavigationPreset.PERSPECTIVE)
+        cameraController.animateCameraToPreset(CameraNavigationPreset.PERSPECTIVE)
     }
 
     /**
      * Walkthrough movement: Forward/backward and strafe left/right.
      * Prevents penetration into walls and cabinets using sliding collision.
      */
-    fun updateWalkMovement(forwardInput: Float, strafeInput: Float, deltaTimeSec: Float = 0.033f) {
-        if (_uiState.value.cameraMode != CameraMode.FIRST_PERSON_WALK) return
-
-        val state = _uiState.value
-        val speedMultiplier = if (state.isWalkSprinting) 2.2f else 1.0f
-        val distance = 1600f * speedMultiplier * deltaTimeSec
-
-        val yawRad = Math.toRadians(state.walkLookYaw.toDouble()).toFloat()
-        val fwd = Vector3(kotlin.math.sin(yawRad), 0f, kotlin.math.cos(yawRad)).normalized()
-        val right = Vector3(kotlin.math.cos(yawRad), 0f, -kotlin.math.sin(yawRad)).normalized()
-
-        val moveVec = (fwd * (forwardInput * distance)) + (right * (strafeInput * distance))
-        val candidatePos = state.walkCameraPosition + moveVec
-
-        val collisionResult = WalkthroughCollisionEngine.resolveMovement(
-            currentPos = state.walkCameraPosition,
-            candidatePos = candidatePos,
-            room = state.project.room,
-            elements = state.project.elements,
-            eyeHeightMm = WalkthroughCollisionEngine.DEFAULT_EYE_HEIGHT_MM
-        )
-
-        _uiState.update {
-            it.copy(
-                walkCameraPosition = collisionResult.resolvedPosition,
-                walkCollisionFeedback = if (collisionResult.hasCollided) {
-                    "تم منع اختراق: ${collisionResult.collidedObstacleName ?: "جدار"}"
-                } else null
-            )
-        }
-    }
+    fun updateWalkMovement(forwardInput: Float, strafeInput: Float, deltaTimeSec: Float = 0.033f) = cameraController.updateWalkMovement(forwardInput, strafeInput, deltaTimeSec)
 
     /**
      * Look rotation during first-person walkthrough.
      */
-    fun updateWalkLook(deltaYaw: Float, deltaPitch: Float) {
-        if (_uiState.value.cameraMode != CameraMode.FIRST_PERSON_WALK) return
-        // v1.12 (P1-21) — looking around while walking stops the turntable.
-        stopCameraAutoRotate()
-        _uiState.update {
-            val newYaw = (it.walkLookYaw + deltaYaw) % 360f
-            val newPitch = (it.walkLookPitch - deltaPitch).coerceIn(-75f, 75f)
-            it.copy(
-                walkLookYaw = (newYaw + 360f) % 360f,
-                walkLookPitch = newPitch
-            )
-        }
-    }
+    fun updateWalkLook(deltaYaw: Float, deltaPitch: Float) = cameraController.updateWalkLook(deltaYaw, deltaPitch)
 
-    fun toggleWalkSprint() {
-        _uiState.update { it.copy(isWalkSprinting = !it.isWalkSprinting) }
-    }
+    fun toggleWalkSprint() = cameraController.toggleWalkSprint()
 
     /**
      * Cinematic camera tweening to preset views using Cubic Ease-In-Out and shortest-path angular lerp.
      */
-    fun animateCameraToPreset(preset: CameraNavigationPreset, durationMs: Long = 750L) {
-        cameraAnimationJob?.cancel()
-        // v1.12 (P1-21) — a preset glide is followed by the turntable resuming
-        // on its own if it is not stopped here (the single choke point for
-        // all preset taps).
-        stopCameraAutoRotate()
+    fun animateCameraToPreset(preset: CameraNavigationPreset, durationMs: Long = 750L) = cameraController.animateCameraToPreset(preset, durationMs)
 
-        val room = _uiState.value.project.room
-        val selected = _uiState.value.singleSelectedElement
-        val currentPose = CameraPose(
-            mode = _uiState.value.cameraMode,
-            // v1.12 (P1-19) — start from the eye the viewport actually renders.
-            eyePosition = currentRenderedEye(),
-            yawDegrees = if (_uiState.value.cameraMode == CameraMode.FIRST_PERSON_WALK) _uiState.value.walkLookYaw else _uiState.value.cameraYaw,
-            pitchDegrees = if (_uiState.value.cameraMode == CameraMode.FIRST_PERSON_WALK) _uiState.value.walkLookPitch else _uiState.value.cameraPitch,
-            zoomFactor = _uiState.value.cameraZoom,
-            panOffset = Vector3(_uiState.value.cameraPanX, _uiState.value.cameraPanY, 0f)
-        )
-
-        val targetPose = CameraTweenEngine.computePresetPose(preset, room, selected, currentPose)
-
-        cameraAnimationJob = viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isCameraTweening = true,
-                    walkCameraPosition = currentPose.eyePosition,
-                    activeCameraPreset = preset
-                )
-            }
-
-            try {
-                // v1.13 — frame-synced: one update per vsync, progress from
-                // real frame times (was: 30 fixed steps with delay(25ms),
-                // visibly steppy on 60 Hz and worse on 120 Hz screens).
-                runPoseTween(currentPose, targetPose, durationMs) { interpolated ->
-                    _uiState.update {
-                        it.copy(
-                            cameraMode = interpolated.mode,
-                            cameraYaw = interpolated.yawDegrees,
-                            cameraPitch = interpolated.pitchDegrees,
-                            cameraZoom = interpolated.zoomFactor,
-                            cameraPanX = interpolated.panOffset.x,
-                            cameraPanY = interpolated.panOffset.y,
-                            walkCameraPosition = interpolated.eyePosition,
-                            walkLookYaw = interpolated.yawDegrees,
-                            walkLookPitch = interpolated.pitchDegrees
-                        )
-                    }
-                }
-
-                _uiState.update {
-                    it.copy(
-                        isCameraTweening = false,
-                        cameraMode = targetPose.mode,
-                        cameraYaw = targetPose.yawDegrees,
-                        cameraPitch = targetPose.pitchDegrees,
-                        cameraZoom = targetPose.zoomFactor,
-                        cameraPanX = targetPose.panOffset.x,
-                        cameraPanY = targetPose.panOffset.y,
-                        walkCameraPosition = targetPose.eyePosition,
-                        walkLookYaw = targetPose.yawDegrees,
-                        walkLookPitch = targetPose.pitchDegrees
-                    )
-                }
-            } finally {
-                // v1.6 — same as animateCameraDelta: a cancelled preset tween
-                // must never leave the camera locked.
-                _uiState.update { it.copy(isCameraTweening = false) }
-            }
-        }
-    }
-
-    fun applyCameraPreset(preset: CameraPreset) {
-        val navPreset = when (preset) {
-            CameraPreset.PERSPECTIVE -> CameraNavigationPreset.PERSPECTIVE
-            CameraPreset.ISOMETRIC -> CameraNavigationPreset.ISOMETRIC
-            CameraPreset.TOP_DOWN -> CameraNavigationPreset.TOP_VIEW
-            CameraPreset.FRONT -> CameraNavigationPreset.FRONT_ELEVATION
-        }
-        animateCameraToPreset(navPreset)
-    }
+    fun applyCameraPreset(preset: CameraPreset) = cameraController.applyCameraPreset(preset)
 
     fun openDialog(dialog: ActiveDialog?) {
         if (dialog == ActiveDialog.BillOfMaterialsDialog) {
@@ -2714,18 +2021,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         _uiState.update { it.copy(isTransformBarExpanded = !it.isTransformBarExpanded) }
     }
 
-    fun addCustomCameraMaterial(finish: MaterialFinish) {
-        _uiState.update {
-            it.copy(customCameraMaterials = listOf(finish) + it.customCameraMaterials)
-        }
-    }
+    fun addCustomCameraMaterial(finish: MaterialFinish) = materialsController.addCustomCameraMaterial(finish)
 
-    fun cycleSelectedElementMaterial() {
-        val allFinishes = _uiState.value.customCameraMaterials + MaterialFinish.ALL_FINISHES
-        val currentMat = _uiState.value.singleSelectedElement?.material ?: return
-        val nextIdx = (allFinishes.indexOfFirst { it.id == currentMat.id } + 1) % allFinishes.size
-        changeSelectedMaterial(allFinishes[nextIdx])
-    }
+    fun cycleSelectedElementMaterial() = materialsController.cycleSelectedElementMaterial()
 
     /**
      * Applies both the 3D RoomStructure and any sketched 3D cabinets generated by the Sketch-to-3D engine.
@@ -2762,105 +2060,20 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         hasBackPanel: Boolean,
         backPanelMaterialType: String? = null,
         backGrooveInsetMm: Float? = null
-    ) {
-        val selectedIds = _uiState.value.selectedElementIds
-        val updatedElements = _uiState.value.project.elements.map { elem ->
-            if (selectedIds.isEmpty() || elem.id in selectedIds) {
-                elem.copy(
-                    hasBackPanel = hasBackPanel,
-                    backPanelMaterialType = backPanelMaterialType ?: elem.backPanelMaterialType,
-                    backGrooveInsetMm = if (hasBackPanel) (backGrooveInsetMm ?: elem.backGrooveInsetMm) else 0f
-                )
-            } else elem
-        }
-        val updatedPreset = _uiState.value.activeMaterialPreset.copy(
-            hasBackPanel = hasBackPanel,
-            backPanelMaterialName = backPanelMaterialType ?: _uiState.value.activeMaterialPreset.backPanelMaterialName,
-            backGrooveInsetMm = if (hasBackPanel) (backGrooveInsetMm ?: _uiState.value.activeMaterialPreset.backGrooveInsetMm) else 0f
-        )
-        _uiState.update {
-            it.copy(
-                project = it.project.copy(elements = updatedElements),
-                activeMaterialPreset = updatedPreset
-            )
-        }
-    }
+    ) = materialsController.toggleSelectedCabinetBackPanel(hasBackPanel, backPanelMaterialType, backGrooveInsetMm)
 
     // Section 4: Manual Override UI & Custom Presets
-    fun applyManualMaterialOverride(preset: CustomMaterialOverridePreset, applyToAllCabinets: Boolean = true) {
-        val updatedElements = if (applyToAllCabinets) {
-            _uiState.value.project.elements.map { elem ->
-                if (elem.type.category == ElementCategory.BASE_CABINET ||
-                    elem.type.category == ElementCategory.WALL_CABINET ||
-                    elem.type.category == ElementCategory.TALL_UNIT
-                ) {
-                    elem.copy(
-                        hasBackPanel = preset.hasBackPanel,
-                        backPanelMaterialType = preset.backPanelMaterialType,
-                        backGrooveInsetMm = preset.backGrooveInsetMm,
-                        topStretcherWidthMm = preset.topStretcherWidthMm,
-                        customBoardThicknessMm = preset.melamineThicknessMm,
-                        customAluminumProfileMm = preset.aluminumProfileWidthMm
-                    )
-                } else elem
-            }
-        } else {
-            _uiState.value.project.elements
-        }
+    fun applyManualMaterialOverride(preset: CustomMaterialOverridePreset, applyToAllCabinets: Boolean = true) = materialsController.applyManualMaterialOverride(preset, applyToAllCabinets)
 
-        _uiState.update {
-            it.copy(
-                project = it.project.copy(elements = updatedElements),
-                activeMaterialPreset = preset
-            )
-        }
-    }
-
-    fun saveCustomMaterialPreset(preset: CustomMaterialOverridePreset) {
-        _uiState.update { state ->
-            val existingIdx = state.savedMaterialPresets.indexOfFirst { it.id == preset.id || it.name == preset.name }
-            val updatedList = if (existingIdx >= 0) {
-                state.savedMaterialPresets.toMutableList().apply { set(existingIdx, preset) }
-            } else {
-                state.savedMaterialPresets + preset
-            }
-            state.copy(
-                savedMaterialPresets = updatedList,
-                activeMaterialPreset = preset
-            )
-        }
-        applyManualMaterialOverride(preset, applyToAllCabinets = true)
-    }
+    fun saveCustomMaterialPreset(preset: CustomMaterialOverridePreset) = materialsController.saveCustomMaterialPreset(preset)
 
     // Section 6: Workshop Branding (Logo & Name for 2D Blueprint Export)
-    fun updateWorkshopBranding(name: String, logoBitmap: android.graphics.Bitmap? = _uiState.value.workshopLogoBitmap) {
-        _uiState.update {
-            it.copy(
-                workshopName = name.ifBlank { "ورشة التصميم الهندسي للمطابخ الذكية" },
-                workshopLogoBitmap = logoBitmap
-            )
-        }
-    }
+    fun updateWorkshopBranding(name: String, logoBitmap: android.graphics.Bitmap? = _uiState.value.workshopLogoBitmap) = settingsController.updateWorkshopBranding(name, logoBitmap)
 
     // Section 7: 1D Aluminum Bar Stock Nesting Optimizer State & Calculation
-    fun updateStandardAluminumBarLength(lengthMm: Float) {
-        val clamped = lengthMm.coerceIn(500f, 12000f)
-        _uiState.update { state ->
-            val updatedList = if (state.availableAluminumBarLengthsMm.none { kotlin.math.abs(it - clamped) < 1f }) {
-                (state.availableAluminumBarLengthsMm + clamped).sortedDescending()
-            } else {
-                state.availableAluminumBarLengthsMm
-            }
-            state.copy(
-                standardAluminumBarLengthMm = clamped,
-                availableAluminumBarLengthsMm = updatedList
-            )
-        }
-    }
+    fun updateStandardAluminumBarLength(lengthMm: Float) = settingsController.updateStandardAluminumBarLength(lengthMm)
 
-    fun updateCustomAluminumCutInputs(cuts: List<CabinetryAluminumCutInput>) {
-        _uiState.update { it.copy(customAluminumCutInputs = cuts) }
-    }
+    fun updateCustomAluminumCutInputs(cuts: List<CabinetryAluminumCutInput>) = settingsController.updateCustomAluminumCutInputs(cuts)
 
     fun calculateAluminumNestingCutList(
         config: AluminumNestingConfig = AluminumNestingConfig(
@@ -3249,19 +2462,15 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     // AUTO-SAVE CONFIGURATION & RECOVERY
     // ==========================================
 
-    fun setAutoSaveEnabled(enabled: Boolean) {
-        autoSaveManager.setAutoSaveEnabled(enabled)
-    }
+    fun setAutoSaveEnabled(enabled: Boolean) = settingsController.setAutoSaveEnabled(enabled)
 
-    fun setAutoSaveIntervalSeconds(seconds: Int) {
-        autoSaveManager.setAutoSaveIntervalSeconds(seconds)
-    }
+    fun setAutoSaveIntervalSeconds(seconds: Int) = settingsController.setAutoSaveIntervalSeconds(seconds)
 
     fun triggerImmediateAutoSave() {
         viewModelScope.launch {
             autoSaveManager.saveNow(
                 project = _uiState.value.project,
-                cameraState = currentSavedCameraState(),
+                cameraState = stateHolder.currentCameraState(),
                 trigger = AutoSaveTrigger.MANUAL,
                 createCheckpoint = true
             )
@@ -3272,7 +2481,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         viewModelScope.launch {
             autoSaveManager.saveNow(
                 project = _uiState.value.project,
-                cameraState = currentSavedCameraState(),
+                cameraState = stateHolder.currentCameraState(),
                 trigger = AutoSaveTrigger.LIFECYCLE,
                 createCheckpoint = true
             )
@@ -3529,17 +2738,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     // 11. METRIC / IMPERIAL UNIT SYSTEM SWITCHER
     // ==========================================
 
-    fun toggleUnitSystem() {
-        settingsTouchedByUser = true
-        val next = if (_uiState.value.unitSystem == MeasurementUnitSystem.METRIC) {
-            MeasurementUnitSystem.IMPERIAL
-        } else {
-            MeasurementUnitSystem.METRIC
-        }
-        _uiState.update { it.copy(unitSystem = next) }
-        // Slice 6 — the top-bar toggle is a settings change too: persist it.
-        viewModelScope.launch { settingsRepository.setUnitSystem(next) }
-    }
+    fun toggleUnitSystem() = settingsController.toggleUnitSystem()
 
     // ==========================================
     // 12. SMART INTERNAL ACCESSORIES LIBRARY (AUTO-BOM LINK)
@@ -3636,84 +2835,21 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     // 14. VR 360° GYROSCOPE WALKTHROUGH & 3D LIGHTING SIMULATION
     // ==========================================
 
-    fun toggleVrGyroMode() {
-        val enabling = !_uiState.value.isVrGyroModeEnabled
-        if (enabling && _uiState.value.cameraMode != CameraMode.FIRST_PERSON_WALK) {
-            setCameraMode(CameraMode.FIRST_PERSON_WALK)
-        }
-        _uiState.update {
-            it.copy(
-                isVrGyroModeEnabled = enabling,
-                isVrAutoWalkEnabled = if (!enabling) false else it.isVrAutoWalkEnabled,
-                isVrStereoscopicSplit = if (!enabling) false else it.isVrStereoscopicSplit
-            )
-        }
-    }
+    fun toggleVrGyroMode() = cameraController.toggleVrGyroMode()
 
-    fun toggleVrStereoscopicSplit() {
-        val nextSplit = !_uiState.value.isVrStereoscopicSplit
-        if (nextSplit && !_uiState.value.isVrGyroModeEnabled) {
-            toggleVrGyroMode()
-        }
-        _uiState.update { it.copy(isVrStereoscopicSplit = nextSplit) }
-    }
+    fun toggleVrStereoscopicSplit() = cameraController.toggleVrStereoscopicSplit()
 
-    fun toggleVrAutoWalk() {
-        _uiState.update { it.copy(isVrAutoWalkEnabled = !it.isVrAutoWalkEnabled) }
-    }
+    fun toggleVrAutoWalk() = cameraController.toggleVrAutoWalk()
 
-    fun toggleVrCameraSensorMode() {
-        val enabling = !_uiState.value.isVrCameraSensorEnabled
-        if (enabling && _uiState.value.cameraMode != CameraMode.FIRST_PERSON_WALK) {
-            setCameraMode(CameraMode.FIRST_PERSON_WALK)
-        }
-        _uiState.update {
-            it.copy(
-                isVrCameraSensorEnabled = enabling,
-                isVrGyroModeEnabled = if (enabling && it.vrCameraSubMode == VrCameraNavSubMode.OPTICAL_WALK_PLUS_GYRO_LOOK) true else it.isVrGyroModeEnabled
-            )
-        }
-    }
+    fun toggleVrCameraSensorMode() = cameraController.toggleVrCameraSensorMode()
 
-    fun updateVrCameraSensitivity(sensitivity: Float) {
-        _uiState.update { it.copy(vrCameraSensitivity = sensitivity.coerceIn(0.4f, 2.5f)) }
-    }
+    fun updateVrCameraSensitivity(sensitivity: Float) = cameraController.updateVrCameraSensitivity(sensitivity)
 
-    fun updateVrCameraSubMode(subMode: VrCameraNavSubMode) {
-        _uiState.update {
-            it.copy(
-                vrCameraSubMode = subMode,
-                isVrGyroModeEnabled = if (subMode == VrCameraNavSubMode.OPTICAL_WALK_PLUS_GYRO_LOOK && it.isVrCameraSensorEnabled) true else it.isVrGyroModeEnabled
-            )
-        }
-    }
+    fun updateVrCameraSubMode(subMode: VrCameraNavSubMode) = cameraController.updateVrCameraSubMode(subMode)
 
-    fun updateStandardMaterialDimensionsConfig(config: StandardMaterialDimensionsConfig) {
-        _uiState.update { state ->
-            val clampedBarLen = config.aluminumStandardBarLengthMm.coerceIn(500f, 12000f)
-            val updatedBarLengths = if (state.availableAluminumBarLengthsMm.none { kotlin.math.abs(it - clampedBarLen) < 1f }) {
-                (state.availableAluminumBarLengthsMm + clampedBarLen).sortedDescending()
-            } else {
-                state.availableAluminumBarLengthsMm
-            }
-            state.copy(
-                standardMaterialDimensionsConfig = config,
-                standardAluminumBarLengthMm = clampedBarLen,
-                availableAluminumBarLengthsMm = updatedBarLengths
-            )
-        }
-    }
+    fun updateStandardMaterialDimensionsConfig(config: StandardMaterialDimensionsConfig) = settingsController.updateStandardMaterialDimensionsConfig(config)
 
-    fun saveCustomMelamineSheetSize(sheetSize: StandardMelamineSheetSize) {
-        _uiState.update { state ->
-            val exists = state.savedMelamineSheetSizes.any {
-                kotlin.math.abs(it.lengthMm - sheetSize.lengthMm) < 2f &&
-                    kotlin.math.abs(it.widthMm - sheetSize.widthMm) < 2f
-            }
-            if (exists) state
-            else state.copy(savedMelamineSheetSizes = state.savedMelamineSheetSizes + sheetSize)
-        }
-    }
+    fun saveCustomMelamineSheetSize(sheetSize: StandardMelamineSheetSize) = settingsController.saveCustomMelamineSheetSize(sheetSize)
 
     // v1.17 — growth tour stage: null restores the full kitchen.
     fun setGrowthStage(count: Int?) {
@@ -3742,22 +2878,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         elementId: String,
         cabinetMaterial: MaterialFinish?,
         countertopMaterial: MaterialFinish?
-    ) {
-        val updatedElements = _uiState.value.project.elements.map { elem ->
-            if (elem.id == elementId) {
-                elem.copy(
-                    material = cabinetMaterial ?: elem.material,
-                    countertopMaterial = countertopMaterial ?: elem.countertopMaterial
-                )
-            } else elem
-        }
-        _uiState.update {
-            it.copy(
-                project = it.project.copy(elements = updatedElements),
-                selectedElementIds = setOf(elementId)
-            )
-        }
-    }
+    ) = materialsController.changeElementMaterialAndCountertop(elementId, cabinetMaterial, countertopMaterial)
 
     // ==========================================
     // 16. FIRESTORE CLOUD SYNC FOR AUTHENTICATED GOOGLE USER
