@@ -55,8 +55,11 @@ class KitchenProjectRepositoryImpl(
                             }
                         } else {
                             // Bootstrap database with initial L-Shaped template
-                            val (meta, assets, openings) = ProjectWithAssets.fromDomain(initialTemplate)
-                            dao.saveFullProjectWithAssets(meta, assets, openings)
+                            val bundle = ProjectWithAssets.fromDomain(initialTemplate)
+                            dao.saveFullProjectWithAssets(
+                                bundle.metadata, bundle.assets, bundle.openings,
+                                bundle.walls, bundle.utilityPoints, bundle.groups
+                            )
                         }
                     }
                 } catch (e: Throwable) {
@@ -77,8 +80,11 @@ class KitchenProjectRepositoryImpl(
         _currentProject.value = project
         if (dao != null && changed) {
             kotlinx.coroutines.withContext(Dispatchers.IO) {
-                val (meta, assets, openings) = ProjectWithAssets.fromDomain(project)
-                dao.saveFullProjectWithAssets(meta, assets, openings)
+                val bundle = ProjectWithAssets.fromDomain(project)
+                dao.saveFullProjectWithAssets(
+                    bundle.metadata, bundle.assets, bundle.openings,
+                    bundle.walls, bundle.utilityPoints, bundle.groups
+                )
             }
         }
     }
@@ -90,8 +96,11 @@ class KitchenProjectRepositoryImpl(
             _currentProject.value = template
             dao?.let {
                 kotlinx.coroutines.withContext(Dispatchers.IO) {
-                    val (meta, assets, openings) = ProjectWithAssets.fromDomain(template)
-                    it.saveFullProjectWithAssets(meta, assets, openings)
+                    val bundle = ProjectWithAssets.fromDomain(template)
+                    it.saveFullProjectWithAssets(
+                        bundle.metadata, bundle.assets, bundle.openings,
+                        bundle.walls, bundle.utilityPoints, bundle.groups
+                    )
                 }
             }
         }
@@ -148,12 +157,15 @@ class KitchenProjectRepositoryImpl(
     ) {
         _currentProject.value = project
         dao?.let {
-            val (meta, assets, openings) = ProjectWithAssets.fromDomain(project, cameraState)
+            val bundle = ProjectWithAssets.fromDomain(project, cameraState)
             it.saveAutoSaveEntryWithRelationalSync(
-                metadata = meta,
-                assets = assets,
-                openings = openings,
-                snapshot = snapshot
+                metadata = bundle.metadata,
+                assets = bundle.assets,
+                openings = bundle.openings,
+                snapshot = snapshot,
+                walls = bundle.walls,
+                utilityPoints = bundle.utilityPoints,
+                groups = bundle.groups
             )
         }
     }
@@ -196,9 +208,12 @@ class KitchenProjectRepositoryImpl(
         _currentProject.value = updatedProject
         if (dao != null) {
             dao.deactivateOtherProjects(newId)
-            val (meta, assets, openings) = ProjectWithAssets.fromDomain(updatedProject)
-            val activeMeta = meta.copy(isCurrentActive = true, updatedAt = System.currentTimeMillis())
-            dao.saveFullProjectWithAssets(activeMeta, assets, openings)
+            val bundle = ProjectWithAssets.fromDomain(updatedProject)
+            val activeMeta = bundle.metadata.copy(isCurrentActive = true, updatedAt = System.currentTimeMillis())
+            dao.saveFullProjectWithAssets(
+                activeMeta, bundle.assets, bundle.openings,
+                bundle.walls, bundle.utilityPoints, bundle.groups
+            )
         }
         return updatedProject
     }
@@ -216,9 +231,12 @@ class KitchenProjectRepositoryImpl(
         _currentProject.value = newProject
         if (dao != null) {
             dao.deactivateOtherProjects(newProject.id)
-            val (meta, assets, openings) = ProjectWithAssets.fromDomain(newProject)
-            val activeMeta = meta.copy(isCurrentActive = true, updatedAt = System.currentTimeMillis())
-            dao.saveFullProjectWithAssets(activeMeta, assets, openings)
+            val bundle = ProjectWithAssets.fromDomain(newProject)
+            val activeMeta = bundle.metadata.copy(isCurrentActive = true, updatedAt = System.currentTimeMillis())
+            dao.saveFullProjectWithAssets(
+                activeMeta, bundle.assets, bundle.openings,
+                bundle.walls, bundle.utilityPoints, bundle.groups
+            )
         }
         return newProject
     }

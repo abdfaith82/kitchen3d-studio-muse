@@ -3,8 +3,11 @@ package com.example.data.local.dao
 import androidx.room.*
 import com.example.data.local.entity.AutoSaveSnapshotEntity
 import com.example.data.local.entity.FurnitureAssetEntity
+import com.example.data.local.entity.ProjectGroupEntity
 import com.example.data.local.entity.ProjectMetadataEntity
+import com.example.data.local.entity.WallEntity
 import com.example.data.local.entity.WallOpeningEntity
+import com.example.data.local.entity.WallUtilityPointEntity
 import com.example.data.local.relation.ProjectWithAssets
 import kotlinx.coroutines.flow.Flow
 
@@ -31,11 +34,29 @@ interface KitchenProjectDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertWallOpenings(openings: List<WallOpeningEntity>)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertWalls(walls: List<WallEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertWallUtilityPoints(points: List<WallUtilityPointEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertProjectGroups(groups: List<ProjectGroupEntity>)
+
     @Query("DELETE FROM furniture_assets WHERE projectId = :projectId")
     suspend fun deleteFurnitureAssets(projectId: String)
 
     @Query("DELETE FROM wall_openings WHERE projectId = :projectId")
     suspend fun deleteWallOpenings(projectId: String)
+
+    @Query("DELETE FROM walls WHERE projectId = :projectId")
+    suspend fun deleteWalls(projectId: String)
+
+    @Query("DELETE FROM wall_utility_points WHERE projectId = :projectId")
+    suspend fun deleteWallUtilityPoints(projectId: String)
+
+    @Query("DELETE FROM project_groups WHERE projectId = :projectId")
+    suspend fun deleteProjectGroups(projectId: String)
 
     @Query("DELETE FROM project_metadata WHERE id = :projectId")
     suspend fun deleteProject(projectId: String)
@@ -113,7 +134,10 @@ interface KitchenProjectDao {
     suspend fun saveFullProjectWithAssets(
         metadata: ProjectMetadataEntity,
         assets: List<FurnitureAssetEntity>,
-        openings: List<WallOpeningEntity>
+        openings: List<WallOpeningEntity>,
+        walls: List<WallEntity> = emptyList(),
+        utilityPoints: List<WallUtilityPointEntity> = emptyList(),
+        groups: List<ProjectGroupEntity> = emptyList()
     ) {
         insertProjectMetadata(metadata)
         deleteFurnitureAssets(metadata.id)
@@ -124,12 +148,25 @@ interface KitchenProjectDao {
         if (openings.isNotEmpty()) {
             insertWallOpenings(openings)
         }
+        deleteWalls(metadata.id)
+        if (walls.isNotEmpty()) {
+            insertWalls(walls)
+        }
+        deleteWallUtilityPoints(metadata.id)
+        if (utilityPoints.isNotEmpty()) {
+            insertWallUtilityPoints(utilityPoints)
+        }
+        deleteProjectGroups(metadata.id)
+        if (groups.isNotEmpty()) {
+            insertProjectGroups(groups)
+        }
         deactivateOtherProjects(metadata.id)
     }
 
     /**
      * Atomically writes both the serialized [AutoSaveSnapshotEntity] and the normalized
-     * relational Room tables ([ProjectMetadataEntity], [FurnitureAssetEntity], [WallOpeningEntity]),
+     * relational Room tables ([ProjectMetadataEntity], [FurnitureAssetEntity], [WallOpeningEntity],
+     * [WallEntity], [WallUtilityPointEntity], [ProjectGroupEntity]),
      * pruning older checkpoints beyond [maxHistoryCount].
      */
     @Transaction
@@ -138,9 +175,12 @@ interface KitchenProjectDao {
         assets: List<FurnitureAssetEntity>,
         openings: List<WallOpeningEntity>,
         snapshot: AutoSaveSnapshotEntity,
+        walls: List<WallEntity> = emptyList(),
+        utilityPoints: List<WallUtilityPointEntity> = emptyList(),
+        groups: List<ProjectGroupEntity> = emptyList(),
         maxHistoryCount: Int = 12
     ) {
-        saveFullProjectWithAssets(metadata, assets, openings)
+        saveFullProjectWithAssets(metadata, assets, openings, walls, utilityPoints, groups)
         upsertAutoSaveSnapshot(snapshot)
         pruneOldSnapshots(metadata.id, maxHistoryCount)
     }

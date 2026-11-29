@@ -24,6 +24,7 @@ data class WallOpeningEntity(
     @PrimaryKey
     val id: String,
     val projectId: String,
+    val wallId: String? = null, // schema v3: links the opening to a specific stored wall row
     val wallSide: String, // NORTH, EAST, SOUTH, WEST
     val openingType: String, // WINDOW, DOOR, PASS_THROUGH
     val offsetMm: Float,

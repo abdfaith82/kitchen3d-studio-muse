@@ -412,12 +412,15 @@ class ProjectAutoSaveManager(
                     )
                 }
                 dao != null -> {
-                    val (metadata, assets, openings) = ProjectWithAssets.fromDomain(project, cameraState)
+                    val bundle = ProjectWithAssets.fromDomain(project, cameraState)
                     dao.saveAutoSaveEntryWithRelationalSync(
-                        metadata = metadata,
-                        assets = assets,
-                        openings = openings,
+                        metadata = bundle.metadata,
+                        assets = bundle.assets,
+                        openings = bundle.openings,
                         snapshot = snapshot,
+                        walls = bundle.walls,
+                        utilityPoints = bundle.utilityPoints,
+                        groups = bundle.groups,
                         maxHistoryCount = MAX_SNAPSHOT_HISTORY
                     )
                 }

@@ -4,14 +4,31 @@ import androidx.room.Embedded
 import androidx.room.Relation
 import com.example.core.math.Vector3
 import com.example.data.local.entity.FurnitureAssetEntity
+import com.example.data.local.entity.ProjectGroupEntity
 import com.example.data.local.entity.ProjectMetadataEntity
+import com.example.data.local.entity.WallEntity
 import com.example.data.local.entity.WallOpeningEntity
+import com.example.data.local.entity.WallUtilityPointEntity
 import com.example.domain.model.*
 import com.example.domain.repository.KitchenProject
 
 /**
+ * Everything needed to write one project to Room in a single transaction.
+ * Produced by [ProjectWithAssets.fromDomain] and consumed by the DAO save calls.
+ */
+data class ProjectSaveBundle(
+    val metadata: ProjectMetadataEntity,
+    val assets: List<FurnitureAssetEntity>,
+    val openings: List<WallOpeningEntity>,
+    val walls: List<WallEntity>,
+    val utilityPoints: List<WallUtilityPointEntity>,
+    val groups: List<ProjectGroupEntity>
+)
+
+/**
  * Composite relational representation of a Project with its embedded metadata,
- * child furniture assets, and architectural wall openings.
+ * child furniture assets, architectural wall openings, walls, MEP utility
+ * points and element groups.
  */
 data class ProjectWithAssets(
     @Embedded
@@ -27,48 +44,106 @@ data class ProjectWithAssets(
         parentColumn = "id",
         entityColumn = "projectId"
     )
-    val openings: List<WallOpeningEntity>
+    val openings: List<WallOpeningEntity>,
+
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "projectId"
+    )
+    val walls: List<WallEntity> = emptyList(),
+
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "projectId"
+    )
+    val utilityPoints: List<WallUtilityPointEntity> = emptyList(),
+
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "projectId"
+    )
+    val groups: List<ProjectGroupEntity> = emptyList()
 ) {
     /**
      * Converts the database entities into a domain [KitchenProject].
+     *
+     * Schema v3: walls (with corner angles, enabled state and utility points),
+     * the room layout shape, all 12 previously dropped element fields and the
+     * stored group names round-trip losslessly. When no wall rows exist (a
+     * pre-v3 row written by a caller that only saved metadata/assets/openings),
+     * four rectangular walls are derived from the room dimensions as before.
      */
     fun toDomainProject(): KitchenProject {
+        val openingsByWallId = openings.groupBy { it.wallId }
         val openingsBySide = openings.groupBy { it.wallSide }
+        val pointsByWallId = utilityPoints.groupBy { it.wallId }
 
-        val walls = listOf(
-            Wall(
-                id = "wall_north",
-                side = WallSide.NORTH,
-                lengthMm = metadata.roomWidthMm,
-                heightMm = metadata.roomHeightMm,
-                thicknessMm = metadata.wallThicknessMm,
-                openings = openingsBySide[WallSide.NORTH.name]?.map { it.toDomainOpening() } ?: emptyList()
-            ),
-            Wall(
-                id = "wall_east",
-                side = WallSide.EAST,
-                lengthMm = metadata.roomDepthMm,
-                heightMm = metadata.roomHeightMm,
-                thicknessMm = metadata.wallThicknessMm,
-                openings = openingsBySide[WallSide.EAST.name]?.map { it.toDomainOpening() } ?: emptyList()
-            ),
-            Wall(
-                id = "wall_south",
-                side = WallSide.SOUTH,
-                lengthMm = metadata.roomWidthMm,
-                heightMm = metadata.roomHeightMm,
-                thicknessMm = metadata.wallThicknessMm,
-                openings = openingsBySide[WallSide.SOUTH.name]?.map { it.toDomainOpening() } ?: emptyList()
-            ),
-            Wall(
-                id = "wall_west",
-                side = WallSide.WEST,
-                lengthMm = metadata.roomDepthMm,
-                heightMm = metadata.roomHeightMm,
-                thicknessMm = metadata.wallThicknessMm,
-                openings = openingsBySide[WallSide.WEST.name]?.map { it.toDomainOpening() } ?: emptyList()
+        val layoutShape = try {
+            RoomLayoutShape.valueOf(metadata.layoutShape)
+        } catch (e: Exception) {
+            RoomLayoutShape.RECTANGULAR
+        }
+
+        val roomWalls: List<Wall> = if (walls.isNotEmpty()) {
+            walls.sortedBy { it.sortOrder }.map { wallEntity ->
+                val side = try {
+                    WallSide.valueOf(wallEntity.side)
+                } catch (e: Exception) {
+                    WallSide.NORTH
+                }
+                Wall(
+                    id = wallEntity.id,
+                    side = side,
+                    lengthMm = wallEntity.lengthMm,
+                    heightMm = wallEntity.heightMm,
+                    thicknessMm = wallEntity.thicknessMm,
+                    cornerAngleDegrees = wallEntity.cornerAngleDegrees,
+                    isEnabled = wallEntity.isEnabled,
+                    openings = (
+                        openingsByWallId[wallEntity.id]
+                            ?: openingsBySide[side.name]
+                            ?: emptyList()
+                        ).map { it.toDomainOpening() },
+                    utilityPoints = (pointsByWallId[wallEntity.id] ?: emptyList())
+                        .map { it.toDomainPoint() }
+                )
+            }
+        } else {
+            listOf(
+                Wall(
+                    id = "wall_north",
+                    side = WallSide.NORTH,
+                    lengthMm = metadata.roomWidthMm,
+                    heightMm = metadata.roomHeightMm,
+                    thicknessMm = metadata.wallThicknessMm,
+                    openings = openingsBySide[WallSide.NORTH.name]?.map { it.toDomainOpening() } ?: emptyList()
+                ),
+                Wall(
+                    id = "wall_east",
+                    side = WallSide.EAST,
+                    lengthMm = metadata.roomDepthMm,
+                    heightMm = metadata.roomHeightMm,
+                    thicknessMm = metadata.wallThicknessMm,
+                    openings = openingsBySide[WallSide.EAST.name]?.map { it.toDomainOpening() } ?: emptyList()
+                ),
+                Wall(
+                    id = "wall_south",
+                    side = WallSide.SOUTH,
+                    lengthMm = metadata.roomWidthMm,
+                    heightMm = metadata.roomHeightMm,
+                    thicknessMm = metadata.wallThicknessMm,
+                    openings = openingsBySide[WallSide.SOUTH.name]?.map { it.toDomainOpening() } ?: emptyList()
+                ),
+                Wall(
+                    id = "wall_west",
+                    side = WallSide.WEST,
+                    lengthMm = metadata.roomDepthMm,
+                    heightMm = metadata.roomHeightMm,
+                    thicknessMm = metadata.wallThicknessMm,
+                    openings = openingsBySide[WallSide.WEST.name]?.map { it.toDomainOpening() } ?: emptyList()
+                )
             )
-        )
+        }
 
         val floorMaterial = MaterialFinish.ALL_FINISHES.find { it.id == metadata.floorMaterialId }
             ?: MaterialFinish.PARQUET_OAK_FLOOR
@@ -80,7 +155,8 @@ data class ProjectWithAssets(
             depthMm = metadata.roomDepthMm,
             heightMm = metadata.roomHeightMm,
             wallThicknessMm = metadata.wallThicknessMm,
-            walls = walls,
+            layoutShape = layoutShape,
+            walls = roomWalls,
             floorMaterial = floorMaterial,
             wallFinish = wallFinish
         )
@@ -106,6 +182,10 @@ data class ProjectWithAssets(
                 MaterialFinish.ALL_FINISHES.find { it.id == cId }
             }
 
+            val sidePanelMat = asset.sidePanelMaterialId?.let { sId ->
+                MaterialFinish.ALL_FINISHES.find { it.id == sId }
+            }
+
             KitchenElement(
                 id = asset.id,
                 name = asset.name,
@@ -118,17 +198,41 @@ data class ProjectWithAssets(
                 isLocked = asset.isLocked,
                 isVisible = asset.isVisible,
                 groupId = asset.groupId,
-                layer = layer
+                layer = layer,
+                linkedBaseElementId = asset.linkedBaseElementId,
+                hasBackPanel = asset.hasBackPanel,
+                backPanelMaterialType = asset.backPanelMaterialType,
+                backGrooveInsetMm = asset.backGrooveInsetMm,
+                topStretcherWidthMm = asset.topStretcherWidthMm,
+                customBoardThicknessMm = asset.customBoardThicknessMm,
+                customAluminumProfileMm = asset.customAluminumProfileMm,
+                hasFullSidePanels = asset.hasFullSidePanels,
+                sidePanelMaterial = sidePanelMat,
+                frontPhotoUri = asset.frontPhotoUri,
+                sidePhotoUri = asset.sidePhotoUri,
+                customDivisionsCount = asset.customDivisionsCount
             )
         }
 
-        val groups = elements.mapNotNull { it.groupId }.distinct().map { gId ->
-            val groupElems = elements.filter { it.groupId == gId }
-            KitchenGroup(
-                id = gId,
-                name = "مجموعة $gId",
-                elementIds = groupElems.map { it.id }
-            )
+        val groups = if (groups.isNotEmpty()) {
+            groups.sortedBy { it.sortOrder }.map { groupEntity ->
+                KitchenGroup(
+                    id = groupEntity.id,
+                    name = groupEntity.name,
+                    elementIds = elements.filter { it.groupId == groupEntity.id }.map { it.id },
+                    isLocked = groupEntity.isLocked,
+                    isVisible = groupEntity.isVisible
+                )
+            }
+        } else {
+            elements.mapNotNull { it.groupId }.distinct().map { gId ->
+                val groupElems = elements.filter { it.groupId == gId }
+                KitchenGroup(
+                    id = gId,
+                    name = "مجموعة $gId",
+                    elementIds = groupElems.map { it.id }
+                )
+            }
         }
 
         return KitchenProject(
@@ -145,7 +249,7 @@ data class ProjectWithAssets(
         fun fromDomain(
             project: KitchenProject,
             cameraState: SavedCameraState? = null
-        ): Triple<ProjectMetadataEntity, List<FurnitureAssetEntity>, List<WallOpeningEntity>> {
+        ): ProjectSaveBundle {
             val metadata = ProjectMetadataEntity(
                 id = project.id,
                 name = project.name,
@@ -156,6 +260,7 @@ data class ProjectWithAssets(
                 roomDepthMm = project.room.depthMm,
                 roomHeightMm = project.room.heightMm,
                 wallThicknessMm = project.room.wallThicknessMm,
+                layoutShape = project.room.layoutShape.name,
                 floorMaterialId = project.room.floorMaterial.id,
                 wallFinishId = project.room.wallFinish.id,
                 cameraMode = cameraState?.mode ?: "ORBIT",
@@ -198,8 +303,48 @@ data class ProjectWithAssets(
                     isLocked = elem.isLocked,
                     isVisible = elem.isVisible,
                     groupId = elem.groupId,
+                    sortOrder = index,
+                    linkedBaseElementId = elem.linkedBaseElementId,
+                    hasBackPanel = elem.hasBackPanel,
+                    backPanelMaterialType = elem.backPanelMaterialType,
+                    backGrooveInsetMm = elem.backGrooveInsetMm,
+                    topStretcherWidthMm = elem.topStretcherWidthMm,
+                    customBoardThicknessMm = elem.customBoardThicknessMm,
+                    customAluminumProfileMm = elem.customAluminumProfileMm,
+                    hasFullSidePanels = elem.hasFullSidePanels,
+                    sidePanelMaterialId = elem.sidePanelMaterial?.id,
+                    frontPhotoUri = elem.frontPhotoUri,
+                    sidePhotoUri = elem.sidePhotoUri,
+                    customDivisionsCount = elem.customDivisionsCount
+                )
+            }
+
+            val walls = project.room.walls.mapIndexed { index, wall ->
+                WallEntity(
+                    id = wall.id,
+                    projectId = project.id,
+                    side = wall.side.name,
+                    lengthMm = wall.lengthMm,
+                    heightMm = wall.heightMm,
+                    thicknessMm = wall.thicknessMm,
+                    cornerAngleDegrees = wall.cornerAngleDegrees,
+                    isEnabled = wall.isEnabled,
                     sortOrder = index
                 )
+            }
+
+            val utilityPoints = project.room.walls.flatMap { wall ->
+                wall.utilityPoints.map { point ->
+                    WallUtilityPointEntity(
+                        id = point.id,
+                        projectId = project.id,
+                        wallId = wall.id,
+                        type = point.type.name,
+                        offsetFromWallStartMm = point.offsetFromWallStartMm,
+                        elevationFromFloorMm = point.elevationFromFloorMm,
+                        label = point.label
+                    )
+                }
             }
 
             val openings = mutableListOf<WallOpeningEntity>()
@@ -209,6 +354,7 @@ data class ProjectWithAssets(
                         WallOpeningEntity(
                             id = op.id,
                             projectId = project.id,
+                            wallId = wall.id,
                             wallSide = wall.side.name,
                             openingType = op.type.name,
                             offsetMm = op.offsetMm,
@@ -220,7 +366,18 @@ data class ProjectWithAssets(
                 }
             }
 
-            return Triple(metadata, assets, openings)
+            val groups = project.groups.mapIndexed { index, group ->
+                ProjectGroupEntity(
+                    id = group.id,
+                    projectId = project.id,
+                    name = group.name,
+                    isLocked = group.isLocked,
+                    isVisible = group.isVisible,
+                    sortOrder = index
+                )
+            }
+
+            return ProjectSaveBundle(metadata, assets, openings, walls, utilityPoints, groups)
         }
     }
 }
@@ -259,5 +416,20 @@ private fun WallOpeningEntity.toDomainOpening(): WallOpening {
         widthMm = widthMm,
         heightMm = heightMm,
         sillHeightMm = sillHeightMm
+    )
+}
+
+private fun WallUtilityPointEntity.toDomainPoint(): WallUtilityPoint {
+    val pType = try {
+        UtilityPointType.valueOf(type)
+    } catch (e: Exception) {
+        UtilityPointType.ELECTRICAL_SOCKET
+    }
+    return WallUtilityPoint(
+        id = id,
+        type = pType,
+        offsetFromWallStartMm = offsetFromWallStartMm,
+        elevationFromFloorMm = elevationFromFloorMm,
+        label = label
     )
 }

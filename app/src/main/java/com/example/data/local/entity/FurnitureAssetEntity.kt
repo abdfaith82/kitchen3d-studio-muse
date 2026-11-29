@@ -40,5 +40,19 @@ data class FurnitureAssetEntity(
     val isLocked: Boolean = false,
     val isVisible: Boolean = true,
     val groupId: String? = null,
-    val sortOrder: Int = 0
+    val sortOrder: Int = 0,
+
+    // Schema v3: element fields that were previously dropped on relational save/load.
+    val linkedBaseElementId: String? = null,
+    val hasBackPanel: Boolean = true,
+    val backPanelMaterialType: String = "MDF ميلامين 8 مم",
+    val backGrooveInsetMm: Float = 10f,
+    val topStretcherWidthMm: Float = 100f,
+    val customBoardThicknessMm: Float = 18f,
+    val customAluminumProfileMm: Float = 22f,
+    val hasFullSidePanels: Boolean = true,
+    val sidePanelMaterialId: String? = null,
+    val frontPhotoUri: String? = null,
+    val sidePhotoUri: String? = null,
+    val customDivisionsCount: Int = 0
 )

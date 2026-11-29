@@ -21,6 +21,7 @@ data class ProjectMetadataEntity(
     val roomDepthMm: Float = 3600f,
     val roomHeightMm: Float = 2700f,
     val wallThicknessMm: Float = 150f,
+    val layoutShape: String = "RECTANGULAR", // RECTANGULAR, L_SHAPE, U_SHAPE (schema v3)
     val floorMaterialId: String = "floor_parquet",
     val wallFinishId: String = "white_gloss",
 
