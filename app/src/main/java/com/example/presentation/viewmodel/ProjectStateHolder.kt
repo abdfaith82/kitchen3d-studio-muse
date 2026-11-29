@@ -137,6 +137,9 @@ data class KitchenEditorUiState(
     val walkCollisionFeedback: String? = null,
     val isCameraTweening: Boolean = false,
     val isCameraAutoRotate: Boolean = false,
+    // Phase B Slice 3 — Filament live view flag (persisted in DataStore,
+    // default false = old Canvas view). Flipped by the "Filament" chip.
+    val isFilamentLiveEnabled: Boolean = false,
     val activeCameraPreset: CameraNavigationPreset? = null,
     val activeDialog: ActiveDialog? = null,
     val undoRedoState: UndoRedoState = UndoRedoState(),

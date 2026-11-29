@@ -43,6 +43,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import com.example.core.filament.live.FilamentLiveView
 import com.example.domain.model.KitchenElementType
 import com.example.domain.model.MaterialFinish
 import com.example.domain.model.OpeningType
@@ -114,6 +115,10 @@ fun Viewport3D(
     onChangeFloorMaterial: ((MaterialFinish) -> Unit)? = null,
     // v1.15 — harmony presets now recolour the cabinets too (one tap).
     onApplyCabinetFinishToAll: ((MaterialFinish) -> Unit)? = null,
+    // Phase B Slice 3 — Filament live view flag (persisted in DataStore,
+    // default false = old Canvas view) + its toggle callback.
+    filamentLiveEnabled: Boolean = false,
+    onToggleFilamentLive: (() -> Unit)? = null,
     externalDragType: KitchenElementType? = null,
     externalDragRootOffset: Offset? = null,
     onExternalDragWorldUpdate: ((Float, Float) -> Unit)? = null,
@@ -132,6 +137,17 @@ fun Viewport3D(
     var interactionMode3D by remember { mutableStateOf(Viewport3DInteractionMode.AUTO_SMART) }
     var archVizMode by remember { mutableStateOf(ArchVizRenderMode.PHOTOREAL_DAYLIGHT) }
     var isWallFloorHarmonyOpen by remember { mutableStateOf(false) }
+
+    // Phase B Slice 3 — Filament live view. The flag comes from persisted
+    // settings (UiState.isFilamentLiveEnabled); filamentLiveFailed flips
+    // to true the moment the renderer reports init failure, and the old
+    // Canvas view comes back automatically — never a black screen.
+    // Toggling the chip resets the failure so init is retried.
+    var filamentLiveFailed by remember { mutableStateOf(false) }
+    val useFilamentLive = filamentLiveEnabled && !filamentLiveFailed
+    LaunchedEffect(filamentLiveEnabled) {
+        filamentLiveFailed = false
+    }
 
     // Hardware Gyroscope & Rotation Vector 360° VR Walkthrough Hook
     rememberVrGyroscopeEffect(
@@ -583,7 +599,11 @@ fun Viewport3D(
                 }
             }
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        // Phase B Slice 3 — the Filament live view replaces the old Canvas
+        // projector while the flag is on (and Filament has not failed).
+        // The old Canvas code below is NOT deleted: it is the fallback.
+        if (!useFilamentLive) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
             val canvasW = size.width
             val canvasH = size.height
             hitCache.currentCanvasSize = Offset(canvasW, canvasH)
@@ -1184,11 +1204,46 @@ fun Viewport3D(
                 drawCircle(Color(0xAA38BDF8), radius = 8f, center = leftEyeCenter, style = Stroke(width = 2f))
                 drawCircle(Color(0xAA38BDF8), radius = 8f, center = rightEyeCenter, style = Stroke(width = 2f))
             }
+            }
+        } else {
+            FilamentLiveView(
+                state = state,
+                onFilamentFailed = { filamentLiveFailed = true },
+            )
+        }
+
+        // Phase B Slice 3 — Filament live-view toggle chip (TopStart, always
+        // visible so the user can switch back to the old view in one tap).
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = Color(0xFF0F172A).copy(alpha = 0.84f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155)),
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(top = 52.dp, start = 10.dp)
+                .testTag("filament_live_toggle")
+        ) {
+            Row(
+                modifier = Modifier
+                    .clickable { onToggleFilamentLive?.invoke() }
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = if (useFilamentLive) "● Filament" else "○ Filament",
+                    color = if (useFilamentLive) Color(0xFF86EFAC) else Color(0xFFCBD5E1),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
 
         // Section 1: Stationary Docked 3D Gizmo Control Bar (التحكم المباشر على العنصر - ثابت أسفل الشاشة حتى لا يقفز أثناء النقر)
         var isGizmoCardCollapsed by remember { mutableStateOf(false) }
-        if (singleSelected != null && !state.isCleanCanvasMode) {
+        // Phase B Slice 3 — the gizmo bar is driven by the Canvas
+        // projector's hit-test cache, which is stale in the Filament view.
+        if (singleSelected != null && !state.isCleanCanvasMode && !useFilamentLive) {
             val isSelectedColliding = state.collisionResult?.hasCollision == true
 
             Surface(

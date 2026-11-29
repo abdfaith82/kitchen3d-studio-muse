@@ -3,6 +3,7 @@ package com.example.data.settings
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -37,7 +38,10 @@ data class AppSettings(
     val languageCode: String = AppSettingsDefaults.LANGUAGE_CODE,
     val unitSystemName: String = AppSettingsDefaults.UNIT_SYSTEM_NAME,
     val regionName: String = AppSettingsDefaults.REGION_NAME,
-    val currencyCode: String = AppSettingsDefaults.CURRENCY_CODE
+    val currencyCode: String = AppSettingsDefaults.CURRENCY_CODE,
+    // Phase B Slice 3 — Filament live view flag. Default false: a fresh
+    // install keeps the old Canvas live view until the user opts in.
+    val filamentLiveEnabled: Boolean = AppSettingsDefaults.FILAMENT_LIVE_ENABLED
 ) {
     /** Unknown codes fall back to Arabic — same as [AppLanguage.fromCode]. */
     val appLanguage: AppLanguage get() = AppLanguage.fromCode(languageCode)
@@ -62,6 +66,7 @@ object AppSettingsDefaults {
     const val UNIT_SYSTEM_NAME = "METRIC"
     const val REGION_NAME = "MENA_GULF"
     const val CURRENCY_CODE = "AED"
+    const val FILAMENT_LIVE_ENABLED = false
 
     val DEFAULT = AppSettings()
 
@@ -85,6 +90,7 @@ class SettingsRepository(
         val KEY_UNITS = stringPreferencesKey("units")
         val KEY_REGION = stringPreferencesKey("region")
         val KEY_CURRENCY = stringPreferencesKey("currency_code")
+        val KEY_FILAMENT_LIVE = booleanPreferencesKey("filament_live_enabled")
     }
 
     /** Current settings; emits the defaults when nothing is stored yet. */
@@ -99,7 +105,8 @@ class SettingsRepository(
                 languageCode = prefs[KEY_LANGUAGE] ?: AppSettingsDefaults.LANGUAGE_CODE,
                 unitSystemName = prefs[KEY_UNITS] ?: AppSettingsDefaults.UNIT_SYSTEM_NAME,
                 regionName = prefs[KEY_REGION] ?: AppSettingsDefaults.REGION_NAME,
-                currencyCode = prefs[KEY_CURRENCY] ?: AppSettingsDefaults.CURRENCY_CODE
+                currencyCode = prefs[KEY_CURRENCY] ?: AppSettingsDefaults.CURRENCY_CODE,
+                filamentLiveEnabled = prefs[KEY_FILAMENT_LIVE] ?: AppSettingsDefaults.FILAMENT_LIVE_ENABLED
             )
         }
 
@@ -133,12 +140,18 @@ class SettingsRepository(
         dataStore.edit { prefs -> prefs[KEY_CURRENCY] = code }
     }
 
+    /** Phase B Slice 3 — persist the Filament live-view flag. */
+    suspend fun setFilamentLiveEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[KEY_FILAMENT_LIVE] = enabled }
+    }
+
     suspend fun setSettings(settings: AppSettings) {
         dataStore.edit { prefs ->
             prefs[KEY_LANGUAGE] = settings.languageCode
             prefs[KEY_UNITS] = settings.unitSystemName
             prefs[KEY_REGION] = settings.regionName
             prefs[KEY_CURRENCY] = settings.currencyCode
+            prefs[KEY_FILAMENT_LIVE] = settings.filamentLiveEnabled
         }
     }
 }

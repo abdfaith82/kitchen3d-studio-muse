@@ -120,6 +120,17 @@ class GlobalSettingsController(
         autoSaveManager.setAutoSaveEnabled(enabled)
     }
 
+    /**
+     * Phase B Slice 3 — Filament live-view flag: update state immediately
+     * and persist, like the other Global Studio settings. Turning it off
+     * and on again retries Filament init after a failure.
+     */
+    fun setFilamentLiveEnabled(enabled: Boolean) {
+        markSettingsTouched()
+        holder.stateFlow.update { it.copy(isFilamentLiveEnabled = enabled) }
+        scope.launch { settingsRepository.setFilamentLiveEnabled(enabled) }
+    }
+
     fun setAutoSaveIntervalSeconds(seconds: Int) {
         autoSaveManager.setAutoSaveIntervalSeconds(seconds)
     }

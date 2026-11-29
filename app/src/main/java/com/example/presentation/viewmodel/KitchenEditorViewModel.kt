@@ -185,7 +185,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                         appLanguage = saved.appLanguage,
                         unitSystem = saved.unitSystem,
                         kitchenRegion = saved.kitchenRegion,
-                        currencyCode = saved.currencyCode
+                        currencyCode = saved.currencyCode,
+                        // Phase B Slice 3 — restore the Filament live-view flag.
+                        isFilamentLiveEnabled = saved.filamentLiveEnabled
                     )
                 }
             }
@@ -918,6 +920,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     // ==========================================
 
     fun setAppLanguage(language: AppLanguage) = settingsController.setAppLanguage(language)
+
+    /** Phase B Slice 3 — delegate the Filament live-view flag toggle. */
+    fun setFilamentLiveEnabled(enabled: Boolean) = settingsController.setFilamentLiveEnabled(enabled)
 
     /** Picking a region also adopts its default language + units; either can be overridden after. */
     fun setKitchenRegion(region: KitchenRegion) = settingsController.setKitchenRegion(region)

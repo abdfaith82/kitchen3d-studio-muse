@@ -767,6 +767,8 @@ fun KitchenStudioScreen(
                         onChangeWallFinish = { mat -> viewModel.changeWallFinish(mat) },
                         onChangeFloorMaterial = { mat -> viewModel.changeFloorMaterial(mat) },
                         onApplyCabinetFinishToAll = { mat -> viewModel.applyCabinetFinishToAllElements(mat) },
+                        filamentLiveEnabled = state.isFilamentLiveEnabled,
+                        onToggleFilamentLive = { viewModel.setFilamentLiveEnabled(!state.isFilamentLiveEnabled) },
                         externalDragType = draggingCatalogType,
                         externalDragRootOffset = dragFingerRootOffset,
                         onExternalDragWorldUpdate = { xMm, zMm ->
@@ -875,6 +877,8 @@ fun KitchenStudioScreen(
                             onChangeWallFinish = { mat -> viewModel.changeWallFinish(mat) },
                             onChangeFloorMaterial = { mat -> viewModel.changeFloorMaterial(mat) },
                             onApplyCabinetFinishToAll = { mat -> viewModel.applyCabinetFinishToAllElements(mat) },
+                            filamentLiveEnabled = state.isFilamentLiveEnabled,
+                            onToggleFilamentLive = { viewModel.setFilamentLiveEnabled(!state.isFilamentLiveEnabled) },
                             externalDragType = draggingCatalogType,
                             externalDragRootOffset = dragFingerRootOffset,
                             onExternalDragWorldUpdate = { xMm, zMm ->
