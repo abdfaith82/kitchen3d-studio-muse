@@ -128,6 +128,14 @@ dependencies {
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.logging.interceptor)
   implementation(libs.okhttp)
+  // Phase B Slice 1 — Filament 1.81.0 feasibility spike (prebuilt AARs from
+  // Maven Central; all four artifacts pinned to one identical version).
+  // AAR metadata checked 2026-11-29: minCompileSdk=37 on all four, project
+  // compileSdk is 37.1 — fits. Filament ships consumer ProGuard rules.
+  implementation(libs.filament.android)
+  implementation(libs.filament.utils.android)
+  implementation(libs.filament.gltfio.android)
+  implementation(libs.filament.filamat.android)
   // implementation(libs.play.services.location)
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)

@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.core.filament.*
+import com.example.core.filament.spike.FilamentSpikeConfig
+import com.example.core.filament.spike.FilamentSpikeScreen
 import com.example.core.geometry.WallGeometryCutter
 import com.example.core.math.Vector3
 import com.example.domain.model.WallSide
@@ -79,6 +81,8 @@ fun RenderStudioDialog(
 
     // Default to Tab 0 = Dedicated 4K Cinematic Render Studio Screen
     var selectedTab by remember { mutableIntStateOf(0) }
+    // Phase B Slice 1 — Filament feasibility spike entry point.
+    var showFilamentSpike by remember { mutableStateOf(false) }
     val tabTitles = listOf(
         "استوديو الرندر السينمائي 4K",
         "الإضاءة والبيئة",
@@ -446,6 +450,32 @@ fun RenderStudioDialog(
                                 containerColor = Color(0xFF1E293B)
                             )
                         )
+                        // Phase B Slice 1 — Filament spike entry (debug only).
+                        if (FilamentSpikeConfig.ENABLED) {
+                            AssistChip(
+                                onClick = { showFilamentSpike = true },
+                                label = {
+                                    Text(
+                                        "Filament",
+                                        fontSize = 11.sp,
+                                        color = Color(0xFF86EFAC),
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.Science,
+                                        contentDescription = null,
+                                        tint = Color(0xFF86EFAC),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                colors = AssistChipDefaults.assistChipColors(
+                                    containerColor = Color(0xFF14532D)
+                                ),
+                                modifier = Modifier.testTag("filament_spike_entry_chip")
+                            )
+                        }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color(0xFF0F172A)
@@ -781,6 +811,17 @@ fun RenderStudioDialog(
             bitmap = panoramaBitmap!!,
             onDismiss = { panoramaBitmap = null }
         )
+    }
+
+    // Phase B Slice 1 — Filament feasibility spike: a debug screen that
+    // renders one box with real Filament. The old renderer is untouched.
+    if (showFilamentSpike) {
+        Dialog(
+            onDismissRequest = { showFilamentSpike = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            FilamentSpikeScreen(onDismiss = { showFilamentSpike = false })
+        }
     }
 }
 
