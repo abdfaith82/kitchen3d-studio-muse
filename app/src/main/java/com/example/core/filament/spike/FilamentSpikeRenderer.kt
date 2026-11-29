@@ -13,7 +13,6 @@ import com.google.android.filament.IndirectLight
 import com.google.android.filament.LightManager
 import com.google.android.filament.Material
 import com.google.android.filament.MaterialInstance
-import com.google.android.filament.PixelBufferDescriptor
 import com.google.android.filament.RenderableManager
 import com.google.android.filament.Renderer
 import com.google.android.filament.Scene
@@ -80,7 +79,7 @@ class FilamentSpikeRenderer : SurfaceHolder.Callback {
     private var framesRendered: Long = 0L
     private var engineReady: Boolean = false
 
-    private val frameCallback = Choreographer.FrameCallback {
+    private val frameCallback: Choreographer.FrameCallback = Choreographer.FrameCallback {
         if (!attached || destroyed) return@FrameCallback
         choreographer.postFrameCallback(frameCallback)
         drawFrame()
@@ -324,7 +323,7 @@ class FilamentSpikeRenderer : SurfaceHolder.Callback {
         vertexBuffer.setBufferAt(engine, 0, vertices)
         val indexBuffer = IndexBuffer.Builder()
             .indexCount(FilamentSpikeMesh.BOX_INDEX_COUNT)
-            .bufferType(IndexBuffer.IndexType.USHORT)
+            .bufferType(IndexBuffer.Builder.IndexType.USHORT)
             .build(engine)
         indexBuffer.setBuffer(engine, indices)
         return vertexBuffer to indexBuffer
@@ -344,7 +343,7 @@ class FilamentSpikeRenderer : SurfaceHolder.Callback {
         vertexBuffer.setBufferAt(engine, 0, vertices)
         val indexBuffer = IndexBuffer.Builder()
             .indexCount(FilamentSpikeMesh.GROUND_INDEX_COUNT)
-            .bufferType(IndexBuffer.IndexType.USHORT)
+            .bufferType(IndexBuffer.Builder.IndexType.USHORT)
             .build(engine)
         indexBuffer.setBuffer(engine, indices)
         return vertexBuffer to indexBuffer
@@ -386,7 +385,7 @@ class FilamentSpikeRenderer : SurfaceHolder.Callback {
             retainedBuffers.add(buffer)
             texture.setImage(
                 engine, 0, 0, 0, face, size, size, 1,
-                PixelBufferDescriptor(buffer, Texture.Format.RGBA, Texture.Type.UBYTE),
+                Texture.PixelBufferDescriptor(buffer, Texture.Format.RGBA, Texture.Type.UBYTE),
             )
         }
         return texture
