@@ -253,38 +253,3 @@ data class CinematicRenderSettings(
         fun default(): CinematicRenderSettings = fromTimeOfDay(CinematicTimeOfDay.GOLDEN_HOUR)
     }
 }
-
-/** Pure-math helpers for the cinematic engine. */
-object CinematicRealismEngine {
-
-    /** Exposure value (EV) to linear light multiplier: 2^EV. */
-    fun exposureEvToMultiplier(ev: Float): Float = 2f.pow(ev)
-
-    /** Recommended aperture for a lens: wide lenses stay sharp, tele lenses go shallow. */
-    fun recommendedApertureFor(lens: CinematicLens): Float = when (lens) {
-        CinematicLens.FOCAL_24 -> 8.0f
-        CinematicLens.FOCAL_35 -> 5.6f
-        CinematicLens.FOCAL_50 -> 4.0f
-        CinematicLens.FOCAL_85 -> 2.8f
-        CinematicLens.FOCAL_135 -> 2.0f
-    }
-
-    /** Warmth shift (-0.5..0.5) implied by a colour temperature in Kelvin. */
-    fun kelvinToWarmthShift(kelvin: Float): Float =
-        ((5500f - kelvin.coerceIn(2000f, 8000f)) / 5500f * 0.45f).coerceIn(-0.5f, 0.5f)
-
-    /** True horizontal FOV for any focal length on a full-frame sensor. */
-    fun fovForFocalLengthMm(focalMm: Float): Float =
-        Math.toDegrees(2.0 * atan(18.0 / focalMm.coerceIn(14f, 200f).toDouble())).toFloat()
-
-    /** Best time of day for the room's main window direction (azimuth 0..360). */
-    fun bestTimeForWindowAzimuth(windowAzimuthDeg: Float): CinematicTimeOfDay {
-        val az = ((windowAzimuthDeg % 360f) + 360f) % 360f
-        return when {
-            az in 60f..120f -> CinematicTimeOfDay.SUNRISE
-            az in 120f..200f -> CinematicTimeOfDay.GOLDEN_HOUR
-            az in 200f..260f -> CinematicTimeOfDay.BLUE_HOUR
-            else -> CinematicTimeOfDay.MIDDAY_SUN
-        }
-    }
-}

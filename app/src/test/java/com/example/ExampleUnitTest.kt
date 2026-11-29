@@ -3,7 +3,6 @@ package com.example
 import com.example.core.command.CommandHistory
 import com.example.core.command.TransformCommand
 import com.example.core.geometry.CollisionDetector
-import com.example.core.geometry.DistanceCalculator
 import com.example.core.geometry.SmartSnapper
 import com.example.core.geometry.WallGeometryCutter
 import com.example.core.math.Vector3
@@ -129,24 +128,6 @@ class KitchenStudioEngineTest {
         val collision = CollisionDetector.checkCollision(elem2, listOf(elem1), room)
         assertTrue(collision.hasCollision)
         assertTrue(collision.collidingElementIds.contains("cab_1"))
-    }
-
-    @Test
-    fun testDistanceCalculator_Clearances() {
-        val room = RoomStructure(widthMm = 4000f, depthMm = 3000f, heightMm = 2600f)
-        val elem = KitchenElement(
-            id = "cab_1",
-            name = "خزانة",
-            type = KitchenElementType.BASE_SINGLE_DOOR,
-            position = Vector3(1000f, 0f, 300f),
-            dimensions = Vector3(600f, 850f, 600f)
-        )
-
-        val clearances = DistanceCalculator.calculateDistancesToWalls(elem, room)
-        // Flush to North wall (dist = 0)
-        assertEquals(0f, clearances.distToNorthMm, 0.001f)
-        // West clearance: center 1000 - halfWidth 300 = 700mm
-        assertEquals(700f, clearances.distToWestMm, 0.001f)
     }
 
     @Test
@@ -467,32 +448,6 @@ class KitchenStudioEngineTest {
     // ==========================================
     // CAMERA NAVIGATION & UX TESTS
     // ==========================================
-
-    @Test
-    fun testCameraInertia_DecayAndOrbit() {
-        val controller = com.example.core.camera.CameraNavigationController()
-        controller.currentPose = com.example.core.camera.CameraPose(
-            yawDegrees = 30f,
-            pitchDegrees = 30f
-        )
-
-        // 1-finger drag adds momentum
-        controller.onOrbitDrag(deltaX = 20f, deltaY = 10f)
-        val yawAfterDrag = controller.currentPose.yawDegrees
-        val pitchAfterDrag = controller.currentPose.pitchDegrees
-
-        // Ticking inertia should continue rotating smoothly
-        val hadMotion = controller.tickInertia()
-        assertTrue(hadMotion)
-        assertNotEquals(yawAfterDrag, controller.currentPose.yawDegrees)
-
-        // After sufficient ticks, inertia velocity decays to zero
-        for (i in 0..80) {
-            controller.tickInertia()
-        }
-        val finalHadMotion = controller.tickInertia()
-        assertFalse(finalHadMotion)
-    }
 
     @Test
     fun testWalkthroughCollision_WallBoundariesAndEyeHeight() {

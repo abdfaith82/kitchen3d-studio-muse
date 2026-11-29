@@ -62,6 +62,10 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+      - name: Run Unit Tests
+        run: |
+          gradle :app:testDebugUnitTest --no-configuration-cache -Djava.awt.headless=true
+
       - name: Build Debug APK
         run: |
           gradle :app:assembleDebug \

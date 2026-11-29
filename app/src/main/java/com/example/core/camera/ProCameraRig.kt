@@ -12,8 +12,6 @@ import kotlin.math.*
  *  - 5 pro shooting modes: turntable, dolly, crane, free-fly, cinematic orbit.
  *  - A keyframe camera path: record the current view as a keyframe, then
  *    play a smooth cinematic tour through all keyframes.
- *  - A 4-mode transform gizmo (move / rotate / scale / universal).
- *  - True lens FOV math shared with the cinematic engine.
  *
  * Playback is driven by the dialog: it samples [ProCameraPath.poseAt]
  * every frame and applies it with `ViewModel.setCameraPose`, so the rig
@@ -45,14 +43,6 @@ enum class ProCameraMode(val titleAr: String, val titleEn: String, val descripti
         "Cinematic Orbit",
         "مدار بطيء بزاوية منخفضة وعمق ميدان ضحل — لقطة فيلم معماري"
     )
-}
-
-/** Transform gizmo mode for the selected element (move / rotate / scale). */
-enum class ProGizmoMode(val titleAr: String, val titleEn: String) {
-    MOVE("تحريك", "Move"),
-    ROTATE("تدوير", "Rotate"),
-    SCALE("تكبير/تصغير", "Scale"),
-    UNIVERSAL("شامل", "Universal")
 }
 
 /** One recorded camera view inside a cinematic path. */
@@ -93,10 +83,10 @@ data class ProCameraPath(
             val from = keyframes[i]
             val to = keyframes[i + 1]
             if (remaining < transitionMs) {
-                val t = ProCameraRig.easeInOutCubic(remaining.toFloat() / transitionMs.toFloat())
+                val t = easeInOutCubic(remaining.toFloat() / transitionMs.toFloat())
                 return CameraPose(
                     mode = CameraMode.ORBIT,
-                    yawDegrees = ProCameraRig.lerpAngle(from.yawDegrees, to.yawDegrees, t),
+                    yawDegrees = lerpAngle(from.yawDegrees, to.yawDegrees, t),
                     pitchDegrees = from.pitchDegrees + (to.pitchDegrees - from.pitchDegrees) * t,
                     zoomFactor = from.zoomFactor + (to.zoomFactor - from.zoomFactor) * t,
                     panOffset = Vector3(
@@ -127,50 +117,19 @@ data class ProCameraPath(
             panOffset = Vector3(last.panX, last.panY, 0f)
         )
     }
-}
-
-object ProCameraRig {
 
     /** Cubic ease-in-out, the standard cinematic easing curve. */
-    fun easeInOutCubic(t: Float): Float {
+    private fun easeInOutCubic(t: Float): Float {
         val x = t.coerceIn(0f, 1f)
         return if (x < 0.5f) 4f * x * x * x else 1f - (-2f * x + 2f).pow(3) / 2f
     }
 
     /** Shortest-path angular lerp (never spins the long way round). */
-    fun lerpAngle(fromDeg: Float, toDeg: Float, t: Float): Float {
+    private fun lerpAngle(fromDeg: Float, toDeg: Float, t: Float): Float {
         var delta = (toDeg - fromDeg) % 360f
         if (delta > 180f) delta -= 360f
         if (delta < -180f) delta += 360f
         val result = (fromDeg + delta * t) % 360f
         return if (result < 0f) result + 360f else result
-    }
-
-    /** Turntable yaw after [elapsedSec] at [speedDegPerSec] (default 12°/s). */
-    fun turntableYaw(startYawDeg: Float, elapsedSec: Float, speedDegPerSec: Float = 12f): Float {
-        val result = (startYawDeg + elapsedSec * speedDegPerSec) % 360f
-        return if (result < 0f) result + 360f else result
-    }
-
-    /** Dolly: zoom factor for moving [dollyMm] closer (positive) or away. */
-    fun dollyZoomFactor(currentZoom: Float, dollyMm: Float, baseDistanceMm: Float = 4000f): Float {
-        val factor = (baseDistanceMm / (baseDistanceMm - dollyMm).coerceIn(800f, 8000f))
-        return (currentZoom * factor).coerceIn(0.35f, 4.0f)
-    }
-
-    /** Crane: pitch for a vertical [liftMm] move (up = higher pitch). */
-    fun cranePitch(currentPitchDeg: Float, liftMm: Float): Float =
-        (currentPitchDeg + liftMm / 60f).coerceIn(5f, 89.8f)
-
-    /** True horizontal FOV for a focal length on a 36 mm full-frame sensor. */
-    fun fovForFocalLengthMm(focalMm: Float): Float =
-        Math.toDegrees(2.0 * atan(18.0 / focalMm.coerceIn(14f, 200f).toDouble())).toFloat()
-
-    /** Suggested pro mode for a given design task. */
-    fun suggestedModeFor(taskAr: String): ProCameraMode = when {
-        taskAr.contains("عميل") || taskAr.contains("عرض") -> ProCameraMode.TURNTABLE
-        taskAr.contains("جزيرة") || taskAr.contains("رخام") -> ProCameraMode.DOLLY
-        taskAr.contains("افتتاح") || taskAr.contains("عام") -> ProCameraMode.CRANE
-        else -> ProCameraMode.CINEMATIC_ORBIT
     }
 }

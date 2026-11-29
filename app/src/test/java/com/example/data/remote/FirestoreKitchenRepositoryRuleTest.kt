@@ -26,7 +26,12 @@ class FirestoreKitchenRepositoryRuleTest : FirestoreEmulatorTestBase() {
     private fun <T> runWithMainLooperIdle(block: suspend CoroutineScope.() -> T): T {
         val deferred = CoroutineScope(Dispatchers.IO).async(block = block)
         val shadowLooper = Shadows.shadowOf(Looper.getMainLooper())
+        val deadlineMs = System.currentTimeMillis() + 30_000L
         while (!deferred.isCompleted) {
+            if (System.currentTimeMillis() > deadlineMs) {
+                deferred.cancel()
+                fail("runWithMainLooperIdle timed out after 30s waiting for the coroutine to complete")
+            }
             shadowLooper.idle()
             Thread.sleep(15)
         }
