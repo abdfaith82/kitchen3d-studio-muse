@@ -1,5 +1,6 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
 import java.time.Duration
+import org.gradle.api.tasks.testing.Test
 
 plugins {
   alias(libs.plugins.android.application)
@@ -72,6 +73,15 @@ android {
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
+  }
+}
+
+// Phase B Slice 2 — show test println() output (BVH pixel-compare and
+// speedup benchmark lines) in the CI log; Gradle hides passing-test
+// stdout by default.
+tasks.withType<Test> {
+  testLogging {
+    showStandardStreams = true
   }
 }
 
