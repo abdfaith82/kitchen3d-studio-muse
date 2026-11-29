@@ -2,7 +2,6 @@ package com.example
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
@@ -21,8 +20,9 @@ class StringsParityTest {
 
     private fun resFile(relative: String): File {
         val candidates = listOf(File(relative), File("app/$relative"))
-        return candidates.firstOrNull { it.exists() }
-            ?: fail("strings file not found under test working dir: $relative")
+        val found = candidates.firstOrNull { it.exists() }
+        assertTrue("strings file not found under test working dir: $relative", found != null)
+        return found!!
     }
 
     private fun loadStrings(file: File): Map<String, String> {
@@ -56,8 +56,8 @@ class StringsParityTest {
         val en = loadStrings(resFile("src/main/res/values-en/strings.xml"))
         for ((key, arValue) in ar) {
             val enValue = en[key] ?: continue
-            val arArgs = formatArg.findAll(arValue).map { it.group(1) }.toSortedSet()
-            val enArgs = formatArg.findAll(enValue).map { it.group(1) }.toSortedSet()
+            val arArgs = formatArg.findAll(arValue).map { it.groupValues[1] }.toSortedSet()
+            val enArgs = formatArg.findAll(enValue).map { it.groupValues[1] }.toSortedSet()
             assertEquals("placeholder mismatch for key '$key': ar=$arValue en=$enValue", arArgs, enArgs)
         }
     }
