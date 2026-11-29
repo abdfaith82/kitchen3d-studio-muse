@@ -10,7 +10,7 @@ import kotlin.math.*
  * HDRI / IBL Environment lighting preset.
  */
 enum class EnvironmentPreset(val titleAr: String, val titleEn: String, val defaultLux: Float) {
-    VRAY_CORONA_GI("إضاءة شاملة في-راي وكورونا 8K", "V-Ray & Corona 8K Global Illumination", 3200f),
+    ARCHITECTURAL_GI("إضاءة شاملة معمارية GI", "Architectural Global Illumination", 3200f),
     STUDIO_NEUTRAL("استوديو محايد ناصع", "Clean Neutral Studio", 1200f),
     WARM_INTERIOR("مطبخ دافئ عصري", "Warm Cozy Interior", 850f),
     DAYLIGHT_WINDOW("ضوء شمس طبيعي من نافذة", "Bright Daylight Window", 2500f),
@@ -64,7 +64,7 @@ data class SphericalHarmonics(
     companion object {
         fun createPreset(preset: EnvironmentPreset): SphericalHarmonics {
             return when (preset) {
-                EnvironmentPreset.VRAY_CORONA_GI -> SphericalHarmonics(
+                EnvironmentPreset.ARCHITECTURAL_GI -> SphericalHarmonics(
                     l00 = Vector3(0.92f, 0.86f, 0.78f),
                     l1m1 = Vector3(0.06f, 0.05f, 0.04f),
                     l10 = Vector3(0.32f, 0.28f, 0.22f),
@@ -132,9 +132,9 @@ data class DirectionalSunLight(
     val elevationDegrees: Float = 40f, // 5..85 (altitude above horizon)
     val colorTemperatureKelvin: Float = 5500f, // 2700K (Golden Hour) to 6500K (Noon Daylight)
     val illuminanceLux: Float = 45000f, // Daylight illuminance in lux (scaled for interior windows)
-    val castsShadows: Boolean = true,
-    val shadowBias: Float = 0.002f,
-    val shadowNormalBias: Float = 0.005f
+    val castsShadows: Boolean = true
+    // Phase B Slice 7 — shadowBias/shadowNormalBias removed: declared but
+    // never read anywhere (audit finding 18).
 ) {
     /**
      * Unit vector pointing towards the light source in world space.
@@ -427,6 +427,10 @@ object ColorTemperatureConverter {
         }
 
         // Convert to linear [0..1]
+        // Phase B Slice 7 — gamma-2.2 approximation of the sRGB curve,
+        // kept deliberately: the exact piecewise sRGB curve shifts every
+        // rendered pixel by up to ~2 LSBs, so switching would silently
+        // change all renders; pinned by Slice7LabelHonestyTest.
         val linearR = (r / 255f).pow(2.2f)
         val linearG = (g / 255f).pow(2.2f)
         val linearB = (b / 255f).pow(2.2f)

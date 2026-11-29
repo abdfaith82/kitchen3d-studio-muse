@@ -4,7 +4,7 @@ import kotlin.math.*
 
 /**
  * Cinematic realism engine — the "photoreal / filmic" layer on top of the
- * existing PBR + V-Ray/Corona mood presets in [OffscreenRenderer4K].
+ * existing PBR mood presets in [OffscreenRenderer4K].
  *
  * What it adds (all pure math, no Android dependency, so it cannot break
  * the build):
@@ -53,8 +53,11 @@ enum class CinematicTimeOfDay(
     BLUE_HOUR(
         titleAr = "الساعة الزرقاء 🌆",
         titleEn = "Blue Hour",
-        descriptionAr = "سماء زرقاء باردة 7500K بعد الغروب مع إضاءة داخلية دافئة تبرز من النوافذ",
-        sunAzimuth = 200f, sunElevation = 8f, sunKelvin = 7500f, sunLux = 12000f,
+        descriptionAr = "سماء زرقاء باردة 7500K بعد الغروب مباشرة — الشمس تحت الأفق وإضاءتها خافتة، مع إضاءة داخلية دافئة تبرز من النوافذ",
+        // Phase B Slice 7 — label honesty: blue hour is AFTER sunset, so
+        // the sun is below the horizon; the old 12000-lux "sun" contradicted
+        // the NOAA model (0 lux at night). A faint 300-lux twilight fill remains.
+        sunAzimuth = 200f, sunElevation = -4f, sunKelvin = 7500f, sunLux = 300f,
         ledIntensity = 1.3f, exposureEv = 0.3f, bloom = 0.95f, vignette = 0.50f,
         filmGrain = 0.15f, envPreset = EnvironmentPreset.LUXURY_NIGHT,
         filmLook = FilmLook.COOL_NORDIC, letterbox = true
@@ -89,8 +92,10 @@ enum class CinematicTimeOfDay(
     NIGHT_LUXURY(
         titleAr = "فخامة ليلية ✨",
         titleEn = "Luxury Night",
-        descriptionAr = "ليل درامي 3000K بإضاءة مخفية قوية وانعكاسات رخام وزجاج مدخن",
-        sunAzimuth = 160f, sunElevation = 10f, sunKelvin = 3000f, sunLux = 8000f,
+        descriptionAr = "ليل درامي 3000K بإضاءة مخفية قوية وانعكاسات رخام وزجاج مدخن — بلا شمس، الإضاءة من LED فقط",
+        // Phase B Slice 7 — label honesty: true night, no sun at all
+        // (NOAA/DaylightSimulation: 0 lux below the horizon). LEDs carry it.
+        sunAzimuth = 160f, sunElevation = -8f, sunKelvin = 3000f, sunLux = 0f,
         ledIntensity = 1.5f, exposureEv = 0.5f, bloom = 1.0f, vignette = 0.55f,
         filmGrain = 0.18f, envPreset = EnvironmentPreset.LUXURY_NIGHT,
         filmLook = FilmLook.DRAMATIC_NOIR, letterbox = true
@@ -107,8 +112,9 @@ enum class CinematicTimeOfDay(
     CANDLELIT_DINNER(
         titleAr = "عشاء على الشموع 🕯️",
         titleEn = "Candlelit Dinner",
-        descriptionAr = "دفء شمعي 2200K مع إضاءة خافتة وأجواء سينمائية حالمة",
-        sunAzimuth = 180f, sunElevation = 6f, sunKelvin = 2200f, sunLux = 5000f,
+        descriptionAr = "دفء شمعي 2200K مع إضاءة خافتة وأجواء سينمائية حالمة — بلا شمس، الإضاءة من LED فقط",
+        // Phase B Slice 7 — label honesty: true night, no sun (0 lux).
+        sunAzimuth = 180f, sunElevation = -12f, sunKelvin = 2200f, sunLux = 0f,
         ledIntensity = 1.2f, exposureEv = 0.7f, bloom = 0.90f, vignette = 0.60f,
         filmGrain = 0.20f, envPreset = EnvironmentPreset.LUXURY_NIGHT,
         filmLook = FilmLook.VINTAGE_FILM, letterbox = true
@@ -146,7 +152,7 @@ enum class CinematicLens(
     FOCAL_24(24f, "عدسة 24mm واسعة", "24mm Wide", "لقطة معمارية واسعة تظهر الغرفة كاملة"),
     FOCAL_35(35f, "عدسة 35mm", "35mm", "منظور طبيعي قريب من عين الإنسان"),
     FOCAL_50(50f, "عدسة 50mm", "50mm", "العدسة القياسية — تفاصيل بلا تشويه"),
-    FOCAL_85(85f, "عدسة 85mm بورتريه", "85mm Portrait", "تركيز على الجزيرة والرخام مع عزل خلفية"),
+    FOCAL_85(85f, "عدسة 85mm بورتريه", "85mm Portrait", "تركيز على الجزيرة والرخام — عزل الخلفية يأتي من فتحة العدسة لا من العدسة نفسها"),
     FOCAL_135(135f, "عدسة 135mm مقرّبة", "135mm Tele", "تفاصيل دقيقة: مقابض، عروق رخام، إكسسوارات");
 
     /** True horizontal field of view in degrees (36 mm full-frame sensor). */

@@ -41,7 +41,7 @@ enum class ProCameraMode(val titleAr: String, val titleEn: String, val descripti
     CINEMATIC_ORBIT(
         "مدار سينمائي",
         "Cinematic Orbit",
-        "مدار بطيء بزاوية منخفضة وعمق ميدان ضحل — لقطة فيلم معماري"
+        "مدار بطيء بزاوية منخفضة — لقطة فيلم معماري (عمق الميدان يُضبط من إعدادات التصدير السينمائية)"
     )
 }
 

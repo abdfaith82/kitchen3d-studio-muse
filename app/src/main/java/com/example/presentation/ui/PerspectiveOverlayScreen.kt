@@ -82,14 +82,14 @@ import kotlin.math.roundToInt
  * 1. CALIBRATE_PERSPECTIVE (المعايرة التلقائية للمنظور وخط الأفق)
  * 2. SMART_INPAINTING (التعديل الإحلالي الذكي لمسح الخزائن القديمة وتنظيف الحائط)
  * 3. PLACE_CABINETS (إسقاط وتحريك وتعديل الخزائن والتصميمات 3D بالوقت الفعلي فوق الكاميرا)
- * 4. IMAGE_TO_IMAGE_8K_RENDER (محرك الرندر والتوليد الواقعي الفائق 8K: لمعان الألمنيوم، انعكاس الزجاج الأسود، والظلال الطبيعية)
+ * 4. IMAGE_TO_IMAGE_RENDER (محرك الرندر والتوليد الواقعي: لمعان الألمنيوم، انعكاس الزجاج الأسود، والظلال الطبيعية)
  * 5. JSON_OBJECT_EDITOR (استيراد وتعديل كائنات المطبخ بصيغة JSON مباشرة على الكاميرا)
  */
 enum class OverlayMode(val arabicTitle: String) {
     CALIBRATE_PERSPECTIVE("1. معايرة المنظور"),
     SMART_INPAINTING("2. مسح الحائط الذكي"),
     PLACE_CABINETS("3. تصميم الكاميرا الفوري 3D"),
-    IMAGE_TO_IMAGE_8K_RENDER("4. رندر 8K الواقعي"),
+    IMAGE_TO_IMAGE_RENDER("4. رندر واقعي Image-to-Image"),
     JSON_OBJECT_EDITOR("5. استيراد وتعديل JSON"),
     AR_MATERIAL_SWAPPER("6. تعديل الخامة بالواقع المعزز")
 }
@@ -140,7 +140,7 @@ fun PerspectiveOverlayDialog(
     val inpaintRegions = remember { mutableStateListOf<InpaintCleanRegion>() }
     var inpaintBrushRadius by remember { mutableFloatStateOf(48f) }
 
-    // Section 5.4: Natural light source estimation from photo for 8K Image-to-Image rendering
+    // Section 5.4: Natural light source estimation from photo for Image-to-Image rendering
     var estimatedLightIntensity by remember { mutableFloatStateOf(0.92f) }
     var aluminumSpecularBoost by remember { mutableFloatStateOf(0.95f) }
     var blackGlassReflectionStrength by remember { mutableFloatStateOf(0.88f) }
@@ -559,7 +559,7 @@ fun PerspectiveOverlayDialog(
                                         OverlayMode.CALIBRATE_PERSPECTIVE -> Color(0xFF0284C7)
                                         OverlayMode.SMART_INPAINTING -> Color(0xFFF59E0B)
                                         OverlayMode.PLACE_CABINETS -> Color(0xFF10B981)
-                                        OverlayMode.IMAGE_TO_IMAGE_8K_RENDER -> Color(0xFFA855F7)
+                                        OverlayMode.IMAGE_TO_IMAGE_RENDER -> Color(0xFFA855F7)
                                         OverlayMode.JSON_OBJECT_EDITOR -> Color(0xFF0D9488)
                                         OverlayMode.AR_MATERIAL_SWAPPER -> Color(0xFFEC4899)
                                     },
@@ -660,7 +660,7 @@ fun PerspectiveOverlayDialog(
                         }
                     }
 
-                    // Contextual sub-controls for Smart Inpainting or 8K Render
+                    // Contextual sub-controls for Smart Inpainting or Image-to-Image Render
                     if (mode == OverlayMode.SMART_INPAINTING) {
                         Row(
                             modifier = Modifier
@@ -690,7 +690,7 @@ fun PerspectiveOverlayDialog(
                                 }
                             }
                         }
-                    } else if (mode == OverlayMode.IMAGE_TO_IMAGE_8K_RENDER) {
+                    } else if (mode == OverlayMode.IMAGE_TO_IMAGE_RENDER) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -701,13 +701,13 @@ fun PerspectiveOverlayDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "محرك Image-to-Image 8K نشط: قراءة الضوء الطبيعي + لمعان بروفايلات الألمنيوم + انعكاس الزجاج الأسود المدخن + الظلال الواقعية",
+                                text = "محرك Image-to-Image نشط: قراءة الضوء الطبيعي + لمعان بروفايلات الألمنيوم + انعكاس الزجاج الأسود المدخن + الظلال الواقعية",
                                 color = Color(0xFFE9D5FF),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "الدقة: 8K Ultra PBR",
+                                text = "الأسلوب: PBR واقعي",
                                 color = Color(0xFF34D399),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
@@ -770,7 +770,7 @@ fun PerspectiveOverlayDialog(
                                                 )
                                             }
                                             OverlayMode.PLACE_CABINETS,
-                                            OverlayMode.IMAGE_TO_IMAGE_8K_RENDER,
+                                            OverlayMode.IMAGE_TO_IMAGE_RENDER,
                                             OverlayMode.JSON_OBJECT_EDITOR,
                                             OverlayMode.AR_MATERIAL_SWAPPER -> {
                                                 val hitId = hitTestCabinetOnCamera(startPos)
@@ -824,7 +824,7 @@ fun PerspectiveOverlayDialog(
                                                 )
                                             }
                                             OverlayMode.PLACE_CABINETS,
-                                            OverlayMode.IMAGE_TO_IMAGE_8K_RENDER,
+                                            OverlayMode.IMAGE_TO_IMAGE_RENDER,
                                             OverlayMode.JSON_OBJECT_EDITOR,
                                             OverlayMode.AR_MATERIAL_SWAPPER -> {
                                                 val targetId = draggedElementId ?: curState.singleSelectedElement?.id
@@ -1831,8 +1831,8 @@ fun PerspectiveOverlayDialog(
                                 "امسح فوق أي خزانة قديمة أو عيب بالحائط ليقوم النظام بتنظيف الجدار وتجهيزه للتصميم"
                             OverlayMode.PLACE_CABINETS ->
                                 "صمّم بالوقت الفعلي فوق الكاميرا: اضغط أو اسحب أي خزانة 3D لمشاهدة مقاساتها الفورية وتعديلها"
-                            OverlayMode.IMAGE_TO_IMAGE_8K_RENDER ->
-                                "رندر Image-to-Image 8K: دمج واقعي يبرز لمعان الألمنيوم وانعكاس الزجاج الأسود والظلال الطبيعية"
+                            OverlayMode.IMAGE_TO_IMAGE_RENDER ->
+                                "رندر Image-to-Image: دمج واقعي يبرز لمعان الألمنيوم وانعكاس الزجاج الأسود والظلال الطبيعية"
                             OverlayMode.JSON_OBJECT_EDITOR ->
                                 "استورد كائنات بصيغة JSON أو حوّل أي خزانة في المشهد إلى كود JSON وعدّل أبعادها وخصائصها مباشرة"
                             OverlayMode.AR_MATERIAL_SWAPPER ->
