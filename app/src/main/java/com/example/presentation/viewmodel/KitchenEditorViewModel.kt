@@ -45,6 +45,7 @@ import com.example.core.persistence.ProjectSettleDebouncer
 import com.example.core.i18n.AppLanguage
 import com.example.core.i18n.KitchenRegion
 import com.example.core.units.MeasurementUnitSystem
+import com.example.data.settings.SettingsRepository
 import com.example.domain.model.ReferenceKitchenPreset
 import com.example.data.remote.FirestoreKitchenComponent
 import com.example.data.remote.FirestoreKitchenDesign
@@ -167,6 +168,10 @@ data class KitchenEditorUiState(
     // Global Studio v2.0 — language / region / photorealism state.
     val appLanguage: AppLanguage = AppLanguage.ARABIC,
     val kitchenRegion: KitchenRegion = KitchenRegion.MENA_GULF,
+    // Slice 6 (v2.0 Phase A) — currency persisted in DataStore alongside the
+    // region; today it always equals the region's currency (no separate
+    // currency picker exists), default AED = MENA_GULF's currency.
+    val currencyCode: String = "AED",
     val realismSettings: RealismSettings = RealismSettings(),
     val appliedReferencePresetId: String? = null,
     // v1.12 — the last Cinematic Pro setup applied by the user, so Render
@@ -219,7 +224,10 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     application: Application,
     private val repository: KitchenProjectRepository = KitchenProjectRepositoryImpl(
         dao = KitchenDatabase.getInstance(application).kitchenProjectDao()
-    )
+    ),
+    // Slice 6 (v2.0 Phase A) — persisted Global Studio settings. Defaults to
+    // the real DataStore; tests inject a repository backed by a temp file.
+    private val settingsRepository: SettingsRepository = SettingsRepository(application)
 ) : AndroidViewModel(application) {
 
     private val commandHistory = CommandHistory(maxCapacity = 150)
@@ -302,6 +310,11 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             initialValue = emptyList()
         )
 
+    // Slice 6 — true once a settings setter ran. The one-shot startup load
+    // below must not overwrite a choice the user made before the first read
+    // landed; the setters persist, so skipping the stale load is safe.
+    private var settingsTouchedByUser = false
+
     init {
         // v1.7/v1.8 — restore the saved provider key states (encrypted on-device).
         _uiState.update {
@@ -309,6 +322,26 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                 hasGeminiApiKey = AiApiKeyStore.hasApiKey(application, AiProvider.GEMINI),
                 hasGroqApiKey = AiApiKeyStore.hasApiKey(application, AiProvider.GROQ)
             )
+        }
+        // Slice 6 (v2.0 Phase A) — restore persisted Global Studio settings
+        // (language / units / region / currency) on launch, before any user
+        // interaction, so the stored language survives a restart. One-shot
+        // load (not a collector): later changes go through the setters below,
+        // which update state immediately and persist; the
+        // settingsTouchedByUser guard keeps a slow first read from
+        // overwriting a choice the user just made.
+        viewModelScope.launch {
+            val saved = settingsRepository.settings.first()
+            if (!settingsTouchedByUser) {
+                _uiState.update {
+                    it.copy(
+                        appLanguage = saved.appLanguage,
+                        unitSystem = saved.unitSystem,
+                        kitchenRegion = saved.kitchenRegion,
+                        currencyCode = saved.currencyCode
+                    )
+                }
+            }
         }
         viewModelScope.launch {
             autoSaveManager.state.collect { autoSaveUi ->
@@ -1135,22 +1168,32 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     // ==========================================
 
     fun setAppLanguage(language: AppLanguage) {
+        settingsTouchedByUser = true
         _uiState.update { it.copy(appLanguage = language) }
+        // Slice 6 — persist so the choice survives a restart.
+        viewModelScope.launch { settingsRepository.setLanguage(language) }
     }
 
     /** Picking a region also adopts its default language + units; either can be overridden after. */
     fun setKitchenRegion(region: KitchenRegion) {
+        settingsTouchedByUser = true
         _uiState.update {
             it.copy(
                 kitchenRegion = region,
                 appLanguage = region.defaultLanguage,
-                unitSystem = region.defaultUnits
+                unitSystem = region.defaultUnits,
+                currencyCode = region.currencyCode
             )
         }
+        // Slice 6 — persist region + its implied language/units/currency atomically.
+        viewModelScope.launch { settingsRepository.setRegion(region) }
     }
 
     fun setUnitSystem(system: MeasurementUnitSystem) {
+        settingsTouchedByUser = true
         _uiState.update { it.copy(unitSystem = system) }
+        // Slice 6 — persist so the choice survives a restart.
+        viewModelScope.launch { settingsRepository.setUnitSystem(system) }
     }
 
     /**
@@ -3487,14 +3530,15 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     // ==========================================
 
     fun toggleUnitSystem() {
-        _uiState.update {
-            val next = if (it.unitSystem == MeasurementUnitSystem.METRIC) {
-                MeasurementUnitSystem.IMPERIAL
-            } else {
-                MeasurementUnitSystem.METRIC
-            }
-            it.copy(unitSystem = next)
+        settingsTouchedByUser = true
+        val next = if (_uiState.value.unitSystem == MeasurementUnitSystem.METRIC) {
+            MeasurementUnitSystem.IMPERIAL
+        } else {
+            MeasurementUnitSystem.METRIC
         }
+        _uiState.update { it.copy(unitSystem = next) }
+        // Slice 6 — the top-bar toggle is a settings change too: persist it.
+        viewModelScope.launch { settingsRepository.setUnitSystem(next) }
     }
 
     // ==========================================
