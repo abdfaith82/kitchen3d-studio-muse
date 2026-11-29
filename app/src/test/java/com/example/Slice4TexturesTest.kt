@@ -291,7 +291,7 @@ class Slice4TexturesTest {
     }
 
     @Test
-    fun `unit box mesh carries UVs in 0..1`() {
+    fun `unit box mesh carries UVs in zero to one`() {
         assertEquals(9, FilamentLiveMesh.FLOATS_PER_VERTEX)
         assertEquals(36, FilamentLiveMesh.STRIDE_BYTES)
         assertEquals(28, FilamentLiveMesh.UV_OFFSET_BYTES)
