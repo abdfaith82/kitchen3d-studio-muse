@@ -8,8 +8,11 @@
 # Removed (proven unused, zero references in app/src or Gradle files):
 # coil, retrofit, converter-moshi, moshi, moshi-codegen, navigation-compose,
 # accompanist-permissions, play-services-location.
+# core-ktx STAYS at 1.18.0: 1.19.1 requires compileSdk 37 (CI run 46258453303
+# failed checkDebugAarMetadata on androidx.core:core[-ktx]:1.19.1); it is the
+# ONLY bump that failed — everything else passed the AAR metadata check.
 agp = "9.1.1"
-coreKtx = "1.19.1"
+coreKtx = "1.18.0"
 junit = "4.13.2"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
