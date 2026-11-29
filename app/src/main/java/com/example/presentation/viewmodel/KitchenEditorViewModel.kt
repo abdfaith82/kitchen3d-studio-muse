@@ -41,6 +41,7 @@ import com.example.core.filament.RealismSettings
 import com.example.core.filament.ReferenceRealismEngine
 import com.example.core.filament.RenderQuality
 import com.example.core.interaction.ElementScalePolicy
+import com.example.core.persistence.ProjectSettleDebouncer
 import com.example.core.i18n.AppLanguage
 import com.example.core.i18n.KitchenRegion
 import com.example.core.units.MeasurementUnitSystem
@@ -274,6 +275,19 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         repository = repository
     )
 
+    // Slice 5 (v2.0 Phase A) — drag settle debouncer: the live drag path
+    // (moveElementToTargetPosition / moveSelected) only updates in-memory
+    // _uiState per pointer-move event; the project collector below hands each
+    // new project to this debouncer instead of writing Room immediately.
+    // One Job, rescheduled per event; persists after 400 ms of quiet, or
+    // immediately on commitTransformCommand (drag-end / commit-on-release).
+    // The whole settle block (validation + BOM + cost + Room write) runs in
+    // settleProject, with the heavy compute on Dispatchers.Default.
+    private val projectSettleDebouncer = ProjectSettleDebouncer(
+        scope = viewModelScope,
+        onSettled = { proj -> settleProject(proj) }
+    )
+
     private val _uiState = MutableStateFlow(
         KitchenEditorUiState(
             project = KitchenProjectRepositoryImpl.createLShapedTemplate()
@@ -342,28 +356,17 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             }
         }
         // Real-time ergonomic validation & periodic/debounced Room auto-save on any project change
+        // Slice 5 — the old collector ran validation + BOM + cost + a full
+        // Room rewrite on EVERY project emission, i.e. on every drag event.
+        // Now it only hands the project to the settle debouncer: live drags
+        // stay in-memory (60fps), and the settle block below runs once after
+        // 400 ms of quiet, or immediately on drag-end via commitTransformCommand.
         viewModelScope.launch {
             _uiState
                 .map { it.project }
                 .distinctUntilChanged()
                 .collect { proj ->
-                    val report = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                        ErgonomicValidationEngine.validateProject(proj)
-                    }
-                    val updatedBom = repository.generateBillOfMaterials(proj, _uiState.value.enabledAccessoryIds)
-                    val costDist = KitchenCostCalculator.calculateProjectCostDistribution(
-                        project = proj,
-                        accessoriesCostUsd = updatedBom.accessoriesEstimatedCostUsd.toDouble()
-                    )
-                    _uiState.update {
-                        it.copy(
-                            validationReport = report,
-                            billOfMaterials = updatedBom,
-                            costDistribution = costDist
-                        )
-                    }
-                    repository.updateProject(proj)
-                    autoSaveManager.onProjectStateModified(proj, currentSavedCameraState())
+                    projectSettleDebouncer.onProjectChanged(proj)
                 }
         }
         // Auto-persist camera coordinates to SQLite Room database & update Auto-Save Manager
@@ -391,6 +394,37 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                     repository.saveCameraState(_uiState.value.project.id, camState)
                 }
         }
+    }
+
+    // Slice 5 — the settled-project block: runs ONCE per settle window (or on
+    // drag-end flush), never per drag event. Ergonomic validation AND the
+    // BOM/cost recompute both run on Dispatchers.Default so they can never
+    // block a drag frame on Main; only the lightweight _uiState.update and the
+    // single Room write happen back on the caller's (Main) context. Note the
+    // _uiState.update here only touches validationReport/billOfMaterials/
+    // costDistribution, so the `map { it.project }` collector above does not
+    // re-fire on it.
+    private suspend fun settleProject(proj: KitchenProject) {
+        val report = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            ErgonomicValidationEngine.validateProject(proj)
+        }
+        val (updatedBom, costDist) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val bom = repository.generateBillOfMaterials(proj, _uiState.value.enabledAccessoryIds)
+            val cost = KitchenCostCalculator.calculateProjectCostDistribution(
+                project = proj,
+                accessoriesCostUsd = bom.accessoriesEstimatedCostUsd.toDouble()
+            )
+            bom to cost
+        }
+        _uiState.update {
+            it.copy(
+                validationReport = report,
+                billOfMaterials = updatedBom,
+                costDistribution = costDist
+            )
+        }
+        repository.updateProject(proj)
+        autoSaveManager.onProjectStateModified(proj, currentSavedCameraState())
     }
 
     private fun currentSavedCameraState(): SavedCameraState {
@@ -661,6 +695,15 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     }
 
     fun commitTransformCommand(elementId: String, oldPos: Vector3, oldRot: Float, oldDims: Vector3) {
+        // Slice 5 — commit-on-release: this is the drag-end callback for every
+        // drag path (Viewport2D onDragEnd/onDragCancel, Viewport3D pointer-up,
+        // TransformControlsBar nudge). Flush any pending debounced Room write
+        // IMMEDIATELY with the freshest project so no position is lost if the
+        // app is backgrounded right after the drag. Placed before the
+        // no-change early return: a drag that ends where it started still
+        // flushes intermediate positions. Undo behavior is untouched below —
+        // the 1.5 s nudge coalescing still merges one drag into ONE undo entry.
+        projectSettleDebouncer.flushNow(_uiState.value.project)
         val currentElem = _uiState.value.project.elements.find { it.id == elementId } ?: return
         if (currentElem.position == oldPos && currentElem.rotationY == oldRot && currentElem.dimensions == oldDims) return
 
