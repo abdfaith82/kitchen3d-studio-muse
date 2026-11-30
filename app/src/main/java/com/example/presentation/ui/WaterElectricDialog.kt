@@ -11,12 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -47,7 +45,6 @@ import com.example.core.geometry.MepEngine
 import com.example.domain.model.KitchenElement
 import com.example.domain.model.KitchenElementType
 import com.example.domain.model.RoomStructure
-import com.example.domain.model.UtilityPointType
 import kotlinx.coroutines.launch
 
 /**
@@ -60,7 +57,7 @@ import kotlinx.coroutines.launch
  * existing undoable [onApplyPoints] path.
  */
 @Composable
-fun WaterElectricDialog(
+internal fun WaterElectricDialogContent(
     room: RoomStructure,
     elements: List<KitchenElement>,
     onApplyPoints: (List<MepEngine.SuggestedPoint>) -> Unit,
@@ -102,12 +99,7 @@ fun WaterElectricDialog(
         return CsvExportHelper.buildCsv(rows)
     }
 
-    DialogScaffold(
-        title = "الماء والكهرباء — نقاط وأنابيب",
-        icon = Icons.Default.WaterDrop,
-        onDismiss = onDismiss,
-        testTag = "water_electric_dialog"
-    ) {
+    Column(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()

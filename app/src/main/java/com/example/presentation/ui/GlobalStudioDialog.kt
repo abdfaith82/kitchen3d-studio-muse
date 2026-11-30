@@ -4,9 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -16,8 +13,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.core.filament.RealismSettings
 import com.example.core.filament.ReferenceRealismEngine
 import com.example.core.filament.RenderQuality
@@ -43,7 +38,7 @@ import java.util.Locale
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GlobalStudioDialog(
+internal fun GlobalStudioDialogContent(
     state: KitchenEditorUiState,
     viewModel: KitchenEditorViewModel,
     onDismiss: () -> Unit
@@ -55,33 +50,7 @@ fun GlobalStudioDialog(
     var appliedPresetId by rememberSaveable { mutableStateOf(state.appliedReferencePresetId) }
     var realism by remember { mutableStateOf(state.realismSettings) }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.96f)
-                .fillMaxHeight(0.92f),
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.Background
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = tr(AppStrings.GLOBAL_TITLE),
-                        color = Color.White,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = tr(AppStrings.CLOSE), tint = Color.White)
-                    }
-                }
+    Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = tr(AppStrings.GLOBAL_SUBTITLE),
                     color = AppColors.TextSecondary,
@@ -117,8 +86,8 @@ fun GlobalStudioDialog(
                     )
                 }
             }
-        }
-    }
+        
+    
 }
 
 @Composable

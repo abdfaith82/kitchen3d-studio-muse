@@ -18,13 +18,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.core.geometry.SmartLayoutEngine
 import com.example.core.geometry.SmartLayoutEngine.SmartLayoutConfig
 import com.example.core.geometry.SmartLayoutEngine.SmartLayoutShape
 import com.example.domain.model.KitchenElement
-import com.example.domain.model.KitchenElementType
 import com.example.domain.model.RoomStructure
 import com.example.domain.model.WallSide
 
@@ -37,7 +34,7 @@ import com.example.domain.model.WallSide
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SmartLayoutDialog(
+internal fun SmartLayoutDialogContent(
     room: RoomStructure,
     onApply: (SmartLayoutConfig, List<KitchenElement>) -> Unit,
     onDismiss: () -> Unit
@@ -62,66 +59,16 @@ fun SmartLayoutDialog(
     val tallCount = result.elements.count { it.type.category == com.example.domain.model.ElementCategory.TALL_UNIT }
     val applianceCount = result.elements.count { it.type.category == com.example.domain.model.ElementCategory.APPLIANCE }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .fillMaxHeight(0.92f)
-                .testTag("smart_layout_dialog"),
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.BackgroundDeep,
-            border = BorderStroke(1.5.dp, AppColors.SurfaceVariant),
-            tonalElevation = 12.dp
-        ) {
-            Column(
-                modifier = Modifier
+    Column(modifier = Modifier
                     .fillMaxSize()
                     .padding(16.dp)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = AppColors.PurpleLight.copy(alpha = 0.2f),
-                            border = BorderStroke(1.dp, AppColors.PurpleLight)
-                        ) {
-                            Icon(
-                                Icons.Default.AutoAwesome,
-                                contentDescription = null,
-                                tint = AppColors.PurpleMist,
-                                modifier = Modifier.padding(8.dp).size(22.dp)
-                            )
-                        }
-                        Column {
-                            Text(
-                                text = "التخطيط الذكي (AI智能布局)",
-                                color = Color.White,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "يولّد مطبخاً كاملاً من أبعاد غرفتك: حوض وموقد وثلاجة بمثلث عمل صحيح",
-                                color = AppColors.TextSecondary,
-                                fontSize = 11.sp
-                            )
-                        }
-                    }
-                    IconButton(onClick = onDismiss, modifier = Modifier.testTag("close_smart_layout_button")) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color.White)
-                    }
-                }
+                    .verticalScroll(rememberScrollState())) {
+            Text(
+                        text = "يولّد مطبخاً كاملاً من أبعاد غرفتك: حوض وموقد وثلاجة بمثلث عمل صحيح",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
                 Spacer(modifier = Modifier.height(14.dp))
 
@@ -288,6 +235,6 @@ fun SmartLayoutDialog(
                     fontSize = 11.sp
                 )
             }
-        }
-    }
+        
+    
 }

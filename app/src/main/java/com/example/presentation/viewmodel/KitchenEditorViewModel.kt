@@ -1771,7 +1771,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     fun applyCameraPreset(preset: CameraPreset) = cameraController.applyCameraPreset(preset)
 
     fun openDialog(dialog: ActiveDialog?) {
-        if (dialog == ActiveDialog.BillOfMaterialsDialog) {
+        // Phase C Slice 4 — the BOM is now a tab of the Materials hub:
+        // regenerate it whenever the hub opens so the tab is always fresh.
+        if (dialog is ActiveDialog.MaterialsHub) {
             val bom = repository.generateBillOfMaterials(
                 project = _uiState.value.project,
                 enabledAccessoryIds = _uiState.value.enabledAccessoryIds
@@ -2544,7 +2546,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     // ==========================================
 
     fun openProjectsManager() {
-        _uiState.update { it.copy(activeDialog = ActiveDialog.ProjectsManager) }
+        // Phase C Slice 4 — projects live in the Projects hub (projects tab).
+        _uiState.update { it.copy(activeDialog = ActiveDialog.ProjectsHub(ProjectsHubTab.PROJECTS)) }
     }
 
     fun saveCurrentProjectAs(name: String) {

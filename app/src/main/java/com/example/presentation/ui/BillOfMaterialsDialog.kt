@@ -29,8 +29,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.core.units.MeasurementUnitSystem
 import com.example.domain.repository.BillOfMaterials
 import java.util.Locale
@@ -44,7 +42,7 @@ data class CostChartSegment(
 )
 
 @Composable
-fun BillOfMaterialsDialog(
+internal fun BillOfMaterialsDialogContent(
     bom: BillOfMaterials?,
     unitSystem: MeasurementUnitSystem = MeasurementUnitSystem.METRIC,
     onToggleUnitSystem: () -> Unit = {},
@@ -89,47 +87,16 @@ fun BillOfMaterialsDialog(
         )
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.Background,
-            tonalElevation = 12.dp,
-            border = BorderStroke(1.dp, AppColors.SurfaceVariant),
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .heightIn(max = 720.dp)
-                .padding(4.dp)
-        ) {
-            Column(
-                modifier = Modifier
+    Column(modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                // Header + Metric/Imperial Switcher
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "جدول الكميات والتحليل البياني للتكلفة (BOM & Cost Charts)",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                            color = Color.White
-                        )
-                        Text(
-                            text = "المشروع: ${bom.projectName} | ${bom.generatedDate}",
-                            color = AppColors.TextSecondary,
-                            fontSize = 11.sp
-                        )
-                    }
-
-                    // Unit System Switcher Chip
-                    Surface(
+                    .padding(16.dp)) {
+            Text(
+                        text = "المشروع: ${bom.projectName} | ${bom.generatedDate}",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+            Surface(
                         shape = RoundedCornerShape(10.dp),
                         color = AppColors.AccentDark.copy(alpha = 0.2f),
                         border = BorderStroke(1.dp, AppColors.Accent),
@@ -156,11 +123,7 @@ fun BillOfMaterialsDialog(
                             )
                         }
                     }
-
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
-                    }
-                }
+                    Spacer(modifier = Modifier.height(8.dp))
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -371,8 +334,8 @@ fun BillOfMaterialsDialog(
                     }
                 }
             }
-        }
-    }
+        
+    
 }
 
 /**

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
@@ -50,7 +49,7 @@ import kotlin.math.ceil
  * with dimensions, edge banding and hardware, totals, and a CSV export.
  */
 @Composable
-fun CutListDialog(
+internal fun CutListDialogContent(
     cabinets: List<ParametricCabinet>,
     onDismiss: () -> Unit
 ) {
@@ -100,12 +99,7 @@ fun CutListDialog(
         return CsvExportHelper.buildCsv(rows)
     }
 
-    DialogScaffold(
-        title = "قائمة القطع — تفكيك الخزائن",
-        icon = Icons.Default.ContentCut,
-        onDismiss = onDismiss,
-        testTag = "cut_list_dialog"
-    ) {
+    Column(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()

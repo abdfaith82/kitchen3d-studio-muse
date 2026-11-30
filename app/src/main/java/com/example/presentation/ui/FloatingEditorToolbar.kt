@@ -41,7 +41,9 @@ import com.example.domain.model.ElementCategory
 import com.example.domain.model.KitchenElementType
 import com.example.domain.model.OpeningType
 import com.example.domain.model.WallSide
+import com.example.presentation.viewmodel.AccessoriesHubTab
 import com.example.presentation.viewmodel.ActiveDialog
+import com.example.presentation.viewmodel.MaterialsHubTab
 import com.example.presentation.viewmodel.KitchenEditorUiState
 
 /**
@@ -158,7 +160,7 @@ fun FloatingEditorToolbar(
                         border = BorderStroke(1.dp, AppColors.TealBright),
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
-                            .clickable { onOpenDialog(ActiveDialog.CabinetFillerTool) }
+                            .clickable { onOpenDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.FILLER)) }
                             .testTag("quick_open_cabinet_filler_btn")
                     ) {
                         Row(
@@ -188,7 +190,7 @@ fun FloatingEditorToolbar(
                         border = BorderStroke(1.dp, AppColors.Accent),
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
-                            .clickable { onOpenDialog(ActiveDialog.AluminumMelamineCalculator) }
+                            .clickable { onOpenDialog(ActiveDialog.MaterialsHub(MaterialsHubTab.CALCULATOR)) }
                             .testTag("quick_open_alu_melamine_calc_btn")
                     ) {
                         Row(
@@ -334,11 +336,13 @@ fun FloatingEditorToolbar(
                         title = "Auto Filler 1mm",
                         subtitle = "فيلر وفواصل الجدار",
                         icon = Icons.Default.ViewColumn,
-                        isSelected = state.activeDialog is ActiveDialog.CabinetFillerTool,
+                        // Slice 4 — the filler is now a tab of the Accessories hub:
+                        // highlight only when the hub is open on the filler tab.
+                        isSelected = (state.activeDialog as? ActiveDialog.AccessoriesHub)?.tab == AccessoriesHubTab.FILLER,
                         activeColor = AppColors.Teal,
                         activeBadgeText = "1mm",
                         testTag = "expanded_open_cabinet_filler_btn",
-                        onClick = { onOpenDialog(ActiveDialog.CabinetFillerTool) }
+                        onClick = { onOpenDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.FILLER)) }
                     )
                 }
             }

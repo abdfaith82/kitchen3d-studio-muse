@@ -83,38 +83,44 @@ enum class GizmoMode(val title: String) {
     DIMENSIONS("الأبعاد (Dimensions)")
 }
 
+/**
+ * Phase C Slice 4 — dialog consolidation (audit F18: 31 -> 17).
+ *
+ * Related dialogs merged into 9 tabbed hubs; each hub entry carries the tab
+ * to open, so every old entry point still opens its dialog on the right tab.
+ * The full legacy -> hub mapping lives in [DialogMergeMap] and is asserted
+ * by DialogConsolidationTest. `Templates` is gone: it was a dead entry —
+ * nothing ever opened it (the templates AlertDialog opens directly from
+ * the bottom bar via `showTemplatesDialog` in KitchenStudioScreen).
+ */
 sealed class ActiveDialog {
+    // Standalone dialogs (8)
     data object Catalog : ActiveDialog()
     data object RoomSettings : ActiveDialog()
     data object Materials : ActiveDialog()
     data object Layers : ActiveDialog()
-    data object BillOfMaterialsDialog : ActiveDialog()
-    data object Templates : ActiveDialog()
     data object SketchCanvas : ActiveDialog()
-    data object PerspectiveOverlay : ActiveDialog()
-    data object ModelImporterDialog : ActiveDialog()
-    data object ParametricCabinet : ActiveDialog()
-    data object NestingOptimizer : ActiveDialog()
-    data object RenderStudio : ActiveDialog()
-    data object CinematicPro : ActiveDialog()
-    data object GlobalStudio : ActiveDialog()
-    data object GlobalOptions : ActiveDialog()
     data object ExportStudio : ActiveDialog()
     data object ErgonomicInspector : ActiveDialog()
-    data object AutoSaveSettings : ActiveDialog()
-    data object AluminumMelamineCalculator : ActiveDialog()
-    data object AluminumBarNesting : ActiveDialog()
-    data object ProjectsManager : ActiveDialog()
-    data object CabinetFillerTool : ActiveDialog()
-    data object SmartLayout : ActiveDialog()
-    data object SmartTiling : ActiveDialog()
     data object GrowthTour : ActiveDialog()
-    data object WaterElectric : ActiveDialog()
-    data object CutList : ActiveDialog()
-    data object GeminiAiDesigner : ActiveDialog()
-    data object KitchenMedia : ActiveDialog()
-    data object SmartAccessories : ActiveDialog()
-    data object PhotoCabinetDesigner : ActiveDialog()
+    // Merged hubs (9): calculator + bar nesting + sheet nesting + cut list + BOM
+    data class MaterialsHub(val tab: MaterialsHubTab = MaterialsHubTab.CALCULATOR) : ActiveDialog()
+    // Render studio + cinematic pro
+    data class RenderHub(val tab: RenderHubTab = RenderHubTab.RENDER_STUDIO) : ActiveDialog()
+    // Global studio + global options
+    data class GlobalHub(val tab: GlobalHubTab = GlobalHubTab.STUDIO) : ActiveDialog()
+    // Projects manager + auto-save settings
+    data class ProjectsHub(val tab: ProjectsHubTab = ProjectsHubTab.PROJECTS) : ActiveDialog()
+    // Parametric cabinet + photo cabinet designer
+    data class CabinetHub(val tab: CabinetHubTab = CabinetHubTab.PARAMETRIC) : ActiveDialog()
+    // Smart layout + smart tiling + water & electric
+    data class SmartHub(val tab: SmartHubTab = SmartHubTab.LAYOUT) : ActiveDialog()
+    // Model importer + perspective (AR camera) overlay
+    data class ImportHub(val tab: ImportHubTab = ImportHubTab.IMPORTER) : ActiveDialog()
+    // Smart accessories + cabinet filler tool
+    data class AccessoriesHub(val tab: AccessoriesHubTab = AccessoriesHubTab.ACCESSORIES) : ActiveDialog()
+    // Gemini AI designer + kitchen media
+    data class AiMediaHub(val tab: AiMediaHubTab = AiMediaHubTab.GEMINI) : ActiveDialog()
 }
 
 data class KitchenEditorUiState(

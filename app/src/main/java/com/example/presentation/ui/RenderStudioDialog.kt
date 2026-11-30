@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -74,7 +73,7 @@ private enum class CinematicCameraShot(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RenderStudioDialog(
+internal fun RenderStudioDialogContent(
     state: KitchenEditorUiState,
     onDismiss: () -> Unit
 ) {
@@ -159,6 +158,8 @@ fun RenderStudioDialog(
     }
     val is8kFallback = selectedResolution == RenderResolutionPreset.UHD_8K &&
         effectiveSize.first < selectedResolution.width
+    // Slice 4 — kept: the in-progress cancel button below calls this.
+    // (Hub-level dismiss cancels the render via the dialog scope instead.)
     fun cancelRender() {
         renderJob?.cancel()
         renderJob = null
@@ -362,150 +363,127 @@ fun RenderStudioDialog(
         }
     }
 
-    Dialog(
-        // v1.12 (P1-1) — dismissing during a render cancels it instead of
-        // trapping the user until a minutes-long 8K render finishes.
-        onDismissRequest = { cancelRender(); onDismiss() },
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(8.dp)
-                .testTag("render_studio_4k_dialog"),
-            shape = RoundedCornerShape(22.dp),
-            color = AppColors.BackgroundDeep,
-            tonalElevation = 8.dp
-        ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                // Top Cinematic Studio Header Bar
-                TopAppBar(
-                    title = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = AppColors.WarningDark.copy(alpha = 0.22f),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Warning)
-                            ) {
-                                Text(
-                                    text = "4K / 8K",
-                                    color = AppColors.WarningLight,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                )
-                            }
-                            Column {
-                                Text(
-                                    "استوديو الرندر المعماري — تتبّع أشعة CPU بدقة 4K / 8K",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
-                                )
-                                Text(
-                                    "حفاظ صارم على الأبعاد • خامات PBR واقعية • إضاءة محيطة وظلال شمس ناعمة وإكسسوارات رخامة",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = AppColors.TextSecondary,
-                                    fontSize = 11.sp
-                                )
-                            }
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(
-                            onClick = { cancelRender(); onDismiss() },
-                            modifier = Modifier.testTag("close_render_studio_btn")
-                        ) {
-                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color.White)
-                        }
-                    },
-                    actions = {
-                        AssistChip(
-                            // v1.12 — the chip used to be a dead button showing the
-                            // requested size; it now shows the effective render size
-                            // and taps cycle through the resolutions.
-                            onClick = {
-                                val all = RenderResolutionPreset.entries
-                                selectedResolution = all[(all.indexOf(selectedResolution) + 1) % all.size]
-                            },
-                            label = {
-                                Text(
-                                    "${effectiveSize.first}×${effectiveSize.second}",
-                                    fontSize = 11.sp,
-                                    color = AppColors.Accent,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Default.HighQuality,
-                                    contentDescription = null,
-                                    tint = AppColors.Accent,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            },
-                            colors = AssistChipDefaults.assistChipColors(
-                                containerColor = AppColors.Surface
-                            )
-                        )
-                        // Phase B Slice 1 — Filament spike entry (debug only).
-                        if (FilamentSpikeConfig.ENABLED) {
-                            AssistChip(
-                                onClick = { showFilamentSpike = true },
-                                label = {
-                                    Text(
-                                        "Filament",
-                                        fontSize = 11.sp,
-                                        color = AppColors.SuccessMint,
-                                        fontWeight = FontWeight.Bold
-                                    )
+    Column(modifier = Modifier.fillMaxSize()) {
+            TopAppBar(
+                                title = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = AppColors.WarningDark.copy(alpha = 0.22f),
+                                            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Warning)
+                                        ) {
+                                            Text(
+                                                text = "4K / 8K",
+                                                color = AppColors.WarningLight,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                            )
+                                        }
+                                        Column {
+                                            Text(
+                                                "استوديو الرندر المعماري — تتبّع أشعة CPU بدقة 4K / 8K",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color.White
+                                            )
+                                            Text(
+                                                "حفاظ صارم على الأبعاد • خامات PBR واقعية • إضاءة محيطة وظلال شمس ناعمة وإكسسوارات رخامة",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = AppColors.TextSecondary,
+                                                fontSize = 11.sp
+                                            )
+                                        }
+                                    }
                                 },
-                                leadingIcon = {
-                                    Icon(
-                                        Icons.Default.Science,
-                                        contentDescription = null,
-                                        tint = AppColors.SuccessMint,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                },
-                                colors = AssistChipDefaults.assistChipColors(
-                                    containerColor = AppColors.SuccessDeepest
-                                ),
-                                modifier = Modifier.testTag("filament_spike_entry_chip")
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = AppColors.Background
-                    )
-                )
 
-                // Tabs Navigation
-                PrimaryTabRow(
-                    selectedTabIndex = selectedTab,
-                    containerColor = AppColors.Background,
-                    contentColor = AppColors.WarningLight,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    tabTitles.forEachIndexed { index, title ->
-                        Tab(
-                            selected = selectedTab == index,
-                            onClick = { selectedTab = index },
-                            modifier = Modifier.testTag("render_studio_tab_$index"),
-                            text = {
-                                Text(
-                                    title,
-                                    fontSize = 12.sp,
-                                    color = if (selectedTab == index) AppColors.WarningLight else AppColors.TextSecondary,
-                                    fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal
+                                actions = {
+                                    AssistChip(
+                                        // v1.12 — the chip used to be a dead button showing the
+                                        // requested size; it now shows the effective render size
+                                        // and taps cycle through the resolutions.
+                                        onClick = {
+                                            val all = RenderResolutionPreset.entries
+                                            selectedResolution = all[(all.indexOf(selectedResolution) + 1) % all.size]
+                                        },
+                                        label = {
+                                            Text(
+                                                "${effectiveSize.first}×${effectiveSize.second}",
+                                                fontSize = 11.sp,
+                                                color = AppColors.Accent,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                Icons.Default.HighQuality,
+                                                contentDescription = null,
+                                                tint = AppColors.Accent,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        },
+                                        colors = AssistChipDefaults.assistChipColors(
+                                            containerColor = AppColors.Surface
+                                        )
+                                    )
+                                    // Phase B Slice 1 — Filament spike entry (debug only).
+                                    if (FilamentSpikeConfig.ENABLED) {
+                                        AssistChip(
+                                            onClick = { showFilamentSpike = true },
+                                            label = {
+                                                Text(
+                                                    "Filament",
+                                                    fontSize = 11.sp,
+                                                    color = AppColors.SuccessMint,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            },
+                                            leadingIcon = {
+                                                Icon(
+                                                    Icons.Default.Science,
+                                                    contentDescription = null,
+                                                    tint = AppColors.SuccessMint,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            },
+                                            colors = AssistChipDefaults.assistChipColors(
+                                                containerColor = AppColors.SuccessDeepest
+                                            ),
+                                            modifier = Modifier.testTag("filament_spike_entry_chip")
+                                        )
+                                    }
+                                },
+                                colors = TopAppBarDefaults.topAppBarColors(
+                                    containerColor = AppColors.Background
                                 )
+                            )
+
+                            // Tabs Navigation
+                            PrimaryTabRow(
+                                selectedTabIndex = selectedTab,
+                                containerColor = AppColors.Background,
+                                contentColor = AppColors.WarningLight,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                tabTitles.forEachIndexed { index, title ->
+                                    Tab(
+                                        selected = selectedTab == index,
+                                        onClick = { selectedTab = index },
+                                        modifier = Modifier.testTag("render_studio_tab_$index"),
+                                        text = {
+                                            Text(
+                                                title,
+                                                fontSize = 12.sp,
+                                                color = if (selectedTab == index) AppColors.WarningLight else AppColors.TextSecondary,
+                                                fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal
+                                            )
+                                        }
+                                    )
+                                }
                             }
-                        )
-                    }
-                }
 
                 // Main Content Area
                 Box(
@@ -806,8 +784,8 @@ fun RenderStudioDialog(
                     }
                 }
             }
-        }
-    }
+        
+    
 
     // v1.17 — the panorama viewer opens over the studio once its render lands.
     if (panoramaBitmap != null) {

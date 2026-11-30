@@ -20,7 +20,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -31,12 +30,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.Photo
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Public
@@ -57,8 +54,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.core.ai.KitchenAiStylePreference
 import com.example.core.media.KitchenVisualPrompt
 import com.example.core.media.MagicHourClient
@@ -151,7 +146,7 @@ fun saveBitmapToCacheFile(context: Context, bitmap: Bitmap, name: String): File?
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun KitchenMediaDialog(
+internal fun KitchenMediaDialogContent(
     currentRoom: RoomStructure,
     onDismiss: () -> Unit
 ) {
@@ -375,37 +370,13 @@ fun KitchenMediaDialog(
     // v1.11: holder for the WebView instance so the reload button can reach it.
     val webViewRef = remember { arrayOf<WebView?>(null) }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(0.96f).fillMaxHeight(0.94f).imePadding(),
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.Background
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "صور وفيديو المطبخ 🎨🎬",
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 16.sp,
-                            color = Color.White
-                        )
-                        Text(
-                            text = "السلسلة: وصف نصي من مشروعك ← صورة واقعية ← فيديو متحرك",
-                            fontSize = 11.sp,
-                            color = AppColors.PurplePale
-                        )
-                    }
-                    IconButton(onClick = onDismiss, modifier = Modifier.testTag("close_kitchen_media_dialog")) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color.White)
-                    }
-                }
+    Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                        text = "السلسلة: وصف نصي من مشروعك ← صورة واقعية ← فيديو متحرك",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
                 Spacer(modifier = Modifier.height(10.dp))
                 TabRow(
@@ -1048,8 +1019,8 @@ fun KitchenMediaDialog(
                 }
                 }
             }
-        }
-    }
+        
+    
 }
 
 /** Copies a generated file (image/video) into the public gallery. */

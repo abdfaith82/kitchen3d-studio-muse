@@ -23,8 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.core.cam.*
 import com.example.domain.model.KitchenElement
 import com.example.domain.model.MaterialFinish
@@ -68,7 +66,7 @@ enum class AluminumProfileSystem(
 }
 
 @Composable
-fun AluminumMelamineCalculatorDialog(
+internal fun AluminumMelamineCalculatorDialogContent(
     selectedElement: KitchenElement?,
     sceneCabinets: List<ParametricCabinet>,
     initialMaterialDimensionsConfig: StandardMaterialDimensionsConfig = StandardMaterialDimensionsConfig(),
@@ -326,48 +324,16 @@ fun AluminumMelamineCalculatorDialog(
         melamineParts.sumOf { it.edgeBandingMeters.toDouble() }.toFloat()
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(10.dp)
-                .imePadding()
-                .testTag("aluminum_melamine_calculator_dialog"),
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.Background,
-            tonalElevation = 12.dp,
-            border = BorderStroke(1.dp, AppColors.SurfaceVariant)
-        ) {
-            Column(
-                modifier = Modifier
+    Column(modifier = Modifier
                     .fillMaxSize()
-                    .padding(14.dp)
-            ) {
-                // Header — v1.19: Top alignment (was CenterVertically, which
-                // left the dims chip + close button floating mid-header
-                // because the title wraps to several lines).
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "لوحة حساب بروفايلات الألمنيوم (قضبان) وألواح الميلامين حسب المقاسات",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
-                            color = Color.White
-                        )
-                        Text(
-                            text = "تحكم بالأبعاد القياسية للمواد الخام (القضبان والألواح) واحسب كشوفات القص والهدر بدقة هندسية",
-                            fontSize = 11.sp,
-                            color = AppColors.TextSecondary
-                        )
-                    }
-                    Row(
+                    .padding(14.dp)) {
+            Text(
+                        text = "تحكم بالأبعاد القياسية للمواد الخام (القضبان والألواح) واحسب كشوفات القص والهدر بدقة هندسية",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+            Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -395,11 +361,8 @@ fun AluminumMelamineCalculatorDialog(
                             ),
                             modifier = Modifier.testTag("toggle_standard_material_dims_btn")
                         )
-                        IconButton(onClick = onDismiss) {
-                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
-                        }
                     }
-                }
+                    Spacer(modifier = Modifier.height(6.dp))
 
                 Spacer(modifier = Modifier.height(6.dp))
 
@@ -1307,8 +1270,8 @@ fun AluminumMelamineCalculatorDialog(
                     }
                 }
             }
-        }
-    }
+        
+    
 }
 
 @Composable

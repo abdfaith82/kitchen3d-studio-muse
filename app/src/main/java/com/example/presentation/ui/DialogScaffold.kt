@@ -1,5 +1,6 @@
 package com.example.presentation.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -97,5 +98,33 @@ fun DialogScaffold(
                 content()
             }
         }
+    }
+}
+
+/**
+ * Phase C Slice 4 — keep-alive tab host for merged hub dialogs.
+ *
+ * A hub shows one tab at a time, but the other tabs stay composed at 0 size
+ * instead of leaving the composition. That keeps each tab's `remember` /
+ * `rememberSaveable` state (calculator inputs, nesting settings, video
+ * generation polling) alive across tab switches — disposing a tab would
+ * reset its inputs and drop an in-flight video job reference.
+ *
+ * Exception: [ImportHubDialog] does NOT use this — its Perspective tab runs
+ * a live CameraX preview, and keeping it composed while the Importer tab
+ * is shown would keep the camera bound in the background. That hub composes
+ * only the selected tab instead.
+ */
+@Composable
+internal fun HubTabContent(
+    visible: Boolean,
+    content: @Composable () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .then(if (visible) Modifier else Modifier.size(0.dp))
+    ) {
+        content()
     }
 }

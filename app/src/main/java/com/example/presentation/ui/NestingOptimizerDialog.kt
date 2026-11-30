@@ -27,8 +27,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.core.cam.*
 import kotlin.math.min
 
@@ -41,7 +39,7 @@ import kotlin.math.min
  * - Dynamic Manual Override UI with Save as Custom Preset (حفظ التشكيلة كقالب مخصص)
  */
 @Composable
-fun NestingOptimizerDialog(
+internal fun NestingOptimizerDialogContent(
     cabinets: List<ParametricCabinet>,
     savedPresets: List<CustomMaterialOverridePreset> = CustomMaterialOverridePreset.DEFAULT_PRESETS,
     activePreset: CustomMaterialOverridePreset = CustomMaterialOverridePreset.DEFAULT_PRESETS.first(),
@@ -158,39 +156,14 @@ fun NestingOptimizerDialog(
         )
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            modifier = Modifier.fillMaxSize().padding(12.dp).imePadding(),
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.Background,
-            tonalElevation = 12.dp
-        ) {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(16.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "4. شاشة حساب الخامات والتفصيل الفني والتقطيع اليدوي",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 17.sp,
-                            color = Color.White
-                        )
-                        Text(
-                            text = "حساب بروفايلات الألمنيوم بالمتر الطولي، جوانب وأرضيات وسخات الميلامين، التحكم الفوري بالظهر، وحفظ القوالب المخصصة",
-                            fontSize = 11.sp,
-                            color = AppColors.TextSecondary
-                        )
-                    }
-                    Row(
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+            Text(
+                        text = "حساب بروفايلات الألمنيوم بالمتر الطولي، جوانب وأرضيات وسخات الميلامين، التحكم الفوري بالظهر، وحفظ القوالب المخصصة",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+            Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -205,11 +178,8 @@ fun NestingOptimizerDialog(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("تصدير CNC DXF", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
-                        IconButton(onClick = onDismiss) {
-                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
-                        }
                     }
-                }
+                    Spacer(modifier = Modifier.height(8.dp))
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -882,8 +852,8 @@ fun NestingOptimizerDialog(
                     Text("إغلاق / Done")
                 }
             }
-        }
-    }
+        
+    
 }
 
 @Composable

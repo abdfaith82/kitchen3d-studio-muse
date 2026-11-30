@@ -7,7 +7,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -34,8 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.core.cam.*
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -53,7 +50,7 @@ import kotlin.math.roundToInt
  *    saw kerf losses, reusable offcuts, and individual cut piece coordinates.
  */
 @Composable
-fun AluminumBarNestingDialog(
+internal fun AluminumBarNestingDialogContent(
     sceneCabinets: List<ParametricCabinet>,
     initialPrimaryBarLengthMm: Float = 6000f,
     initialAvailableBarLengthsMm: List<Float> = listOf(6000f, 5800f, 6500f, 4500f),
@@ -146,56 +143,16 @@ fun AluminumBarNestingDialog(
         )
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(10.dp)
-                .imePadding()
-                .testTag("aluminum_bar_nesting_dialog"),
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.Background,
-            tonalElevation = 12.dp,
-            border = BorderStroke(1.dp, AppColors.Accent.copy(alpha = 0.45f))
-        ) {
-            Column(
-                modifier = Modifier
+    Column(modifier = Modifier
                     .fillMaxSize()
-                    .padding(14.dp)
-            ) {
-                // Header Row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Default.ContentCut,
-                                contentDescription = null,
-                                tint = AppColors.Accent,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "محرك تعشيق وقص قضبان الألمنيوم الذكي (1D Bar Nesting Optimizer)",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp,
-                                color = Color.White
-                            )
-                        }
-                        Text(
-                            text = "أدخل أطوال القضبان القياسية واحسب كشف القص الأمثل لبروفايلات الخزائن مع نسب الهدر والقطع الفردية",
-                            fontSize = 11.sp,
-                            color = AppColors.TextSecondary
-                        )
-                    }
-
-                    Row(
+                    .padding(14.dp)) {
+            Text(
+                        text = "أدخل أطوال القضبان القياسية واحسب كشف القص الأمثل لبروفايلات الخزائن مع نسب الهدر والقطع الفردية",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+            Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -211,14 +168,8 @@ fun AluminumBarNestingDialog(
                             label = { Text("سنتيمتر (سم)", fontSize = 10.sp) },
                             modifier = Modifier.testTag("nesting_unit_cm_chip")
                         )
-                        IconButton(
-                            onClick = onDismiss,
-                            modifier = Modifier.testTag("close_alu_nesting_dialog_btn")
-                        ) {
-                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
-                        }
                     }
-                }
+                    Spacer(modifier = Modifier.height(6.dp))
 
                 Spacer(modifier = Modifier.height(6.dp))
 
@@ -893,8 +844,8 @@ fun AluminumBarNestingDialog(
                     }
                 }
             }
-        }
-    }
+        
+    
 }
 
 /**

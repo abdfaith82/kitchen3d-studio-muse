@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.core.export.JsonProjectExporter
@@ -83,7 +82,7 @@ enum class ImportSourceChoice(val titleAr: String, val subtitleAr: String) {
 }
 
 @Composable
-fun ModelImporterDialog(
+internal fun ModelImporterDialogContent(
     onAddModelToScene: (KitchenElement) -> Unit,
     onImportJsonToScene: (String) -> Int = { 0 },
     onAddCustomCameraMaterial: (MaterialFinish) -> Unit = {},
@@ -343,51 +342,17 @@ fun ModelImporterDialog(
         }
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.Background,
-            tonalElevation = 12.dp,
-            border = BorderStroke(1.dp, AppColors.SurfaceVariant),
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .heightIn(max = 720.dp)
-                .padding(8.dp)
-                .imePadding()
-        ) {
-            Column(
-                modifier = Modifier
+    Column(modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "استيراد الكائنات عبر الكاميرا أو الملفات (Camera & 3D/JSON Importer)",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                            color = Color.White
-                        )
-                        Text(
-                            text = "اختر طريقة الاستيراد: عبر الكاميرا مباشرة 📷 أو من ملف (GLB, OBJ, DXF, JSON) 📁 أو من المعرض 🖼️ مع التحويل الفوري إلى كائن 3D و JSON قابل للتعديل",
-                            fontSize = 11.sp,
-                            color = AppColors.TextSecondary
-                        )
-                    }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
-                    }
-                }
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                        text = "اختر طريقة الاستيراد: عبر الكاميرا مباشرة 📷 أو من ملف (GLB, OBJ, DXF, JSON) 📁 أو من المعرض 🖼️ مع التحويل الفوري إلى كائن 3D و JSON قابل للتعديل",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
                 // Import Source Choice Selector Bar (Camera / File / Gallery)
                 Row(
@@ -1356,6 +1321,6 @@ fun ModelImporterDialog(
                     Text("إغلاق", color = AppColors.TextSecondary)
                 }
             }
-        }
-    }
+        
+    
 }

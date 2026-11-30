@@ -85,34 +85,34 @@ fun KitchenStudioScreen(
             TopBarActionIds.UNDO -> viewModel.undo()
             TopBarActionIds.REDO -> viewModel.redo()
             TopBarActionIds.CLEAN_CANVAS -> viewModel.toggleCleanCanvasMode()
-            TopBarActionIds.LIVE_COST_BADGE, TopBarActionIds.BILL_OF_MATERIALS -> viewModel.openDialog(ActiveDialog.BillOfMaterialsDialog)
+            TopBarActionIds.LIVE_COST_BADGE, TopBarActionIds.BILL_OF_MATERIALS -> viewModel.openDialog(ActiveDialog.MaterialsHub(MaterialsHubTab.BILL_OF_MATERIALS))
             TopBarActionIds.PROJECTS_MANAGER -> viewModel.openProjectsManager()
             TopBarActionIds.UPGRADE_TO_ACCOUNT -> onUpgradeToAccount?.invoke()
             TopBarActionIds.SIGN_OUT -> onSignOut?.invoke()
             TopBarActionIds.TOGGLE_SIDEBAR -> viewModel.toggleCollapsibleSidebar()
-            TopBarActionIds.GEMINI_AI_DESIGNER -> viewModel.openDialog(ActiveDialog.GeminiAiDesigner)
-            TopBarActionIds.SMART_ACCESSORIES -> viewModel.openDialog(ActiveDialog.SmartAccessories)
+            TopBarActionIds.GEMINI_AI_DESIGNER -> viewModel.openDialog(ActiveDialog.AiMediaHub(AiMediaHubTab.GEMINI))
+            TopBarActionIds.SMART_ACCESSORIES -> viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.ACCESSORIES))
             TopBarActionIds.UNIT_SYSTEM_TOGGLE -> viewModel.toggleUnitSystem()
-            TopBarActionIds.CABINET_FILLER -> viewModel.openDialog(ActiveDialog.CabinetFillerTool)
-            TopBarActionIds.ALU_MELAMINE_CALCULATOR -> viewModel.openDialog(ActiveDialog.AluminumMelamineCalculator)
-            TopBarActionIds.ALUMINUM_BAR_NESTING -> viewModel.openDialog(ActiveDialog.AluminumBarNesting)
+            TopBarActionIds.CABINET_FILLER -> viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.FILLER))
+            TopBarActionIds.ALU_MELAMINE_CALCULATOR -> viewModel.openDialog(ActiveDialog.MaterialsHub(MaterialsHubTab.CALCULATOR))
+            TopBarActionIds.ALUMINUM_BAR_NESTING -> viewModel.openDialog(ActiveDialog.MaterialsHub(MaterialsHubTab.BAR_NESTING))
             TopBarActionIds.VIEW_MODE_3D -> viewModel.setViewMode(ViewMode.PERSPECTIVE_3D)
             TopBarActionIds.VIEW_MODE_2D -> viewModel.setViewMode(ViewMode.FLOORPLAN_2D)
             TopBarActionIds.VIEW_MODE_SPLIT -> viewModel.setViewMode(ViewMode.SPLIT_VIEW)
             TopBarActionIds.SKETCH_CANVAS -> viewModel.openDialog(ActiveDialog.SketchCanvas)
-            TopBarActionIds.PERSPECTIVE_OVERLAY -> viewModel.openDialog(ActiveDialog.PerspectiveOverlay)
-            TopBarActionIds.MODEL_IMPORTER -> viewModel.openDialog(ActiveDialog.ModelImporterDialog)
-            TopBarActionIds.PARAMETRIC_CABINET -> viewModel.openDialog(ActiveDialog.ParametricCabinet)
-            TopBarActionIds.SMART_LAYOUT -> viewModel.openDialog(ActiveDialog.SmartLayout)
-            TopBarActionIds.SMART_TILING -> viewModel.openDialog(ActiveDialog.SmartTiling)
+            TopBarActionIds.PERSPECTIVE_OVERLAY -> viewModel.openDialog(ActiveDialog.ImportHub(ImportHubTab.PERSPECTIVE))
+            TopBarActionIds.MODEL_IMPORTER -> viewModel.openDialog(ActiveDialog.ImportHub(ImportHubTab.IMPORTER))
+            TopBarActionIds.PARAMETRIC_CABINET -> viewModel.openDialog(ActiveDialog.CabinetHub(CabinetHubTab.PARAMETRIC))
+            TopBarActionIds.SMART_LAYOUT -> viewModel.openDialog(ActiveDialog.SmartHub(SmartHubTab.LAYOUT))
+            TopBarActionIds.SMART_TILING -> viewModel.openDialog(ActiveDialog.SmartHub(SmartHubTab.TILING))
             TopBarActionIds.GROWTH_TOUR -> viewModel.openDialog(ActiveDialog.GrowthTour)
-            TopBarActionIds.WATER_ELECTRIC -> viewModel.openDialog(ActiveDialog.WaterElectric)
-            TopBarActionIds.CUT_LIST -> viewModel.openDialog(ActiveDialog.CutList)
-            TopBarActionIds.NESTING_OPTIMIZER -> viewModel.openDialog(ActiveDialog.NestingOptimizer)
-            TopBarActionIds.RENDER_STUDIO -> viewModel.openDialog(ActiveDialog.RenderStudio)
-            TopBarActionIds.CINEMATIC_PRO -> viewModel.openDialog(ActiveDialog.CinematicPro)
-            TopBarActionIds.GLOBAL_STUDIO -> viewModel.openDialog(ActiveDialog.GlobalStudio)
-            TopBarActionIds.GLOBAL_OPTIONS -> viewModel.openDialog(ActiveDialog.GlobalOptions)
+            TopBarActionIds.WATER_ELECTRIC -> viewModel.openDialog(ActiveDialog.SmartHub(SmartHubTab.WATER_ELECTRIC))
+            TopBarActionIds.CUT_LIST -> viewModel.openDialog(ActiveDialog.MaterialsHub(MaterialsHubTab.CUT_LIST))
+            TopBarActionIds.NESTING_OPTIMIZER -> viewModel.openDialog(ActiveDialog.MaterialsHub(MaterialsHubTab.NESTING_OPTIMIZER))
+            TopBarActionIds.RENDER_STUDIO -> viewModel.openDialog(ActiveDialog.RenderHub(RenderHubTab.RENDER_STUDIO))
+            TopBarActionIds.CINEMATIC_PRO -> viewModel.openDialog(ActiveDialog.RenderHub(RenderHubTab.CINEMATIC_PRO))
+            TopBarActionIds.GLOBAL_STUDIO -> viewModel.openDialog(ActiveDialog.GlobalHub(GlobalHubTab.STUDIO))
+            TopBarActionIds.GLOBAL_OPTIONS -> viewModel.openDialog(ActiveDialog.GlobalHub(GlobalHubTab.OPTIONS))
             TopBarActionIds.EXPORT_JSON -> {
                 exportStudioInitialTab = ExportTab.JSON_DATA
                 viewModel.openDialog(ActiveDialog.ExportStudio)
@@ -366,43 +366,43 @@ fun KitchenStudioScreen(
                         icon = Icons.Default.PhotoCameraFront,
                         label = stringResource(R.string.main_bottom_cabinet_360),
                         tag = "btn_open_photo_cabinet_designer",
-                        onClick = { viewModel.openDialog(ActiveDialog.PhotoCabinetDesigner) }
+                        onClick = { viewModel.openDialog(ActiveDialog.CabinetHub(CabinetHubTab.PHOTO)) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.AutoAwesome,
                         label = stringResource(R.string.main_bottom_gemini),
                         tag = "btn_open_gemini_ai_designer",
-                        onClick = { viewModel.openDialog(ActiveDialog.GeminiAiDesigner) }
+                        onClick = { viewModel.openDialog(ActiveDialog.AiMediaHub(AiMediaHubTab.GEMINI)) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.Movie,
                         label = stringResource(R.string.main_bottom_media),
                         tag = "btn_open_kitchen_media",
-                        onClick = { viewModel.openDialog(ActiveDialog.KitchenMedia) }
+                        onClick = { viewModel.openDialog(ActiveDialog.AiMediaHub(AiMediaHubTab.MEDIA)) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.Build,
                         label = stringResource(R.string.main_bottom_accessories),
                         tag = "btn_open_smart_accessories",
-                        onClick = { viewModel.openDialog(ActiveDialog.SmartAccessories) }
+                        onClick = { viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.ACCESSORIES)) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.ViewColumn,
                         label = stringResource(R.string.main_bottom_filler),
                         tag = "btn_open_cabinet_filler",
-                        onClick = { viewModel.openDialog(ActiveDialog.CabinetFillerTool) }
+                        onClick = { viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.FILLER)) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.Calculate,
                         label = stringResource(R.string.main_bottom_aluminum),
                         tag = "btn_open_alu_melamine_calc",
-                        onClick = { viewModel.openDialog(ActiveDialog.AluminumMelamineCalculator) }
+                        onClick = { viewModel.openDialog(ActiveDialog.MaterialsHub(MaterialsHubTab.CALCULATOR)) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.Straighten,
                         label = stringResource(R.string.main_bottom_bar_nesting),
                         tag = "btn_open_alu_bar_nesting",
-                        onClick = { viewModel.openDialog(ActiveDialog.AluminumBarNesting) }
+                        onClick = { viewModel.openDialog(ActiveDialog.MaterialsHub(MaterialsHubTab.BAR_NESTING)) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.Gesture,
@@ -414,13 +414,13 @@ fun KitchenStudioScreen(
                         icon = Icons.Default.CameraEnhance,
                         label = stringResource(R.string.main_bottom_render),
                         tag = "btn_open_render_4k",
-                        onClick = { viewModel.openDialog(ActiveDialog.RenderStudio) }
+                        onClick = { viewModel.openDialog(ActiveDialog.RenderHub(RenderHubTab.RENDER_STUDIO)) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.PhotoCamera,
                         label = stringResource(R.string.main_bottom_camera),
                         tag = "btn_open_ar_overlay",
-                        onClick = { viewModel.openDialog(ActiveDialog.PerspectiveOverlay) }
+                        onClick = { viewModel.openDialog(ActiveDialog.ImportHub(ImportHubTab.PERSPECTIVE)) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.Palette,
@@ -432,7 +432,7 @@ fun KitchenStudioScreen(
                         icon = Icons.Default.FolderOpen,
                         label = stringResource(R.string.main_bottom_import),
                         tag = "btn_open_importer",
-                        onClick = { viewModel.openDialog(ActiveDialog.ModelImporterDialog) }
+                        onClick = { viewModel.openDialog(ActiveDialog.ImportHub(ImportHubTab.IMPORTER)) }
                     )
                     BottomStudioAction(
                         icon = Icons.Default.MeetingRoom,
@@ -519,8 +519,8 @@ fun KitchenStudioScreen(
                         onToggleSprint = { viewModel.toggleWalkSprint() },
                         onExitWalk = { viewModel.setCameraMode(CameraMode.ORBIT) },
                         onResetPan = { viewModel.resetCameraPan() },
-                        onOpenFillerTool = { viewModel.openDialog(ActiveDialog.CabinetFillerTool) },
-                        onOpenRenderStudio = { viewModel.openDialog(ActiveDialog.RenderStudio) },
+                        onOpenFillerTool = { viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.FILLER)) },
+                        onOpenRenderStudio = { viewModel.openDialog(ActiveDialog.RenderHub(RenderHubTab.RENDER_STUDIO)) },
                         onToggleVrGyro = { viewModel.toggleVrGyroMode() },
                         onToggleVrSplit = { viewModel.toggleVrStereoscopicSplit() },
                         onToggleVrAutoWalk = { viewModel.toggleVrAutoWalk() },
@@ -582,7 +582,7 @@ fun KitchenStudioScreen(
                         onAlignSelectedToWall = { side -> viewModel.alignSelectedFlushToWall(side) },
                         onApplyRoomLayoutShape = { shape -> viewModel.applyRoomLayoutShape(shape) },
                         onExportFloorPlanDxf = { viewModel.openDialog(ActiveDialog.ExportStudio) },
-                        onOpenFillerTool = { viewModel.openDialog(ActiveDialog.CabinetFillerTool) },
+                        onOpenFillerTool = { viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.FILLER)) },
                         externalDragType = draggingCatalogType,
                         externalDragRootOffset = dragFingerRootOffset,
                         onExternalDragWorldUpdate = { xMm, zMm ->
@@ -629,8 +629,8 @@ fun KitchenStudioScreen(
                             onToggleSprint = { viewModel.toggleWalkSprint() },
                             onExitWalk = { viewModel.setCameraMode(CameraMode.ORBIT) },
                             onResetPan = { viewModel.resetCameraPan() },
-                            onOpenFillerTool = { viewModel.openDialog(ActiveDialog.CabinetFillerTool) },
-                            onOpenRenderStudio = { viewModel.openDialog(ActiveDialog.RenderStudio) },
+                            onOpenFillerTool = { viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.FILLER)) },
+                            onOpenRenderStudio = { viewModel.openDialog(ActiveDialog.RenderHub(RenderHubTab.RENDER_STUDIO)) },
                             onToggleVrGyro = { viewModel.toggleVrGyroMode() },
                             onToggleVrSplit = { viewModel.toggleVrStereoscopicSplit() },
                             onToggleVrAutoWalk = { viewModel.toggleVrAutoWalk() },
@@ -691,7 +691,7 @@ fun KitchenStudioScreen(
                             onAlignSelectedToWall = { side -> viewModel.alignSelectedFlushToWall(side) },
                             onApplyRoomLayoutShape = { shape -> viewModel.applyRoomLayoutShape(shape) },
                             onExportFloorPlanDxf = { viewModel.openDialog(ActiveDialog.ExportStudio) },
-                            onOpenFillerTool = { viewModel.openDialog(ActiveDialog.CabinetFillerTool) },
+                            onOpenFillerTool = { viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.FILLER)) },
                             externalDragType = draggingCatalogType,
                             externalDragRootOffset = dragFingerRootOffset,
                             onExternalDragWorldUpdate = { xMm, zMm ->
@@ -860,7 +860,7 @@ fun KitchenStudioScreen(
                         ) {
                             AutoSaveStatusBadge(
                                 autoSaveState = state.autoSaveState,
-                                onClick = { viewModel.openDialog(ActiveDialog.AutoSaveSettings) }
+                                onClick = { viewModel.openDialog(ActiveDialog.ProjectsHub(ProjectsHubTab.AUTO_SAVE)) }
                             )
                             ErgonomicStatusChip(
                                 report = state.validationReport,
@@ -1007,9 +1007,9 @@ fun KitchenStudioScreen(
                         onSetGizmoMode = { mode -> viewModel.setGizmoMode(mode) },
                         onAlignWall = { side -> viewModel.alignSelectedFlushToWall(side) },
                         onToggleSnap = { viewModel.toggleSmartSnapping() },
-                        onOpenAluminumCalculator = { viewModel.openDialog(ActiveDialog.AluminumMelamineCalculator) },
+                        onOpenAluminumCalculator = { viewModel.openDialog(ActiveDialog.MaterialsHub(MaterialsHubTab.CALCULATOR)) },
                         onOpenMaterials = { viewModel.openDialog(ActiveDialog.Materials) },
-                        onOpenFillerTool = { viewModel.openDialog(ActiveDialog.CabinetFillerTool) },
+                        onOpenFillerTool = { viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.FILLER)) },
                         onToggleExpanded = { viewModel.toggleTransformBarExpanded() },
                         onScale = { factor -> viewModel.scaleSelectedElements(factor) },
                         onResetScale = { viewModel.resetSelectedScale() }
@@ -1080,7 +1080,6 @@ fun KitchenStudioScreen(
         viewModel = viewModel,
         exportStudioInitialTab = exportStudioInitialTab,
         onExportStudioTabChange = { exportStudioInitialTab = it },
-        onShowTemplatesDialog = { showTemplatesDialog = true },
         onPendingSmartLayout = { pendingSmartLayout = it }
     )
     // Slice 7 — template titles resolved once so the dialog and the

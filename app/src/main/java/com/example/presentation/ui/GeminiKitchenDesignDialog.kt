@@ -4,8 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,8 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,8 +25,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.core.ai.AiDesignUiState
 import com.example.core.ai.AiProvider
 import com.example.core.ai.KitchenAiStylePreference
@@ -40,7 +34,7 @@ import com.example.domain.model.RoomStructure
 import com.example.domain.repository.KitchenProject
 
 @Composable
-fun GeminiKitchenDesignDialog(
+internal fun GeminiKitchenDesignDialogContent(
     currentRoom: RoomStructure,
     unitSystem: MeasurementUnitSystem,
     aiState: AiDesignUiState,
@@ -74,70 +68,17 @@ fun GeminiKitchenDesignDialog(
     val hasApiKey = if (aiProvider == AiProvider.GEMINI) hasGeminiApiKey else hasGroqApiKey
     var showKeyField by rememberSaveable(aiProvider, hasApiKey) { mutableStateOf(!hasApiKey) }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            shape = RoundedCornerShape(22.dp),
-            color = AppColors.Background,
-            tonalElevation = 16.dp,
-            border = BorderStroke(1.dp, AppColors.PurpleLight.copy(alpha = 0.6f)),
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .heightIn(max = 720.dp)
-                .padding(6.dp)
-                .imePadding()
-                .testTag("gemini_ai_designer_dialog")
-        ) {
-            Column(
-                modifier = Modifier
+    Column(modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = AppColors.Purple.copy(alpha = 0.25f),
-                            border = BorderStroke(1.dp, AppColors.PurplePale)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.AutoAwesome,
-                                contentDescription = "Gemini AI",
-                                tint = AppColors.PurpleMist,
-                                modifier = Modifier.padding(8.dp).size(20.dp)
-                            )
-                        }
-                        Column {
-                            Text(
-                                text = "مهندس المطابخ الذكي بالذكاء الاصطناعي",
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 15.sp,
-                                color = Color.White
-                            )
-                            Text(
-                                text = "Gemini أو Groq — تصميم مطبخ متكامل ثلاثي الأبعاد حسب أبعاد غرفتك والنمط المفضل",
-                                fontSize = 11.sp,
-                                color = AppColors.PurplePale
-                            )
-                        }
-                    }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
-                    }
-                }
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                        text = "Gemini أو Groq — تصميم مطبخ متكامل ثلاثي الأبعاد حسب أبعاد غرفتك والنمط المفضل",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
                 // 0. Provider choice (v1.8) — Gemini or Groq, both free keys.
                 Text(
@@ -562,6 +503,6 @@ fun GeminiKitchenDesignDialog(
                     }
                 }
             }
-        }
-    }
+        
+    
 }

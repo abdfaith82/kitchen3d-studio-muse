@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.PlayArrow
@@ -25,8 +24,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.core.camera.CameraNavigationPreset
 import com.example.core.camera.ProCameraKeyframe
 import com.example.core.camera.ProCameraMode
@@ -57,7 +54,7 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CinematicProDialog(
+internal fun CinematicProDialogContent(
     state: KitchenEditorUiState,
     viewModel: KitchenEditorViewModel,
     onDismiss: () -> Unit
@@ -65,33 +62,7 @@ fun CinematicProDialog(
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("🎬 رندر سينمائي", "🌍 ستايلات عالمية", "🎥 كاميرا احترافية")
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.96f)
-                .fillMaxHeight(0.92f),
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.Background
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "الاستوديو السينمائي الاحترافي 🎬",
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp
-                    )
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color.White)
-                    }
-                }
+    Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = "رندر واقعي • ستايلات عالمية • تحكم 3D احترافي",
                     color = AppColors.TextSecondary,
@@ -120,8 +91,8 @@ fun CinematicProDialog(
                     else -> ProCameraTab(state = state, viewModel = viewModel)
                 }
             }
-        }
-    }
+        
+    
 }
 
 @Composable

@@ -39,8 +39,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.core.math.Vector3
 import com.example.domain.model.ElementCategory
 import com.example.domain.model.FinishCategory
@@ -58,7 +56,7 @@ import kotlin.math.sin
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PhotoCabinetDesignerDialog(
+internal fun PhotoCabinetDesignerDialogContent(
     onCreateCustomCabinet: (
         customName: String,
         baseType: KitchenElementType,
@@ -215,68 +213,15 @@ fun PhotoCabinetDesignerDialog(
         )
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .fillMaxHeight(0.92f)
-                .clip(RoundedCornerShape(20.dp))
-                .imePadding()
-                .testTag("photo_cabinet_designer_dialog"),
-            color = AppColors.Background,
-            tonalElevation = 12.dp
-        ) {
-            Column(
-                modifier = Modifier
+    Column(modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Surface(
-                            color = AppColors.Warning.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.ViewInAr, contentDescription = null, tint = AppColors.WarningLight)
-                            }
-                        }
-                        // v1.5 — the title Column had no weight, so the long
-                        // title squeezed the close button and wrapped badly.
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "لوحة تصميم الخزائن من صور أمامية وجانبية (360° Complete Cabinet)",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                maxLines = 2
-                            )
-                            Text(
-                                text = "استيراد صورة أمامية وجانبية • ظهر كامل وجنب كامل 18 مم لتكون الخزانة مكتملة من جميع الجهات",
-                                fontSize = 11.sp,
-                                color = AppColors.TextSecondary
-                            )
-                        }
-                    }
-                    IconButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.testTag("close_photo_cabinet_designer")
-                    ) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
-                    }
-                }
+                    .padding(16.dp)) {
+            Text(
+                        text = "استيراد صورة أمامية وجانبية • ظهر كامل وجنب كامل 18 مم لتكون الخزانة مكتملة من جميع الجهات",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -802,8 +747,8 @@ fun PhotoCabinetDesignerDialog(
                     }
                 }
             }
-        }
-    }
+        
+    
 }
 
 /**

@@ -1,16 +1,13 @@
 package com.example.presentation.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,15 +17,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.domain.model.InternalAccessoryType
 import com.example.domain.model.KitchenElement
 import com.example.domain.model.SmartAccessoryMatcher
 import java.util.Locale
 
 @Composable
-fun SmartAccessoriesDialog(
+internal fun SmartAccessoriesDialogContent(
     elements: List<KitchenElement>,
     enabledAccessoryIds: Set<String>,
     onToggleAccessory: (String) -> Unit,
@@ -40,60 +35,15 @@ fun SmartAccessoriesDialog(
     val totalAccessoriesCost = matchedItems.sumOf { it.totalCostUsd.toDouble() }.toFloat()
     val totalLinkedUnits = matchedItems.sumOf { it.quantity }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.Background,
-            tonalElevation = 14.dp,
-            border = BorderStroke(1.dp, AppColors.Warning.copy(alpha = 0.6f)),
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .heightIn(max = 680.dp)
-                .padding(4.dp)
-                .testTag("smart_accessories_dialog")
-        ) {
-            Column(
-                modifier = Modifier
+    Column(modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Build,
-                            contentDescription = "مكتبة الإكسسوارات الذكية",
-                            tint = AppColors.WarningLight
-                        )
-                        Column {
-                            Text(
-                                text = "مكتبة الإكسسوارات الداخلية الذكية (Auto-BOM Link)",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp,
-                                color = Color.White
-                            )
-                            Text(
-                                text = "ترتبط تلقائياً بالخزائن المتوافقة وتحدّث جدول الكميات (BOM) والتكلفة",
-                                fontSize = 11.sp,
-                                color = AppColors.TextSecondary
-                            )
-                        }
-                    }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
-                    }
-                }
+                    .padding(16.dp)) {
+            Text(
+                        text = "ترتبط تلقائياً بالخزائن المتوافقة وتحدّث جدول الكميات (BOM) والتكلفة",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -273,6 +223,6 @@ fun SmartAccessoriesDialog(
                     }
                 }
             }
-        }
-    }
+        
+    
 }

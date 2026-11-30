@@ -1,9 +1,7 @@
 package com.example.presentation.ui
 
 import android.widget.Toast
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -15,7 +13,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -25,7 +22,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.local.entity.ProjectMetadataEntity
@@ -35,7 +31,7 @@ import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProjectsManagerDialog(
+internal fun ProjectsManagerDialogContent(
     viewModel: KitchenEditorViewModel,
     onDismiss: () -> Unit
 ) {
@@ -49,73 +45,15 @@ fun ProjectsManagerDialog(
 
     val dateFormat = remember { SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.getDefault()) }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .fillMaxHeight(0.92f)
-                .clip(RoundedCornerShape(20.dp))
-                .border(1.dp, AppColors.SurfaceVariant, RoundedCornerShape(20.dp))
-                .imePadding()
-                .testTag("projects_manager_dialog"),
-            color = AppColors.Background
-        ) {
-            Column(
-                modifier = Modifier
+    Column(modifier = Modifier
                     .fillMaxSize()
-                    .padding(20.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = AppColors.AccentDark.copy(alpha = 0.2f),
-                            modifier = Modifier.size(44.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    Icons.Default.FolderSpecial,
-                                    contentDescription = null,
-                                    tint = AppColors.Accent,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
-                        }
-                        // v1.12 — the title Column had no weight, so on narrow
-                        // phones the long title squeezed the close button off-screen.
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.projects_title),
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 17.sp,
-                                color = Color.White
-                            )
-                            Text(
-                                text = stringResource(R.string.projects_subtitle),
-                                fontSize = 11.sp,
-                                color = AppColors.TextSecondary
-                            )
-                        }
-                    }
-
-                    IconButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.testTag("close_projects_manager_btn")
-                    ) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close), tint = Color.White)
-                    }
-                }
+                    .padding(20.dp)) {
+            Text(
+                        text = stringResource(R.string.projects_subtitle),
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -590,8 +528,8 @@ fun ProjectsManagerDialog(
                     }
                 }
             }
-        }
-    }
+        
+    
 
     // Delete Confirmation Dialog
     if (projectToDeleteId != null) {

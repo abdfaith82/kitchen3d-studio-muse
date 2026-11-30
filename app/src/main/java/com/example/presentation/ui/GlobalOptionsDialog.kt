@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,13 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.WbSunny
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -38,6 +36,7 @@ import com.example.R
 import com.example.core.camera.CameraMode
 import com.example.core.units.MeasurementUnitSystem
 import com.example.presentation.viewmodel.ActiveDialog
+import com.example.presentation.viewmodel.GlobalHubTab
 import com.example.presentation.viewmodel.KitchenEditorUiState
 import com.example.presentation.viewmodel.ViewMode
 
@@ -58,8 +57,13 @@ import com.example.presentation.viewmodel.ViewMode
  * Every row here wires an existing ViewModel function — nothing here is
  * a mock: toggling a row changes the real studio state immediately.
  */
+/**
+ * Phase C Slice 4 — the AlertDialog shell is gone: this is now the
+ * OPTIONS tab of the Global hub ([GlobalHubDialog]). The title row is
+ * dropped (the hub header carries it); the option list itself is unchanged.
+ */
 @Composable
-fun GlobalOptionsDialog(
+internal fun GlobalOptionsDialogContent(
     state: KitchenEditorUiState,
     onDismiss: () -> Unit,
     onSetViewMode: (ViewMode) -> Unit,
@@ -71,35 +75,14 @@ fun GlobalOptionsDialog(
     onRealisticView: () -> Unit,
     onOpenDialog: (ActiveDialog) -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.testTag("global_options_dialog"),
-        title = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.options_title),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp,
-                    color = Color.White
-                )
-                IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp)) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close), tint = AppColors.TextSecondary)
-                }
-            }
-        },
-        text = {
-            // v1.5 — audit: AlertDialog text does not scroll by itself, so
-            // the long option list could clip at the bottom on small phones.
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
+    // v1.5 — audit: AlertDialog text does not scroll by itself, so
+    // the long option list could clip at the bottom on small phones.
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
                 Text(
                     text = stringResource(R.string.options_subtitle),
                     fontSize = 12.sp,
@@ -221,7 +204,7 @@ fun GlobalOptionsDialog(
                         border = BorderStroke(1.dp, AppColors.SurfaceVariant),
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .clickable { onOpenDialog(ActiveDialog.GlobalStudio) }
+                            .clickable { onOpenDialog(ActiveDialog.GlobalHub(GlobalHubTab.STUDIO)) }
                             .testTag("global_option_open_global_studio")
                     ) {
                         Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -236,12 +219,7 @@ fun GlobalOptionsDialog(
                     fontSize = 11.sp,
                     color = AppColors.TextSecondary
                 )
-            }
-        },
-        confirmButton = {},
-        dismissButton = {},
-        containerColor = AppColors.Background
-    )
+    }
 }
 
 @Composable

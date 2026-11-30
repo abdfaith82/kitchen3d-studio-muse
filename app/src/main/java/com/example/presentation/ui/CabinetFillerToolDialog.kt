@@ -32,7 +32,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.core.geometry.AutomaticFillerEngine
 import com.example.core.geometry.AutomaticFillerEngine.FillerDistributionStrategy
 import com.example.core.geometry.AutomaticFillerEngine.FillerRequestConfig
@@ -49,7 +48,7 @@ import kotlin.math.roundToInt
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CabinetFillerToolDialog(
+internal fun CabinetFillerToolDialogContent(
     state: KitchenEditorUiState,
     onApplyFillerConfig: (FillerRequestConfig) -> Unit,
     onRemoveWallFillers: (WallSide) -> Unit,
@@ -123,70 +122,15 @@ fun CabinetFillerToolDialog(
 
     val primaryAnalysis = livePreviewResult.tierAnalyses.firstOrNull()
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .fillMaxHeight(0.92f)
-                .imePadding()
-                .testTag("cabinet_filler_tool_dialog"),
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.BackgroundDeep,
-            border = BorderStroke(1.5.dp, AppColors.SurfaceVariant),
-            tonalElevation = 12.dp
-        ) {
-            Column(
-                modifier = Modifier
+    Column(modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = AppColors.Warning.copy(alpha = 0.2f),
-                            border = BorderStroke(1.dp, AppColors.Warning)
-                        ) {
-                            Icon(
-                                Icons.Default.ViewColumn,
-                                contentDescription = null,
-                                tint = AppColors.WarningLight,
-                                modifier = Modifier.padding(8.dp).size(22.dp)
-                            )
-                        }
-                        Column {
-                            Text(
-                                text = "أداة شرائح الفيلر والفواصل التلقائية (1 مم CAD)",
-                                color = Color.White,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "ملء الفراغات المتبقية لطول الجدار المحدد بشرائح فيلر أو فواصل مخصصة بدقة 1 مليمتر",
-                                color = AppColors.TextSecondary,
-                                fontSize = 11.sp
-                            )
-                        }
-                    }
-
-                    IconButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.testTag("close_filler_dialog_btn")
-                    ) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
-                    }
-                }
+                    .padding(16.dp)) {
+            Text(
+                        text = "ملء الفراغات المتبقية لطول الجدار المحدد بشرائح فيلر أو فواصل مخصصة بدقة 1 مليمتر",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
                 HorizontalDivider(color = AppColors.Surface, modifier = Modifier.padding(vertical = 8.dp))
 
@@ -679,8 +623,8 @@ fun CabinetFillerToolDialog(
                     }
                 }
             }
-        }
-    }
+        
+    
 }
 
 @Composable

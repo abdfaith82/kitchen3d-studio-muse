@@ -55,8 +55,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.core.export.JsonProjectExporter
@@ -102,7 +100,7 @@ data class InpaintCleanRegion(
 )
 
 @Composable
-fun PerspectiveOverlayDialog(
+internal fun PerspectiveOverlayDialogContent(
     state: KitchenEditorUiState,
     onMoveElement: (String, Vector3) -> Unit,
     onSelectElement: (String?) -> Unit = {},
@@ -296,44 +294,16 @@ fun PerspectiveOverlayDialog(
         }
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(8.dp)
-                .imePadding(),
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.Background,
-            tonalElevation = 12.dp
-        ) {
-            Column(
-                modifier = Modifier
+    Column(modifier = Modifier
                     .fillMaxSize()
-                    .padding(10.dp)
-            ) {
-                // Header with Collapsible Toggle
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "تصميم الكاميرا الفوري (Real-Time AR Camera) واستيراد وتعديل كائنات JSON",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                            color = Color.White
-                        )
-                        Text(
-                            text = "افتح البث المباشر للكاميرا أو صوّر المطبخ، صمّم خزائن 3D بالوقت الفعلي مع المقاسات الفورية، واستورد وعدّل كائنات JSON مباشرة",
-                            fontSize = 10.sp,
-                            color = AppColors.TextSecondary
-                        )
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    .padding(10.dp)) {
+            Text(
+                        text = "افتح البث المباشر للكاميرا أو صوّر المطبخ، صمّم خزائن 3D بالوقت الفعلي مع المقاسات الفورية، واستورد وعدّل كائنات JSON مباشرة",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = AppColors.SuccessDeep,
@@ -376,11 +346,8 @@ fun PerspectiveOverlayDialog(
                                 fontSize = 10.sp
                             )
                         }
-                        IconButton(onClick = onDismiss) {
-                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
-                        }
                     }
-                }
+                    Spacer(modifier = Modifier.height(4.dp))
 
                 if (!isTopControlsCollapsed) {
                     Spacer(modifier = Modifier.height(4.dp))
@@ -1853,8 +1820,8 @@ fun PerspectiveOverlayDialog(
                     }
                 }
             }
-        }
-    }
+        
+    
 }
 
 /**

@@ -20,8 +20,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.core.geometry.SmartTilingEngine
 import com.example.core.geometry.SmartTilingEngine.TilingPattern
 import com.example.core.geometry.SmartTilingEngine.TilingRequest
@@ -39,7 +37,7 @@ import com.example.domain.model.RoomStructure
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SmartTilingDialog(
+internal fun SmartTilingDialogContent(
     room: RoomStructure,
     elements: List<KitchenElement>,
     onApplyFloorMaterial: (MaterialFinish) -> Unit,
@@ -86,67 +84,16 @@ fun SmartTilingDialog(
         MaterialFinish.DARK_EMPERADOR_FLOOR
     )
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .fillMaxHeight(0.92f)
-                .imePadding()
-                .testTag("smart_tiling_dialog"),
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.BackgroundDeep,
-            border = BorderStroke(1.5.dp, AppColors.SurfaceVariant),
-            tonalElevation = 12.dp
-        ) {
-            Column(
-                modifier = Modifier
+    Column(modifier = Modifier
                     .fillMaxSize()
                     .padding(16.dp)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = AppColors.AccentLight.copy(alpha = 0.2f),
-                            border = BorderStroke(1.dp, AppColors.AccentLight)
-                        ) {
-                            Icon(
-                                Icons.Default.GridOn,
-                                contentDescription = null,
-                                tint = AppColors.AccentSoft,
-                                modifier = Modifier.padding(8.dp).size(22.dp)
-                            )
-                        }
-                        Column {
-                            Text(
-                                text = "التبليط الذكي (智能铺砖)",
-                                color = Color.White,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "عدد البلاط والقص والهدر — للأرضية أو للوزرة فوق سطح العمل",
-                                color = AppColors.TextSecondary,
-                                fontSize = 11.sp
-                            )
-                        }
-                    }
-                    IconButton(onClick = onDismiss, modifier = Modifier.testTag("close_smart_tiling_button")) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color.White)
-                    }
-                }
+                    .verticalScroll(rememberScrollState())) {
+            Text(
+                        text = "عدد البلاط والقص والهدر — للأرضية أو للوزرة فوق سطح العمل",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
                 Spacer(modifier = Modifier.height(14.dp))
 
@@ -382,6 +329,6 @@ fun SmartTilingDialog(
                     }
                 }
             }
-        }
-    }
+        
+    
 }

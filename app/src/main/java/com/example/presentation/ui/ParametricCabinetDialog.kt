@@ -26,8 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.core.cam.DoorStyle
 import com.example.core.cam.HandleStyle
 import com.example.core.cam.ParametricCabinet
@@ -41,7 +39,7 @@ import kotlin.math.max
 import kotlin.math.sin
 
 @Composable
-fun ParametricCabinetDialog(
+internal fun ParametricCabinetDialogContent(
     initialElement: KitchenElement?,
     onApplyCabinet: (ParametricCabinet) -> Unit,
     onDismiss: () -> Unit
@@ -123,61 +121,26 @@ fun ParametricCabinetDialog(
         )
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(14.dp)
-                .imePadding(),
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.Background,
-            tonalElevation = 12.dp
-        ) {
-            Column(
-                modifier = Modifier
+    Column(modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "مكتبة ومولّد الخزائن الإجرائي (CabinetAssetLibrary)",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 17.sp,
-                                color = Color.White
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = AppColors.AccentDark.copy(alpha = 0.25f)
-                            ) {
-                                Text(
-                                    text = "${generatedAssetMesh.subMeshCount} صندوق إجرائي | ${generatedAssetMesh.totalTriangleCount} مثلث",
-                                    fontSize = 10.sp,
-                                    color = AppColors.Accent,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                        }
+                    .padding(16.dp)) {
+            Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = AppColors.AccentDark.copy(alpha = 0.25f)
+                    ) {
                         Text(
-                            text = "توليد شبكات 3D إجرائية مع التحكم الفوري بالظهر (نعم/لا) وسخات الميلامين وبروفايلات الألمنيوم",
-                            fontSize = 11.sp,
-                            color = AppColors.TextSecondary
+                            text = "${generatedAssetMesh.subMeshCount} صندوق إجرائي | ${generatedAssetMesh.totalTriangleCount} مثلث",
+                            fontSize = 10.sp,
+                            color = AppColors.Accent,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
-                    }
-                }
+                    Text(
+                        text = "توليد شبكات 3D إجرائية مع التحكم الفوري بالظهر (نعم/لا) وسخات الميلامين وبروفايلات الألمنيوم",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -632,8 +595,8 @@ fun ParametricCabinetDialog(
                     }
                 }
             }
-        }
-    }
+        
+    
 }
 
 @Composable
