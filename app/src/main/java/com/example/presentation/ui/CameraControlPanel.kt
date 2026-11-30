@@ -91,7 +91,7 @@ fun CameraControlPanel(
             ) {
                 Icon(Icons.Default.CameraAlt, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                 Text(
-                    text = "المنظور 🎥",
+                    text = "المنظور",
                     color = Color.White,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
@@ -115,7 +115,7 @@ fun CameraControlPanel(
             // preset/realistic-view tap so the result is visible at once.
             Column(
                 modifier = Modifier
-                    .heightIn(max = 520.dp)
+                    .heightIn(max = FloatingPanelMaxHeight)
                     .verticalScroll(rememberScrollState())
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -214,7 +214,7 @@ fun CameraControlPanel(
                         .testTag("camera_preset_focus_selection")
                 ) {
                     Text(
-                        text = "🎯 تركيز على العنصر المحدد",
+                        text = "تركيز على العنصر المحدد",
                         color = AppColors.Accent,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
@@ -274,7 +274,7 @@ fun CameraControlPanel(
                     Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.WbSunny, contentDescription = null, tint = AppColors.WarningLight, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("🌞 منظر واقعي بضغطة واحدة", color = AppColors.WarningLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text("منظر واقعي بضغطة واحدة", color = AppColors.WarningLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }

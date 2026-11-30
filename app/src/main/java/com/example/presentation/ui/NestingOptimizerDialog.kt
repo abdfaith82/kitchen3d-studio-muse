@@ -142,7 +142,7 @@ internal fun NestingOptimizerDialogContent(
     // Aluminum 1D Bar Nesting interactive parameters in Tab 1
     var aluBarLengthInputText by rememberSaveable { mutableStateOf("6000") }
     var aluSawKerfInputText by rememberSaveable { mutableStateOf("4.0") }
-    var aluNestingStrategy by remember { mutableStateOf(AluminumNestingStrategy.BEST_FIT_DECREASING) }
+    var aluNestingStrategy by rememberSaveable(stateSaver = enumStateSaver(AluminumNestingStrategy.entries)) { mutableStateOf(AluminumNestingStrategy.BEST_FIT_DECREASING) }
 
     val aluNestingResult = remember(overriddenCabinets, aluBarLengthInputText, aluSawKerfInputText, aluNestingStrategy) {
         val barLenMm = (aluBarLengthInputText.toFloatOrNull() ?: 6000f).coerceIn(500f, 12000f)

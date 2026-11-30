@@ -83,19 +83,30 @@ internal fun RenderStudioDialogContent(
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     // Phase B Slice 1 — Filament feasibility spike entry point.
     var showFilamentSpike by remember { mutableStateOf(false) }
+    // Phase D Slice 1 (audit F7) — short titles + icons in a scrollable row:
+    // 5 long titles in a fixed PrimaryTabRow clipped on 360dp phones, so the
+    // Lighting and Camera tabs were unreadable. ScrollableTabRow keeps every
+    // tab reachable; the short titles fit even without scrolling.
     val tabTitles = listOf(
-        "استوديو الرندر السينمائي 4K",
-        "الإضاءة والبيئة",
-        "الكاميرا والعدسة",
-        "خامات PBR",
-        "محرك ArchViz JSON"
+        "رندر سينمائي",
+        "الإضاءة",
+        "الكاميرا",
+        "الخامات",
+        "JSON"
+    )
+    val tabIcons = listOf(
+        Icons.Default.Movie,
+        Icons.Default.Lightbulb,
+        Icons.Default.CameraAlt,
+        Icons.Default.Palette,
+        Icons.Default.DataObject
     )
 
     val deviceSpec = remember { DeviceProfiler.profile(context) }
-    var qualityLevel by remember { mutableStateOf(deviceSpec.recommendedQuality) }
+    var qualityLevel by rememberSaveable(stateSaver = enumStateSaver(QualityLevel.entries)) { mutableStateOf(deviceSpec.recommendedQuality) }
 
     // Active Cinematic Mood Preset (defaults to Architectural Ultra 8K)
-    var activeMoodPreset by remember { mutableStateOf(CinematicMoodPreset.ARCHITECTURAL_ULTRA_8K) }
+    var activeMoodPreset by rememberSaveable(stateSaver = enumStateSaver(CinematicMoodPreset.entries)) { mutableStateOf(CinematicMoodPreset.ARCHITECTURAL_ULTRA_8K) }
 
     // v1.12 (P1-4) — the last Cinematic Pro setup the user applied. Its lens,
     // exposure, grain and post values seed this studio instead of being
@@ -109,7 +120,7 @@ internal fun RenderStudioDialogContent(
     var sunElevation by rememberSaveable { mutableFloatStateOf(activeMoodPreset.sunElevation) }
     var sunLux by rememberSaveable { mutableFloatStateOf(activeMoodPreset.sunIntensityLux) }
     var sunKelvin by rememberSaveable { mutableFloatStateOf(activeMoodPreset.sunTempKelvin) }
-    var selectedEnvPreset by remember { mutableStateOf(activeMoodPreset.envPreset) }
+    var selectedEnvPreset by rememberSaveable(stateSaver = enumStateSaver(EnvironmentPreset.entries)) { mutableStateOf(activeMoodPreset.envPreset) }
 
     // Under-Cabinet LED parameters
     var isLedEnabled by rememberSaveable { mutableStateOf(activeMoodPreset.ledEnabled) }
@@ -121,7 +132,7 @@ internal fun RenderStudioDialogContent(
     var previewPitch by rememberSaveable { mutableFloatStateOf(state.cameraPitch.coerceIn(10f, 45f)) }
     var previewDistanceFactor by rememberSaveable { mutableFloatStateOf(1.28f) }
     var previewFovDeg by rememberSaveable { mutableFloatStateOf(cinematicLensFov ?: 44f) }
-    var selectedCameraShot by remember { mutableStateOf(CinematicCameraShot.HERO_EYE_LEVEL) }
+    var selectedCameraShot by rememberSaveable(stateSaver = enumStateSaver(CinematicCameraShot.entries)) { mutableStateOf(CinematicCameraShot.HERO_EYE_LEVEL) }
 
     var aperture by rememberSaveable { mutableFloatStateOf(activeMoodPreset.apertureFStop) }
     var shutterSpeedFrac by rememberSaveable { mutableFloatStateOf(60f) }
@@ -138,7 +149,7 @@ internal fun RenderStudioDialogContent(
     var filmGrain by rememberSaveable { mutableFloatStateOf(cinematicPost?.filmGrain ?: 0f) }
 
     // Offscreen 4K Render state (Default to UHD_4K so the user gets 4K cinematic output out-of-the-box)
-    var selectedResolution by remember { mutableStateOf(RenderResolutionPreset.UHD_4K) }
+    var selectedResolution by rememberSaveable(stateSaver = enumStateSaver(RenderResolutionPreset.entries)) { mutableStateOf(RenderResolutionPreset.UHD_4K) }
     // v1.11: 2x2 jittered anti-aliasing (photographic edges) — on by default;
     // the parallel tile renderer pays for its 4x ray cost.
     var enableAntiAliasing by rememberSaveable { mutableStateOf(true) }
@@ -460,11 +471,15 @@ internal fun RenderStudioDialogContent(
                                 )
                             )
 
-                            // Tabs Navigation
-                            PrimaryTabRow(
+                            // Tabs Navigation — ScrollableTabRow (audit F7): the old
+                            // PrimaryTabRow squeezed 5 long titles into 360dp and clipped
+                            // the Lighting/Camera tabs. Short titles + icons + scrolling
+                            // keeps every tab reachable on a phone.
+                            ScrollableTabRow(
                                 selectedTabIndex = selectedTab,
                                 containerColor = AppColors.Background,
                                 contentColor = AppColors.WarningLight,
+                                edgePadding = 12.dp,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 tabTitles.forEachIndexed { index, title ->
@@ -472,6 +487,14 @@ internal fun RenderStudioDialogContent(
                                         selected = selectedTab == index,
                                         onClick = { selectedTab = index },
                                         modifier = Modifier.testTag("render_studio_tab_$index"),
+                                        icon = {
+                                            Icon(
+                                                tabIcons[index],
+                                                contentDescription = null,
+                                                tint = if (selectedTab == index) AppColors.WarningLight else AppColors.TextSecondary,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        },
                                         text = {
                                             Text(
                                                 title,

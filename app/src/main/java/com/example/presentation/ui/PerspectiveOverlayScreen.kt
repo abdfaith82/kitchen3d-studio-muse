@@ -1489,7 +1489,7 @@ internal fun PerspectiveOverlayDialogContent(
                     AnimatedVisibility(visible = mode == OverlayMode.JSON_OBJECT_EDITOR) {
                         Surface(
                             modifier = Modifier
-                                .width(390.dp)
+                                .responsivePanelWidth(maxWidth = 390.dp)
                                 .fillMaxHeight()
                                 .testTag("camera_json_object_editor_panel"),
                             shape = RoundedCornerShape(14.dp),

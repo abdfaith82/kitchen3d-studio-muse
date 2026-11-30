@@ -84,6 +84,9 @@ fun Viewport2D(
     externalDragType: KitchenElementType? = null,
     externalDragRootOffset: Offset? = null,
     onExternalDragWorldUpdate: ((Float, Float) -> Unit)? = null,
+    // Phase D Slice 1 (audit F19) — the hide-all-panels switch in
+    // KitchenStudioScreen hides this panel along with the others.
+    panelsHidden: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val room = state.project.room
@@ -1301,7 +1304,7 @@ fun Viewport2D(
                 val imperialStr = MeasurementUnitSystem.formatLength(distMm, MeasurementUnitSystem.IMPERIAL)
                 drawCadDimensionPill(
                     center = midRuler,
-                    text = "📏 المسطرة: $metricStr ($imperialStr) | ΔX:${dxMm.roundToInt()} ΔZ:${dzMm.roundToInt()} مم",
+                    text = "المسطرة: $metricStr ($imperialStr) | ΔX:${dxMm.roundToInt()} ΔZ:${dzMm.roundToInt()} مم",
                     bgColor = AppColors.WarningDeepest.copy(alpha = 0.96f),
                     borderColor = AppColors.WarningLight,
                     textColorInt = android.graphics.Color.rgb(254, 243, 199),
@@ -1545,7 +1548,7 @@ fun Viewport2D(
                             .testTag("floorplan_2d_open_filler_btn")
                     ) {
                         Text(
-                            text = "📏 فيلر الجدار 1مم",
+                            text = "فيلر الجدار 1مم",
                             color = AppColors.WarningPale,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
@@ -1617,7 +1620,7 @@ fun Viewport2D(
                         .testTag("floorplan_2d_toggle_all_dims_btn")
                 ) {
                     Text(
-                        text = if (showAllCabinetDimensions2D) "📏 الأبعاد: الكل" else "📏 الأبعاد: المحدد",
+                        text = if (showAllCabinetDimensions2D) "الأبعاد: الكل" else "الأبعاد: المحدد",
                         color = Color.White,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
@@ -1635,7 +1638,7 @@ fun Viewport2D(
                         .testTag("floorplan_2d_virtual_ruler_btn")
                 ) {
                     Text(
-                        text = if (isVirtualRulerActive) "📐 المسطرة الذكية: نشطة" else "📐 المسطرة الافتراضية",
+                        text = if (isVirtualRulerActive) "المسطرة الذكية: نشطة" else "المسطرة الافتراضية",
                         color = if (isVirtualRulerActive) Color.White else AppColors.WarningPale,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
@@ -1681,9 +1684,9 @@ fun Viewport2D(
                 ) {
                     Text(
                         text = when {
-                            isResizingFurniture -> "📐 تغيير الحجم الفوري:"
-                            isDraggingFurniture -> "📏 تحريك فوري:"
-                            else -> "📏 أبعاد الخزانة:"
+                            isResizingFurniture -> "تغيير الحجم الفوري:"
+                            isDraggingFurniture -> "تحريك فوري:"
+                            else -> "أبعاد الخزانة:"
                         },
                         color = when {
                             isResizingFurniture -> AppColors.WarningPale
@@ -1771,13 +1774,13 @@ fun Viewport2D(
             }
 
             // 9C. Expandable Command History Stack Panel (Undo & Redo Stacks with Multi-Step Revert)
-            AnimatedVisibility(visible = showCommandHistoryPanel) {
+            AnimatedVisibility(visible = showCommandHistoryPanel && !panelsHidden) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = AppColors.Background.copy(alpha = 0.95f),
                     border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Accent.copy(alpha = 0.33f)),
                     modifier = Modifier
-                        .width(340.dp)
+                        .responsivePanelWidth(maxWidth = 340.dp)
                         .heightIn(max = 260.dp)
                         .testTag("floorplan_2d_history_panel")
                 ) {

@@ -60,7 +60,7 @@ internal fun CinematicProDialogContent(
     onDismiss: () -> Unit
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val tabs = listOf("🎬 رندر سينمائي", "🌍 ستايلات عالمية", "🎥 كاميرا احترافية")
+    val tabs = listOf("رندر سينمائي", "ستايلات عالمية", "كاميرا احترافية")
 
     Column(modifier = Modifier.padding(16.dp)) {
                 Text(
@@ -151,7 +151,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         item {
-            SectionTitle("🕐 وقت اليوم — إضاءة الشمس وLED")
+            SectionTitle("وقت اليوم — إضاءة الشمس وLED")
             Text(selectedTime.descriptionAr, color = AppColors.TextSecondary, fontSize = 12.sp)
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -186,7 +186,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 6.dp)
             )
-            SectionTitle("🎞️ التدرج اللوني الفيلمي")
+            SectionTitle("التدرج اللوني الفيلمي")
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -204,7 +204,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                     )
                 }
             }
-            SectionTitle("📷 العدسة السينمائية (زاوية رؤية حقيقية)")
+            SectionTitle("العدسة السينمائية (زاوية رؤية حقيقية)")
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -223,7 +223,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                 }
             }
             Text(selectedLens.useCaseAr, color = AppColors.TextSecondary, fontSize = 12.sp)
-            SectionTitle("🖼️ نسبة الأبعاد")
+            SectionTitle("نسبة الأبعاد")
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -241,7 +241,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                     )
                 }
             }
-            SectionTitle("🎛️ ضبط دقيق")
+            SectionTitle("ضبط دقيق")
             SliderRow(
                 label = "فتحة العدسة (عمق الميدان)",
                 value = aperture,
@@ -308,7 +308,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                         pitchDegrees = state.cameraPitch,
                         zoomFactor = selectedLens.zoomFactor
                     )
-                    appliedMessage = "تم التطبيق ✅\n${settings.summaryAr()}\n" +
+                    appliedMessage = "تم التطبيق\n${settings.summaryAr()}\n" +
                         "الإضاءة والعدسة تغيّرتا الآن في المشهد، والعدسة والتعريض وحبّة " +
                         "الفيلم وقيم ما بعد المعالجة تُستخدم في تصدير 4K من استوديو الرندر، " +
                         "بما فيها عمق الميدان الحقيقي: فتحة f/${settings.depthOfField.apertureFStop} " +
@@ -404,7 +404,7 @@ private fun GlobalStylesTab(viewModel: KitchenEditorViewModel) {
                         )
                     ) {
                         Text(
-                            if (appliedStyle == style) "تم التطبيق ✅ ${style.titleAr}" else "تطبيق ستايل ${style.titleAr}",
+                            if (appliedStyle == style) "تم التطبيق ${style.titleAr}" else "تطبيق ستايل ${style.titleAr}",
                             color = Color.White,
                             fontWeight = FontWeight.Bold
                         )
@@ -429,7 +429,7 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            SectionTitle("🎥 وضع التصوير الاحترافي")
+            SectionTitle("وضع التصوير الاحترافي")
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(ProCameraMode.values().toList()) { mode ->
                     FilterChip(
@@ -446,7 +446,7 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                 }
             }
             Text(selectedMode.descriptionAr, color = AppColors.TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
-            SectionTitle("🧭 لقطات سريعة")
+            SectionTitle("لقطات سريعة")
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -460,7 +460,7 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                     }
                 }
             }
-            SectionTitle("✋ أداة التحويل (Gizmo) للعنصر المحدد")
+            SectionTitle("أداة التحويل (Gizmo) للعنصر المحدد")
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -488,7 +488,7 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 6.dp)
             )
-            SectionTitle("🎬 مسار سينمائي بمفاتيح (Keyframes)")
+            SectionTitle("مسار سينمائي بمفاتيح (Keyframes)")
             Text(
                 text = "حرّك الكاميرا للقطة تعجبك ثم اضغط «+ إضافة اللقطة الحالية» — كرر ذلك 2-5 مرات ثم شغّل الجولة.",
                 color = AppColors.TextSecondary,
@@ -566,7 +566,7 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                                 delay(33)
                             }
                             isPlaying = false
-                            playMessage = "اكتملت الجولة السينمائية ✅ (${keyframes.size} لقطات)"
+                            playMessage = "اكتملت الجولة السينمائية (${keyframes.size} لقطات)"
                         }
                     },
                     enabled = !isPlaying,

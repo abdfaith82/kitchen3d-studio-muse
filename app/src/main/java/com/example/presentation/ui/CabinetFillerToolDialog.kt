@@ -56,7 +56,7 @@ internal fun CabinetFillerToolDialogContent(
 ) {
     val room = state.project.room
 
-    var selectedWall by remember { mutableStateOf(state.selectedWallSide) }
+    var selectedWall by rememberSaveable(stateSaver = enumStateSaver(WallSide.entries)) { mutableStateOf(state.selectedWallSide) }
     val defaultWallLenMm = remember(selectedWall, room) {
         when (selectedWall) {
             WallSide.NORTH, WallSide.SOUTH -> room.widthMm
@@ -68,7 +68,7 @@ internal fun CabinetFillerToolDialogContent(
         mutableStateOf(defaultWallLenMm.roundToInt().toString())
     }
     var selectedTier by remember { mutableStateOf(FillerTargetTier.BASE_ROW) }
-    var selectedStrategy by remember { mutableStateOf(FillerDistributionStrategy.SYMMETRIC_BOTH_ENDS) }
+    var selectedStrategy by rememberSaveable(stateSaver = enumStateSaver(FillerDistributionStrategy.entries)) { mutableStateOf(FillerDistributionStrategy.SYMMETRIC_BOTH_ENDS) }
     var minFillerWidthTextMm by rememberSaveable { mutableStateOf("10") }
     var maxSingleStripTextMm by rememberSaveable { mutableStateOf("600") }
     var splitWideGaps by rememberSaveable { mutableStateOf(false) }
@@ -155,7 +155,7 @@ internal fun CabinetFillerToolDialogContent(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "📐 معاينة توزيع الخزائن وشرائح الفيلر على ${selectedWall.title}",
+                                    text = "معاينة توزيع الخزائن وشرائح الفيلر على ${selectedWall.title}",
                                     color = AppColors.Accent,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold

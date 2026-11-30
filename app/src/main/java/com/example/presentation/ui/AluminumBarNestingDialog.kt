@@ -88,7 +88,7 @@ internal fun AluminumBarNestingDialogContent(
     // Saw Kerf & End Trim inputs
     var sawKerfText by rememberSaveable { mutableStateOf("4.0") }
     var endTrimText by rememberSaveable { mutableStateOf("10") }
-    var selectedStrategy by remember { mutableStateOf(AluminumNestingStrategy.BEST_FIT_DECREASING) }
+    var selectedStrategy by rememberSaveable(stateSaver = enumStateSaver(AluminumNestingStrategy.entries)) { mutableStateOf(AluminumNestingStrategy.BEST_FIT_DECREASING) }
     var groupByProfileType by rememberSaveable { mutableStateOf(true) }
     var includeSceneCabinets by rememberSaveable { mutableStateOf(true) }
 
@@ -100,7 +100,7 @@ internal fun AluminumBarNestingDialogContent(
     var newCutLengthText by rememberSaveable(useCentimeters) { mutableStateOf(if (useCentimeters) "85" else "850") }
     var newCutQuantityText by rememberSaveable { mutableStateOf("4") }
     var newCutTypeCode by rememberSaveable { mutableStateOf("ALU_POST_V") }
-    var newCutOrientation by remember { mutableStateOf(AluminumBarOrientation.VERTICAL) }
+    var newCutOrientation by rememberSaveable(stateSaver = enumStateSaver(AluminumBarOrientation.entries)) { mutableStateOf(AluminumBarOrientation.VERTICAL) }
 
     // Active sub-tab: 0 = مخطط القص والقضبان والهدر, 1 = إدارة القطع المطلوبة وإضافة مقاسات, 2 = ملخص الفئات والتقرير
     var activeTab by rememberSaveable { mutableIntStateOf(0) }
