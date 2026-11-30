@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.automirrored.filled.ChevronLeft
-import androidx.compose.material.icons.automirrored.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -765,7 +765,7 @@ fun KitchenStudioScreen(
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ChevronRight, contentDescription = stringResource(R.string.main_show_sidebar_desc), tint = AppColors.Accent, modifier = Modifier.size(18.dp))
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = stringResource(R.string.main_show_sidebar_desc), tint = AppColors.Accent, modifier = Modifier.size(18.dp))
                         Text(stringResource(R.string.main_dimensions), color = Color.White, fontSize = 11.sp)
                     }
                 }
@@ -1276,7 +1276,7 @@ private fun CollapsibleSlimGlassSidebar(
                     onClick = onHideSidebar,
                     modifier = Modifier.size(22.dp).testTag("hide_sidebar_inside_btn")
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.ChevronLeft, contentDescription = stringResource(R.string.main_hide_desc), tint = AppColors.Accent, modifier = Modifier.size(16.dp))
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.main_hide_desc), tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                 }
             }
 
