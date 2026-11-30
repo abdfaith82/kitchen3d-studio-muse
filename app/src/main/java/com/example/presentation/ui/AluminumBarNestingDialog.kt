@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -64,15 +65,15 @@ fun AluminumBarNestingDialog(
     val context = LocalContext.current
 
     // Unit toggle: false = mm (مم), true = cm (سم)
-    var useCentimeters by remember { mutableStateOf(false) }
+    var useCentimeters by rememberSaveable { mutableStateOf(false) }
     val unitFactor = if (useCentimeters) 10f else 1f
     val unitLabel = if (useCentimeters) "سم" else "مم"
 
     // Standard Aluminum Bar Length inputs
-    var primaryBarLengthMm by remember(initialPrimaryBarLengthMm) {
+    var primaryBarLengthMm by rememberSaveable(initialPrimaryBarLengthMm) {
         mutableFloatStateOf(initialPrimaryBarLengthMm.coerceIn(500f, 12000f))
     }
-    var customBarLengthInputText by remember(primaryBarLengthMm, useCentimeters) {
+    var customBarLengthInputText by rememberSaveable(primaryBarLengthMm, useCentimeters) {
         val displayVal = if (useCentimeters) (primaryBarLengthMm / 10f).roundToInt() else primaryBarLengthMm.roundToInt()
         mutableStateOf(displayVal.toString())
     }
@@ -86,22 +87,22 @@ fun AluminumBarNestingDialog(
     }
 
     // Saw Kerf & End Trim inputs
-    var sawKerfText by remember { mutableStateOf("4.0") }
-    var endTrimText by remember { mutableStateOf("10") }
+    var sawKerfText by rememberSaveable { mutableStateOf("4.0") }
+    var endTrimText by rememberSaveable { mutableStateOf("10") }
     var selectedStrategy by remember { mutableStateOf(AluminumNestingStrategy.BEST_FIT_DECREASING) }
-    var groupByProfileType by remember { mutableStateOf(true) }
-    var includeSceneCabinets by remember { mutableStateOf(true) }
+    var groupByProfileType by rememberSaveable { mutableStateOf(true) }
+    var includeSceneCabinets by rememberSaveable { mutableStateOf(true) }
 
     // Custom user-added profile cuts
     var customCuts by remember { mutableStateOf(initialCustomCuts) }
-    var newCutNameText by remember { mutableStateOf("قائم/عارضة ألمنيوم مخصصة") }
-    var newCutLengthText by remember(useCentimeters) { mutableStateOf(if (useCentimeters) "85" else "850") }
-    var newCutQuantityText by remember { mutableStateOf("4") }
-    var newCutTypeCode by remember { mutableStateOf("ALU_POST_V") }
+    var newCutNameText by rememberSaveable { mutableStateOf("قائم/عارضة ألمنيوم مخصصة") }
+    var newCutLengthText by rememberSaveable(useCentimeters) { mutableStateOf(if (useCentimeters) "85" else "850") }
+    var newCutQuantityText by rememberSaveable { mutableStateOf("4") }
+    var newCutTypeCode by rememberSaveable { mutableStateOf("ALU_POST_V") }
     var newCutOrientation by remember { mutableStateOf(AluminumBarOrientation.VERTICAL) }
 
     // Active sub-tab: 0 = مخطط القص والقضبان والهدر, 1 = إدارة القطع المطلوبة وإضافة مقاسات, 2 = ملخص الفئات والتقرير
-    var activeTab by remember { mutableIntStateOf(0) }
+    var activeTab by rememberSaveable { mutableIntStateOf(0) }
     var copiedReportBanner by remember { mutableStateOf<String?>(null) }
 
     val sawKerfMm = (sawKerfText.toFloatOrNull() ?: 4.0f).coerceIn(0f, 20f)
@@ -147,12 +148,13 @@ fun AluminumBarNestingDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(10.dp)
+                .imePadding()
                 .testTag("aluminum_bar_nesting_dialog"),
             shape = RoundedCornerShape(20.dp),
             color = Color(0xFF0F172A),

@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,17 +77,17 @@ fun PhotoCabinetDesignerDialog(
 ) {
     val context = LocalContext.current
 
-    var customName by remember { mutableStateOf("خزانة مخصصة كاملة (أمامي + جانبي)") }
+    var customName by rememberSaveable { mutableStateOf("خزانة مخصصة كاملة (أمامي + جانبي)") }
     var selectedTemplateType by remember { mutableStateOf(KitchenElementType.BASE_DOUBLE_DOOR) }
 
-    var widthCm by remember { mutableFloatStateOf(90f) }
-    var heightCm by remember { mutableFloatStateOf(85f) }
-    var depthCm by remember { mutableFloatStateOf(60f) }
-    var divisionsCount by remember { mutableIntStateOf(2) }
-    var boardThicknessMm by remember { mutableFloatStateOf(18f) }
+    var widthCm by rememberSaveable { mutableFloatStateOf(90f) }
+    var heightCm by rememberSaveable { mutableFloatStateOf(85f) }
+    var depthCm by rememberSaveable { mutableFloatStateOf(60f) }
+    var divisionsCount by rememberSaveable { mutableIntStateOf(2) }
+    var boardThicknessMm by rememberSaveable { mutableFloatStateOf(18f) }
 
-    var hasBackPanel by remember { mutableStateOf(true) }
-    var hasFullSidePanels by remember { mutableStateOf(true) }
+    var hasBackPanel by rememberSaveable { mutableStateOf(true) }
+    var hasFullSidePanels by rememberSaveable { mutableStateOf(true) }
 
     var frontMaterial by remember { mutableStateOf(MaterialFinish.NATURAL_OAK) }
     var sideMaterial by remember { mutableStateOf(MaterialFinish.WALNUT_DARK) }
@@ -98,8 +99,8 @@ fun PhotoCabinetDesignerDialog(
     var sidePhotoUriStr by remember { mutableStateOf<String?>(null) }
 
     // Interactive 360° preview camera angles
-    var previewYawDeg by remember { mutableFloatStateOf(38f) }
-    var previewPitchDeg by remember { mutableFloatStateOf(22f) }
+    var previewYawDeg by rememberSaveable { mutableFloatStateOf(38f) }
+    var previewPitchDeg by rememberSaveable { mutableFloatStateOf(22f) }
 
     // Helper to extract dominant color from a Bitmap and create a custom MaterialFinish
     fun extractMaterialFromBitmap(bmp: Bitmap, labelPrefix: String, isFront: Boolean): MaterialFinish {
@@ -216,13 +217,14 @@ fun PhotoCabinetDesignerDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.92f)
                 .clip(RoundedCornerShape(20.dp))
+                .imePadding()
                 .testTag("photo_cabinet_designer_dialog"),
             color = Color(0xFF0F172A),
             tonalElevation = 12.dp

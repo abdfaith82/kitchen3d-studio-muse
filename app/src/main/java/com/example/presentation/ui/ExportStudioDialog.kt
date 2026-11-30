@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,14 +71,14 @@ fun ExportStudioDialog(
     var selectedTab by remember(initialTab) { mutableStateOf(initialTab) }
 
     // Section 6: Layer Separation & PDF Configuration state
-    var includeBlueprint by remember { mutableStateOf(true) }
-    var includeBom by remember { mutableStateOf(true) }
-    var includeCutList by remember { mutableStateOf(true) }
-    var includeStructuralLayer by remember { mutableStateOf(true) }
-    var includeMepUtilitiesLayer by remember { mutableStateOf(true) }
-    var includeCabinetsLayer by remember { mutableStateOf(true) }
-    var useCentimeters by remember { mutableStateOf(true) }
-    var workshopNameText by remember(state.workshopName) { mutableStateOf(state.workshopName) }
+    var includeBlueprint by rememberSaveable { mutableStateOf(true) }
+    var includeBom by rememberSaveable { mutableStateOf(true) }
+    var includeCutList by rememberSaveable { mutableStateOf(true) }
+    var includeStructuralLayer by rememberSaveable { mutableStateOf(true) }
+    var includeMepUtilitiesLayer by rememberSaveable { mutableStateOf(true) }
+    var includeCabinetsLayer by rememberSaveable { mutableStateOf(true) }
+    var useCentimeters by rememberSaveable { mutableStateOf(true) }
+    var workshopNameText by rememberSaveable(state.workshopName) { mutableStateOf(state.workshopName) }
 
     var isProcessing by remember { mutableStateOf(false) }
     var exportStatusMessage by remember { mutableStateOf<String?>(null) }
@@ -169,12 +170,13 @@ fun ExportStudioDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.92f)
+                .imePadding()
                 .clip(RoundedCornerShape(20.dp)),
             color = Color(0xFF0F172A),
             tonalElevation = 12.dp
@@ -655,7 +657,7 @@ private fun PdfBlueprintExportSection(
     onShareViaSocial: () -> Unit = {},
     onShareViaEmail: (String) -> Unit = {}
 ) {
-    var workshopEmail by remember { mutableStateOf("") }
+    var workshopEmail by rememberSaveable { mutableStateOf("") }
     val scrollState = rememberScrollState()
     Column(
         modifier = Modifier
@@ -886,19 +888,19 @@ private fun DxfCadExportSection(
     isProcessing: Boolean,
     onExportDxfWithOptions: (DxfExporter.DxfExportOptions) -> Unit
 ) {
-    var includeWalls by remember { mutableStateOf(true) }
-    var includeOpenings by remember { mutableStateOf(true) }
-    var includeCabinets by remember { mutableStateOf(true) }
-    var includeAppliances by remember { mutableStateOf(true) }
-    var includeMepUtilities by remember { mutableStateOf(true) }
-    var includeWorkTriangle by remember { mutableStateOf(true) }
-    var includeDimensions by remember { mutableStateOf(true) }
-    var useCentimeters by remember { mutableStateOf(false) }
-    var includeCabinetCutList by remember { mutableStateOf(true) }
-    var includeCncNestedSheets by remember { mutableStateOf(true) }
-    var includeAluminumBarCutList by remember { mutableStateOf(true) }
-    var includeRouterGroovesAndDrilling by remember { mutableStateOf(true) }
-    var showRawDxfPreview by remember { mutableStateOf(false) }
+    var includeWalls by rememberSaveable { mutableStateOf(true) }
+    var includeOpenings by rememberSaveable { mutableStateOf(true) }
+    var includeCabinets by rememberSaveable { mutableStateOf(true) }
+    var includeAppliances by rememberSaveable { mutableStateOf(true) }
+    var includeMepUtilities by rememberSaveable { mutableStateOf(true) }
+    var includeWorkTriangle by rememberSaveable { mutableStateOf(true) }
+    var includeDimensions by rememberSaveable { mutableStateOf(true) }
+    var useCentimeters by rememberSaveable { mutableStateOf(false) }
+    var includeCabinetCutList by rememberSaveable { mutableStateOf(true) }
+    var includeCncNestedSheets by rememberSaveable { mutableStateOf(true) }
+    var includeAluminumBarCutList by rememberSaveable { mutableStateOf(true) }
+    var includeRouterGroovesAndDrilling by rememberSaveable { mutableStateOf(true) }
+    var showRawDxfPreview by rememberSaveable { mutableStateOf(false) }
 
     val dxfOptions = remember(
         includeWalls, includeOpenings, includeCabinets, includeAppliances,
@@ -1345,16 +1347,16 @@ private fun JsonDataExportSection(
     onImportJsonFile: () -> Unit
 ) {
     var selectedMode by remember { mutableStateOf(JsonProjectExporter.JsonExportMode.FULL_PROJECT_AND_CAM) }
-    var includeRoomAndMep by remember { mutableStateOf(true) }
-    var includeSceneElements by remember { mutableStateOf(true) }
-    var includeBoundingBoxes by remember { mutableStateOf(true) }
-    var includeCatalogDefinitions by remember { mutableStateOf(false) }
-    var includeParametricCutList by remember { mutableStateOf(true) }
-    var includeAluminumAndSheetNesting by remember { mutableStateOf(true) }
-    var includeBillOfMaterials by remember { mutableStateOf(true) }
-    var useCentimeters by remember { mutableStateOf(true) }
-    var prettyPrint by remember { mutableStateOf(true) }
-    var showRawJsonPreview by remember { mutableStateOf(true) }
+    var includeRoomAndMep by rememberSaveable { mutableStateOf(true) }
+    var includeSceneElements by rememberSaveable { mutableStateOf(true) }
+    var includeBoundingBoxes by rememberSaveable { mutableStateOf(true) }
+    var includeCatalogDefinitions by rememberSaveable { mutableStateOf(false) }
+    var includeParametricCutList by rememberSaveable { mutableStateOf(true) }
+    var includeAluminumAndSheetNesting by rememberSaveable { mutableStateOf(true) }
+    var includeBillOfMaterials by rememberSaveable { mutableStateOf(true) }
+    var useCentimeters by rememberSaveable { mutableStateOf(true) }
+    var prettyPrint by rememberSaveable { mutableStateOf(true) }
+    var showRawJsonPreview by rememberSaveable { mutableStateOf(true) }
 
     val jsonOptions = remember(
         selectedMode,
@@ -1606,8 +1608,8 @@ private fun JsonDataExportSection(
         }
 
         // 4. Interactive Live JSON Code Preview & In-Place Object Editor Box
-        var isLiveJsonEditing by remember { mutableStateOf(false) }
-        var editableJsonText by remember(jsonResult.jsonContent) { mutableStateOf(jsonResult.jsonContent) }
+        var isLiveJsonEditing by rememberSaveable { mutableStateOf(false) }
+        var editableJsonText by rememberSaveable(jsonResult.jsonContent) { mutableStateOf(jsonResult.jsonContent) }
         var liveEditFeedback by remember { mutableStateOf<String?>(null) }
 
         if (showRawJsonPreview) {

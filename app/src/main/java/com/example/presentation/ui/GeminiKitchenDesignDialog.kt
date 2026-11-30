@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -61,21 +62,21 @@ fun GeminiKitchenDesignDialog(
     onApplyGeneratedProject: (KitchenProject) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var widthInput by remember(currentRoom.widthMm) { mutableStateOf(currentRoom.widthMm.toInt().toString()) }
-    var depthInput by remember(currentRoom.depthMm) { mutableStateOf(currentRoom.depthMm.toInt().toString()) }
-    var heightInput by remember(currentRoom.heightMm) { mutableStateOf(currentRoom.heightMm.toInt().toString()) }
+    var widthInput by rememberSaveable(currentRoom.widthMm) { mutableStateOf(currentRoom.widthMm.toInt().toString()) }
+    var depthInput by rememberSaveable(currentRoom.depthMm) { mutableStateOf(currentRoom.depthMm.toInt().toString()) }
+    var heightInput by rememberSaveable(currentRoom.heightMm) { mutableStateOf(currentRoom.heightMm.toInt().toString()) }
     var selectedShape by remember(currentRoom.layoutShape) { mutableStateOf(currentRoom.layoutShape) }
     var selectedStyle by remember { mutableStateOf(KitchenAiStylePreference.ROYAL_OAK_AND_CHARCOAL) }
-    var includeIsland by remember { mutableStateOf(currentRoom.widthMm >= 4200f && currentRoom.depthMm >= 3600f) }
-    var customNotes by remember { mutableStateOf("") }
+    var includeIsland by rememberSaveable { mutableStateOf(currentRoom.widthMm >= 4200f && currentRoom.depthMm >= 3600f) }
+    var customNotes by rememberSaveable { mutableStateOf("") }
     // v1.7/v1.8 — free provider key (Gemini or Groq), encrypted on-device.
     var apiKeyInput by remember(aiProvider) { mutableStateOf("") }
     val hasApiKey = if (aiProvider == AiProvider.GEMINI) hasGeminiApiKey else hasGroqApiKey
-    var showKeyField by remember(aiProvider, hasApiKey) { mutableStateOf(!hasApiKey) }
+    var showKeyField by rememberSaveable(aiProvider, hasApiKey) { mutableStateOf(!hasApiKey) }
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             shape = RoundedCornerShape(22.dp),
@@ -86,6 +87,7 @@ fun GeminiKitchenDesignDialog(
                 .fillMaxWidth(0.95f)
                 .heightIn(max = 720.dp)
                 .padding(6.dp)
+                .imePadding()
                 .testTag("gemini_ai_designer_dialog")
         ) {
             Column(

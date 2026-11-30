@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,16 +48,16 @@ fun GlobalStudioDialog(
     viewModel: KitchenEditorViewModel,
     onDismiss: () -> Unit
 ) {
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     val lang = state.appLanguage
     fun tr(key: String): String = AppStrings.t(key, lang)
     val tabs = listOf(tr(AppStrings.TAB_GLOBAL), tr(AppStrings.TAB_REFERENCE), tr(AppStrings.TAB_REALISM))
-    var appliedPresetId by remember { mutableStateOf(state.appliedReferencePresetId) }
+    var appliedPresetId by rememberSaveable { mutableStateOf(state.appliedReferencePresetId) }
     var realism by remember { mutableStateOf(state.realismSettings) }
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             modifier = Modifier

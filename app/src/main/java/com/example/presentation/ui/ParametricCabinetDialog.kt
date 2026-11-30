@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -50,32 +51,32 @@ fun ParametricCabinetDialog(
         CabinetAssetLibrary.getPresetsByArchetype(selectedArchetype)
     }
 
-    var widthMm by remember { mutableFloatStateOf(initialElement?.dimensions?.x ?: 600f) }
-    var heightMm by remember { mutableFloatStateOf(initialElement?.dimensions?.y ?: 850f) }
-    var depthMm by remember { mutableFloatStateOf(initialElement?.dimensions?.z ?: 600f) }
-    var toeKickMm by remember {
+    var widthMm by rememberSaveable { mutableFloatStateOf(initialElement?.dimensions?.x ?: 600f) }
+    var heightMm by rememberSaveable { mutableFloatStateOf(initialElement?.dimensions?.y ?: 850f) }
+    var depthMm by rememberSaveable { mutableFloatStateOf(initialElement?.dimensions?.z ?: 600f) }
+    var toeKickMm by rememberSaveable {
         mutableFloatStateOf(if ((initialElement?.position?.y ?: 0f) >= 800f) 0f else 100f)
     }
 
-    var shelvesCount by remember { mutableIntStateOf(if (initialElement?.name?.contains("أدراج") == true) 0 else 1) }
-    var drawersCount by remember { mutableIntStateOf(if (initialElement?.name?.contains("أدراج") == true) 3 else 0) }
+    var shelvesCount by rememberSaveable { mutableIntStateOf(if (initialElement?.name?.contains("أدراج") == true) 0 else 1) }
+    var drawersCount by rememberSaveable { mutableIntStateOf(if (initialElement?.name?.contains("أدراج") == true) 3 else 0) }
 
     var doorStyle by remember { mutableStateOf(DoorStyle.SLAB_MODERN) }
     var handleStyle by remember { mutableStateOf(HandleStyle.BAR_PULL) }
     var facadeMaterial by remember { mutableStateOf(initialElement?.material ?: MaterialFinish.NATURAL_OAK) }
-    var includeCountertop by remember { mutableStateOf((initialElement?.position?.y ?: 0f) < 200f && heightMm <= 950f) }
-    var hasInternalLed by remember { mutableStateOf(doorStyle == DoorStyle.ALUMINUM_GLASS) }
-    var hasGlassMullions by remember { mutableStateOf(false) }
-    var hasClassicCrown by remember { mutableStateOf(false) }
-    var cabinetName by remember { mutableStateOf(initialElement?.name ?: "خزانة مخصصة إجرائياً") }
+    var includeCountertop by rememberSaveable { mutableStateOf((initialElement?.position?.y ?: 0f) < 200f && heightMm <= 950f) }
+    var hasInternalLed by rememberSaveable { mutableStateOf(doorStyle == DoorStyle.ALUMINUM_GLASS) }
+    var hasGlassMullions by rememberSaveable { mutableStateOf(false) }
+    var hasClassicCrown by rememberSaveable { mutableStateOf(false) }
+    var cabinetName by rememberSaveable { mutableStateOf(initialElement?.name ?: "خزانة مخصصة إجرائياً") }
 
     // Section 4: Interactive Cabinet Backing System (نعم يوجد ظهر / لا يوجد ظهر + تفريغ مجسم الـ 3D فوراً)
-    var hasBackPanel by remember { mutableStateOf(initialElement?.hasBackPanel ?: true) }
-    var backPanelMaterialType by remember { mutableStateOf(initialElement?.backPanelMaterialType ?: "MDF 6mm") }
-    var backGrooveInsetMmText by remember { mutableStateOf((initialElement?.backGrooveInsetMm ?: 10f).toInt().toString()) }
-    var boardThicknessMmText by remember { mutableStateOf((initialElement?.customBoardThicknessMm ?: 18f).toInt().toString()) }
-    var topStretcherWidthMmText by remember { mutableStateOf((initialElement?.topStretcherWidthMm ?: 100f).toInt().toString()) }
-    var aluminumProfileWidthMmText by remember { mutableStateOf((initialElement?.customAluminumProfileMm ?: 45f).toInt().toString()) }
+    var hasBackPanel by rememberSaveable { mutableStateOf(initialElement?.hasBackPanel ?: true) }
+    var backPanelMaterialType by rememberSaveable { mutableStateOf(initialElement?.backPanelMaterialType ?: "MDF 6mm") }
+    var backGrooveInsetMmText by rememberSaveable { mutableStateOf((initialElement?.backGrooveInsetMm ?: 10f).toInt().toString()) }
+    var boardThicknessMmText by rememberSaveable { mutableStateOf((initialElement?.customBoardThicknessMm ?: 18f).toInt().toString()) }
+    var topStretcherWidthMmText by rememberSaveable { mutableStateOf((initialElement?.topStretcherWidthMm ?: 100f).toInt().toString()) }
+    var aluminumProfileWidthMmText by rememberSaveable { mutableStateOf((initialElement?.customAluminumProfileMm ?: 45f).toInt().toString()) }
 
     val parsedGrooveInset = backGrooveInsetMmText.toFloatOrNull() ?: 10f
     val parsedBoardThickness = boardThicknessMmText.toFloatOrNull() ?: 18f
@@ -124,12 +125,13 @@ fun ParametricCabinetDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(14.dp),
+                .padding(14.dp)
+                .imePadding(),
             shape = RoundedCornerShape(20.dp),
             color = Color(0xFF0F172A),
             tonalElevation = 12.dp

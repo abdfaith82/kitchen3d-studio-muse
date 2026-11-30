@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -81,7 +82,7 @@ fun RenderStudioDialog(
     val scope = rememberCoroutineScope()
 
     // Default to Tab 0 = Dedicated 4K Cinematic Render Studio Screen
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     // Phase B Slice 1 — Filament feasibility spike entry point.
     var showFilamentSpike by remember { mutableStateOf(false) }
     val tabTitles = listOf(
@@ -106,43 +107,43 @@ fun RenderStudioDialog(
     val cinematicExposureEv = state.appliedCinematicSettings?.exposureEv ?: 0f
 
     // Lighting parameters (synced when a preset is tapped, or fine-tuned manually)
-    var sunAzimuth by remember { mutableFloatStateOf(activeMoodPreset.sunAzimuth) }
-    var sunElevation by remember { mutableFloatStateOf(activeMoodPreset.sunElevation) }
-    var sunLux by remember { mutableFloatStateOf(activeMoodPreset.sunIntensityLux) }
-    var sunKelvin by remember { mutableFloatStateOf(activeMoodPreset.sunTempKelvin) }
+    var sunAzimuth by rememberSaveable { mutableFloatStateOf(activeMoodPreset.sunAzimuth) }
+    var sunElevation by rememberSaveable { mutableFloatStateOf(activeMoodPreset.sunElevation) }
+    var sunLux by rememberSaveable { mutableFloatStateOf(activeMoodPreset.sunIntensityLux) }
+    var sunKelvin by rememberSaveable { mutableFloatStateOf(activeMoodPreset.sunTempKelvin) }
     var selectedEnvPreset by remember { mutableStateOf(activeMoodPreset.envPreset) }
 
     // Under-Cabinet LED parameters
-    var isLedEnabled by remember { mutableStateOf(activeMoodPreset.ledEnabled) }
-    var ledKelvin by remember { mutableFloatStateOf(activeMoodPreset.ledTempKelvin) }
-    var ledLumens by remember { mutableFloatStateOf(activeMoodPreset.ledFluxLumens) }
+    var isLedEnabled by rememberSaveable { mutableStateOf(activeMoodPreset.ledEnabled) }
+    var ledKelvin by rememberSaveable { mutableFloatStateOf(activeMoodPreset.ledTempKelvin) }
+    var ledLumens by rememberSaveable { mutableFloatStateOf(activeMoodPreset.ledFluxLumens) }
 
     // Camera & Cinematic Lens parameters
-    var previewYaw by remember { mutableFloatStateOf(state.cameraYaw) }
-    var previewPitch by remember { mutableFloatStateOf(state.cameraPitch.coerceIn(10f, 45f)) }
-    var previewDistanceFactor by remember { mutableFloatStateOf(1.28f) }
-    var previewFovDeg by remember { mutableFloatStateOf(cinematicLensFov ?: 44f) }
+    var previewYaw by rememberSaveable { mutableFloatStateOf(state.cameraYaw) }
+    var previewPitch by rememberSaveable { mutableFloatStateOf(state.cameraPitch.coerceIn(10f, 45f)) }
+    var previewDistanceFactor by rememberSaveable { mutableFloatStateOf(1.28f) }
+    var previewFovDeg by rememberSaveable { mutableFloatStateOf(cinematicLensFov ?: 44f) }
     var selectedCameraShot by remember { mutableStateOf(CinematicCameraShot.HERO_EYE_LEVEL) }
 
-    var aperture by remember { mutableFloatStateOf(activeMoodPreset.apertureFStop) }
-    var shutterSpeedFrac by remember { mutableFloatStateOf(60f) }
-    var iso by remember { mutableFloatStateOf(activeMoodPreset.iso) }
-    var useAces by remember { mutableStateOf(true) }
+    var aperture by rememberSaveable { mutableFloatStateOf(activeMoodPreset.apertureFStop) }
+    var shutterSpeedFrac by rememberSaveable { mutableFloatStateOf(60f) }
+    var iso by rememberSaveable { mutableFloatStateOf(activeMoodPreset.iso) }
+    var useAces by rememberSaveable { mutableStateOf(true) }
 
     // Cinematic Post-Processing parameters (v1.12: seeded from Cinematic Pro when applied)
-    var bloomIntensity by remember { mutableFloatStateOf(cinematicPost?.bloomIntensity ?: activeMoodPreset.postConfig.bloomIntensity) }
-    var vignetteStrength by remember { mutableFloatStateOf(cinematicPost?.vignetteStrength ?: activeMoodPreset.postConfig.vignetteStrength) }
-    var warmthShift by remember { mutableFloatStateOf(cinematicPost?.warmthShift ?: activeMoodPreset.postConfig.warmthShift) }
-    var contrastBoost by remember { mutableFloatStateOf(cinematicPost?.contrastBoost ?: activeMoodPreset.postConfig.contrastBoost) }
-    var cinematicLetterbox by remember { mutableStateOf(cinematicPost?.cinematicLetterbox ?: activeMoodPreset.postConfig.cinematicLetterbox) }
-    var includeCountertopStaging by remember { mutableStateOf(cinematicPost?.includeCountertopStaging ?: activeMoodPreset.postConfig.includeCountertopStaging) }
-    var filmGrain by remember { mutableFloatStateOf(cinematicPost?.filmGrain ?: 0f) }
+    var bloomIntensity by rememberSaveable { mutableFloatStateOf(cinematicPost?.bloomIntensity ?: activeMoodPreset.postConfig.bloomIntensity) }
+    var vignetteStrength by rememberSaveable { mutableFloatStateOf(cinematicPost?.vignetteStrength ?: activeMoodPreset.postConfig.vignetteStrength) }
+    var warmthShift by rememberSaveable { mutableFloatStateOf(cinematicPost?.warmthShift ?: activeMoodPreset.postConfig.warmthShift) }
+    var contrastBoost by rememberSaveable { mutableFloatStateOf(cinematicPost?.contrastBoost ?: activeMoodPreset.postConfig.contrastBoost) }
+    var cinematicLetterbox by rememberSaveable { mutableStateOf(cinematicPost?.cinematicLetterbox ?: activeMoodPreset.postConfig.cinematicLetterbox) }
+    var includeCountertopStaging by rememberSaveable { mutableStateOf(cinematicPost?.includeCountertopStaging ?: activeMoodPreset.postConfig.includeCountertopStaging) }
+    var filmGrain by rememberSaveable { mutableFloatStateOf(cinematicPost?.filmGrain ?: 0f) }
 
     // Offscreen 4K Render state (Default to UHD_4K so the user gets 4K cinematic output out-of-the-box)
     var selectedResolution by remember { mutableStateOf(RenderResolutionPreset.UHD_4K) }
     // v1.11: 2x2 jittered anti-aliasing (photographic edges) — on by default;
     // the parallel tile renderer pays for its 4x ray cost.
-    var enableAntiAliasing by remember { mutableStateOf(true) }
+    var enableAntiAliasing by rememberSaveable { mutableStateOf(true) }
     var isRendering by remember { mutableStateOf(false) }
     // v1.12 (P1-1) — the running render job, so it can be cancelled.
     var renderJob by remember { mutableStateOf<Job?>(null) }
@@ -165,13 +166,13 @@ fun RenderStudioDialog(
     }
     var renderProgress by remember { mutableStateOf<RenderProgress?>(null) }
     var lastRenderResult by remember { mutableStateOf<RenderResult?>(null) }
-    var showRenderedOutputView by remember { mutableStateOf(false) }
+    var showRenderedOutputView by rememberSaveable { mutableStateOf(false) }
     var gallerySaveStatus by remember { mutableStateOf<String?>(null) }
     // v1.17 — panorama state + daylight hour + false-colour brightness map.
     var panoramaBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var isRenderingPanorama by remember { mutableStateOf(false) }
-    var daylightHour by remember { mutableFloatStateOf(12f) }
-    var showFalseColor by remember { mutableStateOf(false) }
+    var daylightHour by rememberSaveable { mutableFloatStateOf(12f) }
+    var showFalseColor by rememberSaveable { mutableStateOf(false) }
     var falseColorBitmap by remember { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(showFalseColor, lastRenderResult) {
         if (showFalseColor && lastRenderResult != null) {
@@ -365,7 +366,7 @@ fun RenderStudioDialog(
         // v1.12 (P1-1) — dismissing during a render cancels it instead of
         // trapping the user until a minutes-long 8K render finishes.
         onDismissRequest = { cancelRender(); onDismiss() },
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             modifier = Modifier
@@ -983,8 +984,8 @@ private fun Cinematic4KStudioMainScreen(
                         )
                     }
 
-                    var isBeforeAfterSplitMode by remember { mutableStateOf(false) }
-                    var splitComparisonRatio by remember { mutableFloatStateOf(0.52f) }
+                    var isBeforeAfterSplitMode by rememberSaveable { mutableStateOf(false) }
+                    var splitComparisonRatio by rememberSaveable { mutableFloatStateOf(0.52f) }
 
                     // Viewport Canvas OR Rendered 4K Bitmap Display (with Before/After Split Comparison support)
                     Box(
@@ -2070,10 +2071,10 @@ private fun ArchVizJsonPipelineTabContent(
     onTriggerRender: () -> Unit
 ) {
     val context = LocalContext.current
-    var focalLengthMm by remember { mutableIntStateOf(24) }
-    var conditioningScale by remember { mutableFloatStateOf(0.95f) }
-    var guidanceScale by remember { mutableFloatStateOf(7.5f) }
-    var denoisingStrength by remember { mutableFloatStateOf(0.65f) }
+    var focalLengthMm by rememberSaveable { mutableIntStateOf(24) }
+    var conditioningScale by rememberSaveable { mutableFloatStateOf(0.95f) }
+    var guidanceScale by rememberSaveable { mutableFloatStateOf(7.5f) }
+    var denoisingStrength by rememberSaveable { mutableFloatStateOf(0.65f) }
     var copyFeedback by remember { mutableStateOf<String?>(null) }
 
     val payload = remember(

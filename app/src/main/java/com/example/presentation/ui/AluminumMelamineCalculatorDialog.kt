@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -80,37 +81,37 @@ fun AluminumMelamineCalculatorDialog(
     onDismiss: () -> Unit
 ) {
     // Mode: 0 = مقاسات مخصصة أدخلها بنفسي (Custom Input), 1 = حساب شامل لكل خزائن المطبخ 3D الحالي
-    var calcScopeMode by remember { mutableIntStateOf(0) }
+    var calcScopeMode by rememberSaveable { mutableIntStateOf(0) }
 
     // Input unit toggle: true = سم (cm), false = مم (mm)
-    var useCentimeters by remember { mutableStateOf(true) }
+    var useCentimeters by rememberSaveable { mutableStateOf(true) }
     val unitMultiplier = if (useCentimeters) 10f else 1f
     val unitLabel = if (useCentimeters) "سم" else "مم"
 
     // Toggle for Standard Material Dimensions Control Panel (خيار التحكم بالأبعاد القياسية للمواد)
-    var isStandardMaterialControlExpanded by remember { mutableStateOf(true) }
+    var isStandardMaterialControlExpanded by rememberSaveable { mutableStateOf(true) }
 
     // Custom Dimension Inputs (initialized from selected 3D cabinet if any, else 80x85x60 cm)
-    var widthInputText by remember(selectedElement?.id, useCentimeters) {
+    var widthInputText by rememberSaveable(selectedElement?.id, useCentimeters) {
         val mm = selectedElement?.dimensions?.x ?: 800f
         mutableStateOf(if (useCentimeters) (mm / 10f).roundToInt().toString() else mm.roundToInt().toString())
     }
-    var heightInputText by remember(selectedElement?.id, useCentimeters) {
+    var heightInputText by rememberSaveable(selectedElement?.id, useCentimeters) {
         val mm = selectedElement?.dimensions?.y ?: 850f
         mutableStateOf(if (useCentimeters) (mm / 10f).roundToInt().toString() else mm.roundToInt().toString())
     }
-    var depthInputText by remember(selectedElement?.id, useCentimeters) {
+    var depthInputText by rememberSaveable(selectedElement?.id, useCentimeters) {
         val mm = selectedElement?.dimensions?.z ?: 600f
         mutableStateOf(if (useCentimeters) (mm / 10f).roundToInt().toString() else mm.roundToInt().toString())
     }
-    var toeKickInputText by remember(selectedElement?.id, useCentimeters) {
+    var toeKickInputText by rememberSaveable(selectedElement?.id, useCentimeters) {
         val mm = if ((selectedElement?.position?.y ?: 0f) >= 800f) 0f else 100f
         mutableStateOf(if (useCentimeters) (mm / 10f).roundToInt().toString() else mm.roundToInt().toString())
     }
 
-    var unitQuantity by remember { mutableIntStateOf(1) }
-    var shelvesCount by remember { mutableIntStateOf(1) }
-    var drawersCount by remember { mutableIntStateOf(0) }
+    var unitQuantity by rememberSaveable { mutableIntStateOf(1) }
+    var shelvesCount by rememberSaveable { mutableIntStateOf(1) }
+    var drawersCount by rememberSaveable { mutableIntStateOf(0) }
 
     // =========================================================================
     // Standard Material Dimensions State (الأبعاد القياسية لقضبان الألمنيوم وألواح الميلامين)
@@ -125,62 +126,62 @@ fun AluminumMelamineCalculatorDialog(
                 .sortedDescending()
         )
     }
-    var standardBarLengthMm by remember {
+    var standardBarLengthMm by rememberSaveable {
         mutableFloatStateOf(initialMaterialDimensionsConfig.aluminumStandardBarLengthMm.coerceIn(500f, 12000f))
     }
-    var customBarLengthText by remember(useCentimeters) {
+    var customBarLengthText by rememberSaveable(useCentimeters) {
         val v = if (useCentimeters) (standardBarLengthMm / 10f).roundToInt() else standardBarLengthMm.roundToInt()
         mutableStateOf(v.toString())
     }
-    var aluminumSectionSizeText by remember {
+    var aluminumSectionSizeText by rememberSaveable {
         mutableStateOf(initialMaterialDimensionsConfig.aluminumProfileSectionMm.roundToInt().toString())
     }
-    var aluminumThicknessText by remember {
+    var aluminumThicknessText by rememberSaveable {
         mutableStateOf(initialMaterialDimensionsConfig.aluminumWallThicknessMm.toString())
     }
-    var aluminumWastePctText by remember { mutableStateOf("8") }
-    var aluminumSawKerfText by remember {
+    var aluminumWastePctText by rememberSaveable { mutableStateOf("8") }
+    var aluminumSawKerfText by rememberSaveable {
         mutableStateOf(initialMaterialDimensionsConfig.aluminumSawKerfMm.toString())
     }
-    var aluminumBarEndTrimText by remember {
+    var aluminumBarEndTrimText by rememberSaveable {
         mutableStateOf(initialMaterialDimensionsConfig.aluminumBarEndTrimMm.roundToInt().toString())
     }
 
     // 2. Standard Melamine / MDF Board Stock Dimensions
     var savedSheetSizes by remember { mutableStateOf(initialSavedSheetSizes) }
-    var sheetLengthMm by remember {
+    var sheetLengthMm by rememberSaveable {
         mutableFloatStateOf(initialMaterialDimensionsConfig.melamineSheetLengthMm.coerceIn(600f, 5000f))
     }
-    var sheetWidthMm by remember {
+    var sheetWidthMm by rememberSaveable {
         mutableFloatStateOf(initialMaterialDimensionsConfig.melamineSheetWidthMm.coerceIn(500f, 3500f))
     }
-    var sheetLengthInputText by remember(useCentimeters) {
+    var sheetLengthInputText by rememberSaveable(useCentimeters) {
         val v = if (useCentimeters) (sheetLengthMm / 10f).roundToInt() else sheetLengthMm.roundToInt()
         mutableStateOf(v.toString())
     }
-    var sheetWidthInputText by remember(useCentimeters) {
+    var sheetWidthInputText by rememberSaveable(useCentimeters) {
         val v = if (useCentimeters) (sheetWidthMm / 10f).roundToInt() else sheetWidthMm.roundToInt()
         mutableStateOf(v.toString())
     }
-    var melamineThicknessMm by remember {
+    var melamineThicknessMm by rememberSaveable {
         mutableFloatStateOf(initialMaterialDimensionsConfig.melamineBoardThicknessMm.coerceIn(8f, 36f))
     }
-    var melamineThicknessInputText by remember {
+    var melamineThicknessInputText by rememberSaveable {
         mutableStateOf(melamineThicknessMm.roundToInt().toString())
     }
-    var backPanelThicknessMm by remember {
+    var backPanelThicknessMm by rememberSaveable {
         mutableFloatStateOf(initialMaterialDimensionsConfig.backPanelThicknessMm.coerceIn(3f, 18f))
     }
-    var sheetEdgeTrimText by remember {
+    var sheetEdgeTrimText by rememberSaveable {
         mutableStateOf(initialMaterialDimensionsConfig.sheetEdgeTrimMm.roundToInt().toString())
     }
-    var woodSawKerfText by remember {
+    var woodSawKerfText by rememberSaveable {
         mutableStateOf(initialMaterialDimensionsConfig.woodSawKerfMm.toString())
     }
 
-    var topStretcherWidthText by remember { mutableStateOf("100") }
-    var hasBackPanel by remember { mutableStateOf(true) }
-    var backGrooveInsetText by remember { mutableStateOf("10") }
+    var topStretcherWidthText by rememberSaveable { mutableStateOf("100") }
+    var hasBackPanel by rememberSaveable { mutableStateOf(true) }
+    var backGrooveInsetText by rememberSaveable { mutableStateOf("10") }
     var statusConfirmationBanner by remember { mutableStateOf<String?>(null) }
 
     val widthMm = ((widthInputText.toFloatOrNull() ?: if (useCentimeters) 80f else 800f) * unitMultiplier).coerceIn(250f, 3000f)
@@ -327,12 +328,13 @@ fun AluminumMelamineCalculatorDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(10.dp)
+                .imePadding()
                 .testTag("aluminum_melamine_calculator_dialog"),
             shape = RoundedCornerShape(20.dp),
             color = Color(0xFF0F172A),

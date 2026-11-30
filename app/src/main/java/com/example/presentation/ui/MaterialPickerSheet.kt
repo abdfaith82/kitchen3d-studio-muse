@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -107,7 +108,7 @@ fun MaterialPickerSheet(
     val defaultCustomMaterialName = stringResource(R.string.materials_default_captured_name)
     var target by remember { mutableStateOf(MaterialTarget.CABINET) }
     var capturedTextureBitmap by remember { mutableStateOf<Bitmap?>(null) }
-    var customMaterialName by remember { mutableStateOf(defaultCustomMaterialName) }
+    var customMaterialName by rememberSaveable { mutableStateOf(defaultCustomMaterialName) }
 
     val applyFinishToTarget: (MaterialFinish) -> Unit = { finish ->
         when (target) {
@@ -180,6 +181,7 @@ fun MaterialPickerSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
+                .imePadding()
         ) {
             // Header
             Row(

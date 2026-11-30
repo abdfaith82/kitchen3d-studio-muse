@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,8 +44,8 @@ fun SmartLayoutDialog(
 ) {
     var shape by remember { mutableStateOf(SmartLayoutShape.L_SHAPE) }
     var mainWall by remember { mutableStateOf(WallSide.NORTH) }
-    var includeDishwasher by remember { mutableStateOf(true) }
-    var includeTallPantry by remember { mutableStateOf(false) }
+    var includeDishwasher by rememberSaveable { mutableStateOf(true) }
+    var includeTallPantry by rememberSaveable { mutableStateOf(false) }
 
     val config = remember(shape, mainWall, includeDishwasher, includeTallPantry) {
         SmartLayoutConfig(
@@ -63,7 +64,7 @@ fun SmartLayoutDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             modifier = Modifier

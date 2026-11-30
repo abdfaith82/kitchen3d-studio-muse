@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,15 +43,15 @@ fun ProjectsManagerDialog(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val savedProjects by viewModel.savedProjects.collectAsStateWithLifecycle()
 
-    var newProjectName by remember { mutableStateOf("") }
-    var projectToDeleteId by remember { mutableStateOf<String?>(null) }
-    var showNewBlankConfirmation by remember { mutableStateOf(false) }
+    var newProjectName by rememberSaveable { mutableStateOf("") }
+    var projectToDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showNewBlankConfirmation by rememberSaveable { mutableStateOf(false) }
 
     val dateFormat = remember { SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.getDefault()) }
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             modifier = Modifier
@@ -58,6 +59,7 @@ fun ProjectsManagerDialog(
                 .fillMaxHeight(0.92f)
                 .clip(RoundedCornerShape(20.dp))
                 .border(1.dp, Color(0xFF334155), RoundedCornerShape(20.dp))
+                .imePadding()
                 .testTag("projects_manager_dialog"),
             color = Color(0xFF0F172A)
         ) {

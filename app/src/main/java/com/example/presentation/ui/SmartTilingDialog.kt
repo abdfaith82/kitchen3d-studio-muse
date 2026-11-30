@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,8 +48,8 @@ fun SmartTilingDialog(
     var surface by remember { mutableStateOf(TilingSurface.FLOOR) }
     var tileSize by remember { mutableStateOf(600f to 600f) }
     var pattern by remember { mutableStateOf(TilingPattern.STRAIGHT) }
-    var groutMm by remember { mutableStateOf(3f) }
-    var priceText by remember { mutableStateOf("") }
+    var groutMm by rememberSaveable { mutableStateOf(3f) }
+    var priceText by rememberSaveable { mutableStateOf("") }
     var floorMaterial by remember { mutableStateOf(MaterialFinish.MARBLE_WHITE_FLOOR) }
 
     val request = remember(surface, tileSize, pattern, groutMm, priceText) {
@@ -87,12 +88,13 @@ fun SmartTilingDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.92f)
+                .imePadding()
                 .testTag("smart_tiling_dialog"),
             shape = RoundedCornerShape(20.dp),
             color = Color(0xFF0B1120),

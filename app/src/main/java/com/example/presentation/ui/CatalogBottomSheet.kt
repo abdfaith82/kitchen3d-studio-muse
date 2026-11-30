@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -66,10 +67,10 @@ fun CatalogBottomSheet(
 ) {
     var selectedCategory by remember { mutableStateOf<ElementCategory?>(null) } // null = All or selected
     var activeCategory by remember { mutableStateOf(ElementCategory.BASE_CABINET) }
-    var searchQuery by remember { mutableStateOf("") }
-    var showAllCategories by remember { mutableStateOf(false) }
-    var showCornersOnly by remember { mutableStateOf(false) }
-    var showDrawersOnly by remember { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var showAllCategories by rememberSaveable { mutableStateOf(false) }
+    var showCornersOnly by rememberSaveable { mutableStateOf(false) }
+    var showDrawersOnly by rememberSaveable { mutableStateOf(false) }
     var selectedTextureBg by remember { mutableStateOf(CatalogTextureBackground.NATURAL_OAK) }
 
     val allUnits = remember { KitchenElementType.values().toList() }
@@ -91,6 +92,7 @@ fun CatalogBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 6.dp)
+                .imePadding()
         ) {
             // Header with total library count badge — v1.5: two rows. The old
             // single Row (title + badge + two buttons + close) exceeded the

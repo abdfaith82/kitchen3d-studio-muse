@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,7 +53,7 @@ fun BillOfMaterialsDialog(
 ) {
     if (bom == null) return
 
-    var selectedChartMode by remember { mutableStateOf(0) } // 0 = Donut + Bars, 1 = Detailed Bars
+    var selectedChartMode by rememberSaveable { mutableStateOf(0) } // 0 = Donut + Bars, 1 = Detailed Bars
 
     // Compute Materials, Labor, and Accessories breakdown for the visual chart component
     val materialsCostUsd = (bom.cabinetsEstimatedCostUsd + bom.countertopEstimatedCostUsd).coerceAtLeast(1f)
@@ -90,7 +91,7 @@ fun BillOfMaterialsDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             shape = RoundedCornerShape(20.dp),

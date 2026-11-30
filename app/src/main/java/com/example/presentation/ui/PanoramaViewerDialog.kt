@@ -40,6 +40,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -88,10 +89,10 @@ fun PanoramaViewerDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var yawDeg by remember { mutableFloatStateOf(0f) }
-    var pitchDeg by remember { mutableFloatStateOf(0f) }
-    var fovDeg by remember { mutableFloatStateOf(SphericalPanoramaProjection.DEFAULT_FOV_DEGREES) }
-    var gyroOn by remember { mutableStateOf(false) }
+    var yawDeg by rememberSaveable { mutableFloatStateOf(0f) }
+    var pitchDeg by rememberSaveable { mutableFloatStateOf(0f) }
+    var fovDeg by rememberSaveable { mutableFloatStateOf(SphericalPanoramaProjection.DEFAULT_FOV_DEGREES) }
+    var gyroOn by rememberSaveable { mutableStateOf(false) }
     var saveStatus by remember { mutableStateOf<String?>(null) }
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     var projectedBitmap by remember { mutableStateOf<ImageBitmap?>(null) }

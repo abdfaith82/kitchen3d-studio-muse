@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -52,32 +53,32 @@ fun NestingOptimizerDialog(
     onDismiss: () -> Unit
 ) {
     // Dynamic Manual Override UI state
-    var presetNameText by remember(activePreset.name) { mutableStateOf(activePreset.name) }
-    var melamineThickText by remember(activePreset.melamineThicknessMm) {
+    var presetNameText by rememberSaveable(activePreset.name) { mutableStateOf(activePreset.name) }
+    var melamineThickText by rememberSaveable(activePreset.melamineThicknessMm) {
         mutableStateOf(String.format(java.util.Locale.US, "%.1f", activePreset.melamineThicknessMm))
     }
-    var manualWidthDeductionText by remember(activePreset.manualBoardWidthDeductionMm) {
+    var manualWidthDeductionText by rememberSaveable(activePreset.manualBoardWidthDeductionMm) {
         mutableStateOf(
             if (activePreset.manualBoardWidthDeductionMm > 0f)
                 String.format(java.util.Locale.US, "%.1f", activePreset.manualBoardWidthDeductionMm)
             else ""
         )
     }
-    var stretcherWidthText by remember(activePreset.topStretcherWidthMm) {
+    var stretcherWidthText by rememberSaveable(activePreset.topStretcherWidthMm) {
         mutableStateOf(activePreset.topStretcherWidthMm.toInt().toString())
     }
-    var aluProfileWidthText by remember(activePreset.aluminumProfileWidthMm) {
+    var aluProfileWidthText by rememberSaveable(activePreset.aluminumProfileWidthMm) {
         mutableStateOf(activePreset.aluminumProfileWidthMm.toInt().toString())
     }
-    var aluProfileThickText by remember(activePreset.aluminumProfileThicknessMm) {
+    var aluProfileThickText by rememberSaveable(activePreset.aluminumProfileThicknessMm) {
         mutableStateOf(String.format(java.util.Locale.US, "%.1f", activePreset.aluminumProfileThicknessMm))
     }
-    var aluWastePctText by remember(activePreset.aluminumWastePercentage) {
+    var aluWastePctText by rememberSaveable(activePreset.aluminumWastePercentage) {
         mutableStateOf(activePreset.aluminumWastePercentage.toInt().toString())
     }
-    var hasBackPanel by remember(activePreset.hasBackPanel) { mutableStateOf(activePreset.hasBackPanel) }
-    var backMaterialTypeText by remember(activePreset.backPanelMaterialType) { mutableStateOf(activePreset.backPanelMaterialType) }
-    var backGrooveInsetText by remember(activePreset.backGrooveInsetMm) {
+    var hasBackPanel by rememberSaveable(activePreset.hasBackPanel) { mutableStateOf(activePreset.hasBackPanel) }
+    var backMaterialTypeText by rememberSaveable(activePreset.backPanelMaterialType) { mutableStateOf(activePreset.backPanelMaterialType) }
+    var backGrooveInsetText by rememberSaveable(activePreset.backGrooveInsetMm) {
         mutableStateOf(activePreset.backGrooveInsetMm.toInt().toString())
     }
 
@@ -134,12 +135,12 @@ fun NestingOptimizerDialog(
         overriddenCabinets.flatMap { it.generateCarcassCutParts() }
     }
 
-    var selectedSheetIndex by remember { mutableIntStateOf(0) }
-    var selectedTab by remember { mutableIntStateOf(0) } // 0: التفصيل الفني والميلامين والظهر, 1: حساب بروفايلات الألمنيوم, 2: تعشيق الألواح 2D, 3: التكلفة والإكسسوارات
+    var selectedSheetIndex by rememberSaveable { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) } // 0: التفصيل الفني والميلامين والظهر, 1: حساب بروفايلات الألمنيوم, 2: تعشيق الألواح 2D, 3: التكلفة والإكسسوارات
 
     // Aluminum 1D Bar Nesting interactive parameters in Tab 1
-    var aluBarLengthInputText by remember { mutableStateOf("6000") }
-    var aluSawKerfInputText by remember { mutableStateOf("4.0") }
+    var aluBarLengthInputText by rememberSaveable { mutableStateOf("6000") }
+    var aluSawKerfInputText by rememberSaveable { mutableStateOf("4.0") }
     var aluNestingStrategy by remember { mutableStateOf(AluminumNestingStrategy.BEST_FIT_DECREASING) }
 
     val aluNestingResult = remember(overriddenCabinets, aluBarLengthInputText, aluSawKerfInputText, aluNestingStrategy) {
@@ -159,10 +160,10 @@ fun NestingOptimizerDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
-            modifier = Modifier.fillMaxSize().padding(12.dp),
+            modifier = Modifier.fillMaxSize().padding(12.dp).imePadding(),
             shape = RoundedCornerShape(20.dp),
             color = Color(0xFF0F172A),
             tonalElevation = 12.dp

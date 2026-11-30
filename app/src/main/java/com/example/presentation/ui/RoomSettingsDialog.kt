@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,42 +48,42 @@ fun RoomSettingsDialog(
     onRemoveUtilityPoint: (wallId: String, utilityId: String) -> Unit = { _, _ -> },
     onDismiss: () -> Unit
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) } // 0: أطوال الجدران وزوايا البناء, 1: النوافذ والأبواب ومناطق الأمان, 2: توزيع نقاط الخدمات (السباكة والغاز والفيش)
-    var widthMm by remember(room.widthMm) { mutableFloatStateOf(room.widthMm) }
-    var depthMm by remember(room.depthMm) { mutableFloatStateOf(room.depthMm) }
-    var heightMm by remember(room.heightMm) { mutableFloatStateOf(room.heightMm) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) } // 0: أطوال الجدران وزوايا البناء, 1: النوافذ والأبواب ومناطق الأمان, 2: توزيع نقاط الخدمات (السباكة والغاز والفيش)
+    var widthMm by rememberSaveable(room.widthMm) { mutableFloatStateOf(room.widthMm) }
+    var depthMm by rememberSaveable(room.depthMm) { mutableFloatStateOf(room.depthMm) }
+    var heightMm by rememberSaveable(room.heightMm) { mutableFloatStateOf(room.heightMm) }
     var selectedWallSide by remember { mutableStateOf(WallSide.NORTH) }
 
     val currentWall = room.walls.find { it.side == selectedWallSide } ?: room.walls.firstOrNull()
 
     // Individual wall manual inputs (in cm for workshop convenience, converted to mm)
-    var wallLengthCmText by remember(currentWall?.id, currentWall?.lengthMm) {
+    var wallLengthCmText by rememberSaveable(currentWall?.id, currentWall?.lengthMm) {
         mutableStateOf(((currentWall?.lengthMm ?: 4000f) / 10f).toInt().toString())
     }
-    var wallCornerAngleText by remember(currentWall?.id, currentWall?.cornerAngleDegrees) {
+    var wallCornerAngleText by rememberSaveable(currentWall?.id, currentWall?.cornerAngleDegrees) {
         mutableStateOf(String.format(java.util.Locale.US, "%.1f", currentWall?.cornerAngleDegrees ?: 90f))
     }
 
     // Opening manual input fields (in cm)
     var openingType by remember { mutableStateOf(OpeningType.WINDOW) }
-    var openingOffsetCmText by remember { mutableStateOf("140") }
-    var openingWidthCmText by remember { mutableStateOf("120") }
-    var openingHeightCmText by remember { mutableStateOf("110") }
-    var openingSillCmText by remember { mutableStateOf("100") }
+    var openingOffsetCmText by rememberSaveable { mutableStateOf("140") }
+    var openingWidthCmText by rememberSaveable { mutableStateOf("120") }
+    var openingHeightCmText by rememberSaveable { mutableStateOf("110") }
+    var openingSillCmText by rememberSaveable { mutableStateOf("100") }
 
     // MEP Utility manual input fields (in cm)
     var selectedUtilityType by remember { mutableStateOf(UtilityPointType.ELECTRICAL_SOCKET) }
-    var utilityOffsetCmText by remember { mutableStateOf("120") }
-    var utilityElevationCmText by remember(selectedUtilityType) {
+    var utilityOffsetCmText by rememberSaveable { mutableStateOf("120") }
+    var utilityElevationCmText by rememberSaveable(selectedUtilityType) {
         mutableStateOf((selectedUtilityType.defaultElevationMm / 10f).toInt().toString())
     }
-    var utilityLabelText by remember(selectedUtilityType) {
+    var utilityLabelText by rememberSaveable(selectedUtilityType) {
         mutableStateOf(selectedUtilityType.arabicTitle)
     }
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             shape = RoundedCornerShape(20.dp),
@@ -93,6 +94,7 @@ fun RoomSettingsDialog(
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.9f)
                 .padding(8.dp)
+                .imePadding()
         ) {
             Column(
                 modifier = Modifier

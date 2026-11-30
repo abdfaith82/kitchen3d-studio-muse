@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,18 +65,18 @@ fun CabinetFillerToolDialog(
         }
     }
 
-    var wallLengthTextMm by remember(selectedWall) {
+    var wallLengthTextMm by rememberSaveable(selectedWall) {
         mutableStateOf(defaultWallLenMm.roundToInt().toString())
     }
     var selectedTier by remember { mutableStateOf(FillerTargetTier.BASE_ROW) }
     var selectedStrategy by remember { mutableStateOf(FillerDistributionStrategy.SYMMETRIC_BOTH_ENDS) }
-    var minFillerWidthTextMm by remember { mutableStateOf("10") }
-    var maxSingleStripTextMm by remember { mutableStateOf("600") }
-    var splitWideGaps by remember { mutableStateOf(false) }
-    var flushWithCabinetFront by remember { mutableStateOf(true) }
-    var recessOffsetMm by remember { mutableFloatStateOf(20f) }
-    var includeCountertopOnBase by remember { mutableStateOf(true) }
-    var syncRoomWallLength by remember { mutableStateOf(false) }
+    var minFillerWidthTextMm by rememberSaveable { mutableStateOf("10") }
+    var maxSingleStripTextMm by rememberSaveable { mutableStateOf("600") }
+    var splitWideGaps by rememberSaveable { mutableStateOf(false) }
+    var flushWithCabinetFront by rememberSaveable { mutableStateOf(true) }
+    var recessOffsetMm by rememberSaveable { mutableFloatStateOf(20f) }
+    var includeCountertopOnBase by rememberSaveable { mutableStateOf(true) }
+    var syncRoomWallLength by rememberSaveable { mutableStateOf(false) }
     var selectedCustomMaterial by remember { mutableStateOf<MaterialFinish?>(null) }
 
     val parsedWallLengthMm = (wallLengthTextMm.toFloatOrNull() ?: defaultWallLenMm).coerceIn(400f, 15000f)
@@ -124,12 +125,13 @@ fun CabinetFillerToolDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.92f)
+                .imePadding()
                 .testTag("cabinet_filler_tool_dialog"),
             shape = RoundedCornerShape(20.dp),
             color = Color(0xFF0B1120),

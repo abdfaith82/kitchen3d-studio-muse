@@ -82,8 +82,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     // v1.12 (P0-2) — sketch state lives here so rotating the phone no longer
     // wipes the hand-drawn sketch (the dialog's remember{} state died on
     // every config change). The dialog mirrors its local state here on each
-    // change and restores from here on first composition; dismissing the
-    // dialog clears it, so a fresh open starts empty.
+    // change and restores from here on first composition. Phase C Slice 2 —
+    // a plain close keeps it (reopening restores the drawing); only the
+    // explicit apply path calls clearSketchState().
     private val _sketchStrokes = MutableStateFlow<List<com.example.core.sketch.DrawnStroke>>(emptyList())
     val sketchStrokes: StateFlow<List<com.example.core.sketch.DrawnStroke>> = _sketchStrokes.asStateFlow()
     private val _sketchCalibrationMarker = MutableStateFlow<com.example.core.sketch.CalibrationMarker?>(null)

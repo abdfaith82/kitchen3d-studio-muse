@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -57,6 +58,16 @@ import com.example.domain.model.RoomStructure
 import com.example.presentation.viewmodel.KitchenEditorViewModel
 import kotlin.math.*
 
+/**
+ * Phase C Slice 2 — pure decision for the sketch discard confirm.
+ * The confirm only appears when there is actually something to lose:
+ * unapplied strokes. An empty sketch closes silently, and a sketch that
+ * was already applied through the "اعتماد السكتش" button never reaches
+ * this check (the apply path clears it deliberately).
+ */
+internal fun sketchNeedsDiscardConfirm(strokes: List<DrawnStroke>): Boolean =
+    strokes.isNotEmpty()
+
 @Composable
 fun SketchCanvasDialog(
     onApplyGeneratedRoom: (RoomStructure) -> Unit,
@@ -73,25 +84,25 @@ fun SketchCanvasDialog(
     var activeStrokeType by remember { mutableStateOf(StrokeType.WALL) }
 
     // Realistic Sketching & Instant 3D Settings (enabled by default as requested)
-    var isMagneticAutoSnapEnabled by remember { mutableStateOf(true) }
-    var isInstant3DConversionEnabled by remember { mutableStateOf(true) }
-    var isFreehandMultiCornerEnabled by remember { mutableStateOf(true) }
-    var autoPopulateKitchenUnits by remember { mutableStateOf(false) }
+    var isMagneticAutoSnapEnabled by rememberSaveable { mutableStateOf(true) }
+    var isInstant3DConversionEnabled by rememberSaveable { mutableStateOf(true) }
+    var isFreehandMultiCornerEnabled by rememberSaveable { mutableStateOf(true) }
+    var autoPopulateKitchenUnits by rememberSaveable { mutableStateOf(false) }
     // v1.19 — the live 3D preview now defaults OFF: it used to default ON,
     // so the 180dp preview strip was always reserved and the v1.14 fix
     // (free the space when the toggle is off) never showed any change.
     // The board now fills the dialog on open; the "معاينة 3D حي" chip
     // turns the preview back on whenever it is wanted.
-    var showLive3DSplitPreview by remember { mutableStateOf(false) }
+    var showLive3DSplitPreview by rememberSaveable { mutableStateOf(false) }
 
     // Calibration state
-    var isCalibrating by remember { mutableStateOf(false) }
+    var isCalibrating by rememberSaveable { mutableStateOf(false) }
     var calibrationMarker by remember { mutableStateOf(viewModel.sketchCalibrationMarker.value) }
-    var calibrationKnownDistanceMm by remember { mutableFloatStateOf(1000f) }
+    var calibrationKnownDistanceMm by rememberSaveable { mutableFloatStateOf(1000f) }
 
     // Selected stroke for exact numeric length editing (like Room Planner / الفن الدمشقي)
-    var selectedStrokeId by remember { mutableStateOf<String?>(null) }
-    var customLengthCmInput by remember { mutableStateOf("") }
+    var selectedStrokeId by rememberSaveable { mutableStateOf<String?>(null) }
+    var customLengthCmInput by rememberSaveable { mutableStateOf("") }
 
     // Optional background imported or camera-captured blueprint bitmap
     var backgroundBitmap by remember { mutableStateOf(viewModel.sketchBackgroundBitmap.value) }
@@ -127,12 +138,34 @@ fun SketchCanvasDialog(
     }
 
     // v1.12 (P0-2) — mirror the sketch into the ViewModel on every change so
-    // a rotation restores it; dismissing the dialog clears the mirror.
+    // a rotation restores it. Phase C Slice 2 — a plain close keeps the mirror
+    // (reopening restores the drawing); only the apply path clears it.
     LaunchedEffect(strokes, calibrationMarker, backgroundBitmap) {
         viewModel.updateSketchState(strokes, calibrationMarker, backgroundBitmap)
     }
 
+    // Phase C Slice 2 — the discard confirm for a plain close.
+    var showDiscardSketchConfirm by rememberSaveable { mutableStateOf(false) }
+
+    // Phase C Slice 2 — plain close no longer wipes the drawing: strokes stay
+    // in the ViewModel mirror and are re-shown when the dialog reopens. Only
+    // the explicit "اعتماد السكتش" apply path clears them (they are now in
+    // the scene). A plain close with unapplied strokes asks first.
+    fun requestCloseSketch() {
+        if (sketchNeedsDiscardConfirm(strokes)) {
+            showDiscardSketchConfirm = true
+        } else {
+            onDismiss()
+        }
+    }
+
+    fun discardSketchAndClose() {
+        viewModel.clearSketchState()
+        onDismiss()
+    }
+
     fun dismissSketch() {
+        // Apply path: the sketch was converted into the scene, so clearing is intended.
         viewModel.clearSketchState()
         onDismiss()
     }
@@ -188,13 +221,14 @@ fun SketchCanvasDialog(
     }
 
     Dialog(
-        onDismissRequest = ::dismissSketch,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        onDismissRequest = ::requestCloseSketch,
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(4.dp),
+                .padding(4.dp)
+                .imePadding(),
             shape = RoundedCornerShape(20.dp),
             color = Color(0xFF0F172A),
             tonalElevation = 12.dp,
@@ -242,7 +276,7 @@ fun SketchCanvasDialog(
                             color = Color(0xFF94A3B8)
                         )
                     }
-                    IconButton(onClick = onDismiss) {
+                    IconButton(onClick = { requestCloseSketch() }) {
                         Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
                     }
                 }
@@ -1070,6 +1104,30 @@ fun SketchCanvasDialog(
                         text = "اعتماد السكتش والانتقال للتصميم الثلاثي الأبعاد (${(liveConversionResult.room.widthMm / 10f).toInt()}×${(liveConversionResult.room.depthMm / 10f).toInt()} سم)",
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
+                    )
+                }
+                // Phase C Slice 2 — discard confirm: only shown when there are
+                // unapplied strokes (see sketchNeedsDiscardConfirm). "Keep" just
+                // closes this confirm and the dialog; the drawing stays in the
+                // ViewModel and is re-shown on reopen.
+                if (showDiscardSketchConfirm) {
+                    AlertDialog(
+                        onDismissRequest = { showDiscardSketchConfirm = false },
+                        title = { Text("تجاهل الرسم؟", fontWeight = FontWeight.Bold) },
+                        text = { Text("لديك رسم غير مطبق سيتم تجاهله. يمكنك الاحتفاظ به والعودة إليه لاحقاً.") },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                showDiscardSketchConfirm = false
+                                discardSketchAndClose()
+                            }) {
+                                Text("تجاهل الرسم", color = Color(0xFFEF4444))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showDiscardSketchConfirm = false }) {
+                                Text("الاحتفاظ بالرسم")
+                            }
+                        }
                     )
                 }
             }

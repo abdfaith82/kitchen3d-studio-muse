@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,12 +62,12 @@ fun CinematicProDialog(
     viewModel: KitchenEditorViewModel,
     onDismiss: () -> Unit
 ) {
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("🎬 رندر سينمائي", "🌍 ستايلات عالمية", "🎥 كاميرا احترافية")
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             modifier = Modifier
@@ -169,12 +170,12 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
     var selectedLook by remember { mutableStateOf(FilmLook.ACES_FILMIC) }
     var selectedLens by remember { mutableStateOf(CinematicLens.FOCAL_35) }
     var selectedAspect by remember { mutableStateOf(RenderAspectRatio.WIDESCREEN_16_9) }
-    var aperture by remember { mutableFloatStateOf(5.6f) }
-    var exposure by remember { mutableFloatStateOf(0f) }
-    var bloom by remember { mutableFloatStateOf(selectedTime.bloom) }
-    var vignette by remember { mutableFloatStateOf(selectedTime.vignette) }
-    var grain by remember { mutableFloatStateOf(selectedTime.filmGrain) }
-    var letterbox by remember { mutableStateOf(selectedTime.letterbox) }
+    var aperture by rememberSaveable { mutableFloatStateOf(5.6f) }
+    var exposure by rememberSaveable { mutableFloatStateOf(0f) }
+    var bloom by rememberSaveable { mutableFloatStateOf(selectedTime.bloom) }
+    var vignette by rememberSaveable { mutableFloatStateOf(selectedTime.vignette) }
+    var grain by rememberSaveable { mutableFloatStateOf(selectedTime.filmGrain) }
+    var letterbox by rememberSaveable { mutableStateOf(selectedTime.letterbox) }
     var appliedMessage by remember { mutableStateOf<String?>(null) }
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {

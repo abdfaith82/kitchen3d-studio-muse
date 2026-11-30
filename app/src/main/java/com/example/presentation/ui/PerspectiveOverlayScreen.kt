@@ -34,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -147,15 +148,15 @@ fun PerspectiveOverlayDialog(
 
     // JSON Object Editor state inside Real-Time Camera View
     val selectedElement = state.singleSelectedElement
-    var jsonEditorText by remember { mutableStateOf("") }
+    var jsonEditorText by rememberSaveable { mutableStateOf("") }
     var jsonStatusMessage by remember { mutableStateOf<String?>(null) }
-    var editNameText by remember { mutableStateOf("") }
-    var editWidthMmText by remember { mutableStateOf("") }
-    var editHeightMmText by remember { mutableStateOf("") }
-    var editDepthMmText by remember { mutableStateOf("") }
-    var editPosXMmText by remember { mutableStateOf("") }
-    var editPosYMmText by remember { mutableStateOf("") }
-    var editPosZMmText by remember { mutableStateOf("") }
+    var editNameText by rememberSaveable { mutableStateOf("") }
+    var editWidthMmText by rememberSaveable { mutableStateOf("") }
+    var editHeightMmText by rememberSaveable { mutableStateOf("") }
+    var editDepthMmText by rememberSaveable { mutableStateOf("") }
+    var editPosXMmText by rememberSaveable { mutableStateOf("") }
+    var editPosYMmText by rememberSaveable { mutableStateOf("") }
+    var editPosZMmText by rememberSaveable { mutableStateOf("") }
 
     // Keep JSON editor synced when user selects a cabinet or modifies its material/countertop in AR
     LaunchedEffect(
@@ -297,12 +298,13 @@ fun PerspectiveOverlayDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(8.dp),
+                .padding(8.dp)
+                .imePadding(),
             shape = RoundedCornerShape(20.dp),
             color = Color(0xFF0F172A),
             tonalElevation = 12.dp

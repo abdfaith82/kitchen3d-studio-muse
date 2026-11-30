@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -156,7 +157,7 @@ fun KitchenMediaDialog(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
 
     // --- v1.10 camera: the user's own kitchen photo as the chain's input.
     // TakePicturePreview needs the CAMERA permission at runtime; the photo
@@ -166,7 +167,7 @@ fun KitchenMediaDialog(
     var referenceBitmap by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     var referenceSource by remember { mutableStateOf<String?>(null) } // "camera" | "gallery"
     var cameraStatus by remember { mutableStateOf<String?>(null) }
-    var hasCameraPermission by remember {
+    var hasCameraPermission by rememberSaveable {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
                 PackageManager.PERMISSION_GRANTED
@@ -227,8 +228,8 @@ fun KitchenMediaDialog(
 
     // --- Shared chain state: the prompt and the generated image ---
     var style by remember { mutableStateOf(KitchenAiStylePreference.ROYAL_OAK_AND_CHARCOAL) }
-    var includeIsland by remember { mutableStateOf(false) }
-    var promptText by remember {
+    var includeIsland by rememberSaveable { mutableStateOf(false) }
+    var promptText by rememberSaveable {
         mutableStateOf(
             KitchenVisualPrompt.buildKitchenImagePrompt(currentRoom, style, includeIsland)
         )
@@ -268,13 +269,13 @@ fun KitchenMediaDialog(
     }
 
     // --- Video state (Magic Hour) ---
-    var hasMagicHourKey by remember { mutableStateOf(MagicHourKeyStore.hasApiKey(context)) }
+    var hasMagicHourKey by rememberSaveable { mutableStateOf(MagicHourKeyStore.hasApiKey(context)) }
     var magicHourKeyInput by remember { mutableStateOf("") }
-    var showMagicHourKeyField by remember(hasMagicHourKey) { mutableStateOf(!hasMagicHourKey) }
-    var videoModel by remember { mutableStateOf(MagicHourClient.FREE_MODELS.first()) }
+    var showMagicHourKeyField by rememberSaveable(hasMagicHourKey) { mutableStateOf(!hasMagicHourKey) }
+    var videoModel by rememberSaveable { mutableStateOf(MagicHourClient.FREE_MODELS.first()) }
     var videoBusy by remember { mutableStateOf(false) }
     var videoStatus by remember { mutableStateOf<String?>(null) }
-    var videoProjectId by remember { mutableStateOf<String?>(null) }
+    var videoProjectId by rememberSaveable { mutableStateOf<String?>(null) }
     var videoFile by remember { mutableStateOf<File?>(null) }
     // v1.11: polling progress (attempts of 60) + a nonce to resume polling
     // after a timeout without re-uploading the image.
@@ -365,7 +366,7 @@ fun KitchenMediaDialog(
     }
 
     // --- Free sites tab state ---
-    var selectedSite by remember { mutableIntStateOf(0) }
+    var selectedSite by rememberSaveable { mutableIntStateOf(0) }
     var promptCopied by remember { mutableStateOf(false) }
     // Plain holder (not State): which site URL the WebView already loaded.
     // Reading webView.url would reload the site home whenever the user
@@ -376,10 +377,10 @@ fun KitchenMediaDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
-            modifier = Modifier.fillMaxWidth(0.96f).fillMaxHeight(0.94f),
+            modifier = Modifier.fillMaxWidth(0.96f).fillMaxHeight(0.94f).imePadding(),
             shape = RoundedCornerShape(20.dp),
             color = Color(0xFF0F172A)
         ) {

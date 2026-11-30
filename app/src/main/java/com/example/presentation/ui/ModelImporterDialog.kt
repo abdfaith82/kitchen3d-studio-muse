@@ -34,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -99,7 +100,7 @@ fun ModelImporterDialog(
     var importedElements by remember { mutableStateOf<List<KitchenElement>>(emptyList()) }
 
     // Camera Import state
-    var hasCameraPermission by remember {
+    var hasCameraPermission by rememberSaveable {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
                 PackageManager.PERMISSION_GRANTED
@@ -116,15 +117,15 @@ fun ModelImporterDialog(
 
     // Interactive Object-to-JSON Editor state
     var activeElement by remember { mutableStateOf<KitchenElement?>(null) }
-    var editableJsonString by remember { mutableStateOf("") }
-    var editName by remember { mutableStateOf("") }
-    var editWidthMm by remember { mutableStateOf("800") }
-    var editHeightMm by remember { mutableStateOf("900") }
-    var editDepthMm by remember { mutableStateOf("600") }
-    var editPosXMm by remember { mutableStateOf("1800") }
-    var editPosYMm by remember { mutableStateOf("0") }
-    var editPosZMm by remember { mutableStateOf("1200") }
-    var editRotYDeg by remember { mutableStateOf("0") }
+    var editableJsonString by rememberSaveable { mutableStateOf("") }
+    var editName by rememberSaveable { mutableStateOf("") }
+    var editWidthMm by rememberSaveable { mutableStateOf("800") }
+    var editHeightMm by rememberSaveable { mutableStateOf("900") }
+    var editDepthMm by rememberSaveable { mutableStateOf("600") }
+    var editPosXMm by rememberSaveable { mutableStateOf("1800") }
+    var editPosYMm by rememberSaveable { mutableStateOf("0") }
+    var editPosZMm by rememberSaveable { mutableStateOf("1200") }
+    var editRotYDeg by rememberSaveable { mutableStateOf("0") }
     var statusBanner by remember { mutableStateOf<String?>(null) }
 
     fun syncEditorFromElement(elem: KitchenElement) {
@@ -344,7 +345,7 @@ fun ModelImporterDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
     ) {
         Surface(
             shape = RoundedCornerShape(20.dp),
@@ -355,6 +356,7 @@ fun ModelImporterDialog(
                 .fillMaxWidth(0.95f)
                 .heightIn(max = 720.dp)
                 .padding(8.dp)
+                .imePadding()
         ) {
             Column(
                 modifier = Modifier
