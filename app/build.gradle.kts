@@ -160,6 +160,11 @@ dependencies {
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.robolectric)
+  // Phase E step 5 — re-enable the 5 parked PDF byte tests in
+  // PdfImageExporterTest: PdfDocument() throws IllegalStateException
+  // under Robolectric without the nativeruntime artifact. Test-runtime
+  // only — it cannot affect the APK.
+  testRuntimeOnly("org.robolectric:nativeruntime:4.18.1")
   androidTestImplementation(platform(libs.androidx.compose.bom))
   androidTestImplementation(libs.androidx.compose.ui.test.junit4)
   androidTestImplementation(libs.androidx.espresso.core)
