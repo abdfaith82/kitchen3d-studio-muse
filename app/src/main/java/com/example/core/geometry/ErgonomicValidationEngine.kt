@@ -1,6 +1,5 @@
 package com.example.core.geometry
 
-import com.example.core.i18n.KitchenRegion
 import com.example.core.math.OBB
 import com.example.core.math.Vector3
 import com.example.domain.model.KitchenElement
@@ -150,21 +149,6 @@ data class ErgonomicValidationReport(
 
 /**
  * Real-time Architectural & Ergonomic Validation Engine (NKBA / ISO Kitchen Standards).
- *
- * Phase D Slice 4 — region standards: the walkway WARNING threshold now
- * comes from the active [KitchenRegion] ([KitchenRegion.minWalkwayMm]:
- * 1200 mm MENA/Europe/Brazil, 1067 mm North America, 1100 mm East Asia)
- * instead of the single legacy [MIN_ERGONOMIC_WALKWAY_MM] (850 mm).
- * Pass `region = null` (the default) to keep the exact legacy behaviour —
- * every pre-existing caller and test does that, so nothing regresses.
- * The door-swing ERROR thresholds ([MIN_CRITICAL_DOOR_SWING_MM] 650 mm /
- * [MIN_APPLIANCE_DOOR_SWING_MM] 750 mm) stay constants: they are physical
- * door geometry, and no region in [KitchenRegion] defines a door-swing
- * number. Likewise the upper-cabinet clearance (500 mm), sink/stove
- * distances, work-triangle perimeter (3400–7900 mm), dishwasher gap
- * (1200 mm) and hood band (600–880 mm) have no region-specific number in
- * the data, so they stay region-independent constants (documented, not
- * silently conflated with the walkway numbers).
  */
 object ErgonomicValidationEngine {
 
@@ -209,16 +193,9 @@ object ErgonomicValidationEngine {
 
     /**
      * Runs all real-time ergonomic and geometric checks on a [KitchenProject].
-     *
-     * @param region when non-null, the walkway threshold comes from the
-     * region ([KitchenRegion.minWalkwayMm]); when null, the legacy
-     * [MIN_ERGONOMIC_WALKWAY_MM] (850 mm) is used exactly as before.
      */
-    fun validateProject(
-        project: KitchenProject,
-        region: KitchenRegion? = null
-    ): ErgonomicValidationReport {
-        return validate(project.room, project.elements, region)
+    fun validateProject(project: KitchenProject): ErgonomicValidationReport {
+        return validate(project.room, project.elements)
     }
 
     /**
@@ -226,8 +203,7 @@ object ErgonomicValidationEngine {
      */
     fun validate(
         room: RoomStructure,
-        elements: List<KitchenElement>,
-        region: KitchenRegion? = null
+        elements: List<KitchenElement>
     ): ErgonomicValidationReport {
         val visibleElements = elements.filter { it.isVisible }
         if (visibleElements.isEmpty()) {
@@ -240,10 +216,7 @@ object ErgonomicValidationEngine {
         val workTriangle = evaluateWorkTriangleAndSinkStove(visibleElements, issues)
 
         // 2. Evaluate Cabinet Door Swing & Walkway Clearances
-        // Phase D Slice 4 — the walkway WARNING threshold is the active
-        // region's minimum; a null region keeps the legacy 850 mm.
-        val regionWalkwayMm = region?.minWalkwayMm ?: MIN_ERGONOMIC_WALKWAY_MM
-        val doorClearanceZones = evaluateDoorClearances(room, visibleElements, issues, regionWalkwayMm)
+        val doorClearanceZones = evaluateDoorClearances(room, visibleElements, issues)
 
         // 2b. v1.15 — Door-Swing ARC Interference (Kujiale/Sanweijia 干涉检测):
         // the swept quarter-disc of each hinged leaf vs side obstacles the
@@ -416,8 +389,7 @@ object ErgonomicValidationEngine {
     private fun evaluateDoorClearances(
         room: RoomStructure,
         elements: List<KitchenElement>,
-        issues: MutableList<ErgonomicIssue>,
-        minWalkwayMm: Float
+        issues: MutableList<ErgonomicIssue>
     ): List<DoorClearanceZone> {
         val zones = mutableListOf<DoorClearanceZone>()
         val flaggedPairKeys = mutableSetOf<String>()
@@ -444,11 +416,9 @@ object ErgonomicValidationEngine {
             }
 
             val recommendedWalkwayMm = if (isElevatedWallUnit) {
-                // No region defines an upper-cabinet clearance: the region's
-                // upperCabinetDepthMm is a depth, not a clearance — stays 500 mm.
                 MIN_UPPER_CABINET_CLEARANCE_MM
             } else {
-                minWalkwayMm
+                MIN_ERGONOMIC_WALKWAY_MM
             }
 
             // 1. Calculate distance from front face to the room's opposing wall along frontNormal

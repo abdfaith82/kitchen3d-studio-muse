@@ -232,9 +232,6 @@ object JsonProjectExporter {
                 put("depthCm", round2(room.depthMm / 10f))
                 put("heightCm", round2(room.heightMm / 10f))
                 put("wallThicknessMm", round2(room.wallThicknessMm))
-                // Phase D Slice 4 — the region standard this project was created with.
-                put("countertopHeightMm", round2(room.countertopHeightMm))
-                put("countertopHeightCm", round2(room.countertopHeightMm / 10f))
                 put("layoutShape", room.layoutShape.name)
                 put("layoutShapeTitleAr", room.layoutShape.titleAr)
                 put("floorMaterial", serializeMaterialFinish(room.floorMaterial))
@@ -863,9 +860,6 @@ object JsonProjectExporter {
         val rDepth = roomObj.optDouble("depthMm", fallbackRoom.depthMm.toDouble()).toFloat()
         val rHeight = roomObj.optDouble("heightMm", fallbackRoom.heightMm.toDouble()).toFloat()
         val rThick = roomObj.optDouble("wallThicknessMm", fallbackRoom.wallThicknessMm.toDouble()).toFloat()
-        // Phase D Slice 4 — old exports have no countertop height; fall back
-        // to the previous project's value (900 mm for a fresh default room).
-        val rCountertop = roomObj.optDouble("countertopHeightMm", fallbackRoom.countertopHeightMm.toDouble()).toFloat()
 
         val layoutShape = try {
             RoomLayoutShape.valueOf(roomObj.optString("layoutShape", fallbackRoom.layoutShape.name))
@@ -965,8 +959,7 @@ object JsonProjectExporter {
             layoutShape = layoutShape,
             walls = walls,
             floorMaterial = floorMat,
-            wallFinish = wallFinish,
-            countertopHeightMm = rCountertop
+            wallFinish = wallFinish
         )
     }
 

@@ -115,10 +115,6 @@ class GlobalSettingsController(
                 sunLongitudeDeg = region.longitudeDeg
             )
         }
-        // Phase D Slice 4 — a region pick re-runs validation with the new
-        // region's thresholds (walkway minimum) instead of leaving the
-        // previous region's report on screen.
-        holder.refreshValidation(region)
         // Slice 6 — persist region + its implied language/units/currency atomically.
         // Phase D Slice 3 — a region pick also changes the language, so it
         // raises the same one-shot recreate request once the write lands
