@@ -2064,7 +2064,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             room = newRoom,
             elements = updatedElements
         )
-        val updatedReport = ErgonomicValidationEngine.validateProject(updatedProject)
+        val updatedReport = ErgonomicValidationEngine.validateProject(
+            updatedProject, _uiState.value.kitchenRegion
+        )
         _uiState.update {
             it.copy(
                 project = updatedProject,
@@ -2291,7 +2293,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             val oldProject = _uiState.value.project
             val oldSelection = _uiState.value.selectedElementIds
             repository.updateProject(safeProject)
-            val report = ErgonomicValidationEngine.validateProject(safeProject)
+            val report = ErgonomicValidationEngine.validateProject(
+                safeProject, _uiState.value.kitchenRegion
+            )
             _uiState.update {
                 it.copy(
                     project = safeProject,
@@ -2396,7 +2400,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                 if (idx >= 0) {
                     val elem = elements[idx]
                     val obb = elem.getOBB()
-                    val requiredMm = ErgonomicValidationEngine.MIN_ERGONOMIC_WALKWAY_MM
+                    // Phase D Slice 4 — the auto-fix must clear the ACTIVE
+                    // region's walkway minimum, not the legacy 850 mm.
+                    val requiredMm = _uiState.value.kitchenRegion.minWalkwayMm
                     val deficitMm = (requiredMm - issue.measuredValueMm).coerceAtLeast(250f)
                     // Shift element backward opposite its front normal if room allows, or toward room center
                     val retreat = elem.position - (obb.axisZ * deficitMm)
@@ -2468,7 +2474,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             category = CommandCategory.LAYOUT_MODIFICATION,
             onApplyElements = { elems, sel ->
                 val updatedProject = _uiState.value.project.copy(elements = elems)
-                val updatedReport = ErgonomicValidationEngine.validateProject(updatedProject)
+                val updatedReport = ErgonomicValidationEngine.validateProject(
+                    updatedProject, _uiState.value.kitchenRegion
+                )
                 _uiState.update {
                     it.copy(
                         project = updatedProject,
@@ -2516,7 +2524,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             val (restoredProject, restoredCam) = ProjectAutoSaveManager.deserializeSnapshot(snapshot)
             repository.updateProject(restoredProject)
             commandHistory.clear()
-            val report = ErgonomicValidationEngine.validateProject(restoredProject)
+            val report = ErgonomicValidationEngine.validateProject(
+                restoredProject, _uiState.value.kitchenRegion
+            )
 
             _uiState.update { current ->
                 val mode = restoredCam?.let {
@@ -2573,7 +2583,12 @@ class KitchenEditorViewModel @JvmOverloads constructor(
 
     fun createNewBlankProject(name: String = "تصميم مطبخ جديد") {
         viewModelScope.launch {
-            val created = repository.createNewProject(name, _uiState.value.project.room)
+            // Phase D Slice 4 — a new blank project adopts the active
+            // region's countertop height (room size/walls/finishes kept).
+            val created = repository.createNewProject(
+                name,
+                _uiState.value.kitchenRegion.applyToRoom(_uiState.value.project.room)
+            )
             commandHistory.clear()
             _uiState.update { it.copy(project = created, selectedElementIds = emptySet(), activeDialog = null) }
         }
