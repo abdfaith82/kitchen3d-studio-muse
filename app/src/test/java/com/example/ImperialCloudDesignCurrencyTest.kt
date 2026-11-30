@@ -102,9 +102,13 @@ class ImperialCloudDesignCurrencyTest {
             val strings = loadStrings("src/main/res/$locale/strings.xml")
             val template = strings["projects_cloud_design_dims"]
             assertTrue("missing projects_cloud_design_dims in $locale", template != null)
+            // A "$" directly before a format specifier ("$%4$.0f") is the
+            // hardcoded currency sign. (Every positional placeholder
+            // legitimately contains "$" — "%1$", "%2$" — so a bare
+            // contains("$") would always fail.)
             assertFalse(
                 "Hardcoded \$ still in $locale template: '$template'",
-                template!!.contains("$")
+                template!!.contains("\$%")
             )
             assertTrue(
                 "Expected pre-formatted cost %4\$s in $locale template: '$template'",
