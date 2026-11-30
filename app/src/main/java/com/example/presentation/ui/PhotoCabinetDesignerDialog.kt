@@ -36,9 +36,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.math.Vector3
 import com.example.domain.model.ElementCategory
 import com.example.domain.model.FinishCategory
@@ -75,7 +77,7 @@ internal fun PhotoCabinetDesignerDialogContent(
 ) {
     val context = LocalContext.current
 
-    var customName by rememberSaveable { mutableStateOf("خزانة مخصصة كاملة (أمامي + جانبي)") }
+    var customName by rememberSaveable { mutableStateOf(context.getString(R.string.photocab_default_name)) }
     var selectedTemplateType by remember { mutableStateOf(KitchenElementType.BASE_DOUBLE_DOOR) }
 
     var widthCm by rememberSaveable { mutableFloatStateOf(90f) }
@@ -143,14 +145,14 @@ internal fun PhotoCabinetDesignerDialogContent(
                     if (bmp != null) {
                         frontPhotoBitmap = bmp
                         frontPhotoUriStr = it.toString()
-                        frontMaterial = extractMaterialFromBitmap(bmp, "خامة الواجهة الأمامية", true)
+                        frontMaterial = extractMaterialFromBitmap(bmp, context.getString(R.string.photocab_material_front), true)
                     } else {
                         // v1.12 (P1-11): a corrupt/unreadable image used to fail silently.
-                        Toast.makeText(context, "تعذّر قراءة الصورة المختارة — جرّب صورة أخرى", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, context.getString(R.string.photocab_image_read_error), Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (_: Exception) {
-                Toast.makeText(context, "تعذّر قراءة الصورة المختارة — جرّب صورة أخرى", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, context.getString(R.string.photocab_image_read_error), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -162,7 +164,7 @@ internal fun PhotoCabinetDesignerDialogContent(
         if (bmp != null) {
             frontPhotoBitmap = bmp
             frontPhotoUriStr = "camera://front_${System.currentTimeMillis()}"
-            frontMaterial = extractMaterialFromBitmap(bmp, "خامة الكاميرا الأمامية", true)
+            frontMaterial = extractMaterialFromBitmap(bmp, context.getString(R.string.photocab_material_front_camera), true)
         }
     }
 
@@ -177,14 +179,14 @@ internal fun PhotoCabinetDesignerDialogContent(
                     if (bmp != null) {
                         sidePhotoBitmap = bmp
                         sidePhotoUriStr = it.toString()
-                        sideMaterial = extractMaterialFromBitmap(bmp, "خامة الجنب الكامل", false)
+                        sideMaterial = extractMaterialFromBitmap(bmp, context.getString(R.string.photocab_material_side_full), false)
                     } else {
                         // v1.12 (P1-11): a corrupt/unreadable image used to fail silently.
-                        Toast.makeText(context, "تعذّر قراءة الصورة المختارة — جرّب صورة أخرى", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, context.getString(R.string.photocab_image_read_error), Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (_: Exception) {
-                Toast.makeText(context, "تعذّر قراءة الصورة المختارة — جرّب صورة أخرى", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, context.getString(R.string.photocab_image_read_error), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -196,20 +198,20 @@ internal fun PhotoCabinetDesignerDialogContent(
         if (bmp != null) {
             sidePhotoBitmap = bmp
             sidePhotoUriStr = "camera://side_${System.currentTimeMillis()}"
-            sideMaterial = extractMaterialFromBitmap(bmp, "خامة الجنب من الكاميرا", false)
+            sideMaterial = extractMaterialFromBitmap(bmp, context.getString(R.string.photocab_material_side_camera), false)
         }
     }
 
     val templateOptions = remember {
         listOf(
-            KitchenElementType.BASE_DOUBLE_DOOR to "خزانة سفلية قياسية",
-            KitchenElementType.BASE_CORNER_L to "كورنر سفلي زاوية L",
-            KitchenElementType.BASE_CORNER_DIAGONAL_90 to "كورنر سفلي مشطوف 45°",
-            KitchenElementType.BASE_3_DRAWERS_90 to "خزانة سفلية أدراج",
-            KitchenElementType.WALL_DOUBLE_DOOR to "خزانة علوية جدارية",
-            KitchenElementType.WALL_CORNER_L to "كورنر علوي زاوية L",
-            KitchenElementType.WALL_CORNER_DIAGONAL_65 to "كورنر علوي مشطوف 45°",
-            KitchenElementType.TALL_COFFEE_STATION_90 to "دولاب عمودي / ركن قهوة"
+            KitchenElementType.BASE_DOUBLE_DOOR to R.string.photocab_template_base_double,
+            KitchenElementType.BASE_CORNER_L to R.string.photocab_template_base_corner_l,
+            KitchenElementType.BASE_CORNER_DIAGONAL_90 to R.string.photocab_template_base_corner_diag90,
+            KitchenElementType.BASE_3_DRAWERS_90 to R.string.photocab_template_base_drawers,
+            KitchenElementType.WALL_DOUBLE_DOOR to R.string.photocab_template_wall_double,
+            KitchenElementType.WALL_CORNER_L to R.string.photocab_template_wall_corner_l,
+            KitchenElementType.WALL_CORNER_DIAGONAL_65 to R.string.photocab_template_wall_corner_diag65,
+            KitchenElementType.TALL_COFFEE_STATION_90 to R.string.photocab_template_tall_coffee
         )
     }
 
@@ -217,7 +219,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                     .fillMaxSize()
                     .padding(16.dp)) {
             Text(
-                        text = "استيراد صورة أمامية وجانبية • ظهر كامل وجنب كامل 18 مم لتكون الخزانة مكتملة من جميع الجهات",
+                        text = stringResource(R.string.photocab_intro),
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -247,13 +249,13 @@ internal fun PhotoCabinetDesignerDialogContent(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "معاينة ثلاثية الأبعاد 360° للخزانة المكتملة (اسحب للتدوير وفحص الظهر والجنب):",
+                                    text = stringResource(R.string.photocab_preview_title),
                                     color = AppColors.Accent,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "زاوية العرض: ${previewYawDeg.toInt()}°",
+                                    text = stringResource(R.string.photocab_view_angle_fmt, previewYawDeg.toInt()),
                                     color = AppColors.WarningLight,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
@@ -270,11 +272,11 @@ internal fun PhotoCabinetDesignerDialogContent(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 listOf(
-                                    Triple("منظور 360°", 38f, 22f),
-                                    Triple("الواجهة الأمامية (0°)", 0f, 10f),
-                                    Triple("الجنب الأيمن الكامل (90°)", 90f, 12f),
-                                    Triple("الظهر الكامل الخلفي (180°)", 180f, 12f),
-                                    Triple("الجنب الأيسر الكامل (270°)", 270f, 12f)
+                                    Triple(R.string.photocab_angle_360, 38f, 22f),
+                                    Triple(R.string.photocab_angle_front, 0f, 10f),
+                                    Triple(R.string.photocab_angle_right, 90f, 12f),
+                                    Triple(R.string.photocab_angle_back, 180f, 12f),
+                                    Triple(R.string.photocab_angle_left, 270f, 12f)
                                 ).forEach { (label, yaw, pitch) ->
                                     FilterChip(
                                         selected = kotlin.math.abs(previewYawDeg - yaw) < 12f,
@@ -282,7 +284,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                             previewYawDeg = yaw
                                             previewPitchDeg = pitch
                                         },
-                                        label = { Text(label, fontSize = 10.sp) }
+                                        label = { Text(stringResource(label), fontSize = 10.sp) }
                                     )
                                 }
                             }
@@ -333,7 +335,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                         shape = RoundedCornerShape(6.dp)
                                     ) {
                                         Text(
-                                            text = if (hasBackPanel) "✓ ظهر كامل 8 مم محكم" else "بدون ظهر",
+                                            text = if (hasBackPanel) stringResource(R.string.photocab_back_full) else stringResource(R.string.photocab_no_back),
                                             color = Color.White,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
@@ -345,7 +347,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                         shape = RoundedCornerShape(6.dp)
                                     ) {
                                         Text(
-                                            text = if (hasFullSidePanels) "✓ جنب كامل يمين ويسار (${boardThicknessMm.toInt()} مم)" else "جنب قياسي",
+                                            text = if (hasFullSidePanels) stringResource(R.string.photocab_side_full_fmt, boardThicknessMm.toInt()) else stringResource(R.string.photocab_side_standard),
                                             color = Color.White,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
@@ -375,7 +377,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
-                                    text = "1. الصورة الأمامية (Front View)",
+                                    text = stringResource(R.string.photocab_front_photo_title),
                                     color = AppColors.Accent,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
@@ -391,14 +393,14 @@ internal fun PhotoCabinetDesignerDialogContent(
                                     if (frontPhotoBitmap != null) {
                                         Image(
                                             bitmap = frontPhotoBitmap!!.asImageBitmap(),
-                                            contentDescription = "صورة أمامية للخزانة",
+                                            contentDescription = stringResource(R.string.photocab_front_photo_desc),
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier.fillMaxSize()
                                         )
                                     } else {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             Icon(Icons.Default.PhotoCameraFront, contentDescription = null, tint = AppColors.Border, modifier = Modifier.size(28.dp))
-                                            Text("تحديد لون وتقسيم الواجهة", color = AppColors.TextSecondary, fontSize = 10.sp)
+                                            Text(stringResource(R.string.photocab_front_color_hint), color = AppColors.TextSecondary, fontSize = 10.sp)
                                         }
                                     }
                                 }
@@ -417,7 +419,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                     ) {
                                         Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("معرض الصور", fontSize = 10.sp)
+                                        Text(stringResource(R.string.photocab_gallery), fontSize = 10.sp)
                                     }
                                     OutlinedButton(
                                         onClick = { frontCameraLauncher.launch(null) },
@@ -426,7 +428,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                     ) {
                                         Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("الكاميرا", fontSize = 10.sp)
+                                        Text(stringResource(R.string.photocab_camera), fontSize = 10.sp)
                                     }
                                 }
                             }
@@ -445,7 +447,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
-                                    text = "2. الصورة الجانبية (Side Panel)",
+                                    text = stringResource(R.string.photocab_side_photo_title),
                                     color = AppColors.WarningLight,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
@@ -461,14 +463,14 @@ internal fun PhotoCabinetDesignerDialogContent(
                                     if (sidePhotoBitmap != null) {
                                         Image(
                                             bitmap = sidePhotoBitmap!!.asImageBitmap(),
-                                            contentDescription = "صورة جانبية للخزانة",
+                                            contentDescription = stringResource(R.string.photocab_side_photo_desc),
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier.fillMaxSize()
                                         )
                                     } else {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             Icon(Icons.Default.ViewSidebar, contentDescription = null, tint = AppColors.Border, modifier = Modifier.size(28.dp))
-                                            Text("تحديد خامة الجنب والعمق", color = AppColors.TextSecondary, fontSize = 10.sp)
+                                            Text(stringResource(R.string.photocab_side_material_hint), color = AppColors.TextSecondary, fontSize = 10.sp)
                                         }
                                     }
                                 }
@@ -487,7 +489,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                     ) {
                                         Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("معرض الصور", fontSize = 10.sp)
+                                        Text(stringResource(R.string.photocab_gallery), fontSize = 10.sp)
                                     }
                                     OutlinedButton(
                                         onClick = { sideCameraLauncher.launch(null) },
@@ -496,7 +498,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                     ) {
                                         Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("الكاميرا", fontSize = 10.sp)
+                                        Text(stringResource(R.string.photocab_camera), fontSize = 10.sp)
                                     }
                                 }
                             }
@@ -515,7 +517,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "هيكل الإغلاق الواقعي 360° (ظهر كامل + أجناب كاملة من جميع الجهات):",
+                                text = stringResource(R.string.photocab_closure_title),
                                 color = AppColors.SuccessLight,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
@@ -527,7 +529,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                 FilterChip(
                                     selected = hasBackPanel,
                                     onClick = { hasBackPanel = !hasBackPanel },
-                                    label = { Text("ظهر كامل للخزانة (Full Back Panel)", fontSize = 11.sp) },
+                                    label = { Text(stringResource(R.string.photocab_back_panel_label), fontSize = 11.sp) },
                                     leadingIcon = {
                                         Icon(
                                             if (hasBackPanel) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
@@ -540,7 +542,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                 FilterChip(
                                     selected = hasFullSidePanels,
                                     onClick = { hasFullSidePanels = !hasFullSidePanels },
-                                    label = { Text("جنب كامل يمين ويسار (Full Side Gables)", fontSize = 11.sp) },
+                                    label = { Text(stringResource(R.string.photocab_side_gables_label), fontSize = 11.sp) },
                                     leadingIcon = {
                                         Icon(
                                             if (hasFullSidePanels) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
@@ -567,12 +569,12 @@ internal fun PhotoCabinetDesignerDialogContent(
                             OutlinedTextField(
                                 value = customName,
                                 onValueChange = { customName = it },
-                                label = { Text("اسم الخزانة المخصصة في المشروع والـ BOM", fontSize = 11.sp) },
+                                label = { Text(stringResource(R.string.photocab_name_label), fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth().testTag("custom_cabinet_name_input")
                             )
 
-                            Text("نوع وفئة الخزانة (عادية أو كورنر علوي/سفلي):", color = AppColors.TextSecondary, fontSize = 11.sp)
+                            Text(stringResource(R.string.photocab_type_label), color = AppColors.TextSecondary, fontSize = 11.sp)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -587,9 +589,9 @@ internal fun PhotoCabinetDesignerDialogContent(
                                             widthCm = type.defaultDimensions.x / 10f
                                             heightCm = type.defaultDimensions.y / 10f
                                             depthCm = type.defaultDimensions.z / 10f
-                                            customName = "خزانة مصممة - $label (${widthCm.toInt()}×${depthCm.toInt()} سم)"
+                                            customName = context.getString(R.string.photocab_custom_name_fmt, context.getString(label), widthCm.toInt(), depthCm.toInt())
                                         },
-                                        label = { Text(label, fontSize = 11.sp) }
+                                        label = { Text(stringResource(label), fontSize = 11.sp) }
                                     )
                                 }
                             }
@@ -600,7 +602,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("العرض: ${widthCm.toInt()} سم", color = AppColors.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.photocab_width_fmt, widthCm.toInt()), color = AppColors.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     Slider(
                                         value = widthCm,
                                         onValueChange = { widthCm = it },
@@ -608,7 +610,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                     )
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("الارتفاع: ${heightCm.toInt()} سم", color = AppColors.SuccessLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.photocab_height_fmt, heightCm.toInt()), color = AppColors.SuccessLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     Slider(
                                         value = heightCm,
                                         onValueChange = { heightCm = it },
@@ -616,7 +618,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                     )
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("العمق (الجنب): ${depthCm.toInt()} سم", color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.photocab_depth_fmt, depthCm.toInt()), color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     Slider(
                                         value = depthCm,
                                         onValueChange = { depthCm = it },
@@ -631,7 +633,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("عدد الدرف / الأدراج الأمامية:", color = Color.White, fontSize = 11.sp)
+                                Text(stringResource(R.string.photocab_divisions_label), color = Color.White, fontSize = 11.sp)
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     (1..4).forEach { count ->
                                         FilterChip(
@@ -643,7 +645,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                 }
                             }
 
-                            Text("خامة الواجهة الأمامية:", color = AppColors.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.photocab_front_material_label), color = AppColors.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -667,7 +669,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                                 }
                             }
 
-                            Text("خامة الجنب الكامل والظهر (Side & Back Material):", color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.photocab_side_material_label), color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -705,7 +707,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                         onClick = onDismiss,
                         modifier = Modifier.weight(0.35f).height(48.dp)
                     ) {
-                        Text("إلغاء", fontSize = 12.sp)
+                        Text(stringResource(R.string.common_cancel), fontSize = 12.sp)
                     }
                     Button(
                         onClick = {
@@ -727,7 +729,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                             )
                             Toast.makeText(
                                 context,
-                                "تم تصميم وإدراج الخزانة الكاملة (بظهر وجنب كامل 360°) في المطبخ!",
+                                context.getString(R.string.photocab_inserted_toast),
                                 Toast.LENGTH_SHORT
                             ).show()
                             onDismiss()
@@ -743,7 +745,7 @@ internal fun PhotoCabinetDesignerDialogContent(
                         Spacer(modifier = Modifier.width(8.dp))
                         // v1.5 — the old long label wrapped and clipped at the
                         // bottom edge of the dialog (v1.4 video).
-                        Text("إدراج الخزانة في التصميم", fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
+                        Text(stringResource(R.string.photocab_insert_button), fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
                     }
                 }
             }
