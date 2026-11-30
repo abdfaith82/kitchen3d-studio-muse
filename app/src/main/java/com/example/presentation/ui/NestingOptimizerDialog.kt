@@ -22,11 +22,14 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.cam.*
 import com.example.core.i18n.KitchenRegion
 import com.example.core.i18n.RegionCurrency
@@ -53,6 +56,7 @@ internal fun NestingOptimizerDialogContent(
     onExportCncDxf: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
     // Dynamic Manual Override UI state
     var presetNameText by rememberSaveable(activePreset.name) { mutableStateOf(activePreset.name) }
     var melamineThickText by rememberSaveable(activePreset.melamineThicknessMm) {
@@ -97,7 +101,7 @@ internal fun NestingOptimizerDialogContent(
 
         CustomMaterialOverridePreset(
             id = "preset_${presetNameText.hashCode()}",
-            nameAr = presetNameText.ifBlank { "قالب مخصص للورشة" },
+            nameAr = presetNameText.ifBlank { context.getString(R.string.nestopt_default_preset) },
             melamineThicknessMm = boardThick,
             backPanelThicknessMm = if (hasBackPanel) 6f else 0f,
             hasBackPanel = hasBackPanel,
@@ -161,7 +165,7 @@ internal fun NestingOptimizerDialogContent(
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
             Text(
-                        text = "حساب بروفايلات الألمنيوم بالمتر الطولي، جوانب وأرضيات وسخات الميلامين، التحكم الفوري بالظهر، وحفظ القوالب المخصصة",
+                        text = stringResource(R.string.nestopt_header_desc),
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -179,7 +183,7 @@ internal fun NestingOptimizerDialogContent(
                         ) {
                             Icon(Icons.Default.Architecture, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("تصدير CNC DXF", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.nestopt_export_dxf), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     Spacer(modifier = Modifier.height(8.dp))
@@ -195,30 +199,27 @@ internal fun NestingOptimizerDialogContent(
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
                     KpiCard(
-                        title = "إجمالي الألمنيوم (مع الهدر)",
-                        value = "%.2f م.ط (%d قضيب 6م)".format(
-                            report.aluminumSummary.totalMetersWithWaste,
-                            report.aluminumSummary.requiredStandardBarsCount
-                        ),
+                        title = stringResource(R.string.nestopt_kpi_alu_title),
+                        value = stringResource(R.string.nestopt_kpi_alu_fmt, report.aluminumSummary.totalMetersWithWaste, report.aluminumSummary.requiredStandardBarsCount),
                         color = AppColors.Accent
                     )
                     KpiCard(
-                        title = "ألواح الميلامين المطلوبة",
-                        value = "${report.totalRawSheetsCount} ألواح",
+                        title = stringResource(R.string.nestopt_kpi_sheets_title),
+                        value = stringResource(R.string.nestopt_kpi_sheets_fmt, report.totalRawSheetsCount),
                         color = AppColors.Success
                     )
                     KpiCard(
-                        title = "حالة ظهر الخزائن",
-                        value = if (hasBackPanel) "مفعّل ($backMaterialTypeText)" else "ملغى (0 لوح | مفرّغ 3D)",
+                        title = stringResource(R.string.nestopt_kpi_back_title),
+                        value = if (hasBackPanel) stringResource(R.string.nestopt_back_on_fmt, backMaterialTypeText) else stringResource(R.string.nestopt_back_off),
                         color = if (hasBackPanel) AppColors.SuccessLight else AppColors.Warning
                     )
                     KpiCard(
-                        title = "نسبة الهدر (Waste)",
+                        title = stringResource(R.string.nestopt_kpi_waste_title),
                         value = "%.1f%%".format(report.overallWoodWastePct),
                         color = if (report.overallWoodWastePct > 20f) AppColors.Error else AppColors.Warning
                     )
                     KpiCard(
-                        title = "التكلفة التقديرية",
+                        title = stringResource(R.string.nestopt_kpi_cost_title),
                         value = RegionCurrency.formatCost(report.estimatedTotalCost, region),
                         color = AppColors.SuccessLight
                     )
@@ -236,25 +237,25 @@ internal fun NestingOptimizerDialogContent(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
                         modifier = Modifier.testTag("nesting_tab_manual_override"),
-                        text = { Text("التحكم اليدوي وتفصيل الميلامين", fontSize = 11.sp) }
+                        text = { Text(stringResource(R.string.nestopt_tab_manual), fontSize = 11.sp) }
                     )
                     Tab(
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
                         modifier = Modifier.testTag("nesting_tab_aluminum"),
-                        text = { Text("بروفايلات الألمنيوم (${report.totalAluminumBarsCount} قضيب)", fontSize = 11.sp) }
+                        text = { Text(stringResource(R.string.nestopt_tab_alu_fmt, report.totalAluminumBarsCount), fontSize = 11.sp) }
                     )
                     Tab(
                         selected = selectedTab == 2,
                         onClick = { selectedTab = 2 },
                         modifier = Modifier.testTag("nesting_tab_sheets"),
-                        text = { Text("مخططات قص الألواح (${report.packedWoodSheets.size})", fontSize = 11.sp) }
+                        text = { Text(stringResource(R.string.nestopt_tab_sheets_fmt, report.packedWoodSheets.size), fontSize = 11.sp) }
                     )
                     Tab(
                         selected = selectedTab == 3,
                         onClick = { selectedTab = 3 },
                         modifier = Modifier.testTag("nesting_tab_bom"),
-                        text = { Text("جدول المواد والتكلفة (BOM)", fontSize = 11.sp) }
+                        text = { Text(stringResource(R.string.nestopt_tab_bom), fontSize = 11.sp) }
                     )
                 }
 
@@ -276,7 +277,7 @@ internal fun NestingOptimizerDialogContent(
                                 ) {
                                     Column(modifier = Modifier.padding(10.dp)) {
                                         Text(
-                                            "القوالب المخصصة المحفوظة (Saved Workshop Presets):",
+                                            stringResource(R.string.nestopt_saved_presets),
                                             color = AppColors.Accent,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold
@@ -330,16 +331,16 @@ internal fun NestingOptimizerDialogContent(
                                         ) {
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
-                                                    "نظام التحكم بالظهر (Cabinet Backing Options): ${if (hasBackPanel) "نعم يوجد ظهر" else "لا يوجد ظهر"}",
+                                                    stringResource(R.string.nestopt_backing_system_fmt, if (hasBackPanel) stringResource(R.string.nestopt_back_yes) else stringResource(R.string.nestopt_back_no)),
                                                     color = Color.White,
                                                     fontSize = 13.sp,
                                                     fontWeight = FontWeight.Bold
                                                 )
                                                 Text(
                                                     if (hasBackPanel)
-                                                        "الحساب نشط: يتم حساب مقاس الظهر مع إضافة تداخل مجرى الريشة (${liveOverridePreset.backGrooveInsetMm.toInt()} مم من كل جهة)."
+                                                        stringResource(R.string.nestopt_back_active_fmt, liveOverridePreset.backGrooveInsetMm.toInt())
                                                     else
-                                                        "تم الإلغاء: تم تصفير حسابات الظهر تماماً وتفريغ مجسم الـ 3D للخزائن فوراً.",
+                                                        stringResource(R.string.nestopt_back_cancelled),
                                                     color = if (hasBackPanel) AppColors.SuccessLight else AppColors.WarningLight,
                                                     fontSize = 11.sp
                                                 )
@@ -364,14 +365,14 @@ internal fun NestingOptimizerDialogContent(
                                                 OutlinedTextField(
                                                     value = backMaterialTypeText,
                                                     onValueChange = { backMaterialTypeText = it },
-                                                    label = { Text("نوع خامة الظهر (مثال: MDF 6mm / كلادينج)", fontSize = 10.sp) },
+                                                    label = { Text(stringResource(R.string.nestopt_back_material_label), fontSize = 10.sp) },
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 OutlinedTextField(
                                                     value = backGrooveInsetText,
                                                     onValueChange = { backGrooveInsetText = it },
-                                                    label = { Text("نسبة التداخل للمجرى / الريشة (مم)", fontSize = 10.sp) },
+                                                    label = { Text(stringResource(R.string.nestopt_groove_label), fontSize = 10.sp) },
                                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
@@ -392,7 +393,7 @@ internal fun NestingOptimizerDialogContent(
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
                                         Text(
-                                            "لوحة التحكم الديناميكية بالخامات والخصومات (Manual Override UI):",
+                                            stringResource(R.string.nestopt_override_title),
                                             color = AppColors.Accent,
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold
@@ -405,7 +406,7 @@ internal fun NestingOptimizerDialogContent(
                                             OutlinedTextField(
                                                 value = melamineThickText,
                                                 onValueChange = { melamineThickText = it },
-                                                label = { Text("سُمك لوح الميلامين (مم)", fontSize = 10.sp) },
+                                                label = { Text(stringResource(R.string.nestopt_melamine_thick_label), fontSize = 10.sp) },
                                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                                 singleLine = true,
                                                 modifier = Modifier.weight(1f).testTag("manual_melamine_thick_input")
@@ -413,7 +414,7 @@ internal fun NestingOptimizerDialogContent(
                                             OutlinedTextField(
                                                 value = manualWidthDeductionText,
                                                 onValueChange = { manualWidthDeductionText = it },
-                                                label = { Text("خصم سمك اللوح يدوياً (افتراضي: ${(liveOverridePreset.melamineThicknessMm * 2).toInt()} مم)", fontSize = 10.sp) },
+                                                label = { Text(stringResource(R.string.nestopt_deduction_label_fmt, (liveOverridePreset.melamineThicknessMm * 2).toInt()), fontSize = 10.sp) },
                                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                                 singleLine = true,
                                                 modifier = Modifier.weight(1f).testTag("manual_width_deduction_input")
@@ -421,7 +422,7 @@ internal fun NestingOptimizerDialogContent(
                                             OutlinedTextField(
                                                 value = stretcherWidthText,
                                                 onValueChange = { stretcherWidthText = it },
-                                                label = { Text("عرض سخات الميلامين العلوية (مم)", fontSize = 10.sp) },
+                                                label = { Text(stringResource(R.string.nestopt_stretcher_label), fontSize = 10.sp) },
                                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                                 singleLine = true,
                                                 modifier = Modifier.weight(1f).testTag("manual_stretcher_width_input")
@@ -435,7 +436,7 @@ internal fun NestingOptimizerDialogContent(
                                             OutlinedTextField(
                                                 value = aluProfileWidthText,
                                                 onValueChange = { aluProfileWidthText = it },
-                                                label = { Text("عرض بروفايل الألمنيوم (مم)", fontSize = 10.sp) },
+                                                label = { Text(stringResource(R.string.nestopt_alu_profile_label), fontSize = 10.sp) },
                                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                                 singleLine = true,
                                                 modifier = Modifier.weight(1f)
@@ -443,7 +444,7 @@ internal fun NestingOptimizerDialogContent(
                                             OutlinedTextField(
                                                 value = aluProfileThickText,
                                                 onValueChange = { aluProfileThickText = it },
-                                                label = { Text("سُمك جدار الألمنيوم (مم)", fontSize = 10.sp) },
+                                                label = { Text(stringResource(R.string.nestopt_alu_wall_label), fontSize = 10.sp) },
                                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                                 singleLine = true,
                                                 modifier = Modifier.weight(1f)
@@ -451,7 +452,7 @@ internal fun NestingOptimizerDialogContent(
                                             OutlinedTextField(
                                                 value = aluWastePctText,
                                                 onValueChange = { aluWastePctText = it },
-                                                label = { Text("نسبة هدر الألمنيوم (%)", fontSize = 10.sp) },
+                                                label = { Text(stringResource(R.string.nestopt_alu_waste_label), fontSize = 10.sp) },
                                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                                 singleLine = true,
                                                 modifier = Modifier.weight(1f)
@@ -466,7 +467,7 @@ internal fun NestingOptimizerDialogContent(
                                             OutlinedTextField(
                                                 value = presetNameText,
                                                 onValueChange = { presetNameText = it },
-                                                label = { Text("اسم التشكيلة / القالب المخصص", fontSize = 10.sp) },
+                                                label = { Text(stringResource(R.string.nestopt_preset_name_label), fontSize = 10.sp) },
                                                 singleLine = true,
                                                 modifier = Modifier.weight(1.2f).testTag("custom_preset_name_input")
                                             )
@@ -475,7 +476,7 @@ internal fun NestingOptimizerDialogContent(
                                                 colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                                 modifier = Modifier.weight(1f)
                                             ) {
-                                                Text("تطبيق على المشهد 3D", fontSize = 11.sp)
+                                                Text(stringResource(R.string.nestopt_apply_scene), fontSize = 11.sp)
                                             }
                                             Button(
                                                 onClick = { onSaveCustomPreset(liveOverridePreset) },
@@ -484,7 +485,7 @@ internal fun NestingOptimizerDialogContent(
                                             ) {
                                                 Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
                                                 Spacer(modifier = Modifier.width(4.dp))
-                                                Text("حفظ كقالب مخصص", fontSize = 11.sp)
+                                                Text(stringResource(R.string.nestopt_save_preset), fontSize = 11.sp)
                                             }
                                         }
                                     }
@@ -518,7 +519,7 @@ internal fun NestingOptimizerDialogContent(
                                                 fontSize = 13.sp
                                             )
                                             Text(
-                                                text = "إجمالي القطع: ${partsInCat.sumOf { it.quantity }} قطعة",
+                                                text = stringResource(R.string.nestopt_total_parts_fmt, partsInCat.sumOf { it.quantity }),
                                                 color = AppColors.SuccessLight,
                                                 fontWeight = FontWeight.SemiBold,
                                                 fontSize = 12.sp
@@ -528,8 +529,8 @@ internal fun NestingOptimizerDialogContent(
                                         if (partsInCat.isEmpty()) {
                                             Text(
                                                 text = if (cat == CutPartCategory.CABINET_BACK_PANEL && !hasBackPanel)
-                                                    "تم تصفير حساب الظهر (لا يوجد ظهر مفعّل)"
-                                                else "لا توجد قطع ضمن هذه الفئة",
+                                                    stringResource(R.string.nestopt_back_zeroed)
+                                                else stringResource(R.string.nestopt_no_parts),
                                                 color = AppColors.Warning,
                                                 fontSize = 11.sp
                                             )
@@ -547,7 +548,7 @@ internal fun NestingOptimizerDialogContent(
                                                         fontSize = 11.sp
                                                     )
                                                     Text(
-                                                        text = "${part.quantity} × [${part.lengthMm.toInt()} × ${part.widthMm.toInt()} مم | (${(part.lengthMm / 10f)}×${(part.widthMm / 10f)} سم)]",
+                                                        text = stringResource(R.string.nestopt_part_dims_fmt, part.quantity, part.lengthMm.toInt(), part.widthMm.toInt(), part.lengthMm / 10f, part.widthMm / 10f),
                                                         color = AppColors.TextSecondary,
                                                         fontSize = 11.sp,
                                                         fontWeight = FontWeight.SemiBold
@@ -582,7 +583,7 @@ internal fun NestingOptimizerDialogContent(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                "1. إعداد طول القضيب القياسي وخوارزمية تعشيق الألمنيوم (1D Bar Nesting):",
+                                                stringResource(R.string.nestopt_alu_setup_title),
                                                 color = AppColors.Accent,
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 13.sp
@@ -595,7 +596,7 @@ internal fun NestingOptimizerDialogContent(
                                             ) {
                                                 Icon(Icons.Default.ContentCut, contentDescription = null, modifier = Modifier.size(14.dp))
                                                 Spacer(modifier = Modifier.width(4.dp))
-                                                Text("فتح وحدة تعشيق الألمنيوم المتقدمة", fontSize = 10.sp)
+                                                Text(stringResource(R.string.nestopt_open_nesting), fontSize = 10.sp)
                                             }
                                         }
 
@@ -609,7 +610,7 @@ internal fun NestingOptimizerDialogContent(
                                             OutlinedTextField(
                                                 value = aluBarLengthInputText,
                                                 onValueChange = { aluBarLengthInputText = it },
-                                                label = { Text("طول القضيب القياسي (مم)", fontSize = 10.sp) },
+                                                label = { Text(stringResource(R.string.nestopt_bar_length_label), fontSize = 10.sp) },
                                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                                 singleLine = true,
                                                 modifier = Modifier.weight(1f).testTag("tab_alu_bar_length_input")
@@ -617,7 +618,7 @@ internal fun NestingOptimizerDialogContent(
                                             OutlinedTextField(
                                                 value = aluSawKerfInputText,
                                                 onValueChange = { aluSawKerfInputText = it },
-                                                label = { Text("شفرة المنشار Kerf (مم)", fontSize = 10.sp) },
+                                                label = { Text(stringResource(R.string.nestopt_kerf_label), fontSize = 10.sp) },
                                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                                 singleLine = true,
                                                 modifier = Modifier.weight(0.8f).testTag("tab_alu_kerf_input")
@@ -627,7 +628,7 @@ internal fun NestingOptimizerDialogContent(
                                                     FilterChip(
                                                         selected = aluBarLengthInputText == presetLen,
                                                         onClick = { aluBarLengthInputText = presetLen },
-                                                        label = { Text("${presetLen}مم", fontSize = 10.sp) }
+                                                        label = { Text(stringResource(R.string.nestopt_preset_len_fmt, presetLen), fontSize = 10.sp) }
                                                     )
                                                 }
                                             }
@@ -650,28 +651,24 @@ internal fun NestingOptimizerDialogContent(
                                         Spacer(modifier = Modifier.height(6.dp))
 
                                         CostRow(
-                                            "إجمالي أطوال القضبان الأفقية (Horizontal Bars)",
-                                            "%.2f متر طولي".format(aluSummary.totalHorizontalMeters)
+                                            stringResource(R.string.nestopt_h_bars_title),
+                                            stringResource(R.string.nestopt_meters_fmt, aluSummary.totalHorizontalMeters)
                                         )
                                         CostRow(
-                                            "إجمالي أطوال القضبان العمودية (Vertical Bars)",
-                                            "%.2f متر طولي".format(aluSummary.totalVerticalMeters)
+                                            stringResource(R.string.nestopt_v_bars_title),
+                                            stringResource(R.string.nestopt_meters_fmt, aluSummary.totalVerticalMeters)
                                         )
                                         CostRow(
-                                            "الصافي الكلي للقطع الفردية (${aluNestingResult.totalIndividualCutPiecesCount} قطعة)",
-                                            "%.2f متر طولي (%d مم)".format(aluNestingResult.totalNetCutMeters, aluNestingResult.totalNetCutLengthMm.toInt())
+                                            stringResource(R.string.nestopt_net_pieces_fmt, aluNestingResult.totalIndividualCutPiecesCount),
+                                            stringResource(R.string.nestopt_net_meters_fmt, aluNestingResult.totalNetCutMeters, aluNestingResult.totalNetCutLengthMm.toInt())
                                         )
                                         CostRow(
-                                            "نسبة الاستغلال الكلية مقابل نسبة الهدر (Waste %)",
-                                            "استغلال %.1f%% | هدر %.1f%% (فضلات: %d مم)".format(
-                                                aluNestingResult.overallUtilizationPercentage,
-                                                aluNestingResult.overallWastePercentage,
-                                                aluNestingResult.totalRemnantOffcutMm.toInt()
-                                            )
+                                            stringResource(R.string.nestopt_util_waste_title),
+                                            stringResource(R.string.nestopt_util_waste_fmt, aluNestingResult.overallUtilizationPercentage, aluNestingResult.overallWastePercentage, aluNestingResult.totalRemnantOffcutMm.toInt())
                                         )
                                         CostRow(
-                                            "عدد القضبان القياسية المطلوبة بعد التعشيق",
-                                            "${aluNestingResult.totalBarsCount} قضيب قياسي (${aluNestingResult.totalStockMeters} م.ط)",
+                                            stringResource(R.string.nestopt_bars_needed_title),
+                                            stringResource(R.string.nestopt_bars_needed_fmt, aluNestingResult.totalBarsCount, aluNestingResult.totalStockMeters),
                                             isTotal = true
                                         )
                                     }
@@ -691,7 +688,7 @@ internal fun NestingOptimizerDialogContent(
                         // Tab 2: 2D Wood Sheets Nesting Diagram Viewer
                         if (report.packedWoodSheets.isEmpty()) {
                             Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                                Text("لا توجد قطع قص متاحة", color = Color.Gray)
+                                Text(stringResource(R.string.nestopt_no_cut_parts), color = Color.Gray)
                             }
                         } else {
                             val activeSheet = report.packedWoodSheets.getOrElse(selectedSheetIndex) { report.packedWoodSheets.first() }
@@ -707,7 +704,7 @@ internal fun NestingOptimizerDialogContent(
                                             onClick = { selectedSheetIndex = idx },
                                             label = {
                                                 Text(
-                                                    "لوح #${sheet.sheetIndex} (${sheet.material.thicknessMm.toInt()}مم) - استغلال %.0f%%".format(sheet.utilizationPercentage),
+                                                    stringResource(R.string.nestopt_sheet_chip_fmt, sheet.sheetIndex, sheet.material.thicknessMm.toInt(), sheet.utilizationPercentage),
                                                     fontSize = 11.sp
                                                 )
                                             },
@@ -793,11 +790,7 @@ internal fun NestingOptimizerDialogContent(
                                 Spacer(modifier = Modifier.height(6.dp))
 
                                 Text(
-                                    text = "مقاس اللوح: ${activeSheet.rawWidthMm.toInt()} × ${activeSheet.rawLengthMm.toInt()} مم | المساحة المستغلة: %.2f م² | الهدر: %.2f م² (%.1f%%)".format(
-                                        activeSheet.usedAreaSqMm / 1_000_000f,
-                                        activeSheet.wasteAreaSqM,
-                                        activeSheet.wastePercentage
-                                    ),
+                                    text = stringResource(R.string.nestopt_sheet_size_fmt, activeSheet.rawWidthMm.toInt(), activeSheet.rawLengthMm.toInt(), activeSheet.usedAreaSqMm / 1_000_000f, activeSheet.wasteAreaSqM, activeSheet.wastePercentage),
                                     color = AppColors.Accent,
                                     fontSize = 11.sp
                                 )
@@ -812,20 +805,20 @@ internal fun NestingOptimizerDialogContent(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             item {
-                                Text("تفاصيل التكاليف التقديرية (Cost Breakdown):", color = AppColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.nestopt_cost_title), color = AppColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             }
                             item {
-                                CostRow("تكلفة ألواح الميلامين والـ MDF (${report.totalMdf18Sheets} لوح هيكل + ${report.totalMdf8Sheets} لوح ظهر)", RegionCurrency.formatCost(report.estimatedWoodCost, region))
-                                CostRow("تكلفة بروفايلات الألمنيوم (${report.totalAluminumBarsCount} قضبان قياسية 6م)", RegionCurrency.formatCost(report.estimatedAluminumCost, region))
-                                CostRow("شريط القشاط PVC (%.1f متر طولي)".format(report.totalEdgeBandingMeters), RegionCurrency.formatCost(report.estimatedEdgeBandingCost, region))
-                                CostRow("الإكسسوارات والمفصلات والمجاري (${report.hardwareList.values.sum()} قطعة)", RegionCurrency.formatCost(report.estimatedHardwareCost, region))
+                                CostRow(stringResource(R.string.nestopt_cost_wood_fmt, report.totalMdf18Sheets, report.totalMdf8Sheets), RegionCurrency.formatCost(report.estimatedWoodCost, region))
+                                CostRow(stringResource(R.string.nestopt_cost_alu_fmt, report.totalAluminumBarsCount), RegionCurrency.formatCost(report.estimatedAluminumCost, region))
+                                CostRow(stringResource(R.string.nestopt_cost_edge_fmt, report.totalEdgeBandingMeters), RegionCurrency.formatCost(report.estimatedEdgeBandingCost, region))
+                                CostRow(stringResource(R.string.nestopt_cost_hw_fmt, report.hardwareList.values.sum()), RegionCurrency.formatCost(report.estimatedHardwareCost, region))
                                 HorizontalDivider(color = AppColors.SurfaceVariant, modifier = Modifier.padding(vertical = 4.dp))
-                                CostRow("إجمالي التكلفة التقديرية", RegionCurrency.formatCost(report.estimatedTotalCost, region), isTotal = true)
+                                CostRow(stringResource(R.string.nestopt_cost_total), RegionCurrency.formatCost(report.estimatedTotalCost, region), isTotal = true)
                             }
 
                             item {
                                 Spacer(modifier = Modifier.height(10.dp))
-                                Text("حصر الإكسسوارات والعتاد (Hardware Inventory):", color = AppColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.nestopt_hw_title), color = AppColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             }
 
                             items(report.hardwareList.entries.toList()) { (item, qty) ->
@@ -838,7 +831,7 @@ internal fun NestingOptimizerDialogContent(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(item, color = Color.White, fontSize = 12.sp)
-                                    Text("$qty قطعة", color = AppColors.SuccessLight, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text(stringResource(R.string.nestopt_qty_fmt, qty), color = AppColors.SuccessLight, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -852,7 +845,7 @@ internal fun NestingOptimizerDialogContent(
                     colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                     modifier = Modifier.align(Alignment.End).testTag("close_nesting_dialog_btn")
                 ) {
-                    Text("إغلاق / Done")
+                    Text(stringResource(R.string.nestopt_close))
                 }
             }
         
