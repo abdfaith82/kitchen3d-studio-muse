@@ -207,7 +207,7 @@
     <string name="projects_account">Account: %1$s • Saved components: %2$d</string>
     <string name="projects_account_connected">Connected</string>
     <string name="projects_no_cloud_designs">No designs saved in your Firestore account yet. Tap \'Save the design and kitchen components to Firestore cloud\' above to save your current design.</string>
-    <string name="projects_cloud_design_dims">Dimensions: %1$.0f×%2$.0f cm | %3$d units | Total: $%4$.0f</string>
+    <string name="projects_cloud_design_dims">Dimensions: %1$.0f×%2$.0f cm | %3$d units | Total: %4$s</string>
     <string name="projects_delete_cloud_desc">Delete from cloud</string>
     <string name="projects_restored_toast">\'%1$s\' restored from Firestore!</string>
     <string name="projects_restore_edit">Restore and edit</string>

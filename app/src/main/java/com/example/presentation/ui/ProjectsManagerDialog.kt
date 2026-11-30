@@ -405,13 +405,24 @@ internal fun ProjectsManagerDialogContent(
                                                             color = Color.White
                                                         )
                                                         Text(
-                                                            text = String.format(
-                                                                Locale.US,
-                                                                stringResource(R.string.projects_cloud_design_dims),
+                                                            // Phase E step 4 — the stored amount is USD
+                                                            // (CloudDesign.totalCostUsd), but the list used
+                                                            // to print it with a hardcoded "$" in every
+                                                            // region. It now converts at the same fixed
+                                                            // reference rates Phase D Slice 5 built
+                                                            // (RegionCurrency, dated 2026-11-30, not live)
+                                                            // and formats in the user's region currency —
+                                                            // the same mechanism the save-to-cloud button
+                                                            // just above already uses.
+                                                            text = stringResource(
+                                                                R.string.projects_cloud_design_dims,
                                                                 cloudDesign.roomWidthCm,
                                                                 cloudDesign.roomDepthCm,
                                                                 cloudDesign.elementCount,
-                                                                cloudDesign.totalCostUsd
+                                                                RegionCurrency.formatCost(
+                                                                    cloudDesign.totalCostUsd,
+                                                                    uiState.kitchenRegion
+                                                                )
                                                             ),
                                                             fontSize = 11.sp,
                                                             color = AppColors.SuccessLight

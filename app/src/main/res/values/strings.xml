@@ -208,7 +208,7 @@
     <string name="projects_account">الحساب: %1$s • المكونات المحفوظة: %2$d</string>
     <string name="projects_account_connected">متصل</string>
     <string name="projects_no_cloud_designs">لا توجد تصاميم محفوظة في حسابك على Firestore بعد. اضغط على \'حفظ التصميم ومكونات المطبخ في Firestore السحابي\' أعلاه لحفظ تصميمك الحالي.</string>
-    <string name="projects_cloud_design_dims">الأبعاد: %1$.0f×%2$.0f سم | %3$d وحدة | الإجمالي: $%4$.0f</string>
+    <string name="projects_cloud_design_dims">الأبعاد: %1$.0f×%2$.0f سم | %3$d وحدة | الإجمالي: %4$s</string>
     <string name="projects_delete_cloud_desc">حذف سحابي</string>
     <string name="projects_restored_toast">تم استرجاع \'%1$s\' من Firestore!</string>
     <string name="projects_restore_edit">استرجاع وتعديل</string>
