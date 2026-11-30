@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -171,6 +172,7 @@ private fun ReferenceTab(
     tr: (String) -> String,
     onApply: (ReferenceKitchenPreset) -> Unit
 ) {
+    val ctx = LocalContext.current
     LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(tr(AppStrings.REF_TITLE), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -193,11 +195,11 @@ private fun ReferenceTab(
                         color = Color.White, fontSize = 13.sp
                     )
                     Text(
-                        "${tr(AppStrings.REF_CABINETS)}: ${preset.cabinetFinish.displayName { stringResource(it) }}",
+                        "${tr(AppStrings.REF_CABINETS)}: ${if (preset.cabinetFinish.nameRes != 0) stringResource(preset.cabinetFinish.nameRes) else preset.cabinetFinish.name}",
                         color = AppColors.TextSecondary, fontSize = 12.sp
                     )
                     Text(
-                        "${tr(AppStrings.REF_COUNTERTOP)}: ${preset.countertopFinish.displayName { stringResource(it) }}",
+                        "${tr(AppStrings.REF_COUNTERTOP)}: ${if (preset.countertopFinish.nameRes != 0) stringResource(preset.countertopFinish.nameRes) else preset.countertopFinish.name}",
                         color = AppColors.TextSecondary, fontSize = 12.sp
                     )
                     Text(
@@ -205,7 +207,7 @@ private fun ReferenceTab(
                         color = AppColors.TextSecondary, fontSize = 12.sp
                     )
                     Text(
-                        "${tr(AppStrings.REF_FEATURES)}: ${preset.featuresAr { res, args -> stringResource(res, *args) }}",
+                        "${tr(AppStrings.REF_FEATURES)}: ${preset.featuresAr { res, args -> ctx.getString(res, *args) }}",
                         color = AppColors.TextSecondary, fontSize = 12.sp
                     )
                     Button(

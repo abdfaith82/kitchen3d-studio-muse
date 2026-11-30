@@ -1407,7 +1407,7 @@ internal fun PerspectiveOverlayDialogContent(
                                                                 .background(Color(finish.colorHex), RoundedCornerShape(3.dp))
                                                         )
                                                         Text(
-                                                            text = finish.displayName { stringResource(it) },
+                                                            text = if (finish.nameRes != 0) stringResource(finish.nameRes) else finish.name,
                                                             color = Color.White,
                                                             fontSize = 10.sp,
                                                             fontWeight = if (isCurr) FontWeight.Bold else FontWeight.Normal
@@ -1470,7 +1470,7 @@ internal fun PerspectiveOverlayDialogContent(
                                                                 .background(Color(counterFinish.colorHex), RoundedCornerShape(3.dp))
                                                         )
                                                         Text(
-                                                            text = counterFinish.displayName { stringResource(it) },
+                                                            text = if (counterFinish.nameRes != 0) stringResource(counterFinish.nameRes) else counterFinish.name,
                                                             color = Color.White,
                                                             fontSize = 10.sp,
                                                             fontWeight = if (isCurr) FontWeight.Bold else FontWeight.Normal

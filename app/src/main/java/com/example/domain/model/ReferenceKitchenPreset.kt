@@ -213,8 +213,8 @@ enum class ReferenceKitchenPreset(
         if (hasIsland) parts += t(R.string.ref_feat_island, "جزيرة")
         if (hasGlassShowcase) parts += t(R.string.ref_feat_vitrine, "فيترينة زجاجية")
         if (hasOpenNiches) parts += t(R.string.ref_feat_niches, "رفوف مفتوحة")
-        parts += t(R.string.ref_feat_fridge_fmt, "ثلاجة %1$s م", (fridgeHeightMm / 1000f).toString())
-        parts += t(R.string.ref_feat_upper_fmt, "علوي %1$d سم", (upperCabinetHeightMm / 10f).toInt())
+        parts += t(R.string.ref_feat_fridge_fmt, "ثلاجة %1${'$'}s م", (fridgeHeightMm / 1000f).toString())
+        parts += t(R.string.ref_feat_upper_fmt, "علوي %1${'$'}d سم", (upperCabinetHeightMm / 10f).toInt())
         if (dimensionsAreMeasured) parts += t(R.string.ref_feat_measured, "أبعاد مقاسة من الصورة")
         return parts.joinToString(" • ")
     }
@@ -226,7 +226,7 @@ enum class ReferenceKitchenPreset(
         val counter = countertopFinish.displayName { res -> resolve?.invoke(res, emptyArray()) ?: countertopFinish.name }
         val tod = if (resolve != null) resolve(timeOfDay.titleRes, emptyArray()) else timeOfDay.titleAr
         return if (resolve != null) {
-            resolve(R.string.ref_summary_fmt, arrayOf(title, dims, cabinet, counter, lightingKelvin.toInt(), tod))
+            resolve(R.string.ref_summary_fmt, arrayOf<Any>(title, dims, cabinet, counter, lightingKelvin.toInt(), tod))
         } else {
             "$titleAr — $dims • " +
                 "خزائن: ${cabinetFinish.name} • سطح: ${countertopFinish.name} • " +

@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -35,6 +36,7 @@ internal fun SmartAccessoriesDialogContent(
     onOpenBomDialog: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val ctx = LocalContext.current
     val matchedItems = SmartAccessoryMatcher.matchAccessoriesForElements(elements, enabledAccessoryIds)
     val totalAccessoriesCost = matchedItems.sumOf { it.totalCostUsd.toDouble() }.toFloat()
     val totalLinkedUnits = matchedItems.sumOf { it.quantity }
@@ -177,7 +179,7 @@ internal fun SmartAccessoriesDialogContent(
                                             fontWeight = FontWeight.SemiBold
                                         )
                                     } else {
-                                        val targetNames = accessory.compatibleTypes.joinToString(" / ") { stringResource(it.titleRes) }
+                                        val targetNames = accessory.compatibleTypes.joinToString(" / ") { ctx.getString(it.titleRes) }
                                         Text(
                                             text = "يتطلب إضافة وحدة من نوع: $targetNames",
                                             fontSize = 10.sp,

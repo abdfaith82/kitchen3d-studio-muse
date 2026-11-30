@@ -446,7 +446,7 @@ fun MaterialPickerSheet(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = finish.displayName { stringResource(it) },
+                                    text = if (finish.nameRes != 0) stringResource(finish.nameRes) else finish.name,
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 13.sp,
                                     color = Color.White
