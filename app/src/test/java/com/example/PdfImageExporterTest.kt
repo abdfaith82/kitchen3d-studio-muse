@@ -14,6 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -33,14 +34,26 @@ import org.robolectric.annotation.GraphicsMode
  * dimensions. No assertion depends on exact pixel values or on text
  * embedded in the PDF stream.
  *
- * RE-ENABLED (2026-11-30): the five PDF-export tests below were
- * @Ignore-d because android.graphics.pdf.PdfDocument's constructor threw
+ * NOTE (2026-11-30): the five PDF-export tests below are @Ignore-d, not
+ * deleted. android.graphics.pdf.PdfDocument's constructor throws
  * IllegalStateException under Robolectric 4.18.1 without the nativeruntime
- * artifact (CI runs 46444075968, 46446223575 confirmed it; @GraphicsMode
- * (NATIVE) alone did not fix it). They are live again now that
- * app/build.gradle.kts carries
- * testRuntimeOnly("org.robolectric:nativeruntime:4.18.1"). The three
- * bitmap / JPEG tests in this file run and pass without it.
+ * artifact on the test runtime classpath — the class already carries
+ * @GraphicsMode(NATIVE), but the artifact itself is missing. Two CI
+ * attempts (runs 46444075968, 46446223575) confirmed both the failure and
+ * that the annotation alone does not fix it.
+ *
+ * RE-ENABLE ATTEMPT FAILED (2026-11-30, run 46459597976): adding
+ * testRuntimeOnly("org.robolectric:nativeruntime:4.18.1") and removing the
+ * @Ignore lines did NOT fix it — all 5 tests still failed with
+ * IllegalStateException at startPage. Root cause, verified against the
+ * Robolectric nativeruntime javadoc: the artifact ships NO PdfDocument JNI
+ * natives at all, so nativeCreateDocument() returns 0 and startPage's
+ * throwIfClosed() throws ("document is closed!"). The constructor itself
+ * runs (CloseGuard opens), which is why the failure moved from the
+ * constructor to startPage. Do NOT retry the nativeruntime step. These
+ * tests can only go live if Robolectric ships PdfDocument natives or they
+ * move to instrumented (androidTest) tests. The three bitmap / JPEG tests
+ * in this file run and pass without it.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -70,6 +83,12 @@ class PdfImageExporterTest {
     }
 
     @Test
+    @Ignore("PdfDocument needs the Robolectric nativeruntime artifact: "
+    + "its constructor throws IllegalStateException without it "
+    + "(CI runs 46444075968, 46446223575). Re-enable by adding "
+    + "testRuntimeOnly(\"org.robolectric:nativeruntime:4.18.1\") "
+    + "to app/build.gradle.kts; @GraphicsMode(NATIVE) above is "
+    + "already in place for that.")
     fun `default export is a valid 3-page PDF`() {
         val project = sampleProject()
         val bom = repository.generateBillOfMaterials(project)
@@ -92,6 +111,12 @@ class PdfImageExporterTest {
     }
 
     @Test
+    @Ignore("PdfDocument needs the Robolectric nativeruntime artifact: "
+    + "its constructor throws IllegalStateException without it "
+    + "(CI runs 46444075968, 46446223575). Re-enable by adding "
+    + "testRuntimeOnly(\"org.robolectric:nativeruntime:4.18.1\") "
+    + "to app/build.gradle.kts; @GraphicsMode(NATIVE) above is "
+    + "already in place for that.")
     fun `blueprint-only export is a valid 1-page PDF`() {
         val project = sampleProject()
         val bom = repository.generateBillOfMaterials(project)
@@ -116,6 +141,12 @@ class PdfImageExporterTest {
     }
 
     @Test
+    @Ignore("PdfDocument needs the Robolectric nativeruntime artifact: "
+    + "its constructor throws IllegalStateException without it "
+    + "(CI runs 46444075968, 46446223575). Re-enable by adding "
+    + "testRuntimeOnly(\"org.robolectric:nativeruntime:4.18.1\") "
+    + "to app/build.gradle.kts; @GraphicsMode(NATIVE) above is "
+    + "already in place for that.")
     fun `bom-only export is a valid 1-page PDF`() {
         val project = sampleProject()
         val bom = repository.generateBillOfMaterials(project)
@@ -139,6 +170,12 @@ class PdfImageExporterTest {
     }
 
     @Test
+    @Ignore("PdfDocument needs the Robolectric nativeruntime artifact: "
+    + "its constructor throws IllegalStateException without it "
+    + "(CI runs 46444075968, 46446223575). Re-enable by adding "
+    + "testRuntimeOnly(\"org.robolectric:nativeruntime:4.18.1\") "
+    + "to app/build.gradle.kts; @GraphicsMode(NATIVE) above is "
+    + "already in place for that.")
     fun `empty project exports a valid PDF instead of crashing`() {
         val project = KitchenProject(
             id = "empty_proj",
@@ -163,6 +200,12 @@ class PdfImageExporterTest {
     }
 
     @Test
+    @Ignore("PdfDocument needs the Robolectric nativeruntime artifact: "
+    + "its constructor throws IllegalStateException without it "
+    + "(CI runs 46444075968, 46446223575). Re-enable by adding "
+    + "testRuntimeOnly(\"org.robolectric:nativeruntime:4.18.1\") "
+    + "to app/build.gradle.kts; @GraphicsMode(NATIVE) above is "
+    + "already in place for that.")
     fun `two exports of the same project have the same page structure`() {
         val project = sampleProject()
         val bom = repository.generateBillOfMaterials(project)
