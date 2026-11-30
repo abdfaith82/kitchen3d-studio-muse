@@ -34,8 +34,8 @@ import javax.xml.parsers.DocumentBuilderFactory
  * GlobalRealismTest.
  *
  * Follow-up i18n pass: all 2,176 base keys are now translated in all 11
- * locales (the Phase A main_*/room_*/projects_*/materials_*/options_*/
- * common_*/input_* keys + app_name), so the all-locales requirement below
+ * locales (the Phase A main, room, projects, materials, options,
+ * common and input keys + app_name), so the all-locales requirement below
  * covers the full key set, and app_name is now present in values-en too.
  */
 class StringsParityTest {
