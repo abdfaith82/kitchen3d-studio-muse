@@ -20,11 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.ai.AiDesignUiState
 import com.example.core.ai.AiProvider
 import com.example.core.ai.KitchenAiStylePreference
@@ -74,7 +76,7 @@ internal fun GeminiKitchenDesignDialogContent(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                        text = "Gemini أو Groq — تصميم مطبخ متكامل ثلاثي الأبعاد حسب أبعاد غرفتك والنمط المفضل",
+                        text = stringResource(R.string.gem_intro),
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -82,7 +84,7 @@ internal fun GeminiKitchenDesignDialogContent(
 
                 // 0. Provider choice (v1.8) — Gemini or Groq, both free keys.
                 Text(
-                    text = "اختر مزود الذكاء الاصطناعي (كلاهما مجاني، بلا بطاقة):",
+                    text = stringResource(R.string.gem_provider_title),
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
                     color = AppColors.PurpleMist
@@ -122,7 +124,7 @@ internal fun GeminiKitchenDesignDialogContent(
                                     if (isSel) {
                                         Icon(
                                             imageVector = Icons.Default.Check,
-                                            contentDescription = "محدد",
+                                            contentDescription = stringResource(R.string.gem_selected_cd),
                                             tint = AppColors.PurplePale,
                                             modifier = Modifier.size(14.dp)
                                         )
@@ -153,13 +155,13 @@ internal fun GeminiKitchenDesignDialogContent(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = if (hasApiKey) "🔑 مفتاح ${aiProvider.arabicTitle} محفوظ ✓" else "🔑 مفتاح ${aiProvider.arabicTitle} المجاني (مطلوب ليعمل التوليد)",
+                            text = if (hasApiKey) stringResource(R.string.gem_key_saved_fmt, aiProvider.arabicTitle) else stringResource(R.string.gem_key_needed_fmt, aiProvider.arabicTitle),
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp,
                             color = Color.White
                         )
                         Text(
-                            text = aiProvider.keySourceAr + " يُحفظ مشفّراً على جهازك فقط، ولا يُرسل إلا إلى ${aiProvider.arabicTitle}.",
+                            text = stringResource(R.string.gem_key_privacy_fmt, aiProvider.keySourceAr, aiProvider.arabicTitle),
                             fontSize = 10.sp,
                             color = AppColors.TextSecondary
                         )
@@ -171,17 +173,17 @@ internal fun GeminiKitchenDesignDialogContent(
                                 OutlinedButton(
                                     onClick = { showKeyField = true },
                                     modifier = Modifier.weight(1f).testTag("change_ai_provider_key_button")
-                                ) { Text("تغيير المفتاح", fontSize = 11.sp) }
+                                ) { Text(stringResource(R.string.gem_change_key), fontSize = 11.sp) }
                                 OutlinedButton(
                                     onClick = { onClearApiKey(aiProvider) },
                                     modifier = Modifier.weight(1f).testTag("clear_ai_provider_key_button")
-                                ) { Text("مسح المفتاح", fontSize = 11.sp) }
+                                ) { Text(stringResource(R.string.gem_clear_key), fontSize = 11.sp) }
                             }
                         } else {
                             OutlinedTextField(
                                 value = apiKeyInput,
                                 onValueChange = { apiKeyInput = it.trim() },
-                                label = { Text("الصق مفتاح ${aiProvider.arabicTitle} هنا", fontSize = 11.sp) },
+                                label = { Text(stringResource(R.string.gem_paste_key_fmt, aiProvider.arabicTitle), fontSize = 11.sp) },
                                 singleLine = true,
                                 visualTransformation = PasswordVisualTransformation(),
                                 modifier = Modifier.fillMaxWidth().testTag("ai_provider_key_input")
@@ -198,7 +200,7 @@ internal fun GeminiKitchenDesignDialogContent(
                                 colors = ButtonDefaults.buttonColors(containerColor = AppColors.Purple),
                                 modifier = Modifier.fillMaxWidth().testTag("save_ai_provider_key_button")
                             ) {
-                                Text("حفظ المفتاح", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text(stringResource(R.string.gem_save_key), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             }
                         }
                     }
@@ -219,7 +221,7 @@ internal fun GeminiKitchenDesignDialogContent(
                         val dMm = depthInput.toFloatOrNull() ?: currentRoom.depthMm
                         val hMm = heightInput.toFloatOrNull() ?: currentRoom.heightMm
                         Text(
-                            text = "1. أبعاد الغرفة بالمليمتر (${MeasurementUnitSystem.formatLength(wMm, unitSystem)} × ${MeasurementUnitSystem.formatLength(dMm, unitSystem)}):",
+                            text = stringResource(R.string.gem_dims_fmt, MeasurementUnitSystem.formatLength(wMm, unitSystem), MeasurementUnitSystem.formatLength(dMm, unitSystem)),
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp,
                             color = AppColors.Accent
@@ -231,7 +233,7 @@ internal fun GeminiKitchenDesignDialogContent(
                             OutlinedTextField(
                                 value = widthInput,
                                 onValueChange = { widthInput = it.filter { ch -> ch.isDigit() } },
-                                label = { Text("العرض X (مم)", fontSize = 10.sp) },
+                                label = { Text(stringResource(R.string.gem_width), fontSize = 10.sp) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 singleLine = true,
                                 modifier = Modifier.weight(1f).testTag("ai_room_width_input")
@@ -239,7 +241,7 @@ internal fun GeminiKitchenDesignDialogContent(
                             OutlinedTextField(
                                 value = depthInput,
                                 onValueChange = { depthInput = it.filter { ch -> ch.isDigit() } },
-                                label = { Text("العمق Z (مم)", fontSize = 10.sp) },
+                                label = { Text(stringResource(R.string.gem_depth), fontSize = 10.sp) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 singleLine = true,
                                 modifier = Modifier.weight(1f).testTag("ai_room_depth_input")
@@ -247,7 +249,7 @@ internal fun GeminiKitchenDesignDialogContent(
                             OutlinedTextField(
                                 value = heightInput,
                                 onValueChange = { heightInput = it.filter { ch -> ch.isDigit() } },
-                                label = { Text("الارتفاع Y (مم)", fontSize = 10.sp) },
+                                label = { Text(stringResource(R.string.gem_height), fontSize = 10.sp) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 singleLine = true,
                                 modifier = Modifier.weight(1f).testTag("ai_room_height_input")
@@ -256,7 +258,7 @@ internal fun GeminiKitchenDesignDialogContent(
 
                         // Layout Shape Selector
                         Text(
-                            text = "شكل التوزيع المعماري للغرفة:",
+                            text = stringResource(R.string.gem_shape_title),
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 11.sp,
                             color = AppColors.TextSecondary
@@ -282,7 +284,7 @@ internal fun GeminiKitchenDesignDialogContent(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "تضمين جزيرة مطبخ وسطية / بار إفطار (إن سمحت المساحة)",
+                                text = stringResource(R.string.gem_island),
                                 color = AppColors.TextBright,
                                 fontSize = 11.sp
                             )
@@ -296,7 +298,7 @@ internal fun GeminiKitchenDesignDialogContent(
 
                 // 2. Style Preferences
                 Text(
-                    text = "2. اختر تفضيلات النمط المعماري والخامات:",
+                    text = stringResource(R.string.gem_style_title),
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
                     color = AppColors.PurpleMist
@@ -344,7 +346,7 @@ internal fun GeminiKitchenDesignDialogContent(
                                 if (isSelected) {
                                     Icon(
                                         imageVector = Icons.Default.Check,
-                                        contentDescription = "محدد",
+                                        contentDescription = stringResource(R.string.gem_selected_cd),
                                         tint = AppColors.PurplePale
                                     )
                                 }
@@ -357,7 +359,7 @@ internal fun GeminiKitchenDesignDialogContent(
                 OutlinedTextField(
                     value = customNotes,
                     onValueChange = { customNotes = it },
-                    label = { Text("ملاحظات إضافية لـ Gemini (اختياري: مثل زيادة الأدراج أو فيترينة زجاجية)", fontSize = 11.sp) },
+                    label = { Text(stringResource(R.string.gem_notes_label), fontSize = 11.sp) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("ai_custom_notes_input")
                 )
@@ -384,16 +386,16 @@ internal fun GeminiKitchenDesignDialogContent(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("جاري هندسة المطبخ عبر ${aiProvider.arabicTitle}...", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text(stringResource(R.string.gem_generating_fmt, aiProvider.arabicTitle), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     } else {
                         Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("توليد تصميم مطبخ متكامل بالذكاء الاصطناعي (Gemini AI)", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text(stringResource(R.string.gem_generate), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
                 }
                 if (!hasApiKey) {
                     Text(
-                        text = "⚠️ أدخل مفتاح ${aiProvider.arabicTitle} المجاني أعلاه أولاً — زر التوليد يعمل بعد حفظ المفتاح.",
+                        text = stringResource(R.string.gem_key_warning_fmt, aiProvider.arabicTitle),
                         fontSize = 11.sp,
                         color = AppColors.WarningLight,
                         modifier = Modifier.fillMaxWidth()
@@ -438,7 +440,7 @@ internal fun GeminiKitchenDesignDialogContent(
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
-                                    text = "✨ التصميم المقترح: ${aiState.proposalTitle}",
+                                    text = stringResource(R.string.gem_proposal_fmt, aiState.proposalTitle),
                                     color = AppColors.SuccessLight,
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 14.sp
@@ -450,27 +452,27 @@ internal fun GeminiKitchenDesignDialogContent(
                                 )
                                 if (aiState.ergonomicNotesAr.isNotBlank()) {
                                     Text(
-                                        text = "📐 مثلث العمل ومعايير التركيب: ${aiState.ergonomicNotesAr}",
+                                        text = stringResource(R.string.gem_ergo_fmt, aiState.ergonomicNotesAr),
                                         color = AppColors.AccentPale,
                                         fontSize = 11.sp
                                     )
                                 }
                                 if (aiState.lightingRecommendationAr.isNotBlank()) {
                                     Text(
-                                        text = "💡 توصيات الإضاءة: ${aiState.lightingRecommendationAr}",
+                                        text = stringResource(R.string.gem_lighting_fmt, aiState.lightingRecommendationAr),
                                         color = AppColors.WarningPale,
                                         fontSize = 11.sp
                                     )
                                 }
                                 if (aiState.suggestedAccessoriesAr.isNotEmpty()) {
                                     Text(
-                                        text = "🔩 الإكسسوارات الداخلية المقترحة: ${aiState.suggestedAccessoriesAr.joinToString(" • ")}",
+                                        text = stringResource(R.string.gem_accessories_fmt, aiState.suggestedAccessoriesAr.joinToString(" • ")),
                                         color = AppColors.PurpleMist,
                                         fontSize = 10.sp
                                     )
                                 }
                                 Text(
-                                    text = "عدد الوحدات المولّدة: ${aiState.generatedProject.elements.size} وحدة ثلاثية الأبعاد جاهزة للتركيب",
+                                    text = stringResource(R.string.gem_units_fmt, aiState.generatedProject.elements.size),
                                     color = AppColors.SuccessPale,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 11.sp
@@ -493,7 +495,7 @@ internal fun GeminiKitchenDesignDialogContent(
                                     Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "تطبيق التصميم فوراً في بيئة 3D / 2D",
+                                        text = stringResource(R.string.gem_apply),
                                         fontWeight = FontWeight.ExtraBold,
                                         color = AppColors.SuccessDeep
                                     )

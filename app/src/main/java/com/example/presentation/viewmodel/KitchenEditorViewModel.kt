@@ -145,7 +145,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     // settings controller below needs the flag at construction time).
     private var settingsTouchedByUser = false
 
-    private val materialsController = MaterialsController(stateHolder, commandHistory)
+    private val materialsController = MaterialsController(stateHolder, commandHistory, application)
     private val cameraController = CameraController(stateHolder, viewModelScope)
     private val settingsController = GlobalSettingsController(
         holder = stateHolder,

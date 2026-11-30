@@ -38,9 +38,11 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.export.CsvExportHelper
 import com.example.core.geometry.MepEngine
 import com.example.domain.model.KitchenElement
@@ -76,9 +78,22 @@ internal fun WaterElectricDialogContent(
         wall.utilityPoints.map { wall to it }
     }
 
-    fun buildCsv(): String {
+    val csvPointHeaders = listOf(
+        stringResource(R.string.we_csv_type),
+        stringResource(R.string.we_csv_wall),
+        stringResource(R.string.we_csv_offset),
+        stringResource(R.string.we_csv_height),
+        stringResource(R.string.we_csv_label)
+    )
+    val csvPipeHeaders = listOf(
+        stringResource(R.string.we_csv_pipe),
+        stringResource(R.string.we_csv_points),
+        stringResource(R.string.we_csv_path)
+    )
+
+    fun buildCsv(pointHeaders: List<String>, pipeHeaders: List<String>): String {
         val rows = mutableListOf<List<String>>()
-        rows.add(listOf("النوع", "الجدار", "الإزاحة (سم)", "الارتفاع (سم)", "التسمية"))
+        rows.add(pointHeaders)
         for ((wall, pt) in existingPoints) {
             rows.add(
                 listOf(
@@ -88,7 +103,7 @@ internal fun WaterElectricDialogContent(
             )
         }
         rows.add(emptyList())
-        rows.add(listOf("الأنبوب", "النقاط", "المسار"))
+        rows.add(pipeHeaders)
         for (run in pipePlan.runs) {
             rows.add(
                 listOf(
@@ -113,21 +128,21 @@ internal fun WaterElectricDialogContent(
                 Card(colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark)) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            "توزيع المقابس تلقائياً",
+                            stringResource(R.string.we_sockets_title),
                             color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            "مقبس لكل جهاز + مقبس كل 1200 مم على سطح العمل، كلها في منطقة الـ 60 سم (ارتفاع 1100 مم). النقاط الموجودة لا تتكرر.",
+                            stringResource(R.string.we_sockets_desc),
                             color = AppColors.TextSecondary, fontSize = 12.sp
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         if (suggestions.isEmpty()) {
-                            Text("لا اقتراحات جديدة — كل المقابس موجودة أصلاً.", color = AppColors.SuccessLight, fontSize = 12.sp)
+                            Text(stringResource(R.string.we_no_suggestions), color = AppColors.SuccessLight, fontSize = 12.sp)
                         } else {
                             for (s in suggestions) {
                                 Text(
-                                    "• ${s.labelAr} — ${s.wallSide.title}، إزاحة ${(s.offsetMm / 10f).toInt()} سم — ${s.reasonAr}",
+                                    stringResource(R.string.we_suggestion_fmt, s.labelAr, s.wallSide.title, (s.offsetMm / 10f).toInt(), s.reasonAr),
                                     color = AppColors.TextSecondary, fontSize = 12.sp
                                 )
                             }
@@ -145,7 +160,7 @@ internal fun WaterElectricDialogContent(
                             colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentLight)
                         ) {
                             Text(
-                                if (appliedCount != null) "تمت الإضافة ✓ (${appliedCount} نقطة)" else "تطبيق الكل (${suggestions.size})",
+                                if (appliedCount != null) stringResource(R.string.we_applied_fmt, appliedCount ?: 0) else stringResource(R.string.we_apply_all_fmt, suggestions.size),
                                 fontWeight = FontWeight.Bold, fontSize = 13.sp
                             )
                         }
@@ -158,7 +173,7 @@ internal fun WaterElectricDialogContent(
                 Card(colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark)) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            "مخطط الأنابيب (مسقط أفقي)",
+                            stringResource(R.string.we_pipes_title),
                             color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp
                         )
                         Spacer(modifier = Modifier.height(8.dp))
@@ -173,7 +188,7 @@ internal fun WaterElectricDialogContent(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            "أزرق = ماء بارد • أحمر متقطع = ماء ساخن • رمادي = صرف • النقاط الملونة = نقاط الخدمة",
+                            stringResource(R.string.we_legend),
                             color = AppColors.TextSecondary, fontSize = 11.sp
                         )
                         pipePlan.noteAr?.let {
@@ -183,7 +198,7 @@ internal fun WaterElectricDialogContent(
                         if (pipePlan.runs.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(6.dp))
                             for (run in pipePlan.runs) {
-                                Text("• ${run.labelAr} (${run.points.size} نقطة مسار)", color = AppColors.TextSecondary, fontSize = 12.sp)
+                                Text(stringResource(R.string.we_run_fmt, run.labelAr, run.points.size), color = AppColors.TextSecondary, fontSize = 12.sp)
                             }
                         }
                     }
@@ -195,12 +210,12 @@ internal fun WaterElectricDialogContent(
                 Card(colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark)) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            "النقاط الحالية (${existingPoints.size})",
+                            stringResource(R.string.we_current_fmt, existingPoints.size),
                             color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         if (existingPoints.isEmpty()) {
-                            Text("لا نقاط بعد.", color = AppColors.TextSecondary, fontSize = 12.sp)
+                            Text(stringResource(R.string.we_no_points), color = AppColors.TextSecondary, fontSize = 12.sp)
                         } else {
                             for ((wall, pt) in existingPoints) {
                                 Row(
@@ -209,12 +224,12 @@ internal fun WaterElectricDialogContent(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        "${pt.type.codeSymbol} — ${wall.side.title}، ${(pt.offsetCm).toInt()} سم، ارتفاع ${(pt.elevationMm / 10f).toInt()} سم",
+                                        stringResource(R.string.we_point_fmt, pt.type.codeSymbol, wall.side.title, pt.offsetCm.toInt(), (pt.elevationMm / 10f).toInt()),
                                         color = AppColors.TextSecondary, fontSize = 12.sp,
                                         modifier = Modifier.weight(1f)
                                     )
                                     IconButton(onClick = { onRemovePoint(wall.id, pt.id) }) {
-                                        Icon(Icons.Default.Delete, contentDescription = "حذف", tint = AppColors.ErrorLight, modifier = Modifier.size(18.dp))
+                                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.we_delete), tint = AppColors.ErrorLight, modifier = Modifier.size(18.dp))
                                     }
                                 }
                             }
@@ -233,7 +248,7 @@ internal fun WaterElectricDialogContent(
                         onClick = {
                             scope.launch {
                                 val fileName = "Kitchen3D_MEP_${System.currentTimeMillis()}.csv"
-                                csvStatus = CsvExportHelper.saveCsvToDownloads(context, fileName, buildCsv())
+                                csvStatus = CsvExportHelper.saveCsvToDownloads(context, fileName, buildCsv(csvPointHeaders, csvPipeHeaders))
                             }
                         },
                         modifier = Modifier
@@ -243,13 +258,13 @@ internal fun WaterElectricDialogContent(
                     ) {
                         Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("حفظ CSV", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(stringResource(R.string.we_save_csv), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                     OutlinedButton(
                         onClick = {
                             scope.launch {
                                 val fileName = "Kitchen3D_MEP_${System.currentTimeMillis()}.csv"
-                                CsvExportHelper.shareCsv(context, fileName, buildCsv())
+                                CsvExportHelper.shareCsv(context, fileName, buildCsv(csvPointHeaders, csvPipeHeaders))
                             }
                         },
                         modifier = Modifier
@@ -258,7 +273,7 @@ internal fun WaterElectricDialogContent(
                     ) {
                         Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("مشاركة CSV", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(stringResource(R.string.we_share_csv), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
                 csvStatus?.let {

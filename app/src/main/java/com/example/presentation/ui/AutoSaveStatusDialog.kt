@@ -41,10 +41,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.example.R
 import com.example.data.local.autosave.AutoSaveStatus
 import com.example.data.local.autosave.AutoSaveUiState
 import com.example.data.local.autosave.ProjectAutoSaveManager
@@ -98,7 +100,7 @@ fun AutoSaveStatusBadge(
                 } else {
                     Icons.Default.Save
                 },
-                contentDescription = "حالة الحفظ التلقائي",
+                contentDescription = stringResource(R.string.asv_badge_cd),
                 tint = dotColor,
                 modifier = Modifier.size(14.dp)
             )
@@ -111,9 +113,9 @@ fun AutoSaveStatusBadge(
                 )
                 Text(
                     text = if (autoSaveState.isEnabled) {
-                        "دوري كل ${autoSaveState.intervalSeconds}ث (القادم: ${autoSaveState.secondsUntilNextSave}ث) • ${autoSaveState.lastSavedFormattedTime}"
+                        stringResource(R.string.asv_periodic_fmt, autoSaveState.intervalSeconds, autoSaveState.secondsUntilNextSave, autoSaveState.lastSavedFormattedTime)
                     } else {
-                        "الحفظ الدوري متوقف مؤقتاً"
+                        stringResource(R.string.asv_paused)
                     },
                     color = AppColors.TextSecondary,
                     fontSize = 11.sp
@@ -140,7 +142,7 @@ internal fun AutoSaveStatusDialogContent(
                     .fillMaxWidth()
                     .padding(18.dp)) {
             Text(
-                        text = "حفظ دوري لأبعاد الغرفة ومواقع الخزائن وإحداثيات الكاميرا بدون إنترنت",
+                        text = stringResource(R.string.asv_intro),
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -162,12 +164,12 @@ internal fun AutoSaveStatusDialogContent(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "تفعيل الحفظ التلقائي الدوري في قاعدة بيانات Room",
+                                    text = stringResource(R.string.asv_enable_title),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = "عدد عمليات الحفظ في الجلسة: ${autoSaveState.totalAutoSaveCount} • آخر حفظ: ${autoSaveState.lastSavedFormattedTime}",
+                                    text = stringResource(R.string.asv_session_fmt, autoSaveState.totalAutoSaveCount, autoSaveState.lastSavedFormattedTime),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -197,7 +199,7 @@ internal fun AutoSaveStatusDialogContent(
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    text = "الفاصل الزمني:",
+                                    text = stringResource(R.string.asv_interval_title),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -208,7 +210,7 @@ internal fun AutoSaveStatusDialogContent(
                                     FilterChip(
                                         selected = autoSaveState.intervalSeconds == sec,
                                         onClick = { onSelectIntervalSeconds(sec) },
-                                        label = { Text("$sec ث", fontSize = 11.sp) },
+                                        label = { Text(stringResource(R.string.asv_sec_fmt, sec), fontSize = 11.sp) },
                                         modifier = Modifier.testTag("autosave_interval_chip_$sec")
                                     )
                                 }
@@ -230,7 +232,7 @@ internal fun AutoSaveStatusDialogContent(
                 ) {
                     Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("حفظ نقطة استعادة فورية الآن (Serialize & Save Now)", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.asv_save_now), fontWeight = FontWeight.Bold)
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -238,7 +240,7 @@ internal fun AutoSaveStatusDialogContent(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "سجل نقاط الحفظ التلقائي المخزنة (${autoSaveState.recentSnapshots.size})",
+                    text = stringResource(R.string.asv_history_fmt, autoSaveState.recentSnapshots.size),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
@@ -259,7 +261,7 @@ internal fun AutoSaveStatusDialogContent(
                         ) {
                             Icon(Icons.Default.CheckCircle, contentDescription = null, tint = AppColors.Success)
                             Text(
-                                text = "سيتم تسجيل نقاط الحفظ التلقائي تباعاً أثناء التعديل أو عند انتهاء الفاصل الزمني.",
+                                text = stringResource(R.string.asv_empty_note),
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
@@ -311,17 +313,17 @@ private fun AutoSaveSnapshotRow(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "${snapshot.projectName} • ${snapshot.furnitureCount} وحدة",
+                    text = stringResource(R.string.asv_row_name_fmt, snapshot.projectName, snapshot.furnitureCount),
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
                 )
                 Text(
-                    text = "الغرفة: ${snapshot.roomWidthMm.toInt()}×${snapshot.roomDepthMm.toInt()}×${snapshot.roomHeightMm.toInt()} ملم • $kbSize",
+                    text = stringResource(R.string.asv_row_room_fmt, snapshot.roomWidthMm.toInt(), snapshot.roomDepthMm.toInt(), snapshot.roomHeightMm.toInt(), kbSize),
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "التوقيت: $formattedDate • ${snapshot.triggerType} • CRC: ${snapshot.stateChecksumCrc32.toString(16).uppercase()}",
+                    text = stringResource(R.string.asv_row_time_fmt, formattedDate, snapshot.triggerType, snapshot.stateChecksumCrc32.toString(16).uppercase()),
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -336,7 +338,7 @@ private fun AutoSaveSnapshotRow(
             ) {
                 Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("استعادة", fontSize = 11.sp)
+                Text(stringResource(R.string.asv_restore), fontSize = 11.sp)
             }
         }
     }

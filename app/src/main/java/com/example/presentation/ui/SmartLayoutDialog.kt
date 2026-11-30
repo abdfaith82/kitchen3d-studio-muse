@@ -15,9 +15,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.geometry.SmartLayoutEngine
 import com.example.core.geometry.SmartLayoutEngine.SmartLayoutConfig
 import com.example.core.geometry.SmartLayoutEngine.SmartLayoutShape
@@ -64,7 +66,7 @@ internal fun SmartLayoutDialogContent(
                     .padding(16.dp)
                     .verticalScroll(rememberScrollState())) {
             Text(
-                        text = "يولّد مطبخاً كاملاً من أبعاد غرفتك: حوض وموقد وثلاجة بمثلث عمل صحيح",
+                        text = stringResource(R.string.sl_intro),
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -73,7 +75,7 @@ internal fun SmartLayoutDialogContent(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 // Shape picker
-                Text("شكل التخطيط", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.sl_shape_title), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -104,17 +106,17 @@ internal fun SmartLayoutDialogContent(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Main wall picker
-                Text("الجدار الرئيسي", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.sl_main_wall), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     val walls = listOf(
-                        WallSide.NORTH to "شمالي",
-                        WallSide.EAST to "شرقي",
-                        WallSide.SOUTH to "جنوبي",
-                        WallSide.WEST to "غربي"
+                        WallSide.NORTH to stringResource(R.string.sl_wall_north),
+                        WallSide.EAST to stringResource(R.string.sl_wall_east),
+                        WallSide.SOUTH to stringResource(R.string.sl_wall_south),
+                        WallSide.WEST to stringResource(R.string.sl_wall_west)
                     )
                     for ((w, label) in walls) {
                         val selected = mainWall == w
@@ -146,7 +148,7 @@ internal fun SmartLayoutDialogContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("غسالة صحون بجانب الحوض", color = Color.White, fontSize = 12.sp)
+                    Text(stringResource(R.string.sl_dishwasher), color = Color.White, fontSize = 12.sp)
                     Switch(
                         checked = includeDishwasher,
                         onCheckedChange = { includeDishwasher = it },
@@ -158,7 +160,7 @@ internal fun SmartLayoutDialogContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("دولاب مؤونة عمودي", color = Color.White, fontSize = 12.sp)
+                    Text(stringResource(R.string.sl_pantry), color = Color.White, fontSize = 12.sp)
                     Switch(
                         checked = includeTallPantry,
                         onCheckedChange = { includeTallPantry = it },
@@ -176,28 +178,28 @@ internal fun SmartLayoutDialogContent(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
-                        Text("معاينة التخطيط — ${result.shapeUsed.titleAr}", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.sl_preview_fmt, result.shapeUsed.titleAr), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(6.dp))
                         if (result.elements.isEmpty()) {
                             Text(
-                                "لا يمكن توليد تخطيط لهذه الغرفة.",
+                                stringResource(R.string.sl_empty),
                                 color = AppColors.ErrorPale,
                                 fontSize = 12.sp
                             )
                         } else {
                             Text(
-                                "${result.elements.size} وحدة: $baseCount سفلية • $wallCount علوية • $tallCount عمودية • $applianceCount أجهزة",
+                                stringResource(R.string.sl_counts_fmt, result.elements.size, baseCount, wallCount, tallCount, applianceCount),
                                 color = AppColors.TextSecondary,
                                 fontSize = 12.sp
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                "حوض–موقد: ${result.sinkToStoveMm?.toInt() ?: "—"} مم (المثالي 1200–2700)",
+                                stringResource(R.string.sl_sink_stove_fmt, result.sinkToStoveMm?.toInt() ?: "—"),
                                 color = AppColors.TextSecondary,
                                 fontSize = 12.sp
                             )
                             Text(
-                                "محيط مثلث العمل: ${result.trianglePerimeterMm?.toInt() ?: "—"} مم (المثالي 3400–7900)",
+                                stringResource(R.string.sl_perimeter_fmt, result.trianglePerimeterMm?.toInt() ?: "—"),
                                 color = AppColors.TextSecondary,
                                 fontSize = 12.sp
                             )
@@ -226,11 +228,11 @@ internal fun SmartLayoutDialogContent(
                 ) {
                     Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("تطبيق التخطيط", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.sl_apply), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    "التطبيق يستبدل مطبخك الحالي بالكامل — وستظهر نافذة تأكيد، ويمكنك التراجع فوراً.",
+                    stringResource(R.string.sl_apply_note),
                     color = AppColors.TextSecondary,
                     fontSize = 11.sp
                 )

@@ -13,9 +13,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.domain.model.LayerType
 import com.example.presentation.viewmodel.KitchenEditorUiState
 
@@ -33,7 +35,7 @@ fun LayersPanelDialog(
     onDismiss: () -> Unit
 ) {
     DialogScaffold(
-        title = "الطبقات والمجموعات / Layers & Groups",
+        title = stringResource(R.string.lay_title),
         icon = Icons.Default.Layers,
         onDismiss = onDismiss,
         testTag = "layers_panel_dialog",
@@ -59,7 +61,7 @@ fun LayersPanelDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "العناصر المحددة: ${state.selectedElementIds.size}",
+                                text = stringResource(R.string.lay_selected_fmt, state.selectedElementIds.size),
                                 color = AppColors.Accent,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -67,10 +69,10 @@ fun LayersPanelDialog(
 
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 TextButton(onClick = onSelectAll, modifier = Modifier.height(32.dp)) {
-                                    Text("تحديد الكل", fontSize = 11.sp, color = AppColors.Accent)
+                                    Text(stringResource(R.string.lay_select_all), fontSize = 11.sp, color = AppColors.Accent)
                                 }
                                 TextButton(onClick = onClearSelection, modifier = Modifier.height(32.dp)) {
-                                    Text("إلغاء", fontSize = 11.sp, color = AppColors.TextSecondary)
+                                    Text(stringResource(R.string.lay_clear), fontSize = 11.sp, color = AppColors.TextSecondary)
                                 }
                             }
                         }
@@ -90,7 +92,7 @@ fun LayersPanelDialog(
                             ) {
                                 Icon(Icons.Default.GroupWork, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("تجميع (Group)", fontSize = 11.sp)
+                                Text(stringResource(R.string.lay_group), fontSize = 11.sp)
                             }
 
                             OutlinedButton(
@@ -100,7 +102,7 @@ fun LayersPanelDialog(
                             ) {
                                 Icon(Icons.Default.LayersClear, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("فك التجميع", fontSize = 11.sp)
+                                Text(stringResource(R.string.lay_ungroup), fontSize = 11.sp)
                             }
                         }
                     }
@@ -109,7 +111,7 @@ fun LayersPanelDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Layers Visibility & Lock Manager
-                Text("إدارة طبقات المطبخ (Layers):", color = AppColors.TextSecondary, fontSize = 12.sp)
+                Text(stringResource(R.string.lay_manage), color = AppColors.TextSecondary, fontSize = 12.sp)
                 Spacer(modifier = Modifier.height(6.dp))
 
                 LazyColumn(
@@ -132,7 +134,7 @@ fun LayersPanelDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "${layer.title} ($elementCount)",
+                                text = stringResource(R.string.lay_layer_fmt, layer.title, elementCount),
                                 color = if (isHidden) AppColors.TextSecondary else Color.White,
                                 fontSize = 12.sp
                             )
@@ -144,7 +146,7 @@ fun LayersPanelDialog(
                                 ) {
                                     Icon(
                                         imageVector = if (isHidden) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                        contentDescription = "إظهار/إخفاء",
+                                        contentDescription = stringResource(R.string.lay_visibility_cd),
                                         tint = if (isHidden) Color.Gray else AppColors.Accent,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -155,7 +157,7 @@ fun LayersPanelDialog(
                                 ) {
                                     Icon(
                                         imageVector = if (isLocked) Icons.Default.Lock else Icons.Default.LockOpen,
-                                        contentDescription = "قفل",
+                                        contentDescription = stringResource(R.string.lay_lock_cd),
                                         tint = if (isLocked) AppColors.Warning else Color.Gray,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -169,7 +171,7 @@ fun LayersPanelDialog(
 
                 // Active Groups Section
                 if (state.project.groups.isNotEmpty()) {
-                    Text("المجموعات النشطة (${state.project.groups.size}):", color = AppColors.TextSecondary, fontSize = 12.sp)
+                    Text(stringResource(R.string.lay_groups_fmt, state.project.groups.size), color = AppColors.TextSecondary, fontSize = 12.sp)
                     Spacer(modifier = Modifier.height(4.dp))
                     LazyColumn(
                         modifier = Modifier
@@ -187,7 +189,7 @@ fun LayersPanelDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "${grp.name} (${grp.elementIds.size} عنصر)",
+                                    text = stringResource(R.string.lay_group_fmt, grp.name, grp.elementIds.size),
                                     color = AppColors.SuccessLight,
                                     fontSize = 11.sp
                                 )
@@ -202,7 +204,7 @@ fun LayersPanelDialog(
                     onClick = onDismiss,
                     modifier = Modifier.align(Alignment.End)
                 ) {
-                    Text("تم / Done", color = AppColors.Accent)
+                    Text(stringResource(R.string.lay_done), color = AppColors.Accent)
                 }
             }
         

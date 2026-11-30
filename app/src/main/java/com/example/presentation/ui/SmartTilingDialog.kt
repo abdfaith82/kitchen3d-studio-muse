@@ -16,10 +16,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.geometry.SmartTilingEngine
 import com.example.core.geometry.SmartTilingEngine.TilingPattern
 import com.example.core.geometry.SmartTilingEngine.TilingRequest
@@ -89,7 +91,7 @@ internal fun SmartTilingDialogContent(
                     .padding(16.dp)
                     .verticalScroll(rememberScrollState())) {
             Text(
-                        text = "عدد البلاط والقص والهدر — للأرضية أو للوزرة فوق سطح العمل",
+                        text = stringResource(R.string.til_intro),
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -127,7 +129,7 @@ internal fun SmartTilingDialogContent(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Tile size
-                Text("مقاس البلاطة (سم)", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.til_size_title), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -158,7 +160,7 @@ internal fun SmartTilingDialogContent(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Pattern
-                Text("نمط التركيب", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.til_pattern_title), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(6.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (p in TilingPattern.entries) {
@@ -192,7 +194,7 @@ internal fun SmartTilingDialogContent(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("عرض الفاصل (مم)", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.til_grout_title), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             for (g in listOf(2f, 3f, 5f)) {
@@ -218,12 +220,12 @@ internal fun SmartTilingDialogContent(
                         }
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("سعر البلاطة (اختياري)", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.til_price_title), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(4.dp))
                         OutlinedTextField(
                             value = priceText,
                             onValueChange = { priceText = it.filter { c -> c.isDigit() || c == '.' } },
-                            placeholder = { Text("مثال: 2.5", fontSize = 12.sp) },
+                            placeholder = { Text(stringResource(R.string.til_price_hint), fontSize = 12.sp) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().testTag("tiling_price_input"),
@@ -247,37 +249,37 @@ internal fun SmartTilingDialogContent(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
-                        Text("النتيجة", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.til_result_title), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(6.dp))
                         if (result.noteAr != null) {
                             Text(result.noteAr, color = AppColors.ErrorPale, fontSize = 12.sp)
                         } else {
                             Text(
-                                "المساحة: ${"%.2f".format(result.areaM2)} م² (${result.areaWidthMm.toInt()}×${result.areaDepthMm.toInt()} مم)",
+                                stringResource(R.string.til_area_fmt, "%.2f".format(result.areaM2), result.areaWidthMm.toInt(), result.areaDepthMm.toInt()),
                                 color = AppColors.TextSecondary, fontSize = 12.sp
                             )
-                            Text("بلاط كامل: ${result.fullTiles} • بلاط مقصوص: ${result.cutTiles}", color = AppColors.TextSecondary, fontSize = 12.sp)
+                            Text(stringResource(R.string.til_full_cut_fmt, result.fullTiles, result.cutTiles), color = AppColors.TextSecondary, fontSize = 12.sp)
                             if (surface == TilingSurface.FLOOR) {
-                                Text("مُوفَّر تحت الخزائن: ${result.hiddenTiles} بلاطة", color = AppColors.SuccessMint, fontSize = 12.sp)
+                                Text(stringResource(R.string.til_saved_fmt, result.hiddenTiles), color = AppColors.SuccessMint, fontSize = 12.sp)
                             }
                             Text(
-                                "الإجمالي للشراء (مع 10% احتياطي): ${result.totalToBuy} بلاطة",
+                                stringResource(R.string.til_total_fmt, result.totalToBuy),
                                 color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold
                             )
                             Text(
-                                "نسبة الهدر: ${"%.1f".format(result.wastePercent)}%",
+                                stringResource(R.string.til_waste_fmt, "%.1f".format(result.wastePercent)),
                                 color = AppColors.TextSecondary, fontSize = 12.sp
                             )
                             if (result.cost > 0f) {
                                 Text(
-                                    "التكلفة التقديرية: ${"%.2f".format(result.cost)}",
+                                    stringResource(R.string.til_cost_fmt, "%.2f".format(result.cost)),
                                     color = AppColors.TextSecondary, fontSize = 12.sp
                                 )
                             }
                             if (pattern == TilingPattern.DIAGONAL_45) {
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    "نمط المائل تقديري: أُضيف 15% هدر للقص المائل (معيار الصناعة).",
+                                    stringResource(R.string.til_diagonal_note),
                                     color = AppColors.WarningSoft, fontSize = 11.sp
                                 )
                             }
@@ -288,7 +290,7 @@ internal fun SmartTilingDialogContent(
                 // Floor material apply (floor only)
                 if (surface == TilingSurface.FLOOR && result.totalToBuy > 0) {
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text("خامة البلاط على الأرضية", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.til_floor_material_title), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -325,7 +327,7 @@ internal fun SmartTilingDialogContent(
                     ) {
                         Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("تطبيق خامة البلاط على الأرضية", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.til_apply_floor), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }

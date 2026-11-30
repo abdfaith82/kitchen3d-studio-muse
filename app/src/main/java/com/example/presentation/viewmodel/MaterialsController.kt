@@ -2,7 +2,9 @@ package com.example.presentation.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.annotation.StringRes
 import androidx.lifecycle.viewModelScope
+import com.example.R
 import com.example.data.local.KitchenDatabase
 import com.example.data.local.autosave.AutoSaveTrigger
 import com.example.data.local.autosave.AutoSaveUiState
@@ -43,6 +45,7 @@ import com.example.core.filament.RenderQuality
 import com.example.core.interaction.ElementScalePolicy
 import com.example.core.persistence.ProjectSettleDebouncer
 import com.example.core.i18n.AppLanguage
+import com.example.core.i18n.AppLocaleSwitcher
 import com.example.core.i18n.KitchenRegion
 import com.example.core.units.MeasurementUnitSystem
 import com.example.data.settings.SettingsRepository
@@ -70,8 +73,21 @@ import kotlinx.coroutines.CoroutineScope
  */
 class MaterialsController(
     private val holder: ProjectStateHolder,
-    private val commandHistory: CommandHistory
+    private val commandHistory: CommandHistory,
+    private val application: Application
 ) {
+    /**
+     * Resolve a migrated string in the persisted in-app language.
+     * Application resources alone follow the system locale (the locale
+     * wrap lives in MainActivity.attachBaseContext), so re-wrap per call —
+     * the ViewModel survives Activity.recreate() on a language switch, so
+     * a cached wrapped context would go stale.
+     */
+    private fun str(@StringRes resId: Int, vararg args: Any): String {
+        val language = AppLocaleSwitcher.readPersistedLanguage(application)
+        return AppLocaleSwitcher.wrap(application, language).getString(resId, *args)
+    }
+
     fun changeFloorMaterial(material: MaterialFinish) {
         val oldRoom = holder.stateFlow.value.project.room
         if (oldRoom.floorMaterial == material) return
@@ -80,8 +96,8 @@ class MaterialsController(
         val cmd = ModifyRoomLayoutCommand(
             oldRoom = oldRoom,
             newRoom = updatedRoom,
-            title = "تغيير خامة الأرضية (${material.name})",
-            description = "تبديل أرضية الغرفة إلى ${material.name}",
+            title = str(R.string.matctl_floor_title, material.name),
+            description = str(R.string.matctl_floor_desc, material.name),
             onApplyRoom = { room ->
                 holder.stateFlow.update { it.copy(project = it.project.copy(room = room)) }
             }
@@ -97,8 +113,8 @@ class MaterialsController(
         val cmd = ModifyRoomLayoutCommand(
             oldRoom = oldRoom,
             newRoom = updatedRoom,
-            title = "تغيير خامة الجدران (${material.name})",
-            description = "تبديل كسوة الجدران إلى ${material.name}",
+            title = str(R.string.matctl_wall_title, material.name),
+            description = str(R.string.matctl_wall_desc, material.name),
             onApplyRoom = { room ->
                 holder.stateFlow.update { it.copy(project = it.project.copy(room = room)) }
             }
@@ -126,8 +142,8 @@ class MaterialsController(
             afterElements = after,
             beforeSelection = selectedIds,
             afterSelection = selectedIds,
-            title = "تطبيق لون الخزائن (${cabinetFinish.name})",
-            description = "تحديث خامة ${after.size} عنصر إلى ${cabinetFinish.name}",
+            title = str(R.string.matctl_cabinet_color_title, cabinetFinish.name),
+            description = str(R.string.matctl_update_desc_fmt, after.size, cabinetFinish.name),
             category = CommandCategory.MATERIAL_FINISH,
             onApplyElements = { elems, sel ->
                 holder.stateFlow.update { it.copy(project = it.project.copy(elements = elems), selectedElementIds = sel) }
@@ -154,8 +170,8 @@ class MaterialsController(
             afterElements = after,
             beforeSelection = selectedIds,
             afterSelection = selectedIds,
-            title = "تغيير خامات الخزائن وأسطح العمل",
-            description = "تحديث خامة ${after.size} عنصر إلى ${cabinetFinish.name}",
+            title = str(R.string.matctl_finishes_title),
+            description = str(R.string.matctl_update_desc_fmt, after.size, cabinetFinish.name),
             category = CommandCategory.MATERIAL_FINISH,
             onApplyElements = { elems, sel ->
                 holder.stateFlow.update { it.copy(project = it.project.copy(elements = elems), selectedElementIds = sel) }
@@ -179,8 +195,8 @@ class MaterialsController(
             afterElements = after,
             beforeSelection = selectedIds,
             afterSelection = selectedIds,
-            title = "تغيير خامة الخزائن (${material.name})",
-            description = "تحديث خامة ${selectedIds.size} عنصر إلى ${material.name}",
+            title = str(R.string.matctl_selected_title, material.name),
+            description = str(R.string.matctl_update_desc_fmt, selectedIds.size, material.name),
             category = CommandCategory.MATERIAL_FINISH,
             onApplyElements = { elems, sel ->
                 holder.stateFlow.update { it.copy(project = it.project.copy(elements = elems), selectedElementIds = sel) }
@@ -204,8 +220,8 @@ class MaterialsController(
             afterElements = after,
             beforeSelection = selectedIds,
             afterSelection = selectedIds,
-            title = "تغيير سطح الرخام (${material?.name ?: "بدون"})",
-            description = "تحديث رخامة ${selectedIds.size} عنصر",
+            title = str(R.string.matctl_countertop_title, material?.name ?: str(R.string.matctl_countertop_none)),
+            description = str(R.string.matctl_countertop_desc_fmt, selectedIds.size),
             category = CommandCategory.MATERIAL_FINISH,
             onApplyElements = { elems, sel ->
                 holder.stateFlow.update { it.copy(project = it.project.copy(elements = elems), selectedElementIds = sel) }

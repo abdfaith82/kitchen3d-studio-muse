@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,13 +48,13 @@ import com.example.domain.model.KitchenElementType
 
 enum class CatalogTextureBackground(
     val id: String,
-    val titleAr: String,
+    val titleRes: Int,
     val drawableRes: Int?
 ) {
-    NONE("dark_cad", "خلفية CAD داكنة", null),
-    CARRARA_MARBLE("marble", "رخام كرارا إيطالي", R.drawable.img_texture_carrara_marble_1794207893112),
-    NATURAL_OAK("oak_wood", "خشب بلوط أوروبي", R.drawable.img_texture_natural_oak_wood_1794207893591),
-    BLACK_GALAXY("granite", "جرانيت جالاكسي أسود", R.drawable.img_texture_black_galaxy_granite_1794207894395)
+    NONE("dark_cad", R.string.cat_bg_none, null),
+    CARRARA_MARBLE("marble", R.string.cat_bg_marble, R.drawable.img_texture_carrara_marble_1794207893112),
+    NATURAL_OAK("oak_wood", R.string.cat_bg_oak, R.drawable.img_texture_natural_oak_wood_1794207893591),
+    BLACK_GALAXY("granite", R.string.cat_bg_granite, R.drawable.img_texture_black_galaxy_granite_1794207894395)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -111,7 +112,7 @@ fun CatalogBottomSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "المكتبة الشاملة للخزائن والكورنرات",
+                            text = stringResource(R.string.cat_title),
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
@@ -123,7 +124,7 @@ fun CatalogBottomSheet(
                             color = AppColors.AccentDark.copy(alpha = 0.25f)
                         ) {
                             Text(
-                                text = "${allUnits.size} وحدة قياسية",
+                                text = stringResource(R.string.cat_count_fmt, allUnits.size),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = AppColors.Accent,
@@ -133,11 +134,11 @@ fun CatalogBottomSheet(
                         }
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cat_close), tint = AppColors.TextSecondary)
                     }
                 }
                 Text(
-                    text = "خزائن سفلية، علوية، كورنرات علوية وسفلية، تاج للسقف، فيترينة LED وأجهزة",
+                    text = stringResource(R.string.cat_subtitle),
                     fontSize = 11.sp,
                     color = AppColors.TextSecondary
                 )
@@ -161,7 +162,7 @@ fun CatalogBottomSheet(
                                 .height(34.dp)
                                 .testTag("catalog_open_photo_cabinet_designer_btn")
                         ) {
-                            Text("تصميم خزانة من صور 360°", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
+                            Text(stringResource(R.string.cat_photo_designer), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
                         }
                     }
                     if (onExportJson != null) {
@@ -176,7 +177,7 @@ fun CatalogBottomSheet(
                         ) {
                             Icon(Icons.Default.DataObject, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("استخراج JSON", fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(stringResource(R.string.cat_export_json), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         }
                     }
                 }
@@ -188,12 +189,12 @@ fun CatalogBottomSheet(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("ابحث عن خزانة، كورنر علوي/سفلي، فيترينة، تاج، مقاس (مثلاً 90 سم)...", fontSize = 12.sp, color = AppColors.TextSecondary) },
+                placeholder = { Text(stringResource(R.string.cat_search_hint), fontSize = 12.sp, color = AppColors.TextSecondary) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(18.dp)) },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = { searchQuery = "" }) {
-                            Icon(Icons.Default.Close, contentDescription = "مسح", tint = AppColors.TextSecondary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cat_clear), tint = AppColors.TextSecondary, modifier = Modifier.size(16.dp))
                         }
                     }
                 },
@@ -222,7 +223,7 @@ fun CatalogBottomSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "خلفية معاينة الخامة الواقعية:",
+                    text = stringResource(R.string.cat_texture_label),
                     fontSize = 11.sp,
                     color = AppColors.TextSecondary,
                     fontWeight = FontWeight.SemiBold
@@ -252,7 +253,7 @@ fun CatalogBottomSheet(
                                 if (bg.drawableRes != null) {
                                     Image(
                                         painter = painterResource(id = bg.drawableRes),
-                                        contentDescription = bg.titleAr,
+                                        contentDescription = stringResource(bg.titleRes),
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier
                                             .size(20.dp)
@@ -262,7 +263,7 @@ fun CatalogBottomSheet(
                                     Spacer(modifier = Modifier.width(6.dp))
                                 }
                                 Text(
-                                    text = bg.titleAr,
+                                    text = stringResource(bg.titleRes),
                                     fontSize = 11.sp,
                                     color = if (isSelected) AppColors.Accent else Color.White,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
@@ -288,7 +289,7 @@ fun CatalogBottomSheet(
                             showCornersOnly = false
                             showDrawersOnly = false
                         },
-                        label = { Text("الكل (${allUnits.size})", fontSize = 12.sp) },
+                        label = { Text(stringResource(R.string.cat_filter_all_fmt, allUnits.size), fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AppColors.AccentDark,
                             selectedLabelColor = Color.White,
@@ -307,7 +308,7 @@ fun CatalogBottomSheet(
                                 showCornersOnly = false
                             }
                         },
-                        label = { Text("وحدات الأدراج ($drawerCount)", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
+                        label = { Text(stringResource(R.string.cat_filter_drawers_fmt, drawerCount), fontSize = 12.sp, fontWeight = FontWeight.Bold) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AppColors.Success,
                             selectedLabelColor = Color.White,
@@ -327,7 +328,7 @@ fun CatalogBottomSheet(
                                 showDrawersOnly = false
                             }
                         },
-                        label = { Text("خزائن الكورنرات علوية وسفلية ($cornerCount)", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
+                        label = { Text(stringResource(R.string.cat_filter_corners_fmt, cornerCount), fontSize = 12.sp, fontWeight = FontWeight.Bold) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AppColors.WarningDark,
                             selectedLabelColor = Color.White,
@@ -347,7 +348,7 @@ fun CatalogBottomSheet(
                             showDrawersOnly = false
                             activeCategory = cat
                         },
-                        label = { Text("${cat.displayName} ($count)", fontSize = 12.sp) },
+                        label = { Text(stringResource(R.string.cat_filter_cat_fmt, cat.displayName, count), fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AppColors.AccentDark,
                             selectedLabelColor = Color.White,
@@ -457,7 +458,7 @@ fun CatalogBottomSheet(
                                 }
                                 Spacer(modifier = Modifier.height(3.dp))
                                 Text(
-                                    text = "الأبعاد: ${item.defaultDimensions.x.toInt()} × ${item.defaultDimensions.y.toInt()} × ${item.defaultDimensions.z.toInt()} مم",
+                                    text = stringResource(R.string.cat_dims_fmt, item.defaultDimensions.x.toInt(), item.defaultDimensions.y.toInt(), item.defaultDimensions.z.toInt()),
                                     fontSize = 12.sp,
                                     color = AppColors.Accent
                                 )
@@ -467,13 +468,13 @@ fun CatalogBottomSheet(
                                 ) {
                                     if (item.defaultElevationY > 0f) {
                                         Text(
-                                            text = "ارتفاع التثبيت: ${item.defaultElevationY.toInt()} مم",
+                                            text = stringResource(R.string.cat_install_height_fmt, item.defaultElevationY.toInt()),
                                             fontSize = 11.sp,
                                             color = AppColors.WarningLight
                                         )
                                     } else {
                                         Text(
-                                            text = "تثبيت أرضي + وزرة 10 سم",
+                                            text = stringResource(R.string.cat_floor_mount),
                                             fontSize = 11.sp,
                                             color = AppColors.TextSecondary
                                         )
@@ -499,13 +500,13 @@ fun CatalogBottomSheet(
                                     ) {
                                         Icon(
                                             Icons.Default.TouchApp,
-                                            contentDescription = "سحب للمخطط",
+                                            contentDescription = stringResource(R.string.cat_drag_cd),
                                             tint = AppColors.Warning,
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Spacer(modifier = Modifier.width(3.dp))
                                         Text(
-                                            text = "سحب للمكان",
+                                            text = stringResource(R.string.cat_drag_place),
                                             fontSize = 10.sp,
                                             color = AppColors.WarningLight,
                                             fontWeight = FontWeight.Bold
@@ -520,7 +521,7 @@ fun CatalogBottomSheet(
                                     },
                                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = AppColors.AccentDark)
                                 ) {
-                                    Icon(Icons.Default.Add, contentDescription = "إضافة")
+                                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cat_add))
                                 }
                             }
                         }

@@ -40,9 +40,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.camera.CameraNavigationPreset
 
 /**
@@ -91,7 +93,7 @@ fun CameraControlPanel(
             ) {
                 Icon(Icons.Default.CameraAlt, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                 Text(
-                    text = "المنظور 🎥",
+                    text = stringResource(R.string.cam_pill),
                     color = Color.White,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
@@ -127,18 +129,18 @@ fun CameraControlPanel(
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     IconButton(onClick = { onOrbit(-15f, 0f) }, modifier = Modifier.size(34.dp).testTag("camera_yaw_left")) {
-                        Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "تدوير المنظور يساراً", tint = AppColors.Accent)
+                        Icon(Icons.Default.KeyboardArrowLeft, contentDescription = stringResource(R.string.cam_yaw_left_cd), tint = AppColors.Accent)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         IconButton(onClick = { onOrbit(0f, 10f) }, modifier = Modifier.size(34.dp).testTag("camera_pitch_up")) {
-                            Icon(Icons.Default.KeyboardArrowUp, contentDescription = "إمالة المنظور للأعلى", tint = AppColors.Accent)
+                            Icon(Icons.Default.KeyboardArrowUp, contentDescription = stringResource(R.string.cam_pitch_up_cd), tint = AppColors.Accent)
                         }
                         IconButton(onClick = { onOrbit(0f, -10f) }, modifier = Modifier.size(34.dp).testTag("camera_pitch_down")) {
-                            Icon(Icons.Default.KeyboardArrowDown, contentDescription = "إمالة المنظور للأسفل", tint = AppColors.Accent)
+                            Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(R.string.cam_pitch_down_cd), tint = AppColors.Accent)
                         }
                     }
                     IconButton(onClick = { onOrbit(15f, 0f) }, modifier = Modifier.size(34.dp).testTag("camera_yaw_right")) {
-                        Icon(Icons.Default.KeyboardArrowRight, contentDescription = "تدوير المنظور يميناً", tint = AppColors.Accent)
+                        Icon(Icons.Default.KeyboardArrowRight, contentDescription = stringResource(R.string.cam_yaw_right_cd), tint = AppColors.Accent)
                     }
                 }
 
@@ -151,11 +153,11 @@ fun CameraControlPanel(
                         .padding(horizontal = 4.dp, vertical = 2.dp)
                 ) {
                     IconButton(onClick = { onZoom(1f / 1.15f) }, modifier = Modifier.size(30.dp).testTag("camera_zoom_out")) {
-                        Icon(Icons.Default.ZoomOut, contentDescription = "تصغير المنظور", tint = AppColors.Accent, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.ZoomOut, contentDescription = stringResource(R.string.cam_zoom_out_cd), tint = AppColors.Accent, modifier = Modifier.size(18.dp))
                     }
-                    Text("تقريب", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.cam_zoom_label), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     IconButton(onClick = { onZoom(1.15f) }, modifier = Modifier.size(30.dp).testTag("camera_zoom_in")) {
-                        Icon(Icons.Default.ZoomIn, contentDescription = "تكبير المنظور", tint = AppColors.Accent, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.ZoomIn, contentDescription = stringResource(R.string.cam_zoom_in_cd), tint = AppColors.Accent, modifier = Modifier.size(18.dp))
                     }
                 }
 
@@ -163,11 +165,11 @@ fun CameraControlPanel(
                 // so the panel is half as tall as the v1.4 single column.
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(
-                        CameraNavigationPreset.PERSPECTIVE to "منظور عام",
-                        CameraNavigationPreset.ISOMETRIC to "آيزومتري 45°",
-                        CameraNavigationPreset.TOP_VIEW to "مسقط علوي",
-                        CameraNavigationPreset.FRONT_ELEVATION to "واجهة أمامية",
-                        CameraNavigationPreset.SIDE_ELEVATION to "واجهة جانبية"
+                        CameraNavigationPreset.PERSPECTIVE to stringResource(R.string.cam_preset_perspective),
+                        CameraNavigationPreset.ISOMETRIC to stringResource(R.string.cam_preset_isometric),
+                        CameraNavigationPreset.TOP_VIEW to stringResource(R.string.cam_preset_top),
+                        CameraNavigationPreset.FRONT_ELEVATION to stringResource(R.string.cam_preset_front),
+                        CameraNavigationPreset.SIDE_ELEVATION to stringResource(R.string.cam_preset_side)
                     ).chunked(2).forEach { pair ->
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             pair.forEach { (preset, label) ->
@@ -214,7 +216,7 @@ fun CameraControlPanel(
                         .testTag("camera_preset_focus_selection")
                 ) {
                     Text(
-                        text = "🎯 تركيز على العنصر المحدد",
+                        text = stringResource(R.string.cam_focus),
                         color = AppColors.Accent,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
@@ -235,7 +237,7 @@ fun CameraControlPanel(
                         Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.RestartAlt, contentDescription = null, tint = AppColors.Warning, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(3.dp))
-                            Text("إعادة ضبط", color = AppColors.WarningLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.cam_reset), color = AppColors.WarningLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     Surface(
@@ -251,7 +253,7 @@ fun CameraControlPanel(
                             Icon(Icons.Default.Autorenew, contentDescription = null, tint = if (isAutoRotate) AppColors.SuccessLight else AppColors.TextSecondary, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(3.dp))
                             Text(
-                                text = if (isAutoRotate) "دوران تلقائي ✓" else "دوران تلقائي",
+                                text = if (isAutoRotate) stringResource(R.string.cam_autorotate_on) else stringResource(R.string.cam_autorotate_off),
                                 color = if (isAutoRotate) AppColors.SuccessLight else AppColors.TextSecondary,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
@@ -274,7 +276,7 @@ fun CameraControlPanel(
                     Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.WbSunny, contentDescription = null, tint = AppColors.WarningLight, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("🌞 منظر واقعي بضغطة واحدة", color = AppColors.WarningLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.cam_realistic), color = AppColors.WarningLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }

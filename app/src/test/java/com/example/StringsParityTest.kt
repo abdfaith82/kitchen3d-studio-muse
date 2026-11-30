@@ -64,7 +64,7 @@ class StringsParityTest {
         "values-zh", "values-ja", "values-ko"
     )
 
-    private val migratedPrefixes = listOf("export_", "calc_", "persp_", "nest_", "media_", "asset_", "render_", "nestopt_", "modelimp_", "photocab_", "cinepro_", "vp2_", "tcb_", "fet_", "fill_", "pcab_", "sketch_", "cut_", "bom_", "ergo_", "vp3_")
+    private val migratedPrefixes = listOf("export_", "calc_", "persp_", "nest_", "media_", "asset_", "render_", "nestopt_", "modelimp_", "photocab_", "cinepro_", "vp2_", "tcb_", "fet_", "fill_", "pcab_", "sketch_", "cut_", "bom_", "ergo_", "vp3_", "gem_", "we_", "cat_", "sl_", "cam_", "til_", "asv_", "matctl_", "lay_")
 
     private fun loadAllLocales(): Map<String, Map<String, String>> =
         locales.associateWith { loadStrings(resFile("src/main/res/$it/strings.xml")) }
@@ -117,8 +117,9 @@ class StringsParityTest {
         // keys (Phase E Batch 6: Viewport2D) + 36 tcb_* + 37 fet_* + 32 fill_*
         // keys (Phase E Batch 7: TransformControlsBar, FloatingEditorToolbar, CabinetFillerToolDialog) + 34 pcab_* + 31 sketch_* + 22 cut_*
         // keys (Phase E Batch 8: ParametricCabinetDialog, SketchCanvasDialog, CutListDialog) + 31 bom_* + 28 ergo_* + 29 vp3_*
-        // keys (Phase E Batch 9: BillOfMaterialsDialog, ErgonomicValidationDialog, Viewport3D).
-        assertEquals(1115, migrated.size)
+        // keys (Phase E Batch 9: BillOfMaterialsDialog, ErgonomicValidationDialog, Viewport3D) + 27 gem_* + 23 we_* + 23 cat_* + 16 sl_* + 18 cam_* + 16 til_* + 15 asv_* + 11 matctl_* + 13 lay_*
+        // keys (Phase E Batch 10: GeminiKitchenDesignDialog, WaterElectricDialog, CatalogBottomSheet, SmartLayoutDialog, CameraControlPanel, SmartTilingDialog, AutoSaveStatusDialog, MaterialsController, LayersPanelDialog).
+        assertEquals(1277, migrated.size)
         for ((locale, map) in all) {
             val missing = migrated - map.keys
             assertTrue("locale $locale is missing migrated keys: $missing", missing.isEmpty())
