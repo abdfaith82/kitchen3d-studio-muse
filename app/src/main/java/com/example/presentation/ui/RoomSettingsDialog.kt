@@ -50,7 +50,7 @@ fun RoomSettingsDialog(
     var widthMm by rememberSaveable(room.widthMm) { mutableFloatStateOf(room.widthMm) }
     var depthMm by rememberSaveable(room.depthMm) { mutableFloatStateOf(room.depthMm) }
     var heightMm by rememberSaveable(room.heightMm) { mutableFloatStateOf(room.heightMm) }
-    var selectedWallSide by remember { mutableStateOf(WallSide.NORTH) }
+    var selectedWallSide by rememberSaveable(stateSaver = enumStateSaver(WallSide.entries)) { mutableStateOf(WallSide.NORTH) }
 
     val currentWall = room.walls.find { it.side == selectedWallSide } ?: room.walls.firstOrNull()
 
@@ -63,14 +63,17 @@ fun RoomSettingsDialog(
     }
 
     // Opening manual input fields (in cm)
-    var openingType by remember { mutableStateOf(OpeningType.WINDOW) }
+    var openingType by rememberSaveable(stateSaver = enumStateSaver(OpeningType.entries)) { mutableStateOf(OpeningType.WINDOW) }
     var openingOffsetCmText by rememberSaveable { mutableStateOf("140") }
     var openingWidthCmText by rememberSaveable { mutableStateOf("120") }
     var openingHeightCmText by rememberSaveable { mutableStateOf("110") }
     var openingSillCmText by rememberSaveable { mutableStateOf("100") }
 
     // MEP Utility manual input fields (in cm)
-    var selectedUtilityType by remember { mutableStateOf(UtilityPointType.ELECTRICAL_SOCKET) }
+    var selectedUtilityType by rememberSaveable(stateSaver = enumStateSaver(UtilityPointType.entries)) { mutableStateOf(UtilityPointType.ELECTRICAL_SOCKET) }
+    // Phase D Slice 1 (audit F16) — utility-point delete waits for
+    // confirmation; the delete itself stays undoable (ModifyWallCommand).
+    var pendingDeleteUtilityPoint by remember { mutableStateOf<Pair<String, WallUtilityPoint>?>(null) }
     var utilityOffsetCmText by rememberSaveable { mutableStateOf("120") }
     var utilityElevationCmText by rememberSaveable(selectedUtilityType) {
         mutableStateOf((selectedUtilityType.defaultElevationMm / 10f).toInt().toString())
@@ -646,7 +649,7 @@ fun RoomSettingsDialog(
                                                 fontSize = 11.sp
                                             )
                                         }
-                                        IconButton(onClick = { onRemoveUtilityPoint(currentWall.id, pt.id) }) {
+                                        IconButton(onClick = { pendingDeleteUtilityPoint = currentWall.id to pt }) {
                                             Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_delete), tint = AppColors.Error)
                                         }
                                     }
@@ -670,7 +673,30 @@ fun RoomSettingsDialog(
                     }
                 }
             }
-        
+    }
+
+    // Phase D Slice 1 (audit F16) — one shared pattern for deletions:
+    // confirm first, then delete; the top-bar Undo still restores it.
+    pendingDeleteUtilityPoint?.let { (wallId, pt) ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteUtilityPoint = null },
+            title = { Text("حذف نقطة الخدمة؟", fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    "سيتم حذف نقطة «${pt.label.ifBlank { pt.type.arabicTitle }}» نهائياً. " +
+                        "يمكنك التراجع عن الحذف فوراً من زر التراجع في الشريط العلوي."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingDeleteUtilityPoint = null
+                    onRemoveUtilityPoint(wallId, pt.id)
+                }) { Text("حذف", color = AppColors.Error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteUtilityPoint = null }) { Text("إلغاء") }
+            }
+        )
     }
 }
 

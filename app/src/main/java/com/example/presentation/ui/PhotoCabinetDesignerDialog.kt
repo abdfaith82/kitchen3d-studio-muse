@@ -76,7 +76,7 @@ internal fun PhotoCabinetDesignerDialogContent(
     val context = LocalContext.current
 
     var customName by rememberSaveable { mutableStateOf("خزانة مخصصة كاملة (أمامي + جانبي)") }
-    var selectedTemplateType by remember { mutableStateOf(KitchenElementType.BASE_DOUBLE_DOOR) }
+    var selectedTemplateType by rememberSaveable(stateSaver = enumStateSaver(KitchenElementType.entries)) { mutableStateOf(KitchenElementType.BASE_DOUBLE_DOOR) }
 
     var widthCm by rememberSaveable { mutableFloatStateOf(90f) }
     var heightCm by rememberSaveable { mutableFloatStateOf(85f) }
@@ -87,8 +87,8 @@ internal fun PhotoCabinetDesignerDialogContent(
     var hasBackPanel by rememberSaveable { mutableStateOf(true) }
     var hasFullSidePanels by rememberSaveable { mutableStateOf(true) }
 
-    var frontMaterial by remember { mutableStateOf(MaterialFinish.NATURAL_OAK) }
-    var sideMaterial by remember { mutableStateOf(MaterialFinish.WALNUT_DARK) }
+    var frontMaterial by rememberSaveable(stateSaver = materialFinishStateSaver) { mutableStateOf(MaterialFinish.NATURAL_OAK) }
+    var sideMaterial by rememberSaveable(stateSaver = materialFinishStateSaver) { mutableStateOf(MaterialFinish.WALNUT_DARK) }
     var countertopMaterial by remember { mutableStateOf<MaterialFinish?>(MaterialFinish.CALACATTA_GOLD) }
 
     var frontPhotoBitmap by remember { mutableStateOf<Bitmap?>(null) }

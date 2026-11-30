@@ -14,8 +14,8 @@
     <string name="main_toggle_sidebar_desc">طي/فتح اللوحة الجانبية النحيفة</string>
     <string name="main_gemini_desc">مهندس المطابخ الذكي بـ Gemini AI</string>
     <string name="main_accessories_desc">مكتبة الإكسسوارات الداخلية الذكية</string>
-    <string name="main_unit_metric">📏 متري</string>
-    <string name="main_unit_imperial">📏 إمبراطوري</string>
+    <string name="main_unit_metric">متري</string>
+    <string name="main_unit_imperial">إمبراطوري</string>
     <string name="main_filler_desc">أداة شرائح الفيلر والفواصل التلقائية بدقة 1مم</string>
     <string name="main_aluminum_calc_desc">حاسبة بروفايلات الألمنيوم والميلامين</string>
     <string name="main_bar_nesting_desc">تعشيق وقص قضبان الألمنيوم القياسية</string>
@@ -222,8 +222,8 @@
     <string name="options_live_dims">إظهار المقاسات الحية على العناصر</string>
     <string name="options_snap">الالتصاق الذكي 1 مم (Snap)</string>
     <string name="options_autorotate">دوران تلقائي للكاميرا (عرض تقديمي)</string>
-    <string name="options_walkthrough">" 🚶 جولة مشي داخل المطبخ"</string>
+    <string name="options_walkthrough">"جولة مشي داخل المطبخ"</string>
     <string name="options_realistic">" منظر واقعي"</string>
-    <string name="options_languages">" اللغات والمناطق 🌍"</string>
+    <string name="options_languages">"اللغات والمناطق"</string>
     <string name="options_back_hint">تلميح: زر الرجوع يغلق أي نافذة أولاً، ولا يخرج من التطبيق إلا بعد تحذير.</string>
 </resources>

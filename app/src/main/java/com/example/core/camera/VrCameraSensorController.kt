@@ -407,7 +407,7 @@ fun VrCameraSensorNavigationOverlay(
                     )
                     Column {
                         Text(
-                            text = "📷 ملاحة VR بحساس الكاميرا (حي)",
+                            text = "ملاحة VR بحساس الكاميرا (حي)",
                             color = Color(0xFF34D399),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -705,7 +705,7 @@ fun VrCameraSensorNavigationOverlay(
                         .testTag("vr_cam_step_forward_btn")
                 ) {
                     Text(
-                        text = "⬆️ خطوة للأمام",
+                        text = "⬆ خطوة للأمام",
                         color = Color.White,
                         fontSize = 8.5.sp,
                         fontWeight = FontWeight.Bold,
@@ -720,7 +720,7 @@ fun VrCameraSensorNavigationOverlay(
                         .testTag("vr_cam_step_back_btn")
                 ) {
                     Text(
-                        text = "⬇️ للخلف",
+                        text = "⬇ للخلف",
                         color = Color.White,
                         fontSize = 8.5.sp,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)

@@ -76,9 +76,9 @@ import kotlin.math.roundToInt
  * 3. PHOTO_GALLERY: Import object & material from a photo in the gallery (Zero-Permission PhotoPicker)
  */
 enum class ImportSourceChoice(val titleAr: String, val subtitleAr: String) {
-    CAMERA_SCAN("استيراد عبر الكاميرا 📷", "مسح خزانة أو جهاز بالكاميرا وتحويله لكائن 3D و JSON"),
-    FILE_STORAGE("استيراد من ملف 📁", "ملفات GLB, glTF, OBJ, DXF, JSON"),
-    PHOTO_GALLERY("استيراد من صورة بالمعرض 🖼️", "تحليل صورة مطبخ أو قطعة وتحويلها لكائن 3D")
+    CAMERA_SCAN("استيراد عبر الكاميرا", "مسح خزانة أو جهاز بالكاميرا وتحويله لكائن 3D و JSON"),
+    FILE_STORAGE("استيراد من ملف", "ملفات GLB, glTF, OBJ, DXF, JSON"),
+    PHOTO_GALLERY("استيراد من صورة بالمعرض", "تحليل صورة مطبخ أو قطعة وتحويلها لكائن 3D")
 }
 
 @Composable
@@ -91,7 +91,7 @@ internal fun ModelImporterDialogContent(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    var selectedSourceChoice by remember { mutableStateOf(initialSourceChoice) }
+    var selectedSourceChoice by rememberSaveable(stateSaver = enumStateSaver(ImportSourceChoice.entries)) { mutableStateOf(initialSourceChoice) }
     var isLoading by remember { mutableStateOf(false) }
     var importResult by remember { mutableStateOf<ImportResult<Any>?>(null) }
     var importedMesh by remember { mutableStateOf<ImportedMesh?>(null) }
@@ -348,7 +348,7 @@ internal fun ModelImporterDialogContent(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                        text = "اختر طريقة الاستيراد: عبر الكاميرا مباشرة 📷 أو من ملف (GLB, OBJ, DXF, JSON) 📁 أو من المعرض 🖼️ مع التحويل الفوري إلى كائن 3D و JSON قابل للتعديل",
+                        text = "اختر طريقة الاستيراد: عبر الكاميرا مباشرة أو من ملف (GLB, OBJ, DXF, JSON) أو من المعرض مع التحويل الفوري إلى كائن 3D و JSON قابل للتعديل",
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -745,7 +745,7 @@ internal fun ModelImporterDialogContent(
                                         ) {
                                             Icon(Icons.Default.Camera, contentDescription = null, modifier = Modifier.size(15.dp))
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text("مسح واستيراد الكائن كـ JSON احترافي 📸", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                            Text("مسح واستيراد الكائن كـ JSON احترافي", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
