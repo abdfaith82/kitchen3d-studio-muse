@@ -14,7 +14,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -45,8 +44,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import com.example.core.math.Vector3
 import com.example.core.sketch.CalibrationMarker
@@ -220,66 +217,23 @@ fun SketchCanvasDialog(
         }
     }
 
-    Dialog(
-        onDismissRequest = ::requestCloseSketch,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
+    DialogScaffold(
+        title = "الرسم اليدوي الهندسي الذكي وتحويله الفوري إلى 3D",
+        icon = Icons.Default.Brush,
+        onDismiss = ::requestCloseSketch,
+        testTag = "sketch_canvas_dialog",
+        dismissOnClickOutside = false,
+        imePadding = true
     ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(4.dp)
-                .imePadding(),
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.Background,
-            tonalElevation = 12.dp,
-            border = BorderStroke(1.dp, AppColors.SurfaceVariant)
-        ) {
-            Column(
-                modifier = Modifier
+        Column(modifier = Modifier
                     .fillMaxSize()
-                    .padding(10.dp)
-            ) {
-                // Top Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = "الرسم اليدوي الهندسي الذكي وتحويله الفوري إلى 3D",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp,
-                                color = Color.White
-                            )
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = AppColors.Success.copy(alpha = 0.22f),
-                                border = BorderStroke(1.dp, AppColors.Success)
-                            ) {
-                                Text(
-                                    text = if (isInstant3DConversionEnabled) "تحويل 3D فوري نشط ⚡" else "وضع سكتش",
-                                    color = AppColors.SuccessLight,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                        }
-                        Text(
-                            text = "ارسم الجدران والخزائن باليد — الخطوط تلتصق ببعضها مغناطيسياً وتتحول إلى ثلاثي الأبعاد بمجرد رسمها",
-                            fontSize = 11.sp,
-                            color = AppColors.TextSecondary
-                        )
-                    }
-                    IconButton(onClick = { requestCloseSketch() }) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
-                    }
-                }
+                    .padding(10.dp)) {
+            Text(
+                        text = "ارسم الجدران والخزائن باليد — الخطوط تلتصق ببعضها مغناطيسياً وتتحول إلى ثلاثي الأبعاد بمجرد رسمها",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
                 Spacer(modifier = Modifier.height(6.dp))
 
@@ -1131,6 +1085,6 @@ fun SketchCanvasDialog(
                     )
                 }
             }
-        }
+        
     }
 }

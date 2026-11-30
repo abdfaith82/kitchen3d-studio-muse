@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,9 +39,15 @@ import androidx.compose.ui.window.DialogProperties
  * The [content] lambda is a [ColumnScope] receiver, so callers keep their
  * `LazyColumn(Modifier.weight(1f)...)` exactly as before.
  *
- * PILOT (this slice): WaterElectricDialog + CutListDialog only. Full
- * rollout to the other 29 dialogs happens in Slice 4 (dialog
- * consolidation) — the pilot must prove the component works first.
+ * PILOT (Slice 3): WaterElectricDialog + CutListDialog only. Full rollout
+ * happens in Slice 4 (dialog consolidation): every dialog uses this shell.
+ *
+ * Two behaviours vary per dialog and are therefore parameters, not
+ * hard-coded — changing them would be a behaviour change, not a header fix:
+ * - [dismissOnClickOutside]: most dialogs pass `false` (their old
+ *   `DialogProperties` did); the two pilot dialogs used the default `true`.
+ * - [imePadding]: dialogs with text fields had `imePadding()` on their
+ *   Surface so the keyboard never covers an input (Slice 2).
  */
 @Composable
 fun DialogScaffold(
@@ -48,16 +55,22 @@ fun DialogScaffold(
     icon: ImageVector,
     onDismiss: () -> Unit,
     testTag: String,
+    dismissOnClickOutside: Boolean = true,
+    imePadding: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnClickOutside = dismissOnClickOutside
+        )
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(8.dp)
+                .then(if (imePadding) Modifier.imePadding() else Modifier)
                 .testTag(testTag),
             shape = RoundedCornerShape(22.dp),
             color = AppColors.BackgroundDeep

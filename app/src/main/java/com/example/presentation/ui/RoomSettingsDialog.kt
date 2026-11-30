@@ -24,8 +24,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.R
 import com.example.domain.model.*
 
@@ -81,52 +79,23 @@ fun RoomSettingsDialog(
         mutableStateOf(selectedUtilityType.arabicTitle)
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
+    DialogScaffold(
+        title = stringResource(R.string.room_title),
+        icon = Icons.Default.Home,
+        onDismiss = onDismiss,
+        testTag = "room_settings_dialog",
+        dismissOnClickOutside = false,
+        imePadding = true
     ) {
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.Background,
-            tonalElevation = 14.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant),
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .fillMaxHeight(0.9f)
-                .padding(8.dp)
-                .imePadding()
-        ) {
-            Column(
-                modifier = Modifier
+        Column(modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // v1.5 — the title Column had no weight, so the long
-                    // subtitle was clipped at the right edge (v1.4 video).
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.room_title),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 17.sp,
-                            color = Color.White,
-                            maxLines = 2
-                        )
-                        Text(
-                            text = stringResource(R.string.room_subtitle),
-                            fontSize = 11.sp,
-                            color = AppColors.TextSecondary
-                        )
-                    }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close), tint = AppColors.TextSecondary)
-                    }
-                }
+                    .padding(16.dp)) {
+            Text(
+                        text = stringResource(R.string.room_subtitle),
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -701,7 +670,7 @@ fun RoomSettingsDialog(
                     }
                 }
             }
-        }
+        
     }
 }
 

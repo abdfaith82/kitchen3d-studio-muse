@@ -9,15 +9,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -31,15 +28,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.core.geometry.GrowthTourEngine
 import com.example.domain.model.KitchenElement
 import kotlinx.coroutines.delay
@@ -78,40 +71,15 @@ fun GrowthTourDialog(
         "اكتمل النمو — المطبخ كامل"
     }
 
-    Dialog(
-        onDismissRequest = {
-            onStageChange(null)
-            onDismiss()
-        },
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+    DialogScaffold(
+        title = "جولة النمو — المطبخ يُبنى قطعة قطعة",
+        icon = Icons.Default.PlayArrow,
+        onDismiss = { onStageChange(null); onDismiss() },
+        testTag = "growth_tour_dialog",
+        dismissOnClickOutside = true,
+        imePadding = false
     ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-                .testTag("growth_tour_dialog"),
-            shape = RoundedCornerShape(22.dp),
-            color = AppColors.BackgroundDeep
-        ) {
-            Column(modifier = Modifier.padding(18.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "جولة النمو — المطبخ يُبنى قطعة قطعة",
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
-                    )
-                    IconButton(onClick = {
-                        onStageChange(null)
-                        onDismiss()
-                    }) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color.White)
-                    }
-                }
+        Column(modifier = Modifier.padding(18.dp)) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = "$shown / $total — $currentLabel",
@@ -181,6 +149,6 @@ fun GrowthTourDialog(
                     fontSize = 12.sp
                 )
             }
-        }
+        
     }
 }

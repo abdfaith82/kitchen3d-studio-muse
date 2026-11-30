@@ -1,7 +1,6 @@
 package com.example.presentation.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,8 +16,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import com.example.domain.model.KitchenElement
 import com.example.domain.model.LayerType
 import com.example.presentation.viewmodel.KitchenEditorUiState
 
@@ -35,37 +32,17 @@ fun LayersPanelDialog(
     onToggleLayerLock: (LayerType) -> Unit,
     onDismiss: () -> Unit
 ) {
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = AppColors.Background,
-            tonalElevation = 12.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(4.dp)
-        ) {
-            Column(
-                modifier = Modifier
+    DialogScaffold(
+        title = "الطبقات والمجموعات / Layers & Groups",
+        icon = Icons.Default.Layers,
+        onDismiss = onDismiss,
+        testTag = "layers_panel_dialog",
+        dismissOnClickOutside = true,
+        imePadding = false
+    ) {
+        Column(modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "الطبقات والمجموعات / Layers & Groups",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
-                        color = Color.White
-                    )
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
-                    }
-                }
+                    .padding(16.dp)) {
 
                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -228,6 +205,6 @@ fun LayersPanelDialog(
                     Text("تم / Done", color = AppColors.Accent)
                 }
             }
-        }
+        
     }
 }

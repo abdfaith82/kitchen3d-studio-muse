@@ -31,8 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -168,61 +166,24 @@ fun ExportStudioDialog(
         )
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
+    DialogScaffold(
+        title = "6. نظام استخراج المخطط الهندسي والتنفيذي (2D Blueprint)",
+        icon = Icons.Default.Share,
+        onDismiss = onDismiss,
+        testTag = "export_studio_dialog",
+        dismissOnClickOutside = false,
+        imePadding = true
     ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .fillMaxHeight(0.92f)
-                .imePadding()
-                .clip(RoundedCornerShape(20.dp)),
-            color = AppColors.Background,
-            tonalElevation = 12.dp
-        ) {
-            Column(
-                modifier = Modifier
+        Column(modifier = Modifier
                     .fillMaxSize()
-                    .padding(20.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Surface(
-                            color = AppColors.AccentDark.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.Share, contentDescription = null, tint = AppColors.Accent)
-                            }
-                        }
-                        // v1.12 — the title Column had no weight, so on narrow
-                        // phones the long title squeezed the header buttons off-screen.
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "6. نظام استخراج المخطط الهندسي والتنفيذي (2D Blueprint)",
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                            Text(
-                                text = "فصل طبقات المخطط بالسنتمتر (الإنشائي + الكهرباء والسباكة والغاز) • إضافة شعار ورشتك يدوياً",
-                                fontSize = 11.sp,
-                                color = AppColors.TextSecondary
-                            )
-                        }
-                    }
-
-                    Row(
+                    .padding(20.dp)) {
+            Text(
+                        text = "فصل طبقات المخطط بالسنتمتر (الإنشائي + الكهرباء والسباكة والغاز) • إضافة شعار ورشتك يدوياً",
+                        fontSize = 11.sp,
+                        color = AppColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+            Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -245,15 +206,8 @@ fun ExportStudioDialog(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("تصدير ملف APK", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
-
-                        IconButton(
-                            onClick = onDismiss,
-                            modifier = Modifier.testTag("close_export_dialog")
-                        ) {
-                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
-                        }
                     }
-                }
+                    Spacer(modifier = Modifier.height(10.dp))
 
                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -627,7 +581,7 @@ fun ExportStudioDialog(
                     }
                 }
             }
-        }
+        
     }
 }
 
