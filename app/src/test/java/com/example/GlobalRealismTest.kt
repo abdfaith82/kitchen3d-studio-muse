@@ -17,7 +17,7 @@ import org.junit.Test
 
 /**
  * Global Studio v2.0 — pure-Kotlin guarantees, no Android needed:
- * every dialog string exists in all 8 languages, every reference
+ * every dialog string exists in all 11 languages, every reference
  * preset has sane real-world dimensions, and every realism preset
  * stays inside its physical range.
  */
@@ -35,7 +35,7 @@ class GlobalRealismTest {
                 assertTrue("Untranslated fallback leaked for $lang:$key", value != key)
             }
         }
-        assertEquals(8, AppLanguage.entries.size)
+        assertEquals(11, AppLanguage.entries.size)
         assertEquals("الاستوديو العالمي 🌍", AppStrings.t(AppStrings.GLOBAL_TITLE, AppLanguage.ARABIC))
         assertEquals("Global Studio 🌍", AppStrings.t(AppStrings.GLOBAL_TITLE, AppLanguage.ENGLISH))
     }

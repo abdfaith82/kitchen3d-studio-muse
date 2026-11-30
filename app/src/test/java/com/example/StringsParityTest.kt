@@ -22,12 +22,13 @@ import javax.xml.parsers.DocumentBuilderFactory
  * stringResource(R.string.x, …) call crashes at runtime with
  * MissingFormatArgumentException / FormatFlagsConversionMismatchException.
  *
- * Pass 2 adds: every MIGRATED key (export_* / calc_*) must exist in all 8
- * locale files (values + values-en/fr/es/pt/tr/de/it), with identical
+ * Pass 2 adds: every MIGRATED key (export_* / calc_*) must exist in all 11
+ * locale files (values + values-en/fr/es/pt/tr/de/it/zh/ja/ko), with identical
  * placeholders and no empty value. Pass 3 (Slice 2b) adds persp_* / nest_* /
- * media_* / asset_* to the same 8-locale requirement. Phase A keys (main_*, materials_*,
+ * media_* / asset_* to the same 11-locale requirement (Slice 7 added
+ * values-zh/ja/ko). Phase A keys (main_*, materials_*,
  * room_*, projects_*, options_*) are only required in ar + en — the other
- * six locales fall back to the Arabic default for them until a later pass
+ * nine locales fall back to the Arabic default for them until a later pass
  * migrates them. The 36-key AppLocale.kt dictionary is NOT duplicated here:
  * it stays the single source for the Global Studio dialog and is covered by
  * GlobalRealismTest.
@@ -59,7 +60,8 @@ class StringsParityTest {
 
     private val locales = listOf(
         "values", "values-en", "values-fr", "values-es",
-        "values-pt", "values-tr", "values-de", "values-it"
+        "values-pt", "values-tr", "values-de", "values-it",
+        "values-zh", "values-ja", "values-ko"
     )
 
     private val migratedPrefixes = listOf("export_", "calc_", "persp_", "nest_", "media_", "asset_")

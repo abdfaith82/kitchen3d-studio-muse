@@ -81,7 +81,7 @@ enum class KitchenRegion(
     EAST_ASIA(
         titleAr = "شرق آسيا 🇯🇵",
         titleEn = "East Asia",
-        defaultLanguage = AppLanguage.ENGLISH,
+        defaultLanguage = AppLanguage.JAPANESE,
         defaultUnits = MeasurementUnitSystem.METRIC,
         currencyCode = "JPY", currencySymbol = "¥",
         countertopHeightMm = 850f, baseCabinetDepthMm = 600f,

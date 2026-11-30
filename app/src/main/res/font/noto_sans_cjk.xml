@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phase D Slice 7 — bundled CJK font family. Single Regular weight:
+     the file is a pyftsubset subset of Noto Sans CJK JP Regular
+     (notofonts/noto-cjk, OFL), cut to exactly the glyphs the shipped
+     zh/ja/ko strings and dictionary use (1,352 glyphs, ~0.5 MB instead
+     of 16.5 MB). Any glyph outside the subset (e.g. a future string)
+     falls back to the system CJK font at render time — never tofu. -->
+<font-family xmlns:app="http://schemas.android.com/apk/res-auto">
+    <font
+        app:font="@font/noto_sans_cjk_subset"
+        app:fontStyle="normal"
+        app:fontWeight="400" />
+</font-family>

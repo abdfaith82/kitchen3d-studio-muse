@@ -6,7 +6,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Set of Material typography styles to start with
+// Set of Material typography styles to start with.
+// Phase D Slice 7: this is the LATIN/system-font base. MyApplicationTheme
+// does not use it directly any more — it applies AppFonts.typographyFor()
+// so the font family follows the active locale (bundled Noto Sans Arabic
+// for ar, bundled CJK subset for zh/ja/ko, system default otherwise).
+// bodyLarge keeps the app's custom size/line-height there.
 val Typography =
   Typography(
     bodyLarge =

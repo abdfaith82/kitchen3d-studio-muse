@@ -6,6 +6,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import com.example.core.i18n.AppLanguage
 
 private val StudioDarkColorScheme = darkColorScheme(
     primary = CyanCADHighlight,
@@ -31,9 +33,18 @@ fun MyApplicationTheme(
     darkTheme: Boolean = true, // Kitchen CAD studio defaults to precision dark theme
     content: @Composable () -> Unit
 ) {
+    // Phase D Slice 7 — locale-aware typography: the locale is the Slice 3
+    // wrapped-configuration locale (the persisted app language), so the
+    // bundled font follows the language the user picked — Arabic gets
+    // Noto Sans Arabic, zh/ja/ko get the CJK subset, Latin keeps the
+    // system font — without threading ViewModel state through MainActivity.
+    // A language change recreates the Activity, so this recomposes.
+    val language = AppLanguage.fromLocaleTag(
+        LocalConfiguration.current.locales[0].toLanguageTag()
+    )
     MaterialTheme(
         colorScheme = StudioDarkColorScheme,
-        typography = Typography,
+        typography = AppFonts.typographyFor(AppFonts.fontFamilyFor(language)),
         content = content
     )
 }

@@ -4,10 +4,12 @@ package com.example.core.i18n
  * Global Studio v2.0 — real in-app localisation.
  *
  * v1.1 shipped Arabic-only UI text hardcoded in Kotlin (only `app_name`
- * lived in strings.xml). This file is the first true locale layer: 8
+ * lived in strings.xml). This file is the first true locale layer: 11
  * languages covering the regions the reference kitchens come from —
  * Arabic, English, French, Spanish, Brazilian Portuguese (photo 1 uses
- * Portuguese dimensions: 2,40 m / 3,00 m), Turkish, German and Italian.
+ * Portuguese dimensions: 2,40 m / 3,00 m), Turkish, German, Italian,
+ * plus Simplified Chinese, Japanese and Korean (Phase D Slice 7) for
+ * the East Asia region.
  *
  * Pure Kotlin, no Android dependency, so unit tests can prove every key
  * exists in every language. The dialog reads [AppStrings.t]; any missing
@@ -28,7 +30,10 @@ enum class AppLanguage(
     PORTUGUESE("pt", "Português", "Portuguese", false),
     TURKISH("tr", "Türkçe", "Turkish", false),
     GERMAN("de", "Deutsch", "German", false),
-    ITALIAN("it", "Italiano", "Italian", false);
+    ITALIAN("it", "Italiano", "Italian", false),
+    CHINESE("zh", "中文", "Chinese", false),
+    JAPANESE("ja", "日本語", "Japanese", false),
+    KOREAN("ko", "한국어", "Korean", false);
 
     companion object {
         fun fromCode(code: String): AppLanguage =
@@ -395,6 +400,120 @@ object AppStrings {
             GLASS_REFRACTION to "Rifrazione del vetro della vetrina",
             APPLY_SETTINGS to "Applica le impostazioni",
             CLOSE to "Chiudi"
+        ),
+        AppLanguage.CHINESE to mapOf(
+            GLOBAL_TITLE to "全球工作室 🌍",
+            GLOBAL_SUBTITLE to "语言、单位与世界标准、真实参考厨房与更逼真的渲染——尽在一处。",
+            TAB_GLOBAL to "🌍 全球",
+            TAB_REFERENCE to "📸 参考",
+            TAB_REALISM to "✨ 写实",
+            LANGUAGE to "界面语言",
+            LANGUAGE_NOTE to "全球工作室界面即时翻译。其他屏幕仍为阿拉伯语，将陆续翻译。",
+            UNITS to "计量单位",
+            REGION to "地区与标准",
+            CURRENCY to "货币",
+            STANDARDS to "地区标准",
+            COUNTERTOP_HEIGHT to "台面高度",
+            WALKWAY to "最小通道",
+            BASE_DEPTH to "地柜深度",
+            REF_TITLE to "源自真实照片的参考厨房",
+            REF_SUBTITLE to "点击任意厨房的“应用”：房间尺寸、材料、灯光与相机一次设置完成。",
+            REF_DIMENSIONS to "尺寸",
+            REF_CABINETS to "橱柜",
+            REF_COUNTERTOP to "台面",
+            REF_LIGHTING to "灯光",
+            REF_FEATURES to "照片特点",
+            REF_APPLY to "应用此厨房",
+            REF_APPLIED to "已应用 ✓",
+            REAL_TITLE to "照片级渲染设置",
+            REAL_SUBTITLE to "柔和阴影、地面反射、LED光晕与ACES调色——保存后在4K导出时应用。",
+            SOFT_SHADOWS to "柔和阴影",
+            AMBIENT_OCCLUSION to "环境光遮蔽（AO）",
+            REFLECTIONS to "反射",
+            FLOOR_REFLECTION to "抛光地面反射",
+            LED_GLOW to "LED灯带光晕",
+            ACES to "ACES电影级色彩校正",
+            DENOISER to "降噪",
+            QUALITY to "渲染质量",
+            GLASS_REFRACTION to "展示柜玻璃折射",
+            APPLY_SETTINGS to "应用写实设置",
+            CLOSE to "关闭"
+        ),
+        AppLanguage.JAPANESE to mapOf(
+            GLOBAL_TITLE to "グローバルスタジオ 🌍",
+            GLOBAL_SUBTITLE to "言語、単位、世界の標準、実際の参考キッチン、よりフォトリアルなレンダリング——すべてここに。",
+            TAB_GLOBAL to "🌍 グローバル",
+            TAB_REFERENCE to "📸 参考",
+            TAB_REALISM to "✨ リアリズム",
+            LANGUAGE to "インターフェース言語",
+            LANGUAGE_NOTE to "グローバルスタジオのUIは即座に翻訳されます。他の画面はまだアラビア語です。",
+            UNITS to "計測単位",
+            REGION to "地域と標準",
+            CURRENCY to "通貨",
+            STANDARDS to "地域標準",
+            COUNTERTOP_HEIGHT to "カウンタートップの高さ",
+            WALKWAY to "最小通路幅",
+            BASE_DEPTH to "ベースキャビネットの奥行き",
+            REF_TITLE to "実際の写真から作られた参考キッチン",
+            REF_SUBTITLE to "任意のキッチンで「適用」をタップ：部屋のサイズ、素材、照明、カメラが一度に設定されます。",
+            REF_DIMENSIONS to "寸法",
+            REF_CABINETS to "キャビネット",
+            REF_COUNTERTOP to "カウンタートップ",
+            REF_LIGHTING to "照明",
+            REF_FEATURES to "写真の特徴",
+            REF_APPLY to "このキッチンを適用",
+            REF_APPLIED to "適用済み ✓",
+            REAL_TITLE to "フォトリアルレンダー設定",
+            REAL_SUBTITLE to "ソフトシャドウ、床の反射、LEDグロー、ACESカラーグレーディング——保存され、4K書き出し時に適用されます。",
+            SOFT_SHADOWS to "ソフトシャドウ",
+            AMBIENT_OCCLUSION to "アンビエントオクルージョン（AO）",
+            REFLECTIONS to "反射",
+            FLOOR_REFLECTION to "磨かれた床の反射",
+            LED_GLOW to "LEDストリップのグロー",
+            ACES to "ACESシネマティックカラーグレーディング",
+            DENOISER to "デノイザー",
+            QUALITY to "レンダー品質",
+            GLASS_REFRACTION to "ショーケースガラスの屈折",
+            APPLY_SETTINGS to "リアリズム設定を適用",
+            CLOSE to "閉じる"
+        ),
+        AppLanguage.KOREAN to mapOf(
+            GLOBAL_TITLE to "글로벌 스튜디오 🌍",
+            GLOBAL_SUBTITLE to "언어, 단위와 세계 표준, 실제 참조 주방, 더욱 사실적인 렌더링 — 한곳에.",
+            TAB_GLOBAL to "🌍 글로벌",
+            TAB_REFERENCE to "📸 참조",
+            TAB_REALISM to "✨ 사실감",
+            LANGUAGE to "인터페이스 언어",
+            LANGUAGE_NOTE to "글로벌 스튜디오 UI가 즉시 번역됩니다. 다른 화면은 아직 아랍어입니다.",
+            UNITS to "측정 단위",
+            REGION to "지역 및 표준",
+            CURRENCY to "통화",
+            STANDARDS to "지역 표준",
+            COUNTERTOP_HEIGHT to "상판 높이",
+            WALKWAY to "최소 통로 너비",
+            BASE_DEPTH to "하부 캐비닛 깊이",
+            REF_TITLE to "실제 사진에서 만든 참조 주방",
+            REF_SUBTITLE to "아무 주방에서나 적용을 탭하세요. 방 크기, 자재, 조명과 카메라가 한 번에 설정됩니다.",
+            REF_DIMENSIONS to "치수",
+            REF_CABINETS to "캐비닛",
+            REF_COUNTERTOP to "상판",
+            REF_LIGHTING to "조명",
+            REF_FEATURES to "사진 특징",
+            REF_APPLY to "이 주방 적용",
+            REF_APPLIED to "적용됨 ✓",
+            REAL_TITLE to "포토리얼 렌더 설정",
+            REAL_SUBTITLE to "부드러운 그림자, 바닥 반사, LED 빛, ACES 색 보정 — 저장되며 4K 내보내기에 적용됩니다.",
+            SOFT_SHADOWS to "부드러운 그림자",
+            AMBIENT_OCCLUSION to "앰비언트 오클루전(AO)",
+            REFLECTIONS to "반사",
+            FLOOR_REFLECTION to "광택 바닥 반사",
+            LED_GLOW to "LED 스트립 빛",
+            ACES to "ACES 영화 색 보정",
+            DENOISER to "노이즈 제거",
+            QUALITY to "렌더 품질",
+            GLASS_REFRACTION to "쇼케이스 유리 굴절",
+            APPLY_SETTINGS to "사실감 설정 적용",
+            CLOSE to "닫기"
         )
     )
 

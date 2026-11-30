@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phase D Slice 7 — bundled Arabic font family (Noto Sans Arabic 2.009,
+     OFL, googlefonts/noto-fonts). Code references the TTF files directly
+     (AppFonts.fontFamilyFor) so each weight maps explicitly; this family
+     is the declarative definition of the same pair. -->
+<font-family xmlns:app="http://schemas.android.com/apk/res-auto">
+    <font
+        app:font="@font/noto_sans_arabic_regular"
+        app:fontStyle="normal"
+        app:fontWeight="400" />
+    <font
+        app:font="@font/noto_sans_arabic_bold"
+        app:fontStyle="normal"
+        app:fontWeight="700" />
+</font-family>
