@@ -92,7 +92,7 @@ enum class KitchenAiStylePreference(
         defaultCountertop = MaterialFinish.CARRARA_MARBLE,
         defaultFloor = MaterialFinish.PARQUET_OAK_FLOOR,
         promptGuidance = "Soft Mediterranean Sage Green base units, crisp White upper units, Carrara Marble countertops, ergonomic work triangle."
-    )
+    );
 
     /**
      * Locale-aware title: resolves [titleRes] when a resolver is supplied,
