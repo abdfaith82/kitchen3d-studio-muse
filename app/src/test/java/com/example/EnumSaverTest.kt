@@ -1,6 +1,5 @@
 package com.example
 
-import androidx.compose.runtime.mutableStateOf
 import com.example.core.cam.DoorStyle
 import com.example.core.filament.CinematicMoodPreset
 import com.example.core.filament.RenderResolutionPreset
@@ -22,12 +21,13 @@ import org.robolectric.annotation.Config
  *
  * Dialog enum selections (cabinet style, material, render mood...) reset on
  * rotation because rememberSaveable has no built-in saver for enums. The
- * [enumStateSaver] / [nullableEnumStateSaver] helpers persist the entry
- * name and restore by name. These tests prove the save/restore round-trip
- * for the enums actually converted in the dialogs — pure JVM, no UI:
- * save must return the entry name, restore must return the same entry,
- * and an unknown name (renamed entry) must restore to null so
- * rememberSaveable falls back to the init value instead of crashing.
+ * [enumStateSaver] / [nullableEnumStateSaver] / [materialFinishStateSaver]
+ * helpers persist the entry name (or the material's stable id) and restore
+ * by name. These tests prove the save/restore round-trip for the enums
+ * actually converted in the dialogs — pure JVM, no UI: save must return
+ * the entry name, restore must return the same entry, and an unknown name
+ * (renamed entry) must restore to null so rememberSaveable falls back to
+ * the init value instead of crashing.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -38,38 +38,38 @@ class EnumSaverTest {
         assertEquals(
             MaterialFinish.NATURAL_OAK,
             materialFinishStateSaver.restore(
-                materialFinishStateSaver.save(mutableStateOf(MaterialFinish.NATURAL_OAK))
-            )?.value
+                materialFinishStateSaver.save(MaterialFinish.NATURAL_OAK)
+            )
         )
         assertEquals(
             WallSide.NORTH,
             enumStateSaver(WallSide.entries).restore(
-                enumStateSaver(WallSide.entries).save(mutableStateOf(WallSide.NORTH))
-            )?.value
+                enumStateSaver(WallSide.entries).save(WallSide.NORTH)
+            )
         )
         assertEquals(
             CinematicMoodPreset.ARCHITECTURAL_ULTRA_8K,
             enumStateSaver(CinematicMoodPreset.entries).restore(
-                enumStateSaver(CinematicMoodPreset.entries).save(mutableStateOf(CinematicMoodPreset.ARCHITECTURAL_ULTRA_8K))
-            )?.value
+                enumStateSaver(CinematicMoodPreset.entries).save(CinematicMoodPreset.ARCHITECTURAL_ULTRA_8K)
+            )
         )
         assertEquals(
             RenderResolutionPreset.UHD_4K,
             enumStateSaver(RenderResolutionPreset.entries).restore(
-                enumStateSaver(RenderResolutionPreset.entries).save(mutableStateOf(RenderResolutionPreset.UHD_4K))
-            )?.value
+                enumStateSaver(RenderResolutionPreset.entries).save(RenderResolutionPreset.UHD_4K)
+            )
         )
         assertEquals(
             DoorStyle.SLAB_MODERN,
             enumStateSaver(DoorStyle.entries).restore(
-                enumStateSaver(DoorStyle.entries).save(mutableStateOf(DoorStyle.SLAB_MODERN))
-            )?.value
+                enumStateSaver(DoorStyle.entries).save(DoorStyle.SLAB_MODERN)
+            )
         )
         assertEquals(
             ExportTab.PDF_BLUEPRINT,
             enumStateSaver(ExportTab.entries).restore(
-                enumStateSaver(ExportTab.entries).save(mutableStateOf(ExportTab.PDF_BLUEPRINT))
-            )?.value
+                enumStateSaver(ExportTab.entries).save(ExportTab.PDF_BLUEPRINT)
+            )
         )
     }
 
@@ -77,27 +77,8 @@ class EnumSaverTest {
     fun enumSaver_saveIsTheEntryName() {
         assertEquals(
             "SOUTH",
-            enumStateSaver(WallSide.entries).save(mutableStateOf(WallSide.SOUTH))
+            enumStateSaver(WallSide.entries).save(WallSide.SOUTH)
         )
-    }
-
-    @Test
-    fun materialFinishSaver_roundTripsByStableId() {
-        // MaterialFinish is a data class, not an enum: it persists by `id`.
-        assertEquals(
-            "walnut",
-            materialFinishStateSaver.save(mutableStateOf(MaterialFinish.WALNUT_DARK))
-        )
-        assertEquals(
-            MaterialFinish.WALNUT_DARK,
-            materialFinishStateSaver.restore("walnut")?.value
-        )
-        assertEquals(
-            MaterialFinish.NATURAL_OAK,
-            materialFinishStateSaver.restore("oak")?.value
-        )
-        // Unknown id restores to null (rememberSaveable falls back to init).
-        assertNull(materialFinishStateSaver.restore("no_such_finish"))
     }
 
     @Test
@@ -110,13 +91,33 @@ class EnumSaverTest {
     }
 
     @Test
+    fun materialFinishSaver_roundTripsByStableId() {
+        // MaterialFinish is a data class, not an enum: it persists by `id`.
+        assertEquals(
+            "walnut",
+            materialFinishStateSaver.save(MaterialFinish.WALNUT_DARK)
+        )
+        assertEquals(
+            MaterialFinish.WALNUT_DARK,
+            materialFinishStateSaver.restore("walnut")
+        )
+        assertEquals(
+            MaterialFinish.NATURAL_OAK,
+            materialFinishStateSaver.restore("oak")
+        )
+        // Unknown id restores to null (rememberSaveable falls back to init).
+        assertNull(materialFinishStateSaver.restore("no_such_finish"))
+    }
+
+    @Test
     fun nullableEnumSaver_roundTripsNullAndEntry() {
         val saver = nullableEnumStateSaver(WallSide.entries)
-        assertNull(saver.save(mutableStateOf<WallSide?>(null)))
-        assertNull(saver.restore(null)?.value)
+        // Null saves as the empty-string sentinel (Saver forbids String?).
+        assertEquals("", saver.save(null))
+        assertNull(saver.restore(""))
         assertEquals(
             WallSide.EAST,
-            saver.restore(saver.save(mutableStateOf<WallSide?>(WallSide.EAST)))?.value
+            saver.restore(saver.save(WallSide.EAST))
         )
         assertNull(saver.restore("NO_SUCH_SIDE"))
     }

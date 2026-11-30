@@ -308,8 +308,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                         pitchDegrees = state.cameraPitch,
                         zoomFactor = selectedLens.zoomFactor
                     )
-                    appliedMessage = "تم التطبيق
-${settings.summaryAr()}\n" +
+                    appliedMessage = "تم التطبيق\n${settings.summaryAr()}\n" +
                         "الإضاءة والعدسة تغيّرتا الآن في المشهد، والعدسة والتعريض وحبّة " +
                         "الفيلم وقيم ما بعد المعالجة تُستخدم في تصدير 4K من استوديو الرندر، " +
                         "بما فيها عمق الميدان الحقيقي: فتحة f/${settings.depthOfField.apertureFStop} " +
