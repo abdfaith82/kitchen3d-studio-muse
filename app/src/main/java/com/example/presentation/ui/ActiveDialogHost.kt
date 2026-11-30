@@ -6,6 +6,7 @@ import com.example.core.geometry.GrowthTourEngine
 import com.example.core.geometry.SmartLayoutEngine
 import com.example.domain.model.KitchenElement
 import com.example.presentation.viewmodel.ActiveDialog
+import com.example.presentation.viewmodel.CabinetHubTab
 import com.example.presentation.viewmodel.KitchenEditorUiState
 import com.example.presentation.viewmodel.KitchenEditorViewModel
 import com.example.presentation.viewmodel.MaterialsHubTab
