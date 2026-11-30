@@ -1,5 +1,7 @@
 package com.example
 
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.SaverScope
 import com.example.core.cam.DoorStyle
 import com.example.core.filament.CinematicMoodPreset
 import com.example.core.filament.RenderResolutionPreset
@@ -33,42 +35,53 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class EnumSaverTest {
 
+    // Saver.save is declared as `fun SaverScope.save(value: T)` — it only
+    // resolves inside a SaverScope receiver. Run it in a trivial scope
+    // that accepts every value (production save never hits canBeSaved here:
+    // rememberSaveable supplies the real scope).
+    private val testSaverScope = object : SaverScope {
+        override fun canBeSaved(value: Any): Boolean = true
+    }
+
+    private fun <T> Saver<T, String>.saveValue(value: T): String? =
+        with(testSaverScope) { save(value) }
+
     @Test
     fun enumSaver_roundTripsEveryConvertedEnum() {
         assertEquals(
             MaterialFinish.NATURAL_OAK,
             materialFinishStateSaver.restore(
-                materialFinishStateSaver.save(MaterialFinish.NATURAL_OAK)
+                materialFinishStateSaver.saveValue(MaterialFinish.NATURAL_OAK)
             )
         )
         assertEquals(
             WallSide.NORTH,
             enumStateSaver(WallSide.entries).restore(
-                enumStateSaver(WallSide.entries).save(WallSide.NORTH)
+                enumStateSaver(WallSide.entries).saveValue(WallSide.NORTH)
             )
         )
         assertEquals(
             CinematicMoodPreset.ARCHITECTURAL_ULTRA_8K,
             enumStateSaver(CinematicMoodPreset.entries).restore(
-                enumStateSaver(CinematicMoodPreset.entries).save(CinematicMoodPreset.ARCHITECTURAL_ULTRA_8K)
+                enumStateSaver(CinematicMoodPreset.entries).saveValue(CinematicMoodPreset.ARCHITECTURAL_ULTRA_8K)
             )
         )
         assertEquals(
             RenderResolutionPreset.UHD_4K,
             enumStateSaver(RenderResolutionPreset.entries).restore(
-                enumStateSaver(RenderResolutionPreset.entries).save(RenderResolutionPreset.UHD_4K)
+                enumStateSaver(RenderResolutionPreset.entries).saveValue(RenderResolutionPreset.UHD_4K)
             )
         )
         assertEquals(
             DoorStyle.SLAB_MODERN,
             enumStateSaver(DoorStyle.entries).restore(
-                enumStateSaver(DoorStyle.entries).save(DoorStyle.SLAB_MODERN)
+                enumStateSaver(DoorStyle.entries).saveValue(DoorStyle.SLAB_MODERN)
             )
         )
         assertEquals(
             ExportTab.PDF_BLUEPRINT,
             enumStateSaver(ExportTab.entries).restore(
-                enumStateSaver(ExportTab.entries).save(ExportTab.PDF_BLUEPRINT)
+                enumStateSaver(ExportTab.entries).saveValue(ExportTab.PDF_BLUEPRINT)
             )
         )
     }
@@ -77,7 +90,7 @@ class EnumSaverTest {
     fun enumSaver_saveIsTheEntryName() {
         assertEquals(
             "SOUTH",
-            enumStateSaver(WallSide.entries).save(WallSide.SOUTH)
+            enumStateSaver(WallSide.entries).saveValue(WallSide.SOUTH)
         )
     }
 
@@ -95,7 +108,7 @@ class EnumSaverTest {
         // MaterialFinish is a data class, not an enum: it persists by `id`.
         assertEquals(
             "walnut",
-            materialFinishStateSaver.save(MaterialFinish.WALNUT_DARK)
+            materialFinishStateSaver.saveValue(MaterialFinish.WALNUT_DARK)
         )
         assertEquals(
             MaterialFinish.WALNUT_DARK,
@@ -113,11 +126,11 @@ class EnumSaverTest {
     fun nullableEnumSaver_roundTripsNullAndEntry() {
         val saver = nullableEnumStateSaver(WallSide.entries)
         // Null saves as the empty-string sentinel (Saver forbids String?).
-        assertEquals("", saver.save(null))
+        assertEquals("", saver.saveValue(null))
         assertNull(saver.restore(""))
         assertEquals(
             WallSide.EAST,
-            saver.restore(saver.save(WallSide.EAST))
+            saver.restore(saver.saveValue(WallSide.EAST))
         )
         assertNull(saver.restore("NO_SUCH_SIDE"))
     }
