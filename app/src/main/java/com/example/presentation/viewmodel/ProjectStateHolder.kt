@@ -43,6 +43,7 @@ import com.example.core.filament.RenderQuality
 import com.example.core.filament.SolarPosition
 import com.example.core.filament.live.FilamentLiveSceneMapper
 import com.example.core.interaction.ElementScalePolicy
+import com.example.core.i18n.KitchenRegion
 import com.example.core.persistence.ProjectSettleDebouncer
 import com.example.core.i18n.AppLanguage
 import com.example.core.i18n.KitchenRegion
@@ -333,9 +334,28 @@ class ProjectStateHolder(
     // stateFlow.update here only touches validationReport/billOfMaterials/
     // costDistribution, so the `map { it.project }` collector above does not
     // re-fire on it.
+    /**
+     * Phase D Slice 4 — re-run ergonomic validation of the current project
+     * with [region]'s thresholds (walkway minimum) and publish the fresh
+     * report, so a region pick never leaves stale validation results on
+     * screen. Applies only while [region] is still the active region, so
+     * a newer pick supersedes a slow validation instead of overwriting it.
+     */
+    fun refreshValidation(region: KitchenRegion) {
+        scope.launch {
+            val proj = stateFlow.value.project
+            val report = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                ErgonomicValidationEngine.validateProject(proj, region)
+            }
+            if (stateFlow.value.kitchenRegion == region) {
+                stateFlow.update { it.copy(validationReport = report) }
+            }
+        }
+    }
+
     private suspend fun settleProject(proj: KitchenProject) {
         val report = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            ErgonomicValidationEngine.validateProject(proj)
+            ErgonomicValidationEngine.validateProject(proj, stateFlow.value.kitchenRegion)
         }
         val (updatedBom, costDist) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             val bom = repository.generateBillOfMaterials(proj, stateFlow.value.enabledAccessoryIds)

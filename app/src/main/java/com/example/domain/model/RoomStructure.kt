@@ -24,7 +24,19 @@ data class RoomStructure(
     val layoutShape: RoomLayoutShape = RoomLayoutShape.RECTANGULAR,
     val walls: List<Wall> = createDefaultWalls(4200f, 3600f, 2700f, 150f),
     val floorMaterial: MaterialFinish = MaterialFinish.PARQUET_OAK_FLOOR,
-    val wallFinish: MaterialFinish = MaterialFinish.WHITE_HIGH_GLOSS
+    val wallFinish: MaterialFinish = MaterialFinish.WHITE_HIGH_GLOSS,
+    /**
+     * Phase D Slice 4 — the region standard for this project's countertop
+     * height, in mm. Set from the active [KitchenRegion] when a new project
+     * is created ([KitchenRegion.applyToRoom] / [KitchenRegion.newProjectRoom]);
+     * the default 900 mm is the MENA/Europe/Brazil standard. Deliberately
+     * NOT a Room DB column in this slice (the v3 schema is untouched):
+     * a project reloaded from Room falls back to 900 mm, while the JSON
+     * export/import round-trips the value. Base/upper cabinet depths stay
+     * on the element types ([KitchenElementType.defaultDimensions]) — no
+     * project-level field exists for them yet.
+     */
+    val countertopHeightMm: Float = 900f
 ) {
     companion object {
         fun createDefaultRectangular(): RoomStructure = RoomStructure()

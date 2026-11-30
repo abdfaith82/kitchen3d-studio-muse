@@ -1,6 +1,7 @@
 package com.example.core.i18n
 
 import com.example.core.units.MeasurementUnitSystem
+import com.example.domain.model.RoomStructure
 
 /**
  * Global Studio v2.0 — regional standards.
@@ -88,6 +89,20 @@ enum class KitchenRegion(
         upperCabinetDepthMm = 350f, minWalkwayMm = 1100f,
         latitudeDeg = 35.68f, longitudeDeg = 139.69f, timeZoneOffsetHours = 9f // Tokyo
     );
+
+    /**
+     * Phase D Slice 4 — new projects adopt the active region's countertop
+     * height: keeps the room's dimensions/walls/finishes and only stamps
+     * this region's [countertopHeightMm] onto it. Used by
+     * `createNewBlankProject` so a blank project never silently keeps a
+     * previous region's standard.
+     */
+    fun applyToRoom(room: RoomStructure): RoomStructure =
+        room.copy(countertopHeightMm = countertopHeightMm)
+
+    /** Phase D Slice 4 — a fresh default room carrying this region's countertop height. */
+    fun newProjectRoom(): RoomStructure =
+        RoomStructure(countertopHeightMm = countertopHeightMm)
 
     fun standardsSummaryAr(): String =
         "سطح العمل ${countertopHeightMm.toInt()} مم • عمق سفلي ${baseCabinetDepthMm.toInt()} مم • " +
