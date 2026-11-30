@@ -46,7 +46,6 @@ import com.example.core.interaction.ElementScalePolicy
 import com.example.core.i18n.KitchenRegion
 import com.example.core.persistence.ProjectSettleDebouncer
 import com.example.core.i18n.AppLanguage
-import com.example.core.i18n.KitchenRegion
 import com.example.core.units.MeasurementUnitSystem
 import com.example.data.settings.SettingsRepository
 import com.example.domain.model.ReferenceKitchenPreset
