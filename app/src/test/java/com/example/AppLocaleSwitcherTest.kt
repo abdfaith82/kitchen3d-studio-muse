@@ -40,7 +40,7 @@ import java.util.UUID
  * language the old process wrote.
  * (b) The persisted language drives string resolution: a context wrapped
  * for a non-device language resolves the migrated resource keys from
- * that language's values-*/strings.xml.
+ * that language's values-<locale>/strings.xml.
  *
  * `AppLocaleSwitcher.wrap` sets the JVM default locale, so the original
  * is restored after every test — other test classes must never see a
