@@ -97,8 +97,8 @@ fun SmartTilingDialog(
                 .imePadding()
                 .testTag("smart_tiling_dialog"),
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0B1120),
-            border = BorderStroke(1.5.dp, Color(0xFF334155)),
+            color = AppColors.BackgroundDeep,
+            border = BorderStroke(1.5.dp, AppColors.SurfaceVariant),
             tonalElevation = 12.dp
         ) {
             Column(
@@ -119,13 +119,13 @@ fun SmartTilingDialog(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = Color(0xFF0EA5E9).copy(alpha = 0.2f),
-                            border = BorderStroke(1.dp, Color(0xFF0EA5E9))
+                            color = AppColors.AccentLight.copy(alpha = 0.2f),
+                            border = BorderStroke(1.dp, AppColors.AccentLight)
                         ) {
                             Icon(
                                 Icons.Default.GridOn,
                                 contentDescription = null,
-                                tint = Color(0xFF7DD3FC),
+                                tint = AppColors.AccentSoft,
                                 modifier = Modifier.padding(8.dp).size(22.dp)
                             )
                         }
@@ -138,7 +138,7 @@ fun SmartTilingDialog(
                             )
                             Text(
                                 text = "عدد البلاط والقص والهدر — للأرضية أو للوزرة فوق سطح العمل",
-                                color = Color(0xFF94A3B8),
+                                color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
                         }
@@ -163,8 +163,8 @@ fun SmartTilingDialog(
                                 .clickable { surface = s }
                                 .testTag("tiling_surface_${s.name.lowercase()}"),
                             shape = RoundedCornerShape(12.dp),
-                            color = if (selected) Color(0xFF0EA5E9) else Color(0xFF1E293B),
-                            border = BorderStroke(1.dp, if (selected) Color(0xFF7DD3FC) else Color(0xFF334155))
+                            color = if (selected) AppColors.AccentLight else AppColors.Surface,
+                            border = BorderStroke(1.dp, if (selected) AppColors.AccentSoft else AppColors.SurfaceVariant)
                         ) {
                             Text(
                                 s.titleAr,
@@ -194,8 +194,8 @@ fun SmartTilingDialog(
                                 .clickable { tileSize = size }
                                 .testTag("tiling_size_${label.replace("×", "x")}"),
                             shape = RoundedCornerShape(10.dp),
-                            color = if (selected) Color(0xFF0EA5E9) else Color(0xFF1E293B),
-                            border = BorderStroke(1.dp, if (selected) Color(0xFF7DD3FC) else Color(0xFF334155))
+                            color = if (selected) AppColors.AccentLight else AppColors.Surface,
+                            border = BorderStroke(1.dp, if (selected) AppColors.AccentSoft else AppColors.SurfaceVariant)
                         ) {
                             Text(
                                 label,
@@ -222,8 +222,8 @@ fun SmartTilingDialog(
                                 .clickable { pattern = p }
                                 .testTag("tiling_pattern_${p.name.lowercase()}"),
                             shape = RoundedCornerShape(10.dp),
-                            color = if (selected) Color(0xFF0EA5E9) else Color(0xFF1E293B),
-                            border = BorderStroke(1.dp, if (selected) Color(0xFF7DD3FC) else Color(0xFF334155))
+                            color = if (selected) AppColors.AccentLight else AppColors.Surface,
+                            border = BorderStroke(1.dp, if (selected) AppColors.AccentSoft else AppColors.SurfaceVariant)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
@@ -231,7 +231,7 @@ fun SmartTilingDialog(
                             ) {
                                 Text(p.titleAr, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(p.descriptionAr, color = Color(0xFF94A3B8), fontSize = 11.sp)
+                                Text(p.descriptionAr, color = AppColors.TextSecondary, fontSize = 11.sp)
                             }
                         }
                     }
@@ -256,8 +256,8 @@ fun SmartTilingDialog(
                                         .clickable { groutMm = g }
                                         .testTag("tiling_grout_${g.toInt()}"),
                                     shape = RoundedCornerShape(10.dp),
-                                    color = if (selected) Color(0xFF0EA5E9) else Color(0xFF1E293B),
-                                    border = BorderStroke(1.dp, if (selected) Color(0xFF7DD3FC) else Color(0xFF334155))
+                                    color = if (selected) AppColors.AccentLight else AppColors.Surface,
+                                    border = BorderStroke(1.dp, if (selected) AppColors.AccentSoft else AppColors.SurfaceVariant)
                                 ) {
                                     Text(
                                         "${g.toInt()}",
@@ -283,8 +283,8 @@ fun SmartTilingDialog(
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedTextColor = Color.White,
                                 unfocusedTextColor = Color.White,
-                                focusedBorderColor = Color(0xFF0EA5E9),
-                                unfocusedBorderColor = Color(0xFF334155)
+                                focusedBorderColor = AppColors.AccentLight,
+                                unfocusedBorderColor = AppColors.SurfaceVariant
                             )
                         )
                     }
@@ -295,23 +295,23 @@ fun SmartTilingDialog(
                 // Results
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF1E293B),
-                    border = BorderStroke(1.dp, Color(0xFF334155)),
+                    color = AppColors.Surface,
+                    border = BorderStroke(1.dp, AppColors.SurfaceVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text("النتيجة", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(6.dp))
                         if (result.noteAr != null) {
-                            Text(result.noteAr, color = Color(0xFFFCA5A5), fontSize = 12.sp)
+                            Text(result.noteAr, color = AppColors.ErrorPale, fontSize = 12.sp)
                         } else {
                             Text(
                                 "المساحة: ${"%.2f".format(result.areaM2)} م² (${result.areaWidthMm.toInt()}×${result.areaDepthMm.toInt()} مم)",
-                                color = Color(0xFFCBD5E1), fontSize = 12.sp
+                                color = AppColors.TextSecondary, fontSize = 12.sp
                             )
-                            Text("بلاط كامل: ${result.fullTiles} • بلاط مقصوص: ${result.cutTiles}", color = Color(0xFFCBD5E1), fontSize = 12.sp)
+                            Text("بلاط كامل: ${result.fullTiles} • بلاط مقصوص: ${result.cutTiles}", color = AppColors.TextSecondary, fontSize = 12.sp)
                             if (surface == TilingSurface.FLOOR) {
-                                Text("مُوفَّر تحت الخزائن: ${result.hiddenTiles} بلاطة", color = Color(0xFF86EFAC), fontSize = 12.sp)
+                                Text("مُوفَّر تحت الخزائن: ${result.hiddenTiles} بلاطة", color = AppColors.SuccessMint, fontSize = 12.sp)
                             }
                             Text(
                                 "الإجمالي للشراء (مع 10% احتياطي): ${result.totalToBuy} بلاطة",
@@ -319,19 +319,19 @@ fun SmartTilingDialog(
                             )
                             Text(
                                 "نسبة الهدر: ${"%.1f".format(result.wastePercent)}%",
-                                color = Color(0xFFCBD5E1), fontSize = 12.sp
+                                color = AppColors.TextSecondary, fontSize = 12.sp
                             )
                             if (result.cost > 0f) {
                                 Text(
                                     "التكلفة التقديرية: ${"%.2f".format(result.cost)}",
-                                    color = Color(0xFFCBD5E1), fontSize = 12.sp
+                                    color = AppColors.TextSecondary, fontSize = 12.sp
                                 )
                             }
                             if (pattern == TilingPattern.DIAGONAL_45) {
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     "نمط المائل تقديري: أُضيف 15% هدر للقص المائل (معيار الصناعة).",
-                                    color = Color(0xFFFCD34D), fontSize = 11.sp
+                                    color = AppColors.WarningSoft, fontSize = 11.sp
                                 )
                             }
                         }
@@ -358,7 +358,7 @@ fun SmartTilingDialog(
                                 color = Color(m.colorHex),
                                 border = BorderStroke(
                                     2.dp,
-                                    if (selected) Color.White else Color(0xFF334155)
+                                    if (selected) Color.White else AppColors.SurfaceVariant
                                 )
                             ) {
                                 Box(modifier = Modifier.height(36.dp))
@@ -366,7 +366,7 @@ fun SmartTilingDialog(
                         }
                     }
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(floorMaterial.name, color = Color(0xFF94A3B8), fontSize = 11.sp)
+                    Text(floorMaterial.name, color = AppColors.TextSecondary, fontSize = 11.sp)
                     Spacer(modifier = Modifier.height(10.dp))
                     Button(
                         onClick = { onApplyFloorMaterial(floorMaterial) },
@@ -374,7 +374,7 @@ fun SmartTilingDialog(
                             .fillMaxWidth()
                             .height(48.dp)
                             .testTag("apply_tiling_floor_button"),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0EA5E9))
+                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentLight)
                     ) {
                         Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))

@@ -68,10 +68,10 @@ fun AutoSaveStatusBadge(
     modifier: Modifier = Modifier
 ) {
     val dotColor = when (autoSaveState.status) {
-        AutoSaveStatus.SAVED, AutoSaveStatus.IDLE -> Color(0xFF10B981)
-        AutoSaveStatus.SAVING, AutoSaveStatus.PENDING_CHANGES -> Color(0xFF38BDF8)
-        AutoSaveStatus.PAUSED -> Color(0xFF9CA3AF)
-        AutoSaveStatus.ERROR -> Color(0xFFEF4444)
+        AutoSaveStatus.SAVED, AutoSaveStatus.IDLE -> AppColors.Success
+        AutoSaveStatus.SAVING, AutoSaveStatus.PENDING_CHANGES -> AppColors.Accent
+        AutoSaveStatus.PAUSED -> AppColors.TextSecondary
+        AutoSaveStatus.ERROR -> AppColors.Error
     }
 
     Surface(
@@ -79,7 +79,7 @@ fun AutoSaveStatusBadge(
             .clip(RoundedCornerShape(18.dp))
             .clickable { onClick() }
             .testTag("autosave_status_badge"),
-        color = Color(0xEB111827),
+        color = AppColors.SurfaceDark.copy(alpha = 0.92f),
         shape = RoundedCornerShape(18.dp),
         tonalElevation = 4.dp,
         shadowElevation = 4.dp
@@ -120,8 +120,8 @@ fun AutoSaveStatusBadge(
                     } else {
                         "الحفظ الدوري متوقف مؤقتاً"
                     },
-                    color = Color(0xFF9CA3AF),
-                    fontSize = 8.5.sp
+                    color = AppColors.TextSecondary,
+                    fontSize = 11.sp
                 )
             }
         }
@@ -173,13 +173,13 @@ fun AutoSaveStatusDialog(
                             modifier = Modifier
                                 .size(42.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF10B981).copy(alpha = 0.15f)),
+                                .background(AppColors.Success.copy(alpha = 0.15f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.History,
                                 contentDescription = null,
-                                tint = Color(0xFF10B981),
+                                tint = AppColors.Success,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -283,7 +283,7 @@ fun AutoSaveStatusDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("autosave_save_now_button"),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF059669)),
+                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.SuccessDark),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -315,7 +315,7 @@ fun AutoSaveStatusDialog(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF10B981))
+                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = AppColors.Success)
                             Text(
                                 text = "سيتم تسجيل نقاط الحفظ التلقائي تباعاً أثناء التعديل أو عند انتهاء الفاصل الزمني.",
                                 style = MaterialTheme.typography.bodySmall

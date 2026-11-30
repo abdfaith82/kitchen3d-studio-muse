@@ -91,7 +91,7 @@ fun GrowthTourDialog(
                 .padding(16.dp)
                 .testTag("growth_tour_dialog"),
             shape = RoundedCornerShape(22.dp),
-            color = Color(0xFF0B1120)
+            color = AppColors.BackgroundDeep
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
                 Row(
@@ -115,15 +115,15 @@ fun GrowthTourDialog(
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = "$shown / $total — $currentLabel",
-                    color = Color(0xFF38BDF8),
+                    color = AppColors.Accent,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { if (total == 0) 0f else shown.toFloat() / total.toFloat() },
-                    color = Color(0xFF8B5CF6),
-                    trackColor = Color(0xFF1E293B),
+                    color = AppColors.PurpleLight,
+                    trackColor = AppColors.Surface,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -154,7 +154,7 @@ fun GrowthTourDialog(
                         modifier = Modifier
                             .weight(1f)
                             .testTag("growth_tour_play_button"),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF8B5CF6))
+                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.PurpleLight)
                     ) {
                         Icon(
                             if (playing) Icons.Default.Pause else Icons.Default.PlayArrow,
@@ -177,7 +177,7 @@ fun GrowthTourDialog(
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "شاهد في العرض ثلاثي الأبعاد خلف هذه النافذة: الخزائن العالية أولاً، ثم السفلية، ثم العلوية، ثم الأجهزة.",
-                    color = Color(0xFF94A3B8),
+                    color = AppColors.TextSecondary,
                     fontSize = 12.sp
                 )
             }

@@ -88,9 +88,9 @@ fun FloatingEditorToolbar(
             // Compact, ultra-slim translucent pill at the top that NEVER covers the 3D kitchen design
             Surface(
                 shape = RoundedCornerShape(22.dp),
-                color = Color(0xFF0F172A).copy(alpha = 0.82f),
+                color = AppColors.Background.copy(alpha = 0.82f),
                 tonalElevation = 6.dp,
-                border = BorderStroke(1.dp, Color(0xFF334155))
+                border = BorderStroke(1.dp, AppColors.SurfaceVariant)
             ) {
                 Row(
                     modifier = Modifier
@@ -112,7 +112,7 @@ fun FloatingEditorToolbar(
                         Icon(
                             Icons.Default.ExpandMore,
                             contentDescription = "إظهار لوحات التحكم",
-                            tint = Color(0xFF38BDF8),
+                            tint = AppColors.Accent,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
@@ -128,7 +128,7 @@ fun FloatingEditorToolbar(
                         label = "الجدران",
                         icon = Icons.Default.BorderOuter,
                         isSelected = state.isWallCreationMode,
-                        activeColor = Color(0xFF0284C7),
+                        activeColor = AppColors.AccentDark,
                         testTag = "toggle_wall_creation",
                         onClick = onToggleWallCreation
                     )
@@ -137,7 +137,7 @@ fun FloatingEditorToolbar(
                         label = "الأثاث",
                         icon = Icons.Default.Kitchen,
                         isSelected = state.isFurniturePlacementMode,
-                        activeColor = Color(0xFFF59E0B),
+                        activeColor = AppColors.Warning,
                         testTag = "toggle_furniture_placement",
                         onClick = onToggleFurniturePlacement
                     )
@@ -146,7 +146,7 @@ fun FloatingEditorToolbar(
                         label = if (state.isSmartSnappingEnabled) "لاصق ${state.snapThresholdMm.toInt()}مم" else "لاصق OFF",
                         icon = Icons.Default.Straighten,
                         isSelected = state.isSmartSnappingEnabled,
-                        activeColor = Color(0xFF10B981),
+                        activeColor = AppColors.Success,
                         testTag = "toggle_dimension_snapping",
                         onClick = onToggleDimensionSnapping
                     )
@@ -154,8 +154,8 @@ fun FloatingEditorToolbar(
                     // Direct shortcut to Automatic 1mm Cabinet Filler & Spacer Tool
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF0D9488).copy(alpha = 0.28f),
-                        border = BorderStroke(1.dp, Color(0xFF14B8A6)),
+                        color = AppColors.Teal.copy(alpha = 0.28f),
+                        border = BorderStroke(1.dp, AppColors.TealBright),
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
                             .clickable { onOpenDialog(ActiveDialog.CabinetFillerTool) }
@@ -169,7 +169,7 @@ fun FloatingEditorToolbar(
                             Icon(
                                 Icons.Default.ViewColumn,
                                 contentDescription = null,
-                                tint = Color(0xFF2DD4BF),
+                                tint = AppColors.TealLight,
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
@@ -184,8 +184,8 @@ fun FloatingEditorToolbar(
                     // Direct shortcut to Aluminum & Melamine Calculator
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF0284C7).copy(alpha = 0.28f),
-                        border = BorderStroke(1.dp, Color(0xFF38BDF8)),
+                        color = AppColors.AccentDark.copy(alpha = 0.28f),
+                        border = BorderStroke(1.dp, AppColors.Accent),
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
                             .clickable { onOpenDialog(ActiveDialog.AluminumMelamineCalculator) }
@@ -199,12 +199,12 @@ fun FloatingEditorToolbar(
                             Icon(
                                 Icons.Default.Calculate,
                                 contentDescription = null,
-                                tint = Color(0xFF38BDF8),
+                                tint = AppColors.Accent,
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
                                 text = "حساب الألمنيوم والميلامين",
-                                color = Color(0xFFE0F2FE),
+                                color = AppColors.AccentFaint,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -251,10 +251,10 @@ fun FloatingEditorToolbar(
             // Expanded Primary Floating Toggle Bar with explicit "إخفاء اللوحة ▴" button
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = Color(0xFF0F172A).copy(alpha = 0.94f),
+                color = AppColors.Background.copy(alpha = 0.94f),
                 tonalElevation = 10.dp,
                 shadowElevation = 12.dp,
-                border = BorderStroke(1.dp, Color(0xFF334155))
+                border = BorderStroke(1.dp, AppColors.SurfaceVariant)
             ) {
                 Row(
                     modifier = Modifier
@@ -266,8 +266,8 @@ fun FloatingEditorToolbar(
                     // Collapse Button so the user can hide the floating cards anytime
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF1E293B),
-                        border = BorderStroke(1.dp, Color(0xFF38BDF8)),
+                        color = AppColors.Surface,
+                        border = BorderStroke(1.dp, AppColors.Accent),
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
                             .clickable { onToggleCollapsePanels() }
@@ -281,12 +281,12 @@ fun FloatingEditorToolbar(
                             Icon(
                                 Icons.Default.ExpandLess,
                                 contentDescription = "طي لوحة التحكم",
-                                tint = Color(0xFF38BDF8),
+                                tint = AppColors.Accent,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
                                 text = "إخفاء اللوحة",
-                                color = Color(0xFF38BDF8),
+                                color = AppColors.Accent,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -299,7 +299,7 @@ fun FloatingEditorToolbar(
                         subtitle = "إنشاء الجدران",
                         icon = Icons.Default.BorderOuter,
                         isSelected = state.isWallCreationMode,
-                        activeColor = Color(0xFF0284C7),
+                        activeColor = AppColors.AccentDark,
                         activeBadgeText = if (state.isWallCreationMode) "ACTIVE" else null,
                         testTag = "toggle_wall_creation",
                         onClick = onToggleWallCreation
@@ -311,7 +311,7 @@ fun FloatingEditorToolbar(
                         subtitle = "وضع الأثاث",
                         icon = Icons.Default.Kitchen,
                         isSelected = state.isFurniturePlacementMode,
-                        activeColor = Color(0xFFF59E0B),
+                        activeColor = AppColors.Warning,
                         activeBadgeText = if (state.isFurniturePlacementMode) "ACTIVE" else null,
                         testTag = "toggle_furniture_placement",
                         onClick = onToggleFurniturePlacement
@@ -323,7 +323,7 @@ fun FloatingEditorToolbar(
                         subtitle = "التقاط الأبعاد",
                         icon = Icons.Default.Straighten,
                         isSelected = state.isSmartSnappingEnabled,
-                        activeColor = Color(0xFF10B981),
+                        activeColor = AppColors.Success,
                         activeBadgeText = if (state.isSmartSnappingEnabled) "${state.snapThresholdMm.toInt()}mm" else "OFF",
                         testTag = "toggle_dimension_snapping",
                         onClick = onToggleDimensionSnapping
@@ -335,7 +335,7 @@ fun FloatingEditorToolbar(
                         subtitle = "فيلر وفواصل الجدار",
                         icon = Icons.Default.ViewColumn,
                         isSelected = state.activeDialog is ActiveDialog.CabinetFillerTool,
-                        activeColor = Color(0xFF0D9488),
+                        activeColor = AppColors.Teal,
                         activeBadgeText = "1mm",
                         testTag = "expanded_open_cabinet_filler_btn",
                         onClick = { onOpenDialog(ActiveDialog.CabinetFillerTool) }
@@ -405,8 +405,8 @@ private fun CompactPillToggle(
 ) {
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = if (isSelected) activeColor.copy(alpha = 0.25f) else Color(0xFF1E293B),
-        border = BorderStroke(1.dp, if (isSelected) activeColor else Color(0xFF334155)),
+        color = if (isSelected) activeColor.copy(alpha = 0.25f) else AppColors.Surface,
+        border = BorderStroke(1.dp, if (isSelected) activeColor else AppColors.SurfaceVariant),
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
             .clickable(role = Role.Switch, onClick = onClick)
@@ -425,12 +425,12 @@ private fun CompactPillToggle(
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = if (isSelected) activeColor else Color(0xFF94A3B8),
+                tint = if (isSelected) activeColor else AppColors.TextSecondary,
                 modifier = Modifier.size(14.dp)
             )
             Text(
                 text = label,
-                color = if (isSelected) Color.White else Color(0xFFCBD5E1),
+                color = if (isSelected) Color.White else AppColors.TextSecondary,
                 fontSize = 10.sp,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
             )
@@ -449,10 +449,10 @@ private fun ModeTogglePill(
     testTag: String,
     onClick: () -> Unit
 ) {
-    val containerColor = if (isSelected) activeColor.copy(alpha = 0.22f) else Color(0xFF1E293B)
-    val borderColor = if (isSelected) activeColor else Color(0xFF334155)
-    val contentColor = if (isSelected) Color.White else Color(0xFFCBD5E1)
-    val iconTint = if (isSelected) activeColor else Color(0xFF94A3B8)
+    val containerColor = if (isSelected) activeColor.copy(alpha = 0.22f) else AppColors.Surface
+    val borderColor = if (isSelected) activeColor else AppColors.SurfaceVariant
+    val contentColor = if (isSelected) Color.White else AppColors.TextSecondary
+    val iconTint = if (isSelected) activeColor else AppColors.TextSecondary
 
     Surface(
         shape = RoundedCornerShape(14.dp),
@@ -481,7 +481,7 @@ private fun ModeTogglePill(
                 modifier = Modifier
                     .size(26.dp)
                     .background(
-                        color = if (isSelected) activeColor.copy(alpha = 0.25f) else Color(0xFF0F172A),
+                        color = if (isSelected) activeColor.copy(alpha = 0.25f) else AppColors.Background,
                         shape = CircleShape
                     ),
                 contentAlignment = Alignment.Center
@@ -508,12 +508,12 @@ private fun ModeTogglePill(
                     if (activeBadgeText != null) {
                         Surface(
                             shape = RoundedCornerShape(4.dp),
-                            color = if (isSelected) activeColor else Color(0xFF475569)
+                            color = if (isSelected) activeColor else AppColors.Disabled
                         ) {
                             Text(
                                 text = activeBadgeText,
                                 color = Color.White,
-                                fontSize = 8.sp,
+                                fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                             )
@@ -522,8 +522,8 @@ private fun ModeTogglePill(
                 }
                 Text(
                     text = subtitle,
-                    color = if (isSelected) activeColor else Color(0xFF64748B),
-                    fontSize = 9.sp
+                    color = if (isSelected) activeColor else AppColors.TextSecondary,
+                    fontSize = 11.sp
                 )
             }
         }
@@ -546,8 +546,8 @@ private fun WallCreationSubPanel(
 
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = Color(0xFF0F172A).copy(alpha = 0.92f),
-        border = BorderStroke(1.dp, Color(0xFF0284C7).copy(alpha = 0.6f)),
+        color = AppColors.Background.copy(alpha = 0.92f),
+        border = BorderStroke(1.dp, AppColors.AccentDark.copy(alpha = 0.6f)),
         tonalElevation = 8.dp,
         modifier = Modifier
             .fillMaxWidth()
@@ -569,7 +569,7 @@ private fun WallCreationSubPanel(
                     Icon(
                         Icons.Default.Architecture,
                         contentDescription = null,
-                        tint = Color(0xFF38BDF8),
+                        tint = AppColors.Accent,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
@@ -588,8 +588,8 @@ private fun WallCreationSubPanel(
                             .height(26.dp)
                             .testTag("wall_sketch_btn"),
                         colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = Color(0xFF0284C7).copy(alpha = 0.3f),
-                            contentColor = Color(0xFF38BDF8)
+                            containerColor = AppColors.AccentDark.copy(alpha = 0.3f),
+                            contentColor = AppColors.Accent
                         )
                     ) {
                         Icon(Icons.Default.Gesture, contentDescription = null, modifier = Modifier.size(13.dp))
@@ -604,7 +604,7 @@ private fun WallCreationSubPanel(
                             .height(26.dp)
                             .testTag("wall_settings_btn"),
                         colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = Color(0xFF1E293B),
+                            containerColor = AppColors.Surface,
                             contentColor = Color.White
                         )
                     ) {
@@ -617,7 +617,7 @@ private fun WallCreationSubPanel(
                         onClick = onCloseSubPanel,
                         modifier = Modifier.size(24.dp)
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "إخفاء", tint = Color(0xFF94A3B8), modifier = Modifier.size(15.dp))
+                        Icon(Icons.Default.Close, contentDescription = "إخفاء", tint = AppColors.TextSecondary, modifier = Modifier.size(15.dp))
                     }
                 }
             }
@@ -636,10 +636,10 @@ private fun WallCreationSubPanel(
                         onClick = { onSelectWallSide(side) },
                         label = { Text(side.title, fontSize = 10.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF0284C7),
+                            selectedContainerColor = AppColors.AccentDark,
                             selectedLabelColor = Color.White,
-                            containerColor = Color(0xFF1E293B),
-                            labelColor = Color(0xFFCBD5E1)
+                            containerColor = AppColors.Surface,
+                            labelColor = AppColors.TextSecondary
                         )
                     )
                 }
@@ -652,7 +652,7 @@ private fun WallCreationSubPanel(
                             room.heightMm
                         )
                     },
-                    label = { Text("+200 عرض", fontSize = 10.sp, color = Color(0xFF38BDF8)) }
+                    label = { Text("+200 عرض", fontSize = 10.sp, color = AppColors.Accent) }
                 )
                 AssistChip(
                     onClick = {
@@ -662,7 +662,7 @@ private fun WallCreationSubPanel(
                             room.heightMm
                         )
                     },
-                    label = { Text("-200 عرض", fontSize = 10.sp, color = Color(0xFF94A3B8)) }
+                    label = { Text("-200 عرض", fontSize = 10.sp, color = AppColors.TextSecondary) }
                 )
                 AssistChip(
                     onClick = {
@@ -672,17 +672,17 @@ private fun WallCreationSubPanel(
                             room.heightMm
                         )
                     },
-                    label = { Text("+200 عمق", fontSize = 10.sp, color = Color(0xFF38BDF8)) }
+                    label = { Text("+200 عمق", fontSize = 10.sp, color = AppColors.Accent) }
                 )
 
                 if (selectedWall != null) {
                     AssistChip(
                         onClick = { onQuickAddOpening(selectedWall.id, OpeningType.WINDOW) },
-                        label = { Text("+ نافذة", fontSize = 10.sp, color = Color(0xFF34D399)) }
+                        label = { Text("+ نافذة", fontSize = 10.sp, color = AppColors.SuccessLight) }
                     )
                     AssistChip(
                         onClick = { onQuickAddOpening(selectedWall.id, OpeningType.DOOR) },
-                        label = { Text("+ باب", fontSize = 10.sp, color = Color(0xFFF59E0B)) }
+                        label = { Text("+ باب", fontSize = 10.sp, color = AppColors.Warning) }
                     )
                 }
 
@@ -734,8 +734,8 @@ private fun FurniturePlacementSubPanel(
 
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = Color(0xFF0F172A).copy(alpha = 0.92f),
-        border = BorderStroke(1.dp, Color(0xFFF59E0B).copy(alpha = 0.6f)),
+        color = AppColors.Background.copy(alpha = 0.92f),
+        border = BorderStroke(1.dp, AppColors.Warning.copy(alpha = 0.6f)),
         tonalElevation = 8.dp,
         modifier = Modifier
             .fillMaxWidth()
@@ -757,7 +757,7 @@ private fun FurniturePlacementSubPanel(
                     Icon(
                         Icons.Default.TouchApp,
                         contentDescription = null,
-                        tint = Color(0xFFF59E0B),
+                        tint = AppColors.Warning,
                         modifier = Modifier.size(15.dp)
                     )
                     Text(
@@ -776,8 +776,8 @@ private fun FurniturePlacementSubPanel(
                             .height(26.dp)
                             .testTag("quick_place_furniture_btn"),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFF59E0B),
-                            contentColor = Color(0xFF0F172A)
+                            containerColor = AppColors.Warning,
+                            contentColor = AppColors.Background
                         )
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(13.dp))
@@ -791,16 +791,16 @@ private fun FurniturePlacementSubPanel(
                         modifier = Modifier
                             .height(26.dp)
                             .testTag("full_catalog_btn"),
-                        border = BorderStroke(1.dp, Color(0xFF475569))
+                        border = BorderStroke(1.dp, AppColors.Disabled)
                     ) {
-                        Text("الكتالوج الكامل", fontSize = 10.sp, color = Color(0xFFCBD5E1))
+                        Text("الكتالوج الكامل", fontSize = 10.sp, color = AppColors.TextSecondary)
                     }
 
                     IconButton(
                         onClick = onCloseSubPanel,
                         modifier = Modifier.size(24.dp)
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "إخفاء", tint = Color(0xFF94A3B8), modifier = Modifier.size(15.dp))
+                        Icon(Icons.Default.Close, contentDescription = "إخفاء", tint = AppColors.TextSecondary, modifier = Modifier.size(15.dp))
                     }
                 }
             }
@@ -817,15 +817,15 @@ private fun FurniturePlacementSubPanel(
                     val isSelectedCat = selectedCategoryFilter == cat
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = if (isSelectedCat) Color(0xFF0284C7) else Color(0xFF1E293B),
-                        border = BorderStroke(1.dp, if (isSelectedCat) Color(0xFF38BDF8) else Color(0xFF334155)),
+                        color = if (isSelectedCat) AppColors.AccentDark else AppColors.Surface,
+                        border = BorderStroke(1.dp, if (isSelectedCat) AppColors.Accent else AppColors.SurfaceVariant),
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .clickable { selectedCategoryFilter = cat }
                     ) {
                         Text(
                             text = label,
-                            color = if (isSelectedCat) Color.White else Color(0xFFCBD5E1),
+                            color = if (isSelectedCat) Color.White else AppColors.TextSecondary,
                             fontSize = 10.sp,
                             fontWeight = if (isSelectedCat) FontWeight.Bold else FontWeight.Medium,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -849,10 +849,10 @@ private fun FurniturePlacementSubPanel(
 
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = if (isSelected) Color(0xFFF59E0B).copy(alpha = 0.22f) else Color(0xFF1E293B),
+                        color = if (isSelected) AppColors.Warning.copy(alpha = 0.22f) else AppColors.Surface,
                         border = BorderStroke(
                             width = if (isSelected) 1.5.dp else 1.dp,
-                            color = if (isSelected) Color(0xFFF59E0B) else Color(0xFF334155)
+                            color = if (isSelected) AppColors.Warning else AppColors.SurfaceVariant
                         ),
                         modifier = Modifier
                             .width(154.dp)
@@ -893,7 +893,7 @@ private fun FurniturePlacementSubPanel(
                                 modifier = Modifier
                                     .size(44.dp)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFF0F172A))
+                                    .background(AppColors.Background)
                             )
 
                             Column(
@@ -902,7 +902,7 @@ private fun FurniturePlacementSubPanel(
                             ) {
                                 Text(
                                     text = itemType.title,
-                                    color = if (isSelected) Color(0xFFFDE68A) else Color.White,
+                                    color = if (isSelected) AppColors.WarningPale else Color.White,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 2,
@@ -911,14 +911,14 @@ private fun FurniturePlacementSubPanel(
                                 )
                                 Text(
                                     text = "${(itemType.defaultDimensions.x / 10f).toInt()}×${(itemType.defaultDimensions.z / 10f).toInt()} سم",
-                                    color = Color(0xFF38BDF8),
-                                    fontSize = 9.sp,
+                                    color = AppColors.Accent,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
                                     text = "اسحب للمخطط ✥",
-                                    color = Color(0xFFF59E0B),
-                                    fontSize = 8.sp,
+                                    color = AppColors.Warning,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -939,8 +939,8 @@ private fun DimensionSnappingSubPanel(
 
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = Color(0xFF0F172A).copy(alpha = 0.88f),
-        border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.45f)),
+        color = AppColors.Background.copy(alpha = 0.88f),
+        border = BorderStroke(1.dp, AppColors.Success.copy(alpha = 0.45f)),
         modifier = Modifier.testTag("dimension_snapping_subpanel")
     ) {
         Row(
@@ -953,26 +953,26 @@ private fun DimensionSnappingSubPanel(
             Icon(
                 Icons.Default.GridOn,
                 contentDescription = null,
-                tint = Color(0xFF10B981),
+                tint = AppColors.Success,
                 modifier = Modifier.size(14.dp)
             )
             Text(
                 text = "حساسية الالتقاط المغناطيسي:",
-                color = Color(0xFFCBD5E1),
+                color = AppColors.TextSecondary,
                 fontSize = 10.sp
             )
             thresholds.forEach { value ->
                 val isSelected = snapThresholdMm.toInt() == value.toInt()
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = if (isSelected) Color(0xFF10B981) else Color(0xFF1E293B),
+                    color = if (isSelected) AppColors.Success else AppColors.Surface,
                     modifier = Modifier
                         .clickable { onSetSnapThreshold(value) }
                         .testTag("snap_threshold_${value.toInt()}")
                 ) {
                     Text(
                         text = "${value.toInt()}mm",
-                        color = if (isSelected) Color(0xFF020617) else Color(0xFF94A3B8),
+                        color = if (isSelected) AppColors.BackgroundDeepest else AppColors.TextSecondary,
                         fontSize = 10.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)

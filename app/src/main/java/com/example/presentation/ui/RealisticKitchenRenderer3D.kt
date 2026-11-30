@@ -272,8 +272,8 @@ object RealisticKitchenRenderer3D {
                     brush = Brush.linearGradient(
                         colors = listOf(
                             Color.White.copy(alpha = 0.06f),
-                            Color(0xFFFFFBEB).copy(alpha = if (archVizMode == ArchVizRenderMode.LUXURY_NIGHT_3000K) 0.26f else 0.20f),
-                            Color(0xFFBAE6FD).copy(alpha = 0.08f)
+                            AppColors.WarningBg.copy(alpha = if (archVizMode == ArchVizRenderMode.LUXURY_NIGHT_3000K) 0.26f else 0.20f),
+                            AppColors.AccentPale.copy(alpha = 0.08f)
                         ),
                         start = floorGradStart,
                         end = floorGradEnd
@@ -306,9 +306,9 @@ object RealisticKitchenRenderer3D {
 
             // 600mm Porcelain Tile Joints & Subtle Calacatta Gold/Grey Veins
             val tileGridColor = when (archVizMode) {
-                ArchVizRenderMode.TECHNICAL_XRAY -> Color(0x4438BDF8)
-                ArchVizRenderMode.ARCHITECTURAL_CLAY -> Color(0x2864748B)
-                else -> Color(0x33475569)
+                ArchVizRenderMode.TECHNICAL_XRAY -> AppColors.Accent.copy(alpha = 0.27f)
+                ArchVizRenderMode.ARCHITECTURAL_CLAY -> AppColors.Border.copy(alpha = 0.16f)
+                else -> AppColors.Disabled.copy(alpha = 0.2f)
             }
             val tileStep = 600f
             var gx = tileStep
@@ -353,7 +353,7 @@ object RealisticKitchenRenderer3D {
                             Vector3(vx + 150f, 1.5f, vz + 110f),
                             Vector3(vx + 400f, 1.5f, vz + 80f),
                             project,
-                            Color(0x2464748B),
+                            AppColors.Border.copy(alpha = 0.14f),
                             1.1f
                         , cameraSpace = cameraSpace)
                         vz += 600f
@@ -397,7 +397,7 @@ object RealisticKitchenRenderer3D {
                             castCorners[3],
                             project = project,
                             cameraSpace = cameraSpace,
-                            fillColor = if (archVizMode == ArchVizRenderMode.ARCHITECTURAL_CLAY) Color(0x360F172A) else Color(0x28020617)
+                            fillColor = if (archVizMode == ArchVizRenderMode.ARCHITECTURAL_CLAY) AppColors.Background.copy(alpha = 0.21f) else AppColors.BackgroundDeepest.copy(alpha = 0.16f)
                         )
                     }
 
@@ -405,12 +405,12 @@ object RealisticKitchenRenderer3D {
             }
 
             // Wall-Floor Baseboard Ambient Occlusion Shadow Lines
-            val aoColor = if (archVizMode == ArchVizRenderMode.TECHNICAL_XRAY) Color(0x8838BDF8) else Color(0x66020617)
+            val aoColor = if (archVizMode == ArchVizRenderMode.TECHNICAL_XRAY) AppColors.Accent.copy(alpha = 0.53f) else AppColors.BackgroundDeepest.copy(alpha = 0.4f)
             drawLine3D(Vector3(0f, 3f, 0f), Vector3(room.widthMm, 3f, 0f), project, aoColor, 3.5f, cameraSpace = cameraSpace)
             drawLine3D(Vector3(0f, 3f, 0f), Vector3(0f, 3f, room.depthMm), project, aoColor, 3.5f, cameraSpace = cameraSpace)
             drawLine3D(Vector3(room.widthMm, 3f, 0f), Vector3(room.widthMm, 3f, room.depthMm), project, aoColor, 3.5f, cameraSpace = cameraSpace)
 
-            drawPath(floorPath, color = if (archVizMode == ArchVizRenderMode.TECHNICAL_XRAY) Color(0xFF38BDF8) else Color(0xFF475569), style = Stroke(width = 2f))
+            drawPath(floorPath, color = if (archVizMode == ArchVizRenderMode.TECHNICAL_XRAY) AppColors.Accent else AppColors.Disabled, style = Stroke(width = 2f))
         }
     }
 
@@ -432,8 +432,8 @@ object RealisticKitchenRenderer3D {
         val d = room.depthMm
 
         // Vertical Wall-Corner Ambient Occlusion (AO) creases for realistic room depth
-        drawLine3D(Vector3(2f, 0f, 2f), Vector3(2f, h, 2f), project, Color(0x550F172A), 4f, cameraSpace = cameraSpace)
-        drawLine3D(Vector3(w - 2f, 0f, 2f), Vector3(w - 2f, h, 2f), project, Color(0x550F172A), 4f, cameraSpace = cameraSpace)
+        drawLine3D(Vector3(2f, 0f, 2f), Vector3(2f, h, 2f), project, AppColors.Background.copy(alpha = 0.33f), 4f, cameraSpace = cameraSpace)
+        drawLine3D(Vector3(w - 2f, 0f, 2f), Vector3(w - 2f, h, 2f), project, AppColors.Background.copy(alpha = 0.33f), 4f, cameraSpace = cameraSpace)
 
         // A. Calacatta Marble Backsplash Slab (between y=850mm and y=1450mm on North, West, East walls)
         val backsplashBottom = 850f
@@ -448,7 +448,7 @@ object RealisticKitchenRenderer3D {
             project = project,
             cameraSpace = cameraSpace,
             fillColor = Color(0xFF1F242D).copy(alpha = 0.88f),
-            strokeColor = Color(0x6694A3B8),
+            strokeColor = AppColors.TextSecondary.copy(alpha = 0.4f),
             strokeWidth = 1.2f
         )
 
@@ -459,14 +459,14 @@ object RealisticKitchenRenderer3D {
                 Vector3(bx, backsplashBottom + 40f, 5.5f),
                 Vector3(bx + 290f, backsplashTop - 50f, 5.5f),
                 project,
-                Color(0x44D4AF37), // Warm gold Calacatta vein
+                AppColors.Gold.copy(alpha = 0.27f), // Warm gold Calacatta vein
                 1.6f
             , cameraSpace = cameraSpace)
             drawLine3D(
                 Vector3(bx + 110f, backsplashBottom + 120f, 5.5f),
                 Vector3(bx + 340f, backsplashTop - 160f, 5.5f),
                 project,
-                Color(0x33CBD5E1),
+                AppColors.TextSecondary.copy(alpha = 0.2f),
                 1.0f
             , cameraSpace = cameraSpace)
             bx += 520f
@@ -481,7 +481,7 @@ object RealisticKitchenRenderer3D {
             project = project,
             cameraSpace = cameraSpace,
             fillColor = Color(0xFF1B2028).copy(alpha = 0.84f),
-            strokeColor = Color(0x5594A3B8),
+            strokeColor = AppColors.TextSecondary.copy(alpha = 0.33f),
             strokeWidth = 1.1f
         )
         var bz = 220f
@@ -490,7 +490,7 @@ object RealisticKitchenRenderer3D {
                 Vector3(5.5f, backsplashBottom + 50f, bz),
                 Vector3(5.5f, backsplashTop - 60f, bz + 280f),
                 project,
-                Color(0x3CD4AF37),
+                AppColors.Gold.copy(alpha = 0.24f),
                 1.4f
             , cameraSpace = cameraSpace)
             bz += 540f
@@ -505,7 +505,7 @@ object RealisticKitchenRenderer3D {
             project = project,
             cameraSpace = cameraSpace,
             fillColor = Color(0xFF1B2028).copy(alpha = 0.84f),
-            strokeColor = Color(0x5594A3B8),
+            strokeColor = AppColors.TextSecondary.copy(alpha = 0.33f),
             strokeWidth = 1.1f
         )
         var ez = 240f
@@ -514,22 +514,22 @@ object RealisticKitchenRenderer3D {
                 Vector3(w - 5.5f, backsplashBottom + 45f, ez),
                 Vector3(w - 5.5f, backsplashTop - 55f, ez + 270f),
                 project,
-                Color(0x3CD4AF37),
+                AppColors.Gold.copy(alpha = 0.24f),
                 1.4f
             , cameraSpace = cameraSpace)
             drawLine3D(
                 Vector3(w - 5.5f, backsplashBottom + 130f, ez + 80f),
                 Vector3(w - 5.5f, backsplashTop - 140f, ez + 310f),
                 project,
-                Color(0x2ECBD5E1),
+                AppColors.TextSecondary.copy(alpha = 0.18f),
                 1.0f
             , cameraSpace = cameraSpace)
             ez += 540f
         }
 
         // Global Illumination (GI) Soft Warm Indirect Bounce at Wall-Ceiling & Backsplash Junctions
-        drawLine3D(Vector3(0f, backsplashBottom + 2f, 6f), Vector3(w, backsplashBottom + 2f, 6f), project, Color(0x44FDE68A), 2.4f, cameraSpace = cameraSpace)
-        drawLine3D(Vector3(6f, backsplashBottom + 2f, 0f), Vector3(6f, backsplashBottom + 2f, d), project, Color(0x38FDE68A), 2.2f, cameraSpace = cameraSpace)
+        drawLine3D(Vector3(0f, backsplashBottom + 2f, 6f), Vector3(w, backsplashBottom + 2f, 6f), project, AppColors.WarningPale.copy(alpha = 0.27f), 2.4f, cameraSpace = cameraSpace)
+        drawLine3D(Vector3(6f, backsplashBottom + 2f, 0f), Vector3(6f, backsplashBottom + 2f, d), project, AppColors.WarningPale.copy(alpha = 0.22f), 2.2f, cameraSpace = cameraSpace)
 
         // Warm 3000K Volumetric Under-Cabinet LED Wash on Wall behind every Wall Cabinet
         elements.filter { it.type.category == ElementCategory.WALL_CABINET }.forEach { wallCab ->
@@ -547,7 +547,7 @@ object RealisticKitchenRenderer3D {
                 leftBottom.copy(y = washTopY),
                 project = project,
                 cameraSpace = cameraSpace,
-                fillColor = Color(0x38F59E0B)
+                fillColor = AppColors.Warning.copy(alpha = 0.22f)
             )
             drawQuad3D(
                 leftBottom.copy(y = (washTopY - 220f).coerceAtLeast(850f)),
@@ -556,7 +556,7 @@ object RealisticKitchenRenderer3D {
                 leftBottom.copy(y = washTopY),
                 project = project,
                 cameraSpace = cameraSpace,
-                fillColor = Color(0x55FDE047)
+                fillColor = AppColors.Yellow.copy(alpha = 0.33f)
             )
             // Bright LED emitter core strip at top of backsplash
             drawQuad3D(
@@ -581,7 +581,7 @@ object RealisticKitchenRenderer3D {
             Vector3(0f, h - 1f, d),
             project = project,
             cameraSpace = cameraSpace,
-            fillColor = Color(0xFFF1F5F9).copy(alpha = 0.42f)
+            fillColor = AppColors.TextPrimary.copy(alpha = 0.42f)
         )
 
         // B. Gypsum Ceiling Tray & Recessed LED Spotlights + Linear LED Channels
@@ -595,8 +595,8 @@ object RealisticKitchenRenderer3D {
                 Vector3(trayMargin, h - 40f, d - trayMargin),
                 project = project,
                 cameraSpace = cameraSpace,
-                fillColor = Color(0x59F8FAFC),
-                strokeColor = Color(0xCCFEF08A), // Hidden cove LED strip glow
+                fillColor = AppColors.TextPrimary.copy(alpha = 0.35f),
+                strokeColor = AppColors.YellowLight.copy(alpha = 0.8f), // Hidden cove LED strip glow
                 strokeWidth = 3.5f
             )
 
@@ -607,28 +607,28 @@ object RealisticKitchenRenderer3D {
                     Vector3(linMargin, h - 42f, linMargin),
                     Vector3(w - linMargin, h - 42f, linMargin),
                     project,
-                    Color(0xEEFFFFFF),
+                    Color.White.copy(alpha = 0.93f),
                     3.8f
                 , cameraSpace = cameraSpace)
                 drawLine3D(
                     Vector3(w - linMargin, h - 42f, linMargin),
                     Vector3(w - linMargin, h - 42f, d - linMargin),
                     project,
-                    Color(0xEEFFFFFF),
+                    Color.White.copy(alpha = 0.93f),
                     3.8f
                 , cameraSpace = cameraSpace)
                 drawLine3D(
                     Vector3(w - linMargin, h - 42f, d - linMargin),
                     Vector3(linMargin, h - 42f, d - linMargin),
                     project,
-                    Color(0xEEFFFFFF),
+                    Color.White.copy(alpha = 0.93f),
                     3.8f
                 , cameraSpace = cameraSpace)
                 drawLine3D(
                     Vector3(linMargin, h - 42f, d - linMargin),
                     Vector3(linMargin, h - 42f, linMargin),
                     project,
-                    Color(0xEEFFFFFF),
+                    Color.White.copy(alpha = 0.93f),
                     3.8f
                 , cameraSpace = cameraSpace)
             }
@@ -649,7 +649,7 @@ object RealisticKitchenRenderer3D {
             val sp = project(spotPos)?.first
             if (sp != null) {
                 // Soft warm spotlight bloom halo
-                drawCircle(color = Color(0x44FEF08A), radius = 22f, center = sp)
+                drawCircle(color = AppColors.YellowLight.copy(alpha = 0.27f), radius = 22f, center = sp)
                 drawCircle(color = Color(0x99FEF9C3), radius = 11f, center = sp)
                 // Bright LED emitter core
                 drawCircle(color = Color.White, radius = 5.5f, center = sp)
@@ -668,12 +668,12 @@ object RealisticKitchenRenderer3D {
                 val screenPt = project(uPos)?.first
                 if (screenPt != null) {
                     val utilColor = when (util.type) {
-                        UtilityPointType.ELECTRICAL_SOCKET -> Color(0xFFF59E0B) // Amber socket in 60cm zone
-                        UtilityPointType.PLUMBING_DRAIN -> Color(0xFF0EA5E9)   // Blue water/drain
-                        UtilityPointType.GAS_OUTLET -> Color(0xFFEF4444)       // Red gas valve
-                        UtilityPointType.VENTILATION_DUCT -> Color(0xFF10B981) // Green vent duct
+                        UtilityPointType.ELECTRICAL_SOCKET -> AppColors.Warning // Amber socket in 60cm zone
+                        UtilityPointType.PLUMBING_DRAIN -> AppColors.AccentLight   // Blue water/drain
+                        UtilityPointType.GAS_OUTLET -> AppColors.Error       // Red gas valve
+                        UtilityPointType.VENTILATION_DUCT -> AppColors.Success // Green vent duct
                     }
-                    drawCircle(color = Color(0xDD0F172A), radius = 9f, center = screenPt)
+                    drawCircle(color = AppColors.Background.copy(alpha = 0.87f), radius = 9f, center = screenPt)
                     drawCircle(color = utilColor, radius = 6.5f, center = screenPt)
                     drawCircle(color = Color.White, radius = 2.5f, center = screenPt)
                 }
@@ -781,7 +781,7 @@ object RealisticKitchenRenderer3D {
                     }
                     close()
                 }
-                drawPath(hollowFramePath, color = if (isColliding) Color(0xFFEF4444) else Color(0xAA38BDF8), style = Stroke(width = 2.4f))
+                drawPath(hollowFramePath, color = if (isColliding) AppColors.Error else AppColors.Accent.copy(alpha = 0.67f), style = Stroke(width = 2.4f))
                 return@forEach
             }
 
@@ -857,21 +857,21 @@ object RealisticKitchenRenderer3D {
                     lineTo(g3.x, g3.y)
                     close()
                 }
-                drawPath(backGroovePath, color = Color(0x550F172A), style = Stroke(width = 1.6f))
+                drawPath(backGroovePath, color = AppColors.Background.copy(alpha = 0.33f), style = Stroke(width = 1.6f))
             }
 
             // Full Left & Right Side Gable 18mm structural edge-banding highlight (جنب كامل يمين ويسار)
             if ((faceIdx == 4 || faceIdx == 5) && elem.hasFullSidePanels && archVizMode != ArchVizRenderMode.TECHNICAL_XRAY) {
                 drawPath(
                     facePath,
-                    color = Color(0x440F172A),
+                    color = AppColors.Background.copy(alpha = 0.27f),
                     style = Stroke(width = 2.0f)
                 )
             }
 
             // Red translucent collision / ergonomic clearance warning wash
             if (isColliding) {
-                drawPath(facePath, color = Color(0x55EF4444))
+                drawPath(facePath, color = AppColors.Error.copy(alpha = 0.33f))
             }
 
             // High-gloss specular reflection highlight for Acrylic / Glossy / Metallic doors & side gables
@@ -886,7 +886,7 @@ object RealisticKitchenRenderer3D {
                         colors = listOf(
                             Color.White.copy(alpha = if (faceIdx == 3) 0.22f else 0.12f),
                             Color.Transparent,
-                            Color(0xFFFFFBEB).copy(alpha = 0.08f)
+                            AppColors.WarningBg.copy(alpha = 0.08f)
                         ),
                         start = pts[idxList[0]],
                         end = pts[idxList[2]]
@@ -895,11 +895,11 @@ object RealisticKitchenRenderer3D {
             }
 
             val outlineColor = when {
-                isColliding -> Color(0xFFEF4444)
-                isSelected -> Color(0xFF06B6D4)
-                archVizMode == ArchVizRenderMode.TECHNICAL_XRAY -> Color(0xCC38BDF8)
-                archVizMode == ArchVizRenderMode.ARCHITECTURAL_CLAY -> Color(0x88475569)
-                else -> Color(0x660F172A)
+                isColliding -> AppColors.Error
+                isSelected -> AppColors.Cyan
+                archVizMode == ArchVizRenderMode.TECHNICAL_XRAY -> AppColors.Accent.copy(alpha = 0.8f)
+                archVizMode == ArchVizRenderMode.ARCHITECTURAL_CLAY -> AppColors.Disabled.copy(alpha = 0.53f)
+                else -> AppColors.Background.copy(alpha = 0.4f)
             }
             val outlineWidth = when {
                 isColliding -> 4.2f
@@ -922,12 +922,12 @@ object RealisticKitchenRenderer3D {
                     c0, c1, c2, c3,
                     project = project,
                     cameraSpace = cameraSpace,
-                    fillColor = Color(0x44EF4444),
-                    strokeColor = Color(0xFFEF4444),
+                    fillColor = AppColors.Error.copy(alpha = 0.27f),
+                    strokeColor = AppColors.Error,
                     strokeWidth = 3.8f
                 )
-                drawLine3D(c0, c2, project, Color(0xFFEF4444), 3.0f, cameraSpace = cameraSpace)
-                drawLine3D(c1, c3, project, Color(0xFFEF4444), 3.0f, cameraSpace = cameraSpace)
+                drawLine3D(c0, c2, project, AppColors.Error, 3.0f, cameraSpace = cameraSpace)
+                drawLine3D(c1, c3, project, AppColors.Error, 3.0f, cameraSpace = cameraSpace)
             }
         }
 
@@ -944,7 +944,7 @@ object RealisticKitchenRenderer3D {
                 project = project,
                 cameraSpace = cameraSpace,
                 fillColor = Color(0xFF0B0F17), // Deep matte black aluminum plinth
-                strokeColor = Color(0xFF020617),
+                strokeColor = AppColors.BackgroundDeepest,
                 strokeWidth = 1.2f
             )
             // Subtle warm LED toe-kick ambient line at top of plinth
@@ -952,7 +952,7 @@ object RealisticKitchenRenderer3D {
                 frontPoint(obb, -0.48f, vToeTop, 3f),
                 frontPoint(obb, 0.48f, vToeTop, 3f),
                 project,
-                Color(0x55FDE047),
+                AppColors.Yellow.copy(alpha = 0.33f),
                 1.8f
             , cameraSpace = cameraSpace)
             // Brushed dark Gola shadow channel directly below countertop (قناة جولا العلوية)
@@ -981,7 +981,7 @@ object RealisticKitchenRenderer3D {
                 project = project,
                 cameraSpace = cameraSpace,
                 fillColor = topColor,
-                strokeColor = Color(0x99CBD5E1),
+                strokeColor = AppColors.TextSecondary.copy(alpha = 0.6f),
                 strokeWidth = 1.4f
             )
 
@@ -998,14 +998,14 @@ object RealisticKitchenRenderer3D {
                     topPoint(obb, -0.18f, -0.32f, 5f),
                     topPoint(obb, 0.04f, 0.12f, 5f),
                     project,
-                    Color(0x38D4AF37),
+                    AppColors.Gold.copy(alpha = 0.22f),
                     1.1f
                 , cameraSpace = cameraSpace)
                 drawLine3D(
                     topPoint(obb, -0.05f, -0.15f, 5f),
                     topPoint(obb, 0.44f, 0.28f, 5f),
                     project,
-                    Color(0x4264748B),
+                    AppColors.Border.copy(alpha = 0.26f),
                     1.2f
                 , cameraSpace = cameraSpace)
             } else {
@@ -1014,7 +1014,7 @@ object RealisticKitchenRenderer3D {
                     topPoint(obb, -0.32f, -0.20f, 5f),
                     topPoint(obb, 0.28f, 0.30f, 5f),
                     project,
-                    Color(0x28FDE68A),
+                    AppColors.WarningPale.copy(alpha = 0.16f),
                     1.2f
                 , cameraSpace = cameraSpace)
             }
@@ -1032,7 +1032,7 @@ object RealisticKitchenRenderer3D {
                     green = (topColor.green * 0.78f).coerceIn(0f, 1f),
                     blue = (topColor.blue * 0.78f).coerceIn(0f, 1f)
                 ),
-                strokeColor = Color(0xBBFFFFFF), // Specular bevel highlight on granite/marble edge
+                strokeColor = Color.White.copy(alpha = 0.73f), // Specular bevel highlight on granite/marble edge
                 strokeWidth = 1.7f
             )
 
@@ -1042,7 +1042,7 @@ object RealisticKitchenRenderer3D {
                 val u1 = topPoint(obb, 0.50f, -0.48f, 4f)
                 val u2 = topPoint(obb, 0.50f, -0.48f, 55f)
                 val u3 = topPoint(obb, -0.50f, -0.48f, 55f)
-                drawQuad3D(u0, u1, u2, u3, project = project, cameraSpace = cameraSpace, fillColor = topColor, strokeColor = Color(0x55CBD5E1), strokeWidth = 1f)
+                drawQuad3D(u0, u1, u2, u3, project = project, cameraSpace = cameraSpace, fillColor = topColor, strokeColor = AppColors.TextSecondary.copy(alpha = 0.33f), strokeWidth = 1f)
             }
 
             // Subtle, Tasteful Countertop Staging Props (Minimalist Kettle, Small Indoor Plant, Glass Jars)
@@ -1054,7 +1054,7 @@ object RealisticKitchenRenderer3D {
         // D. Natural Wood Grain Fibers & Cathedral Grain Arches on Wooden Cabinets
         if (elem.material.category == FinishCategory.WOOD && !isGlassUnit) {
             val grainColorDark = Color(0x363E2723)
-            val grainColorWarm = Color(0x2678350F)
+            val grainColorWarm = AppColors.WarningDeep.copy(alpha = 0.15f)
             val satinHighlight = Color(0x18FEF3C7)
             for (g in -4..4) {
                 val u = g * 0.102f
@@ -1094,7 +1094,7 @@ object RealisticKitchenRenderer3D {
         val handleColor = if (elem.material.category == FinishCategory.WOOD || elem.material.colorHex > 0xFF888888) {
             Color(0xFF18181B) // Sleek matte black architectural handle on oak/light doors
         } else {
-            Color(0xFFE2E8F0) // Brushed chrome/champagne handle on dark doors
+            AppColors.TextBright // Brushed chrome/champagne handle on dark doors
         }
 
         when (elem.type) {
@@ -1116,8 +1116,8 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.46f, topV, 4f),
                     project = project,
                     cameraSpace = cameraSpace,
-                    fillColor = Color(0xDD111827), // Dark smoked glass interior
-                    strokeColor = Color(0xFF090D16), // Thick black aluminum frame
+                    fillColor = AppColors.SurfaceDark.copy(alpha = 0.87f), // Dark smoked glass interior
+                    strokeColor = AppColors.BackgroundDeep, // Thick black aluminum frame
                     strokeWidth = 3.5f
                 )
 
@@ -1129,7 +1129,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.42f, topV - 0.03f, 4.5f),
                     project = project,
                     cameraSpace = cameraSpace,
-                    fillColor = Color(0x38F59E0B)
+                    fillColor = AppColors.Warning.copy(alpha = 0.22f)
                 )
 
                 // Vertical Warm 3000K LED Strips inside Left & Right Frame Edges
@@ -1137,14 +1137,14 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.41f, bottomV + 0.03f, 5.5f),
                     frontPoint(obb, -0.41f, topV - 0.03f, 5.5f),
                     project,
-                    Color(0xFFFDE047),
+                    AppColors.Yellow,
                     3.8f
                 , cameraSpace = cameraSpace)
                 drawLine3D(
                     frontPoint(obb, 0.41f, bottomV + 0.03f, 5.5f),
                     frontPoint(obb, 0.41f, topV - 0.03f, 5.5f),
                     project,
-                    Color(0xFFFDE047),
+                    AppColors.Yellow,
                     3.8f
                 , cameraSpace = cameraSpace)
 
@@ -1156,7 +1156,7 @@ object RealisticKitchenRenderer3D {
                         frontPoint(obb, -0.42f, sv, 5f),
                         frontPoint(obb, 0.42f, sv, 5f),
                         project,
-                        Color(0xAAFEF08A),
+                        AppColors.YellowLight.copy(alpha = 0.67f),
                         1.8f
                     , cameraSpace = cameraSpace)
                 }
@@ -1167,7 +1167,7 @@ object RealisticKitchenRenderer3D {
                         frontPoint(obb, 0f, bottomV, 6f),
                         frontPoint(obb, 0f, topV, 6f),
                         project,
-                        Color(0xFF090D16),
+                        AppColors.BackgroundDeep,
                         3.0f
                     , cameraSpace = cameraSpace)
                 }
@@ -1177,7 +1177,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.30f, bottomV + 0.12f, 6f),
                     frontPoint(obb, 0.25f, topV - 0.10f, 6f),
                     project,
-                    Color(0x44FFFFFF),
+                    Color.White.copy(alpha = 0.27f),
                     2.2f
                 , cameraSpace = cameraSpace)
             }
@@ -1211,12 +1211,12 @@ object RealisticKitchenRenderer3D {
                         frontPoint(obb, -0.34f, nt - 0.01f, 5f),
                         project = project,
                         cameraSpace = cameraSpace,
-                        fillColor = Color(0x55FDE047)
+                        fillColor = AppColors.Yellow.copy(alpha = 0.33f)
                     )
                     // Top LED Puck Emitter
                     val spotPt = project(frontPoint(obb, 0f, nt - 0.015f, 6f))?.first
                     if (spotPt != null) {
-                        drawCircle(Color(0xFFFFFBEB), radius = 4.5f, center = spotPt)
+                        drawCircle(AppColors.WarningBg, radius = 4.5f, center = spotPt)
                     }
                 }
             }
@@ -1239,7 +1239,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.23f, 0.30f, 5.5f),
                     frontPoint(obb, 0.40f, 0.30f, 5.5f),
                     project,
-                    Color(0xFFFDE047),
+                    AppColors.Yellow,
                     3.5f
                 , cameraSpace = cameraSpace)
 
@@ -1259,7 +1259,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.40f, -0.06f, 5.5f),
                     frontPoint(obb, 0.40f, -0.06f, 5.5f),
                     project,
-                    Color(0xFFFDE047),
+                    AppColors.Yellow,
                     3.5f
                 , cameraSpace = cameraSpace)
             }
@@ -1271,14 +1271,14 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, 0f, 0.16f, 4f),
                     frontPoint(obb, 0f, 0.48f, 4f),
                     project,
-                    Color(0xAA0F172A),
+                    AppColors.Background.copy(alpha = 0.67f),
                     1.8f
                 , cameraSpace = cameraSpace)
                 drawLine3D(
                     frontPoint(obb, -0.48f, 0.16f, 4f),
                     frontPoint(obb, 0.48f, 0.16f, 4f),
                     project,
-                    Color(0xAA0F172A),
+                    AppColors.Background.copy(alpha = 0.67f),
                     1.8f
                 , cameraSpace = cameraSpace)
 
@@ -1290,8 +1290,8 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.40f, 0.14f, 4f),
                     project = project,
                     cameraSpace = cameraSpace,
-                    fillColor = Color(0xFF1E293B),
-                    strokeColor = Color(0xFF94A3B8),
+                    fillColor = AppColors.Surface,
+                    strokeColor = AppColors.TextSecondary,
                     strokeWidth = 1.5f
                 )
 
@@ -1303,8 +1303,8 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.44f, -0.03f, 4.5f),
                     project = project,
                     cameraSpace = cameraSpace,
-                    fillColor = Color(0xFF090D16),
-                    strokeColor = Color(0xFFCBD5E1),
+                    fillColor = AppColors.BackgroundDeep,
+                    strokeColor = AppColors.TextSecondary,
                     strokeWidth = 2f
                 )
                 // Oven stainless handle bar
@@ -1312,7 +1312,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.34f, -0.07f, 7f),
                     frontPoint(obb, 0.34f, -0.07f, 7f),
                     project,
-                    Color(0xFFE2E8F0),
+                    AppColors.TextBright,
                     3.0f
                 , cameraSpace = cameraSpace)
                 // Glowing warm oven interior indicator
@@ -1323,7 +1323,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.32f, -0.11f, 5.5f),
                     project = project,
                     cameraSpace = cameraSpace,
-                    fillColor = Color(0x44F59E0B)
+                    fillColor = AppColors.Warning.copy(alpha = 0.27f)
                 )
 
                 // 4. Dual Black Ventilation Grilles on Bottom Panel (فتحات التهوية السوداء كما بالصور 1 و 3)
@@ -1334,7 +1334,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.38f, -0.34f, 5f),
                     project = project,
                     cameraSpace = cameraSpace,
-                    fillColor = Color(0xFF090D16)
+                    fillColor = AppColors.BackgroundDeep
                 )
                 drawQuad3D(
                     frontPoint(obb, 0.08f, -0.39f, 5f),
@@ -1343,7 +1343,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, 0.08f, -0.34f, 5f),
                     project = project,
                     cameraSpace = cameraSpace,
-                    fillColor = Color(0xFF090D16)
+                    fillColor = AppColors.BackgroundDeep
                 )
             }
 
@@ -1372,7 +1372,7 @@ object RealisticKitchenRenderer3D {
                             frontPoint(obb, -0.48f, dBottom, 4f),
                             frontPoint(obb, 0.48f, dBottom, 4f),
                             project,
-                            Color(0xBB0F172A),
+                            AppColors.Background.copy(alpha = 0.73f),
                             2.0f
                         , cameraSpace = cameraSpace)
                     }
@@ -1398,8 +1398,8 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.44f, 0.38f, 5f),
                     project = project,
                     cameraSpace = cameraSpace,
-                    fillColor = Color(0xFF090D16),
-                    strokeColor = Color(0xFFCBD5E1),
+                    fillColor = AppColors.BackgroundDeep,
+                    strokeColor = AppColors.TextSecondary,
                     strokeWidth = 2f
                 )
                 // Stainless bar handle
@@ -1407,7 +1407,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.34f, 0.30f, 8f),
                     frontPoint(obb, 0.34f, 0.30f, 8f),
                     project,
-                    Color(0xFFE2E8F0),
+                    AppColors.TextBright,
                     3.0f
                 , cameraSpace = cameraSpace)
                 // Crisp diagonal black-glass specular reflection + warm oven interior glow
@@ -1418,13 +1418,13 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.32f, 0.18f, 5.5f),
                     project = project,
                     cameraSpace = cameraSpace,
-                    fillColor = Color(0x36F59E0B)
+                    fillColor = AppColors.Warning.copy(alpha = 0.21f)
                 )
                 drawLine3D(
                     frontPoint(obb, -0.28f, -0.16f, 6.2f),
                     frontPoint(obb, 0.24f, 0.22f, 6.2f),
                     project,
-                    Color(0x48FFFFFF),
+                    Color.White.copy(alpha = 0.28f),
                     2.2f
                 , cameraSpace = cameraSpace)
                 // Bottom ventilation grille slot
@@ -1435,7 +1435,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.30f, -0.31f, 5f),
                     project = project,
                     cameraSpace = cameraSpace,
-                    fillColor = Color(0xFF111827)
+                    fillColor = AppColors.SurfaceDark
                 )
             }
 
@@ -1447,7 +1447,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, 0f, -0.38f, 4f),
                     frontPoint(obb, 0f, 0.45f, 4f),
                     project,
-                    Color(0xBB0F172A),
+                    AppColors.Background.copy(alpha = 0.73f),
                     2.0f
                 , cameraSpace = cameraSpace)
                 drawLine3D(
@@ -1470,14 +1470,14 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.34f, 0.36f, 5f),
                     frontPoint(obb, -0.14f, 0.36f, 5f),
                     project,
-                    Color(0xFF1E293B),
+                    AppColors.Surface,
                     3.0f
                 , cameraSpace = cameraSpace)
                 drawLine3D(
                     frontPoint(obb, 0.14f, 0.36f, 5f),
                     frontPoint(obb, 0.34f, 0.36f, 5f),
                     project,
-                    Color(0xFF1E293B),
+                    AppColors.Surface,
                     3.0f
                 , cameraSpace = cameraSpace)
 
@@ -1489,8 +1489,8 @@ object RealisticKitchenRenderer3D {
                     topPoint(obb, -0.36f, 0.28f, 6f),
                     project = project,
                     cameraSpace = cameraSpace,
-                    fillColor = Color(0xFF0F172A),
-                    strokeColor = Color(0xFF94A3B8),
+                    fillColor = AppColors.Background,
+                    strokeColor = AppColors.TextSecondary,
                     strokeWidth = 2f
                 )
 
@@ -1498,8 +1498,8 @@ object RealisticKitchenRenderer3D {
                 val faucetBase = topPoint(obb, 0f, -0.36f, 8f)
                 val faucetTop = topPoint(obb, 0f, -0.36f, 290f)
                 val faucetSpout = topPoint(obb, 0f, -0.08f, 220f)
-                drawLine3D(faucetBase, faucetTop, project, Color(0xFFE2E8F0), 3.5f, cameraSpace = cameraSpace)
-                drawLine3D(faucetTop, faucetSpout, project, Color(0xFFE2E8F0), 3.2f, cameraSpace = cameraSpace)
+                drawLine3D(faucetBase, faucetTop, project, AppColors.TextBright, 3.5f, cameraSpace = cameraSpace)
+                drawLine3D(faucetTop, faucetSpout, project, AppColors.TextBright, 3.2f, cameraSpace = cameraSpace)
             }
 
             // --- INDUCTION & GAS COOKTOPS ---
@@ -1524,8 +1524,8 @@ object RealisticKitchenRenderer3D {
                 burnerOffsets.forEach { (bx, bz) ->
                     val bp = project(topPoint(obb, bx, bz, 5f))?.first
                     if (bp != null) {
-                        drawCircle(Color(0xFFEF4444).copy(alpha = 0.65f), radius = 10f, center = bp)
-                        drawCircle(Color(0xFF94A3B8), radius = 11f, center = bp, style = Stroke(width = 1.8f))
+                        drawCircle(AppColors.Error.copy(alpha = 0.65f), radius = 10f, center = bp)
+                        drawCircle(AppColors.TextSecondary, radius = 11f, center = bp, style = Stroke(width = 1.8f))
                     }
                 }
             }
@@ -1537,7 +1537,7 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.48f, 0f, 4f),
                     frontPoint(obb, 0.48f, 0f, 4f),
                     project,
-                    Color(0xCC0F172A),
+                    AppColors.Background.copy(alpha = 0.8f),
                     2.2f
                 , cameraSpace = cameraSpace)
                 // Upper & lower wide horizontal handles
@@ -1562,11 +1562,11 @@ object RealisticKitchenRenderer3D {
             KitchenElementType.REFRIGERATOR_FRENCH_DOOR -> {
                 if (elem.type == KitchenElementType.REFRIGERATOR_FRENCH_DOOR) {
                     // Vertical & Horizontal Cross Split
-                    drawLine3D(frontPoint(obb, 0f, -0.48f, 5f), frontPoint(obb, 0f, 0.48f, 5f), project, Color(0xFF0F172A), 2.5f, cameraSpace = cameraSpace)
-                    drawLine3D(frontPoint(obb, -0.48f, -0.05f, 5f), frontPoint(obb, 0.48f, -0.05f, 5f), project, Color(0xFF0F172A), 2.5f, cameraSpace = cameraSpace)
+                    drawLine3D(frontPoint(obb, 0f, -0.48f, 5f), frontPoint(obb, 0f, 0.48f, 5f), project, AppColors.Background, 2.5f, cameraSpace = cameraSpace)
+                    drawLine3D(frontPoint(obb, -0.48f, -0.05f, 5f), frontPoint(obb, 0.48f, -0.05f, 5f), project, AppColors.Background, 2.5f, cameraSpace = cameraSpace)
                 } else {
                     // Freezer split + ice dispenser
-                    drawLine3D(frontPoint(obb, -0.48f, 0.12f, 5f), frontPoint(obb, 0.48f, 0.12f, 5f), project, Color(0xFF0F172A), 2.5f, cameraSpace = cameraSpace)
+                    drawLine3D(frontPoint(obb, -0.48f, 0.12f, 5f), frontPoint(obb, 0.48f, 0.12f, 5f), project, AppColors.Background, 2.5f, cameraSpace = cameraSpace)
                 }
                 // Ice & Water Dispenser Recess
                 drawQuad3D(
@@ -1576,8 +1576,8 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, -0.32f, 0.34f, 5.5f),
                     project = project,
                     cameraSpace = cameraSpace,
-                    fillColor = Color(0xFF0F172A),
-                    strokeColor = Color(0xFF64748B),
+                    fillColor = AppColors.Background,
+                    strokeColor = AppColors.Border,
                     strokeWidth = 1.2f
                 )
                 // Brushed Stainless Steel Anisotropic Vertical Sheen & Specular Edge Reflections
@@ -1585,21 +1585,21 @@ object RealisticKitchenRenderer3D {
                     frontPoint(obb, 0.22f, -0.44f, 6f),
                     frontPoint(obb, 0.22f, 0.44f, 6f),
                     project,
-                    Color(0x38FFFFFF),
+                    Color.White.copy(alpha = 0.22f),
                     3.5f
                 , cameraSpace = cameraSpace)
                 drawLine3D(
                     frontPoint(obb, -0.04f, -0.36f, 7.5f),
                     frontPoint(obb, -0.04f, 0.36f, 7.5f),
                     project,
-                    Color(0xFFE2E8F0),
+                    AppColors.TextBright,
                     2.6f
                 , cameraSpace = cameraSpace)
                 drawLine3D(
                     frontPoint(obb, 0.04f, -0.36f, 7.5f),
                     frontPoint(obb, 0.04f, 0.36f, 7.5f),
                     project,
-                    Color(0xFFE2E8F0),
+                    AppColors.TextBright,
                     2.6f
                 , cameraSpace = cameraSpace)
             }
@@ -1612,9 +1612,9 @@ object RealisticKitchenRenderer3D {
                 when {
                     elem.type.isCornerUnit -> {
                         // L-Corner / Diagonal 45° Corner vertical recess & twin corner doors
-                        drawLine3D(frontPoint(obb, 0f, bottomV, 4.5f), frontPoint(obb, 0f, topV, 4.5f), project, Color(0xDD0F172A), 2.6f, cameraSpace = cameraSpace)
-                        drawLine3D(frontPoint(obb, -0.46f, topV, 4.5f), frontPoint(obb, 0f, topV - 0.06f, 4.5f), project, Color(0x8838BDF8), 1.8f, cameraSpace = cameraSpace)
-                        drawLine3D(frontPoint(obb, 0.46f, topV, 4.5f), frontPoint(obb, 0f, topV - 0.06f, 4.5f), project, Color(0x8838BDF8), 1.8f, cameraSpace = cameraSpace)
+                        drawLine3D(frontPoint(obb, 0f, bottomV, 4.5f), frontPoint(obb, 0f, topV, 4.5f), project, AppColors.Background.copy(alpha = 0.87f), 2.6f, cameraSpace = cameraSpace)
+                        drawLine3D(frontPoint(obb, -0.46f, topV, 4.5f), frontPoint(obb, 0f, topV - 0.06f, 4.5f), project, AppColors.Accent.copy(alpha = 0.53f), 1.8f, cameraSpace = cameraSpace)
+                        drawLine3D(frontPoint(obb, 0.46f, topV, 4.5f), frontPoint(obb, 0f, topV - 0.06f, 4.5f), project, AppColors.Accent.copy(alpha = 0.53f), 1.8f, cameraSpace = cameraSpace)
                         val hV1 = if (elem.type.category == ElementCategory.WALL_CABINET) -0.36f else 0.15f
                         val hV2 = if (elem.type.category == ElementCategory.WALL_CABINET) -0.15f else 0.36f
                         drawLine3D(frontPoint(obb, -0.08f, hV1, 7f), frontPoint(obb, -0.08f, hV2, 7f), project, handleColor, 2.8f, cameraSpace = cameraSpace)
@@ -1624,7 +1624,7 @@ object RealisticKitchenRenderer3D {
                         val divs = elem.customDivisionsCount.coerceIn(2, 4)
                         for (d in 1 until divs) {
                             val u = -0.5f + (d.toFloat() / divs.toFloat())
-                            drawLine3D(frontPoint(obb, u, bottomV, 4f), frontPoint(obb, u, topV, 4f), project, Color(0xBB0F172A), 2.0f, cameraSpace = cameraSpace)
+                            drawLine3D(frontPoint(obb, u, bottomV, 4f), frontPoint(obb, u, topV, 4f), project, AppColors.Background.copy(alpha = 0.73f), 2.0f, cameraSpace = cameraSpace)
                         }
                         val hV1 = if (elem.type.category == ElementCategory.WALL_CABINET) -0.36f else 0.15f
                         val hV2 = if (elem.type.category == ElementCategory.WALL_CABINET) -0.15f else 0.36f
@@ -1633,12 +1633,12 @@ object RealisticKitchenRenderer3D {
                     }
                     elem.dimensions.x >= 1100f -> {
                         // 3-Door Unit (120cm)
-                        drawLine3D(frontPoint(obb, -0.166f, bottomV, 4f), frontPoint(obb, -0.166f, topV, 4f), project, Color(0xBB0F172A), 1.8f, cameraSpace = cameraSpace)
-                        drawLine3D(frontPoint(obb, 0.166f, bottomV, 4f), frontPoint(obb, 0.166f, topV, 4f), project, Color(0xBB0F172A), 1.8f, cameraSpace = cameraSpace)
+                        drawLine3D(frontPoint(obb, -0.166f, bottomV, 4f), frontPoint(obb, -0.166f, topV, 4f), project, AppColors.Background.copy(alpha = 0.73f), 1.8f, cameraSpace = cameraSpace)
+                        drawLine3D(frontPoint(obb, 0.166f, bottomV, 4f), frontPoint(obb, 0.166f, topV, 4f), project, AppColors.Background.copy(alpha = 0.73f), 1.8f, cameraSpace = cameraSpace)
                     }
                     elem.dimensions.x >= 750f -> {
                         // 2-Door Unit (80cm / 90cm)
-                        drawLine3D(frontPoint(obb, 0f, bottomV, 4f), frontPoint(obb, 0f, topV, 4f), project, Color(0xBB0F172A), 2.0f, cameraSpace = cameraSpace)
+                        drawLine3D(frontPoint(obb, 0f, bottomV, 4f), frontPoint(obb, 0f, topV, 4f), project, AppColors.Background.copy(alpha = 0.73f), 2.0f, cameraSpace = cameraSpace)
                         val hV1 = if (elem.type.category == ElementCategory.WALL_CABINET) -0.36f else 0.15f
                         val hV2 = if (elem.type.category == ElementCategory.WALL_CABINET) -0.15f else 0.36f
                         if (elem.type.category != ElementCategory.BRIDGE_CABINET) {
@@ -1663,9 +1663,9 @@ object RealisticKitchenRenderer3D {
             val ledLeft = frontPoint(obb, -0.48f, -0.49f, -40f)
             val ledRight = frontPoint(obb, 0.48f, -0.49f, -40f)
             // Soft outer golden halo
-            drawLine3D(ledLeft, ledRight, project, Color(0x66F59E0B), 9.0f, cameraSpace = cameraSpace)
+            drawLine3D(ledLeft, ledRight, project, AppColors.Warning.copy(alpha = 0.4f), 9.0f, cameraSpace = cameraSpace)
             // Bright warm LED strip core
-            drawLine3D(ledLeft, ledRight, project, Color(0xFFFEF08A), 3.8f, cameraSpace = cameraSpace)
+            drawLine3D(ledLeft, ledRight, project, AppColors.YellowLight, 3.8f, cameraSpace = cameraSpace)
         }
     }
 
@@ -1696,9 +1696,9 @@ object RealisticKitchenRenderer3D {
             val gp = project(globePos)?.first
             if (gp != null) {
                 // Warm pendant glow halo
-                drawCircle(Color(0x44FDE047), radius = 24f, center = gp)
+                drawCircle(AppColors.Yellow.copy(alpha = 0.27f), radius = 24f, center = gp)
                 drawCircle(Color(0xFF18181B), radius = 11f, center = gp)
-                drawCircle(Color(0xFFFFFBEB), radius = 8f, center = Offset(gp.x, gp.y + 4f))
+                drawCircle(AppColors.WarningBg, radius = 8f, center = Offset(gp.x, gp.y + 4f))
             }
         }
     }
@@ -1717,10 +1717,10 @@ object RealisticKitchenRenderer3D {
         val c2 = topPoint(obb, 0.48f, 0.48f, -10f)
         val c3 = topPoint(obb, -0.48f, 0.48f, -10f)
         // Outer glow
-        drawLine3D(c0, c1, project, Color(0x66FEF08A), 9f, cameraSpace = cameraSpace)
-        drawLine3D(c1, c2, project, Color(0x66FEF08A), 9f, cameraSpace = cameraSpace)
-        drawLine3D(c2, c3, project, Color(0x66FEF08A), 9f, cameraSpace = cameraSpace)
-        drawLine3D(c3, c0, project, Color(0x66FEF08A), 9f, cameraSpace = cameraSpace)
+        drawLine3D(c0, c1, project, AppColors.YellowLight.copy(alpha = 0.4f), 9f, cameraSpace = cameraSpace)
+        drawLine3D(c1, c2, project, AppColors.YellowLight.copy(alpha = 0.4f), 9f, cameraSpace = cameraSpace)
+        drawLine3D(c2, c3, project, AppColors.YellowLight.copy(alpha = 0.4f), 9f, cameraSpace = cameraSpace)
+        drawLine3D(c3, c0, project, AppColors.YellowLight.copy(alpha = 0.4f), 9f, cameraSpace = cameraSpace)
         // Core white-warm LED tubes
         drawLine3D(c0, c1, project, Color.White, 3.8f, cameraSpace = cameraSpace)
         drawLine3D(c1, c2, project, Color.White, 3.8f, cameraSpace = cameraSpace)
@@ -1803,25 +1803,25 @@ object RealisticKitchenRenderer3D {
         val pTop = project(topPt)?.first ?: return
 
         // Soft contact Ambient Occlusion shadow on marble countertop
-        drawCircle(color = Color(0x55020617), radius = 11f, center = Offset(pBase.x + 2f, pBase.y + 3f))
+        drawCircle(color = AppColors.BackgroundDeepest.copy(alpha = 0.33f), radius = 11f, center = Offset(pBase.x + 2f, pBase.y + 3f))
         // Brushed stainless base ring
-        drawCircle(color = Color(0xFFCBD5E1), radius = 9.5f, center = pBase)
+        drawCircle(color = AppColors.TextSecondary, radius = 9.5f, center = pBase)
         // Sleek Matte Black / Brushed Anthracite Kettle Body
-        drawLine(color = Color(0xFF1E293B), start = pBase, end = pTop, strokeWidth = 16f)
+        drawLine(color = AppColors.Surface, start = pBase, end = pTop, strokeWidth = 16f)
         // Anisotropic specular highlight along kettle body
         drawLine(
-            color = Color(0x66F8FAFC),
+            color = AppColors.TextPrimary.copy(alpha = 0.4f),
             start = Offset(pBase.x - 3f, pBase.y - 2f),
             end = Offset(pTop.x - 3f, pTop.y + 2f),
             strokeWidth = 3.2f
         )
         // Warm Walnut/Oak lid knob
-        drawCircle(color = Color(0xFF334155), radius = 7.5f, center = pTop)
+        drawCircle(color = AppColors.SurfaceVariant, radius = 7.5f, center = pTop)
         drawCircle(color = Color(0xFFB45309), radius = 3.6f, center = Offset(pTop.x, pTop.y - 2f))
         // Gooseneck pour-over spout & minimalist handle
-        drawLine3D(topPoint(obb, u + 0.04f, w, 65f), spoutTip, project, Color(0xFF94A3B8), 2.6f, cameraSpace = cameraSpace)
-        drawLine3D(topPoint(obb, u - 0.04f, w, 145f), handleTop, project, Color(0xFF1E293B), 2.5f, cameraSpace = cameraSpace)
-        drawLine3D(handleTop, handleBot, project, Color(0xFF1E293B), 2.5f, cameraSpace = cameraSpace)
+        drawLine3D(topPoint(obb, u + 0.04f, w, 65f), spoutTip, project, AppColors.TextSecondary, 2.6f, cameraSpace = cameraSpace)
+        drawLine3D(topPoint(obb, u - 0.04f, w, 145f), handleTop, project, AppColors.Surface, 2.5f, cameraSpace = cameraSpace)
+        drawLine3D(handleTop, handleBot, project, AppColors.Surface, 2.5f, cameraSpace = cameraSpace)
     }
 
     private fun DrawScope.drawIndoorPlantProp3D(
@@ -1839,15 +1839,15 @@ object RealisticKitchenRenderer3D {
         val pFoliage = project(foliageCenter)?.first ?: return
 
         // Soft contact AO shadow on countertop
-        drawCircle(color = Color(0x55020617), radius = 11f, center = Offset(pBase.x + 2f, pBase.y + 3f))
+        drawCircle(color = AppColors.BackgroundDeepest.copy(alpha = 0.33f), radius = 11f, center = Offset(pBase.x + 2f, pBase.y + 3f))
         // Matte White Ceramic Pot with subtle warm shading
-        drawLine(color = Color(0xFFF1F5F9), start = pBase, end = pRim, strokeWidth = 14f)
-        drawCircle(color = Color(0xFFE2E8F0), radius = 7f, center = pRim)
+        drawLine(color = AppColors.TextPrimary, start = pBase, end = pRim, strokeWidth = 14f)
+        drawCircle(color = AppColors.TextBright, radius = 7f, center = pRim)
         // Lush Multi-Toned Botanical Leaves
-        drawCircle(color = Color(0xFF065F46), radius = 11f, center = Offset(pFoliage.x - 5f, pFoliage.y + 2f))
-        drawCircle(color = Color(0xFF059669), radius = 10f, center = Offset(pFoliage.x + 5f, pFoliage.y + 1f))
-        drawCircle(color = Color(0xFF10B981), radius = 8.5f, center = Offset(pFoliage.x, pFoliage.y - 4f))
-        drawCircle(color = Color(0x55A7F3D0), radius = 4f, center = Offset(pFoliage.x - 2f, pFoliage.y - 6f))
+        drawCircle(color = AppColors.SuccessBg, radius = 11f, center = Offset(pFoliage.x - 5f, pFoliage.y + 2f))
+        drawCircle(color = AppColors.SuccessDark, radius = 10f, center = Offset(pFoliage.x + 5f, pFoliage.y + 1f))
+        drawCircle(color = AppColors.Success, radius = 8.5f, center = Offset(pFoliage.x, pFoliage.y - 4f))
+        drawCircle(color = AppColors.SuccessPalest.copy(alpha = 0.33f), radius = 4f, center = Offset(pFoliage.x - 2f, pFoliage.y - 6f))
     }
 
     private fun DrawScope.drawGlassJarsTrioProp3D(
@@ -1868,19 +1868,19 @@ object RealisticKitchenRenderer3D {
             val pTop = project(jTop)?.first ?: return@forEach
 
             // Soft contact shadow
-            drawCircle(color = Color(0x40020617), radius = 7.5f, center = Offset(pBase.x + 1.5f, pBase.y + 2f))
+            drawCircle(color = AppColors.BackgroundDeepest.copy(alpha = 0.25f), radius = 7.5f, center = Offset(pBase.x + 1.5f, pBase.y + 2f))
             // Translucent tinted glass body
-            drawLine(color = Color(0x88CBD5E1), start = pBase, end = pTop, strokeWidth = 10.5f)
+            drawLine(color = AppColors.TextSecondary.copy(alpha = 0.53f), start = pBase, end = pTop, strokeWidth = 10.5f)
             // Crisp vertical glass specular reflection
             drawLine(
-                color = Color(0xBBFFFFFF),
+                color = Color.White.copy(alpha = 0.73f),
                 start = Offset(pBase.x - 2f, pBase.y - 1f),
                 end = Offset(pTop.x - 2f, pTop.y + 1f),
                 strokeWidth = 2.0f
             )
             // Natural Oak wooden airtight lid
             drawCircle(color = Color(0xFFB45309), radius = 5.5f, center = pTop)
-            drawCircle(color = Color(0xFFD97706), radius = 4.0f, center = Offset(pTop.x, pTop.y - 1f))
+            drawCircle(color = AppColors.WarningDark, radius = 4.0f, center = Offset(pTop.x, pTop.y - 1f))
         }
     }
 }

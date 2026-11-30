@@ -226,7 +226,7 @@ fun PhotoCabinetDesignerDialog(
                 .clip(RoundedCornerShape(20.dp))
                 .imePadding()
                 .testTag("photo_cabinet_designer_dialog"),
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             tonalElevation = 12.dp
         ) {
             Column(
@@ -245,12 +245,12 @@ fun PhotoCabinetDesignerDialog(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Surface(
-                            color = Color(0xFFF59E0B).copy(alpha = 0.2f),
+                            color = AppColors.Warning.copy(alpha = 0.2f),
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.size(40.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.ViewInAr, contentDescription = null, tint = Color(0xFFFBBF24))
+                                Icon(Icons.Default.ViewInAr, contentDescription = null, tint = AppColors.WarningLight)
                             }
                         }
                         // v1.5 — the title Column had no weight, so the long
@@ -266,7 +266,7 @@ fun PhotoCabinetDesignerDialog(
                             Text(
                                 text = "استيراد صورة أمامية وجانبية • ظهر كامل وجنب كامل 18 مم لتكون الخزانة مكتملة من جميع الجهات",
                                 fontSize = 11.sp,
-                                color = Color(0xFF94A3B8)
+                                color = AppColors.TextSecondary
                             )
                         }
                     }
@@ -274,7 +274,7 @@ fun PhotoCabinetDesignerDialog(
                         onClick = onDismiss,
                         modifier = Modifier.testTag("close_photo_cabinet_designer")
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
                     }
                 }
 
@@ -290,9 +290,9 @@ fun PhotoCabinetDesignerDialog(
                 ) {
                     // 1. Live 360° 6-Face Complete Cabinet Preview Canvas
                     Surface(
-                        color = Color(0xFF1E293B),
+                        color = AppColors.Surface,
                         shape = RoundedCornerShape(14.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155)),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
@@ -303,13 +303,13 @@ fun PhotoCabinetDesignerDialog(
                             ) {
                                 Text(
                                     text = "معاينة ثلاثية الأبعاد 360° للخزانة المكتملة (اسحب للتدوير وفحص الظهر والجنب):",
-                                    color = Color(0xFF38BDF8),
+                                    color = AppColors.Accent,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = "زاوية العرض: ${previewYawDeg.toInt()}°",
-                                    color = Color(0xFFFBBF24),
+                                    color = AppColors.WarningLight,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -350,7 +350,7 @@ fun PhotoCabinetDesignerDialog(
                                     .fillMaxWidth()
                                     .height(260.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xFF090D16))
+                                    .background(AppColors.BackgroundDeep)
                                     .pointerInput(Unit) {
                                         detectDragGestures { change, dragAmount ->
                                             change.consume()
@@ -384,7 +384,7 @@ fun PhotoCabinetDesignerDialog(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Surface(
-                                        color = if (hasBackPanel) Color(0xFF065F46).copy(alpha = 0.9f) else Color(0xFF7F1D1D).copy(alpha = 0.9f),
+                                        color = if (hasBackPanel) AppColors.SuccessBg.copy(alpha = 0.9f) else AppColors.ErrorDeepest.copy(alpha = 0.9f),
                                         shape = RoundedCornerShape(6.dp)
                                     ) {
                                         Text(
@@ -396,7 +396,7 @@ fun PhotoCabinetDesignerDialog(
                                         )
                                     }
                                     Surface(
-                                        color = if (hasFullSidePanels) Color(0xFF0284C7).copy(alpha = 0.9f) else Color(0xFF475569).copy(alpha = 0.9f),
+                                        color = if (hasFullSidePanels) AppColors.AccentDark.copy(alpha = 0.9f) else AppColors.Disabled.copy(alpha = 0.9f),
                                         shape = RoundedCornerShape(6.dp)
                                     ) {
                                         Text(
@@ -419,9 +419,9 @@ fun PhotoCabinetDesignerDialog(
                     ) {
                         // Front Photo Card
                         Surface(
-                            color = Color(0xFF1E293B),
+                            color = AppColors.Surface,
                             shape = RoundedCornerShape(12.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF38BDF8)),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Accent),
                             modifier = Modifier.weight(1f)
                         ) {
                             Column(
@@ -431,7 +431,7 @@ fun PhotoCabinetDesignerDialog(
                             ) {
                                 Text(
                                     text = "1. الصورة الأمامية (Front View)",
-                                    color = Color(0xFF38BDF8),
+                                    color = AppColors.Accent,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -440,7 +440,7 @@ fun PhotoCabinetDesignerDialog(
                                         .fillMaxWidth()
                                         .height(84.dp)
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(Color(0xFF0F172A)),
+                                        .background(AppColors.Background),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     if (frontPhotoBitmap != null) {
@@ -452,8 +452,8 @@ fun PhotoCabinetDesignerDialog(
                                         )
                                     } else {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Icon(Icons.Default.PhotoCameraFront, contentDescription = null, tint = Color(0xFF64748B), modifier = Modifier.size(28.dp))
-                                            Text("تحديد لون وتقسيم الواجهة", color = Color(0xFF94A3B8), fontSize = 10.sp)
+                                            Icon(Icons.Default.PhotoCameraFront, contentDescription = null, tint = AppColors.Border, modifier = Modifier.size(28.dp))
+                                            Text("تحديد لون وتقسيم الواجهة", color = AppColors.TextSecondary, fontSize = 10.sp)
                                         }
                                     }
                                 }
@@ -489,9 +489,9 @@ fun PhotoCabinetDesignerDialog(
 
                         // Side Photo Card
                         Surface(
-                            color = Color(0xFF1E293B),
+                            color = AppColors.Surface,
                             shape = RoundedCornerShape(12.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF59E0B)),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Warning),
                             modifier = Modifier.weight(1f)
                         ) {
                             Column(
@@ -501,7 +501,7 @@ fun PhotoCabinetDesignerDialog(
                             ) {
                                 Text(
                                     text = "2. الصورة الجانبية (Side Panel)",
-                                    color = Color(0xFFFBBF24),
+                                    color = AppColors.WarningLight,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -510,7 +510,7 @@ fun PhotoCabinetDesignerDialog(
                                         .fillMaxWidth()
                                         .height(84.dp)
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(Color(0xFF0F172A)),
+                                        .background(AppColors.Background),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     if (sidePhotoBitmap != null) {
@@ -522,8 +522,8 @@ fun PhotoCabinetDesignerDialog(
                                         )
                                     } else {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Icon(Icons.Default.ViewSidebar, contentDescription = null, tint = Color(0xFF64748B), modifier = Modifier.size(28.dp))
-                                            Text("تحديد خامة الجنب والعمق", color = Color(0xFF94A3B8), fontSize = 10.sp)
+                                            Icon(Icons.Default.ViewSidebar, contentDescription = null, tint = AppColors.Border, modifier = Modifier.size(28.dp))
+                                            Text("تحديد خامة الجنب والعمق", color = AppColors.TextSecondary, fontSize = 10.sp)
                                         }
                                     }
                                 }
@@ -560,9 +560,9 @@ fun PhotoCabinetDesignerDialog(
 
                     // 3. Structural Enclosure Options (جعل الخزائن أكثر واقعية بأن يكون لها ظهر وجنب كامل)
                     Surface(
-                        color = Color(0xFF1E293B),
+                        color = AppColors.Surface,
                         shape = RoundedCornerShape(12.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF10B981)),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Success),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -571,7 +571,7 @@ fun PhotoCabinetDesignerDialog(
                         ) {
                             Text(
                                 text = "هيكل الإغلاق الواقعي 360° (ظهر كامل + أجناب كاملة من جميع الجهات):",
-                                color = Color(0xFF34D399),
+                                color = AppColors.SuccessLight,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -611,7 +611,7 @@ fun PhotoCabinetDesignerDialog(
 
                     // 4. Cabinet Type, Name & Dimensions (العرض × الارتفاع × العمق)
                     Surface(
-                        color = Color(0xFF1E293B),
+                        color = AppColors.Surface,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -627,7 +627,7 @@ fun PhotoCabinetDesignerDialog(
                                 modifier = Modifier.fillMaxWidth().testTag("custom_cabinet_name_input")
                             )
 
-                            Text("نوع وفئة الخزانة (عادية أو كورنر علوي/سفلي):", color = Color(0xFFCBD5E1), fontSize = 11.sp)
+                            Text("نوع وفئة الخزانة (عادية أو كورنر علوي/سفلي):", color = AppColors.TextSecondary, fontSize = 11.sp)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -655,7 +655,7 @@ fun PhotoCabinetDesignerDialog(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("العرض: ${widthCm.toInt()} سم", color = Color(0xFF38BDF8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("العرض: ${widthCm.toInt()} سم", color = AppColors.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     Slider(
                                         value = widthCm,
                                         onValueChange = { widthCm = it },
@@ -663,7 +663,7 @@ fun PhotoCabinetDesignerDialog(
                                     )
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("الارتفاع: ${heightCm.toInt()} سم", color = Color(0xFF34D399), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("الارتفاع: ${heightCm.toInt()} سم", color = AppColors.SuccessLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     Slider(
                                         value = heightCm,
                                         onValueChange = { heightCm = it },
@@ -671,7 +671,7 @@ fun PhotoCabinetDesignerDialog(
                                     )
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("العمق (الجنب): ${depthCm.toInt()} سم", color = Color(0xFFFBBF24), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("العمق (الجنب): ${depthCm.toInt()} سم", color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     Slider(
                                         value = depthCm,
                                         onValueChange = { depthCm = it },
@@ -698,7 +698,7 @@ fun PhotoCabinetDesignerDialog(
                                 }
                             }
 
-                            Text("خامة الواجهة الأمامية:", color = Color(0xFF38BDF8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("خامة الواجهة الأمامية:", color = AppColors.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -714,7 +714,7 @@ fun PhotoCabinetDesignerDialog(
                                             .background(Color(mat.colorHex))
                                             .border(
                                                 width = if (isSel) 2.5.dp else 1.dp,
-                                                color = if (isSel) Color(0xFF38BDF8) else Color.White.copy(alpha = 0.4f),
+                                                color = if (isSel) AppColors.Accent else Color.White.copy(alpha = 0.4f),
                                                 shape = CircleShape
                                             )
                                             .clickable { frontMaterial = mat }
@@ -722,7 +722,7 @@ fun PhotoCabinetDesignerDialog(
                                 }
                             }
 
-                            Text("خامة الجنب الكامل والظهر (Side & Back Material):", color = Color(0xFFFBBF24), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("خامة الجنب الكامل والظهر (Side & Back Material):", color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -738,7 +738,7 @@ fun PhotoCabinetDesignerDialog(
                                             .background(Color(mat.colorHex))
                                             .border(
                                                 width = if (isSel) 2.5.dp else 1.dp,
-                                                color = if (isSel) Color(0xFFF59E0B) else Color.White.copy(alpha = 0.4f),
+                                                color = if (isSel) AppColors.Warning else Color.White.copy(alpha = 0.4f),
                                                 shape = CircleShape
                                             )
                                             .clickable { sideMaterial = mat }
@@ -787,7 +787,7 @@ fun PhotoCabinetDesignerDialog(
                             ).show()
                             onDismiss()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .weight(0.65f)
@@ -886,7 +886,7 @@ private fun Complete360CabinetPreviewCanvas(
                 blue = (sideColor.blue * 0.78f).coerceIn(0f, 1f)
             )
         } else {
-            Color(0xFF1E293B).copy(alpha = 0.25f)
+            AppColors.Surface.copy(alpha = 0.25f)
         }
 
         val gableColor = if (hasFullSidePanels) {
@@ -906,7 +906,7 @@ private fun Complete360CabinetPreviewCanvas(
             PreviewFace("FRONT", listOf(4, 5, 6, 7), frontColor, (pts[4].third + pts[5].third + pts[6].third + pts[7].third) * 0.25f),
             PreviewFace("LEFT", listOf(0, 4, 7, 3), gableColor.copy(red = gableColor.red * 0.88f, green = gableColor.green * 0.88f, blue = gableColor.blue * 0.88f), (pts[0].third + pts[4].third + pts[7].third + pts[3].third) * 0.25f),
             PreviewFace("RIGHT", listOf(5, 1, 2, 6), gableColor, (pts[5].third + pts[1].third + pts[2].third + pts[6].third) * 0.25f),
-            PreviewFace("BOTTOM", listOf(0, 1, 5, 4), Color(0xFF0F172A), (pts[0].third + pts[1].third + pts[5].third + pts[4].third) * 0.25f),
+            PreviewFace("BOTTOM", listOf(0, 1, 5, 4), AppColors.Background, (pts[0].third + pts[1].third + pts[5].third + pts[4].third) * 0.25f),
             PreviewFace("TOP", listOf(7, 6, 2, 3), topCol, (pts[7].third + pts[6].third + pts[2].third + pts[3].third) * 0.25f)
         ).sortedBy { it.avgZ } // Painter's algorithm: furthest face first, closest face last
 
@@ -924,7 +924,7 @@ private fun Complete360CabinetPreviewCanvas(
                 close()
             }
             drawPath(path = path, color = face.color)
-            drawPath(path = path, color = Color(0xFF090D16), style = Stroke(width = 2f))
+            drawPath(path = path, color = AppColors.BackgroundDeep, style = Stroke(width = 2f))
 
             // Draw realistic panel details on FRONT, BACK, and FULL SIDES
             when (face.id) {
@@ -934,7 +934,7 @@ private fun Complete360CabinetPreviewCanvas(
                         val t = i.toFloat() / divs.toFloat()
                         val topSplit = Offset(p3.x + (p2.x - p3.x) * t, p3.y + (p2.y - p3.y) * t)
                         val botSplit = Offset(p0.x + (p1.x - p0.x) * t, p0.y + (p1.y - p0.y) * t)
-                        drawLine(Color(0xFF0F172A), topSplit, botSplit, strokeWidth = 2.2f)
+                        drawLine(AppColors.Background, topSplit, botSplit, strokeWidth = 2.2f)
                     }
                     // Handles
                     val handleStart = Offset(
@@ -945,9 +945,9 @@ private fun Complete360CabinetPreviewCanvas(
                         (p0.x + p1.x) * 0.5f,
                         p3.y + (p0.y - p3.y) * 0.52f
                     )
-                    drawLine(Color(0xFFE2E8F0), handleStart, handleEnd, strokeWidth = 3f)
+                    drawLine(AppColors.TextBright, handleStart, handleEnd, strokeWidth = 3f)
                     if (isCorner) {
-                        drawLine(Color(0xFF38BDF8), p3, p1, strokeWidth = 1.6f)
+                        drawLine(AppColors.Accent, p3, p1, strokeWidth = 1.6f)
                     }
                 }
                 "BACK" -> {
@@ -965,13 +965,13 @@ private fun Complete360CabinetPreviewCanvas(
                             lineTo(g3.x, g3.y)
                             close()
                         }
-                        drawPath(groovePath, color = Color(0xFF38BDF8).copy(alpha = 0.55f), style = Stroke(width = 1.6f))
+                        drawPath(groovePath, color = AppColors.Accent.copy(alpha = 0.55f), style = Stroke(width = 1.6f))
                     }
                 }
                 "LEFT", "RIGHT" -> {
                     if (hasFullSidePanels) {
                         // Draw 18mm structural gable perimeter edge banding highlight
-                        drawPath(path = path, color = Color(0xFFFBBF24).copy(alpha = 0.45f), style = Stroke(width = 2.6f))
+                        drawPath(path = path, color = AppColors.WarningLight.copy(alpha = 0.45f), style = Stroke(width = 2.6f))
                     }
                 }
             }

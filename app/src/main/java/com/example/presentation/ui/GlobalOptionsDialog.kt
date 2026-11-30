@@ -87,7 +87,7 @@ fun GlobalOptionsDialog(
                     color = Color.White
                 )
                 IconButton(onClick = onDismiss, modifier = Modifier.size(30.dp)) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close), tint = Color(0xFF94A3B8))
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close), tint = AppColors.TextSecondary)
                 }
             }
         },
@@ -103,18 +103,18 @@ fun GlobalOptionsDialog(
                 Text(
                     text = stringResource(R.string.options_subtitle),
                     fontSize = 12.sp,
-                    color = Color(0xFF94A3B8)
+                    color = AppColors.TextSecondary
                 )
 
                 // View mode (like Planner 5D / Homestyler top switch)
-                Text(stringResource(R.string.options_view), color = Color(0xFF38BDF8), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.options_view), color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     ViewMode.entries.forEach { mode ->
                         val selected = state.viewMode == mode
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (selected) Color(0xFF0284C7) else Color(0xFF1E293B),
-                            border = BorderStroke(1.dp, if (selected) Color(0xFF38BDF8) else Color(0xFF334155)),
+                            color = if (selected) AppColors.AccentDark else AppColors.Surface,
+                            border = BorderStroke(1.dp, if (selected) AppColors.Accent else AppColors.SurfaceVariant),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable { onSetViewMode(mode) }
@@ -122,7 +122,7 @@ fun GlobalOptionsDialog(
                         ) {
                             Text(
                                 text = mode.title,
-                                color = if (selected) Color.White else Color(0xFFE2E8F0),
+                                color = if (selected) Color.White else AppColors.TextBright,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -132,14 +132,14 @@ fun GlobalOptionsDialog(
                 }
 
                 // Units (metric / imperial — like RoomSketcher / IKEA planner)
-                Text(stringResource(R.string.options_units), color = Color(0xFF38BDF8), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.options_units), color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     MeasurementUnitSystem.entries.forEach { system ->
                         val selected = state.unitSystem == system
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (selected) Color(0xFF0284C7) else Color(0xFF1E293B),
-                            border = BorderStroke(1.dp, if (selected) Color(0xFF38BDF8) else Color(0xFF334155)),
+                            color = if (selected) AppColors.AccentDark else AppColors.Surface,
+                            border = BorderStroke(1.dp, if (selected) AppColors.Accent else AppColors.SurfaceVariant),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable { onSetUnitSystem(system) }
@@ -147,7 +147,7 @@ fun GlobalOptionsDialog(
                         ) {
                             Text(
                                 text = system.displayNameAr,
-                                color = if (selected) Color.White else Color(0xFFE2E8F0),
+                                color = if (selected) Color.White else AppColors.TextBright,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -179,8 +179,8 @@ fun GlobalOptionsDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFF7C3AED).copy(alpha = 0.30f),
-                        border = BorderStroke(1.dp, Color(0xFFA855F7)),
+                        color = AppColors.Purple.copy(alpha = 0.30f),
+                        border = BorderStroke(1.dp, AppColors.PurpleBright),
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .clickable {
@@ -190,8 +190,8 @@ fun GlobalOptionsDialog(
                             .testTag("global_option_walkthrough")
                     ) {
                         Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Visibility, contentDescription = null, tint = Color(0xFFC084FC), modifier = Modifier.size(15.dp))
-                            Text(stringResource(R.string.options_walkthrough), color = Color(0xFFE9D5FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Icon(Icons.Default.Visibility, contentDescription = null, tint = AppColors.PurpleSoft, modifier = Modifier.size(15.dp))
+                            Text(stringResource(R.string.options_walkthrough), color = AppColors.PurpleFaint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -200,8 +200,8 @@ fun GlobalOptionsDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFFF59E0B).copy(alpha = 0.25f),
-                        border = BorderStroke(1.dp, Color(0xFFF59E0B)),
+                        color = AppColors.Warning.copy(alpha = 0.25f),
+                        border = BorderStroke(1.dp, AppColors.Warning),
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .clickable {
@@ -211,22 +211,22 @@ fun GlobalOptionsDialog(
                             .testTag("global_option_realistic_view")
                     ) {
                         Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.WbSunny, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(15.dp))
-                            Text(stringResource(R.string.options_realistic), color = Color(0xFFFBBF24), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Icon(Icons.Default.WbSunny, contentDescription = null, tint = AppColors.WarningLight, modifier = Modifier.size(15.dp))
+                            Text(stringResource(R.string.options_realistic), color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFF1E293B),
-                        border = BorderStroke(1.dp, Color(0xFF334155)),
+                        color = AppColors.Surface,
+                        border = BorderStroke(1.dp, AppColors.SurfaceVariant),
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .clickable { onOpenDialog(ActiveDialog.GlobalStudio) }
                             .testTag("global_option_open_global_studio")
                     ) {
                         Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Language, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(15.dp))
-                            Text(stringResource(R.string.options_languages), color = Color(0xFFE2E8F0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Icon(Icons.Default.Language, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(15.dp))
+                            Text(stringResource(R.string.options_languages), color = AppColors.TextBright, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -234,13 +234,13 @@ fun GlobalOptionsDialog(
                 Text(
                     text = stringResource(R.string.options_back_hint),
                     fontSize = 11.sp,
-                    color = Color(0xFF64748B)
+                    color = AppColors.TextSecondary
                 )
             }
         },
         confirmButton = {},
         dismissButton = {},
-        containerColor = Color(0xFF0F172A)
+        containerColor = AppColors.Background
     )
 }
 

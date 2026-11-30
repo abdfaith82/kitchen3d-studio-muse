@@ -171,7 +171,7 @@ fun PanoramaViewerDialog(
                 .padding(8.dp)
                 .testTag("panorama_viewer_dialog"),
             shape = RoundedCornerShape(22.dp),
-            color = androidx.compose.ui.graphics.Color(0xFF090D16)
+            color = AppColors.BackgroundDeep
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 Row(
@@ -182,7 +182,7 @@ fun PanoramaViewerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Language, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF38BDF8), modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.Language, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("بانوراما 360° — اسحب للنظر، وقرّب بإصبعين", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     }
@@ -236,7 +236,7 @@ fun PanoramaViewerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Vibration, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF38BDF8), modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Vibration, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("جيروسكوب", color = androidx.compose.ui.graphics.Color.White, fontSize = 13.sp)
                         Spacer(modifier = Modifier.width(8.dp))
@@ -245,7 +245,7 @@ fun PanoramaViewerDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = "زاوية ${yawDeg.toInt()}° • ميل ${pitchDeg.toInt()}° • تقريب ${String.format("%.1f", SphericalPanoramaProjection.DEFAULT_FOV_DEGREES / fovDeg)}×",
-                            color = androidx.compose.ui.graphics.Color(0xFF94A3B8),
+                            color = AppColors.TextSecondary,
                             fontSize = 12.sp
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -277,7 +277,7 @@ fun PanoramaViewerDialog(
                         modifier = Modifier
                             .weight(1f)
                             .testTag("save_panorama_button"),
-                        colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0EA5E9))
+                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentLight)
                     ) {
                         Text("حفظ في المعرض", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
@@ -299,7 +299,7 @@ fun PanoramaViewerDialog(
                 saveStatus?.let {
                     Text(
                         text = it,
-                        color = androidx.compose.ui.graphics.Color(0xFF34D399),
+                        color = AppColors.SuccessLight,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
                     )

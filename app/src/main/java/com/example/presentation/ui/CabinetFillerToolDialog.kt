@@ -134,8 +134,8 @@ fun CabinetFillerToolDialog(
                 .imePadding()
                 .testTag("cabinet_filler_tool_dialog"),
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0B1120),
-            border = BorderStroke(1.5.dp, Color(0xFF334155)),
+            color = AppColors.BackgroundDeep,
+            border = BorderStroke(1.5.dp, AppColors.SurfaceVariant),
             tonalElevation = 12.dp
         ) {
             Column(
@@ -155,13 +155,13 @@ fun CabinetFillerToolDialog(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = Color(0xFFF59E0B).copy(alpha = 0.2f),
-                            border = BorderStroke(1.dp, Color(0xFFF59E0B))
+                            color = AppColors.Warning.copy(alpha = 0.2f),
+                            border = BorderStroke(1.dp, AppColors.Warning)
                         ) {
                             Icon(
                                 Icons.Default.ViewColumn,
                                 contentDescription = null,
-                                tint = Color(0xFFFBBF24),
+                                tint = AppColors.WarningLight,
                                 modifier = Modifier.padding(8.dp).size(22.dp)
                             )
                         }
@@ -174,7 +174,7 @@ fun CabinetFillerToolDialog(
                             )
                             Text(
                                 text = "ملء الفراغات المتبقية لطول الجدار المحدد بشرائح فيلر أو فواصل مخصصة بدقة 1 مليمتر",
-                                color = Color(0xFF94A3B8),
+                                color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
                         }
@@ -184,11 +184,11 @@ fun CabinetFillerToolDialog(
                         onClick = onDismiss,
                         modifier = Modifier.testTag("close_filler_dialog_btn")
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
                     }
                 }
 
-                HorizontalDivider(color = Color(0xFF1E293B), modifier = Modifier.padding(vertical = 8.dp))
+                HorizontalDivider(color = AppColors.Surface, modifier = Modifier.padding(vertical = 8.dp))
 
                 // Scrollable Body
                 Column(
@@ -200,8 +200,8 @@ fun CabinetFillerToolDialog(
                     // 1. Live 2D CAD Wall Strip Elevation Preview
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF0F172A),
-                        border = BorderStroke(1.dp, Color(0xFF1E293B)),
+                        color = AppColors.Background,
+                        border = BorderStroke(1.dp, AppColors.Surface),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
@@ -212,13 +212,13 @@ fun CabinetFillerToolDialog(
                             ) {
                                 Text(
                                     text = "📐 معاينة توزيع الخزائن وشرائح الفيلر على ${selectedWall.title}",
-                                    color = Color(0xFF38BDF8),
+                                    color = AppColors.Accent,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = "الطول المحدد: ${parsedWallLengthMm.roundToInt()} مم (${String.format(java.util.Locale.US, "%.1f", parsedWallLengthMm / 10f)} سم)",
-                                    color = Color(0xFFFBBF24),
+                                    color = AppColors.WarningLight,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -234,8 +234,8 @@ fun CabinetFillerToolDialog(
                                     .fillMaxWidth()
                                     .height(148.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xFF020617))
-                                    .border(1.dp, Color(0xFF334155), RoundedCornerShape(10.dp))
+                                    .background(AppColors.BackgroundDeepest)
+                                    .border(1.dp, AppColors.SurfaceVariant, RoundedCornerShape(10.dp))
                                     .testTag("wall_filler_cad_preview_canvas")
                             )
 
@@ -246,7 +246,7 @@ fun CabinetFillerToolDialog(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .background(Color(0xFF1E293B), RoundedCornerShape(8.dp))
+                                        .background(AppColors.Surface, RoundedCornerShape(8.dp))
                                         .padding(horizontal = 10.dp, vertical = 6.dp),
                                     horizontalArrangement = Arrangement.SpaceAround,
                                     verticalAlignment = Alignment.CenterVertically
@@ -259,24 +259,24 @@ fun CabinetFillerToolDialog(
                                     FillerMetricBadge(
                                         label = "إجمالي الخزائن (${primaryAnalysis.cabinetCount})",
                                         value = "${primaryAnalysis.totalCabinetsWidthMm.roundToInt()} مم",
-                                        valueColor = Color(0xFF38BDF8)
+                                        valueColor = AppColors.Accent
                                     )
                                     FillerMetricBadge(
                                         label = "الفراغ المتبقي",
                                         value = "${primaryAnalysis.remainingGapMm.roundToInt()} مم",
-                                        valueColor = if (primaryAnalysis.isOverfilled) Color(0xFFEF4444) else Color(0xFFFBBF24)
+                                        valueColor = if (primaryAnalysis.isOverfilled) AppColors.Error else AppColors.WarningLight
                                     )
                                     FillerMetricBadge(
                                         label = "شرائح الفيلر المولدة",
                                         value = "${livePreviewResult.addedFillers.size} (${livePreviewResult.totalGapFilledMm.roundToInt()} مم)",
-                                        valueColor = Color(0xFF34D399)
+                                        valueColor = AppColors.SuccessLight
                                     )
                                 }
 
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text = livePreviewResult.summaryAr,
-                                    color = if (primaryAnalysis.isOverfilled) Color(0xFFFCA5A5) else Color(0xFF6EE7B7),
+                                    color = if (primaryAnalysis.isOverfilled) AppColors.ErrorPale else AppColors.SuccessPale,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.testTag("filler_status_summary_text")
@@ -288,8 +288,8 @@ fun CabinetFillerToolDialog(
                     // 2. Wall Selection & User-Defined Wall Length Input (1mm Precision)
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF0F172A),
-                        border = BorderStroke(1.dp, Color(0xFF1E293B)),
+                        color = AppColors.Background,
+                        border = BorderStroke(1.dp, AppColors.Surface),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -331,7 +331,7 @@ fun CabinetFillerToolDialog(
                                             )
                                         },
                                         colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = Color(0xFF0284C7),
+                                            selectedContainerColor = AppColors.AccentDark,
                                             selectedLabelColor = Color.White
                                         ),
                                         modifier = Modifier.testTag("filler_wall_chip_${side.name.lowercase()}")
@@ -354,8 +354,8 @@ fun CabinetFillerToolDialog(
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedTextColor = Color.White,
                                         unfocusedTextColor = Color.White,
-                                        focusedBorderColor = Color(0xFF38BDF8),
-                                        unfocusedBorderColor = Color(0xFF334155)
+                                        focusedBorderColor = AppColors.Accent,
+                                        unfocusedBorderColor = AppColors.SurfaceVariant
                                     ),
                                     modifier = Modifier
                                         .weight(1f)
@@ -395,7 +395,7 @@ fun CabinetFillerToolDialog(
                             ) {
                                 Text(
                                     text = "تحديث طول جدار الغرفة أيضاً ليطابق الطول المدخل (${parsedWallLengthMm.roundToInt()} مم):",
-                                    color = Color(0xFFCBD5E1),
+                                    color = AppColors.TextSecondary,
                                     fontSize = 11.sp
                                 )
                                 Switch(
@@ -410,8 +410,8 @@ fun CabinetFillerToolDialog(
                     // 3. Target Tier & Distribution Strategy
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF0F172A),
-                        border = BorderStroke(1.dp, Color(0xFF1E293B)),
+                        color = AppColors.Background,
+                        border = BorderStroke(1.dp, AppColors.Surface),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -439,7 +439,7 @@ fun CabinetFillerToolDialog(
                                         onClick = { selectedTier = tier },
                                         label = { Text(tier.titleAr, fontSize = 11.sp) },
                                         colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = Color(0xFF0D9488),
+                                            selectedContainerColor = AppColors.Teal,
                                             selectedLabelColor = Color.White
                                         ),
                                         modifier = Modifier.testTag("filler_tier_chip_${tier.name.lowercase()}")
@@ -452,10 +452,10 @@ fun CabinetFillerToolDialog(
                                 val isSel = selectedStrategy == strategy
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
-                                    color = if (isSel) Color(0xFF0284C7).copy(alpha = 0.22f) else Color(0xFF1E293B),
+                                    color = if (isSel) AppColors.AccentDark.copy(alpha = 0.22f) else AppColors.Surface,
                                     border = BorderStroke(
                                         width = if (isSel) 1.5.dp else 1.dp,
-                                        color = if (isSel) Color(0xFF38BDF8) else Color(0xFF334155)
+                                        color = if (isSel) AppColors.Accent else AppColors.SurfaceVariant
                                     ),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -471,7 +471,7 @@ fun CabinetFillerToolDialog(
                                         RadioButton(
                                             selected = isSel,
                                             onClick = { selectedStrategy = strategy },
-                                            colors = RadioButtonDefaults.colors(selectedColor = Color(0xFF38BDF8))
+                                            colors = RadioButtonDefaults.colors(selectedColor = AppColors.Accent)
                                         )
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
@@ -482,7 +482,7 @@ fun CabinetFillerToolDialog(
                                             )
                                             Text(
                                                 text = strategy.descriptionAr,
-                                                color = Color(0xFF94A3B8),
+                                                color = AppColors.TextSecondary,
                                                 fontSize = 10.sp
                                             )
                                         }
@@ -495,8 +495,8 @@ fun CabinetFillerToolDialog(
                     // 4. Customizable Filler Strip Geometry & Material Options
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF0F172A),
-                        border = BorderStroke(1.dp, Color(0xFF1E293B)),
+                        color = AppColors.Background,
+                        border = BorderStroke(1.dp, AppColors.Surface),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -552,7 +552,7 @@ fun CabinetFillerToolDialog(
                             ) {
                                 Text(
                                     text = "تقسيم الفراغات العريضة تلقائياً إلى عدة شرائح فيلر:",
-                                    color = Color(0xFFCBD5E1),
+                                    color = AppColors.TextSecondary,
                                     fontSize = 11.sp
                                 )
                                 Switch(
@@ -573,7 +573,7 @@ fun CabinetFillerToolDialog(
                                     } else {
                                         "بروز الفيلر: غاطس مع البودي بمقدار ${recessOffsetMm.roundToInt()} مم (Recessed)"
                                     },
-                                    color = Color(0xFFCBD5E1),
+                                    color = AppColors.TextSecondary,
                                     fontSize = 11.sp
                                 )
                                 Switch(
@@ -590,7 +590,7 @@ fun CabinetFillerToolDialog(
                             ) {
                                 Text(
                                     text = "تمديد سطح الرخام (Countertop) فوق شرائح الفيلر السفلية:",
-                                    color = Color(0xFFCBD5E1),
+                                    color = AppColors.TextSecondary,
                                     fontSize = 11.sp
                                 )
                                 Switch(
@@ -603,7 +603,7 @@ fun CabinetFillerToolDialog(
                             // Material finish selector
                             Text(
                                 text = "لون وخامة شرائح الفيلر:",
-                                color = Color(0xFF94A3B8),
+                                color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
                             Row(
@@ -636,7 +636,7 @@ fun CabinetFillerToolDialog(
                     }
                 }
 
-                HorizontalDivider(color = Color(0xFF1E293B), modifier = Modifier.padding(vertical = 8.dp))
+                HorizontalDivider(color = AppColors.Surface, modifier = Modifier.padding(vertical = 8.dp))
 
                 // Footer Action Buttons
                 Row(
@@ -646,8 +646,8 @@ fun CabinetFillerToolDialog(
                 ) {
                     OutlinedButton(
                         onClick = { onRemoveWallFillers(selectedWall) },
-                        border = BorderStroke(1.dp, Color(0xFFEF4444)),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFF87171)),
+                        border = BorderStroke(1.dp, AppColors.Error),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.ErrorLight),
                         modifier = Modifier.testTag("remove_wall_fillers_btn")
                     ) {
                         Icon(Icons.Default.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -658,7 +658,7 @@ fun CabinetFillerToolDialog(
                     Spacer(modifier = Modifier.weight(1f))
 
                     TextButton(onClick = onDismiss) {
-                        Text("إلغاء", color = Color(0xFF94A3B8))
+                        Text("إلغاء", color = AppColors.TextSecondary)
                     }
 
                     Button(
@@ -668,7 +668,7 @@ fun CabinetFillerToolDialog(
                         },
                         enabled = primaryAnalysis != null && !primaryAnalysis.isOverfilled,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF10B981),
+                            containerColor = AppColors.Success,
                             contentColor = Color.White
                         ),
                         modifier = Modifier.testTag("apply_automatic_filler_btn")
@@ -687,15 +687,15 @@ fun CabinetFillerToolDialog(
 private fun SmallWallLenStepButton(label: String, onClick: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(6.dp),
-        color = Color(0xFF1E293B),
-        border = BorderStroke(1.dp, Color(0xFF334155)),
+        color = AppColors.Surface,
+        border = BorderStroke(1.dp, AppColors.SurfaceVariant),
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
             .clickable(onClick = onClick)
     ) {
         Text(
             text = label,
-            color = Color(0xFF38BDF8),
+            color = AppColors.Accent,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
@@ -706,7 +706,7 @@ private fun SmallWallLenStepButton(label: String, onClick: () -> Unit) {
 @Composable
 private fun FillerMetricBadge(label: String, value: String, valueColor: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(text = label, color = Color(0xFF94A3B8), fontSize = 9.sp)
+        Text(text = label, color = AppColors.TextSecondary, fontSize = 11.sp)
         Text(text = value, color = valueColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
     }
 }
@@ -743,7 +743,7 @@ private fun WallFillerCadPreviewCanvas(
 
         // Draw total wall ruler line at top
         drawLine(
-            color = Color(0xFF475569),
+            color = AppColors.Disabled,
             start = Offset(padH, 18f),
             end = Offset(padH + drawWidth, 18f),
             strokeWidth = 2f
@@ -763,7 +763,7 @@ private fun WallFillerCadPreviewCanvas(
 
         // Draw empty wall background track
         drawRoundRect(
-            color = Color(0xFF1E293B),
+            color = AppColors.Surface,
             topLeft = Offset(padH, barTop),
             size = Size(drawWidth, barHeight),
             cornerRadius = CornerRadius(6f, 6f)
@@ -773,11 +773,11 @@ private fun WallFillerCadPreviewCanvas(
             val x0 = padH + seg.startOffsetMm * pxPerMm
             val segW = (seg.widthMm * pxPerMm).coerceAtLeast(4f)
             val fillColor = if (seg.isFillerStrip) {
-                Color(0xFFF59E0B).copy(alpha = 0.85f)
+                AppColors.Warning.copy(alpha = 0.85f)
             } else {
-                Color(0xFF0284C7).copy(alpha = 0.72f)
+                AppColors.AccentDark.copy(alpha = 0.72f)
             }
-            val strokeColor = if (seg.isFillerStrip) Color(0xFFFDE68A) else Color(0xFF38BDF8)
+            val strokeColor = if (seg.isFillerStrip) AppColors.WarningPale else AppColors.Accent
 
             drawRoundRect(
                 color = fillColor,
@@ -811,7 +811,7 @@ private fun WallFillerCadPreviewCanvas(
             } else {
                 // Draw callout below bar for narrow filler strips (e.g. 10mm - 45mm)
                 drawLine(
-                    color = Color(0xFFFBBF24),
+                    color = AppColors.WarningLight,
                     start = Offset(centerX, barTop + barHeight),
                     end = Offset(centerX, barTop + barHeight + 14f),
                     strokeWidth = 2f

@@ -38,9 +38,9 @@ fun LayersPanelDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             tonalElevation = 12.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(4.dp)
@@ -63,7 +63,7 @@ fun LayersPanelDialog(
                         color = Color.White
                     )
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
                     }
                 }
 
@@ -72,7 +72,7 @@ fun LayersPanelDialog(
                 // Multi-selection & Grouping Command Toolbar
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Color(0xFF1E293B),
+                    color = AppColors.Surface,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(10.dp)) {
@@ -83,17 +83,17 @@ fun LayersPanelDialog(
                         ) {
                             Text(
                                 text = "العناصر المحددة: ${state.selectedElementIds.size}",
-                                color = Color(0xFF38BDF8),
+                                color = AppColors.Accent,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
 
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 TextButton(onClick = onSelectAll, modifier = Modifier.height(32.dp)) {
-                                    Text("تحديد الكل", fontSize = 11.sp, color = Color(0xFF38BDF8))
+                                    Text("تحديد الكل", fontSize = 11.sp, color = AppColors.Accent)
                                 }
                                 TextButton(onClick = onClearSelection, modifier = Modifier.height(32.dp)) {
-                                    Text("إلغاء", fontSize = 11.sp, color = Color(0xFF94A3B8))
+                                    Text("إلغاء", fontSize = 11.sp, color = AppColors.TextSecondary)
                                 }
                             }
                         }
@@ -108,7 +108,7 @@ fun LayersPanelDialog(
                             Button(
                                 onClick = onGroupSelected,
                                 enabled = state.selectedElementIds.size >= 2,
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                 modifier = Modifier.weight(1f).testTag("group_selected_button")
                             ) {
                                 Icon(Icons.Default.GroupWork, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -132,7 +132,7 @@ fun LayersPanelDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Layers Visibility & Lock Manager
-                Text("إدارة طبقات المطبخ (Layers):", color = Color(0xFF94A3B8), fontSize = 12.sp)
+                Text("إدارة طبقات المطبخ (Layers):", color = AppColors.TextSecondary, fontSize = 12.sp)
                 Spacer(modifier = Modifier.height(6.dp))
 
                 LazyColumn(
@@ -149,14 +149,14 @@ fun LayersPanelDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Color(0xFF1E293B), RoundedCornerShape(8.dp))
+                                .background(AppColors.Surface, RoundedCornerShape(8.dp))
                                 .padding(horizontal = 10.dp, vertical = 6.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 text = "${layer.title} ($elementCount)",
-                                color = if (isHidden) Color(0xFF64748B) else Color.White,
+                                color = if (isHidden) AppColors.TextSecondary else Color.White,
                                 fontSize = 12.sp
                             )
 
@@ -168,7 +168,7 @@ fun LayersPanelDialog(
                                     Icon(
                                         imageVector = if (isHidden) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                         contentDescription = "إظهار/إخفاء",
-                                        tint = if (isHidden) Color.Gray else Color(0xFF38BDF8),
+                                        tint = if (isHidden) Color.Gray else AppColors.Accent,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -179,7 +179,7 @@ fun LayersPanelDialog(
                                     Icon(
                                         imageVector = if (isLocked) Icons.Default.Lock else Icons.Default.LockOpen,
                                         contentDescription = "قفل",
-                                        tint = if (isLocked) Color(0xFFF59E0B) else Color.Gray,
+                                        tint = if (isLocked) AppColors.Warning else Color.Gray,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -192,7 +192,7 @@ fun LayersPanelDialog(
 
                 // Active Groups Section
                 if (state.project.groups.isNotEmpty()) {
-                    Text("المجموعات النشطة (${state.project.groups.size}):", color = Color(0xFF94A3B8), fontSize = 12.sp)
+                    Text("المجموعات النشطة (${state.project.groups.size}):", color = AppColors.TextSecondary, fontSize = 12.sp)
                     Spacer(modifier = Modifier.height(4.dp))
                     LazyColumn(
                         modifier = Modifier
@@ -204,14 +204,14 @@ fun LayersPanelDialog(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(Color(0xFF1E293B), RoundedCornerShape(6.dp))
+                                    .background(AppColors.Surface, RoundedCornerShape(6.dp))
                                     .padding(horizontal = 8.dp, vertical = 4.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
                                     text = "${grp.name} (${grp.elementIds.size} عنصر)",
-                                    color = Color(0xFF34D399),
+                                    color = AppColors.SuccessLight,
                                     fontSize = 11.sp
                                 )
                             }
@@ -225,7 +225,7 @@ fun LayersPanelDialog(
                     onClick = onDismiss,
                     modifier = Modifier.align(Alignment.End)
                 ) {
-                    Text("تم / Done", color = Color(0xFF38BDF8))
+                    Text("تم / Done", color = AppColors.Accent)
                 }
             }
         }

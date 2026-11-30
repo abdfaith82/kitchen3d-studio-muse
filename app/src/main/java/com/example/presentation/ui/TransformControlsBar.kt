@@ -50,9 +50,9 @@ fun TransformControlsBar(
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 4.dp),
         shape = RoundedCornerShape(16.dp),
-        color = Color(0xFF0F172A).copy(alpha = 0.90f),
+        color = AppColors.Background.copy(alpha = 0.90f),
         tonalElevation = 8.dp,
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155))
+        border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -82,7 +82,7 @@ fun TransformControlsBar(
                         )
                         Text(
                             text = "${(selected.dimensions.x / 10f).toInt()}×${(selected.dimensions.y / 10f).toInt()}×${(selected.dimensions.z / 10f).toInt()} سم | (${selected.position.x.roundToInt()}, ${selected.position.z.roundToInt()} مم)",
-                            color = Color(0xFF38BDF8),
+                            color = AppColors.Accent,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -92,8 +92,8 @@ fun TransformControlsBar(
                 // Quick 4-Direction Step Pad directly on Primary Row so user can move X/Z anytime with 1 tap
                 Row(
                     modifier = Modifier
-                        .background(Color(0xFF1E293B), RoundedCornerShape(8.dp))
-                        .border(1.dp, Color(0xFF334155), RoundedCornerShape(8.dp))
+                        .background(AppColors.Surface, RoundedCornerShape(8.dp))
+                        .border(1.dp, AppColors.SurfaceVariant, RoundedCornerShape(8.dp))
                         .padding(horizontal = 4.dp, vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -102,25 +102,25 @@ fun TransformControlsBar(
                         onClick = { onMove(-activeStepMm, 0f, 0f) },
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("quick_nudge_x_neg")
                     ) {
-                        Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "يسار X-", tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "يسار X-", tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                     }
                     IconButton(
                         onClick = { onMove(activeStepMm, 0f, 0f) },
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("quick_nudge_x_pos")
                     ) {
-                        Icon(Icons.Default.KeyboardArrowRight, contentDescription = "يمين X+", tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.KeyboardArrowRight, contentDescription = "يمين X+", tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                     }
                     IconButton(
                         onClick = { onMove(0f, 0f, -activeStepMm) },
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("quick_nudge_z_neg")
                     ) {
-                        Icon(Icons.Default.KeyboardArrowUp, contentDescription = "عمق للداخل Z-", tint = Color(0xFF34D399), modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.KeyboardArrowUp, contentDescription = "عمق للداخل Z-", tint = AppColors.SuccessLight, modifier = Modifier.size(16.dp))
                     }
                     IconButton(
                         onClick = { onMove(0f, 0f, activeStepMm) },
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("quick_nudge_z_pos")
                     ) {
-                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "عمق للخارج Z+", tint = Color(0xFF34D399), modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "عمق للخارج Z+", tint = AppColors.SuccessLight, modifier = Modifier.size(16.dp))
                     }
                 }
 
@@ -129,8 +129,8 @@ fun TransformControlsBar(
                     onClick = onOpenFillerTool,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = Color(0xFFF59E0B).copy(alpha = 0.25f),
-                        contentColor = Color(0xFFFBBF24)
+                        containerColor = AppColors.Warning.copy(alpha = 0.25f),
+                        contentColor = AppColors.WarningLight
                     ),
                     modifier = Modifier.height(28.dp).testTag("transform_bar_filler_tool_btn")
                 ) {
@@ -144,8 +144,8 @@ fun TransformControlsBar(
                     onClick = onOpenAluminumCalculator,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = Color(0xFF0284C7).copy(alpha = 0.28f),
-                        contentColor = Color(0xFF38BDF8)
+                        containerColor = AppColors.AccentDark.copy(alpha = 0.28f),
+                        contentColor = AppColors.Accent
                     ),
                     modifier = Modifier.height(28.dp).testTag("transform_bar_alu_calc_btn")
                 ) {
@@ -159,8 +159,8 @@ fun TransformControlsBar(
                     onClick = onOpenMaterials,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = Color(0xFF1E293B),
-                        contentColor = Color(0xFFFBBF24)
+                        containerColor = AppColors.Surface,
+                        contentColor = AppColors.WarningLight
                     ),
                     modifier = Modifier.height(28.dp).testTag("transform_bar_material_btn")
                 ) {
@@ -185,8 +185,8 @@ fun TransformControlsBar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                     modifier = Modifier
-                        .background(Color(0xFF1E293B), RoundedCornerShape(8.dp))
-                        .border(1.dp, Color(0xFF334155), RoundedCornerShape(8.dp))
+                        .background(AppColors.Surface, RoundedCornerShape(8.dp))
+                        .border(1.dp, AppColors.SurfaceVariant, RoundedCornerShape(8.dp))
                         .padding(horizontal = 4.dp, vertical = 2.dp)
                 ) {
                     IconButton(
@@ -194,7 +194,7 @@ fun TransformControlsBar(
                         enabled = com.example.core.interaction.ElementScalePolicy.canScaleDown(selected.dimensions),
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("scale_down_button")
                     ) {
-                        Icon(Icons.Default.ZoomOut, contentDescription = "تصغير العنصر 10%", tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.ZoomOut, contentDescription = "تصغير العنصر 10%", tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                     }
                     Text(
                         text = "${com.example.core.interaction.ElementScalePolicy.scalePercent(selected.dimensions, selected.type.defaultDimensions)}%",
@@ -207,13 +207,13 @@ fun TransformControlsBar(
                         enabled = com.example.core.interaction.ElementScalePolicy.canScaleUp(selected.dimensions),
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("scale_up_button")
                     ) {
-                        Icon(Icons.Default.ZoomIn, contentDescription = "تكبير العنصر 10%", tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.ZoomIn, contentDescription = "تكبير العنصر 10%", tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                     }
                     IconButton(
                         onClick = onResetScale,
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("scale_reset_button")
                     ) {
-                        Icon(Icons.Default.AspectRatio, contentDescription = "إعادة الحجم الأصلي", tint = Color(0xFFF59E0B), modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.AspectRatio, contentDescription = "إعادة الحجم الأصلي", tint = AppColors.Warning, modifier = Modifier.size(16.dp))
                     }
                 }
 
@@ -232,12 +232,12 @@ fun TransformControlsBar(
                             imageVector = Icons.Default.AllInclusive,
                             contentDescription = null,
                             modifier = Modifier.size(13.dp),
-                            tint = if (state.isSmartSnappingEnabled) Color(0xFF10B981) else Color.Gray
+                            tint = if (state.isSmartSnappingEnabled) AppColors.Success else Color.Gray
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Color(0xFF10B981).copy(alpha = 0.2f),
-                        selectedLabelColor = Color(0xFF34D399)
+                        selectedContainerColor = AppColors.Success.copy(alpha = 0.2f),
+                        selectedLabelColor = AppColors.SuccessLight
                     ),
                     modifier = Modifier.height(28.dp).testTag("toggle_snap_chip")
                 )
@@ -245,7 +245,7 @@ fun TransformControlsBar(
                 // Expand / Collapse Detailed Nudge & Alignment Controls
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = Color(0xFF1E293B),
+                    color = AppColors.Surface,
                     modifier = Modifier
                         .clickable { onToggleExpanded() }
                         .testTag("toggle_transform_details_btn")
@@ -258,12 +258,12 @@ fun TransformControlsBar(
                         Icon(
                             if (state.isTransformBarExpanded) Icons.Default.ExpandMore else Icons.Default.ExpandLess,
                             contentDescription = "تفاصيل التحريك",
-                            tint = Color(0xFF38BDF8),
+                            tint = AppColors.Accent,
                             modifier = Modifier.size(15.dp)
                         )
                         Text(
                             text = if (state.isTransformBarExpanded) "طي" else "تحريك دقيق X/Y/Z",
-                            color = Color(0xFF38BDF8),
+                            color = AppColors.Accent,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -278,7 +278,7 @@ fun TransformControlsBar(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Color(0xFF1E293B), RoundedCornerShape(8.dp))
+                            .background(AppColors.Surface, RoundedCornerShape(8.dp))
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
@@ -294,20 +294,20 @@ fun TransformControlsBar(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
-                            Text("الخطوة:", color = Color(0xFF94A3B8), fontSize = 9.sp)
+                            Text("الخطوة:", color = AppColors.TextSecondary, fontSize = 11.sp)
                             listOf(1f to "1مم", 10f to "1سم", 50f to "5سم", 100f to "10سم").forEach { (stepVal, stepLbl) ->
                                 val isStepSelected = activeStepMm == stepVal
                                 Surface(
                                     shape = RoundedCornerShape(5.dp),
-                                    color = if (isStepSelected) Color(0xFF0284C7) else Color(0xFF0F172A),
+                                    color = if (isStepSelected) AppColors.AccentDark else AppColors.Background,
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(5.dp))
                                         .clickable { activeStepMm = stepVal }
                                 ) {
                                     Text(
                                         text = stepLbl,
-                                        color = if (isStepSelected) Color.White else Color(0xFF94A3B8),
-                                        fontSize = 9.sp,
+                                        color = if (isStepSelected) Color.White else AppColors.TextSecondary,
+                                        fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
                                     )
@@ -331,7 +331,7 @@ fun TransformControlsBar(
                         ) {
                             Text(
                                 text = "محور X (يمين/يسار):",
-                                color = Color(0xFF38BDF8),
+                                color = AppColors.Accent,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -339,37 +339,37 @@ fun TransformControlsBar(
                                 onClick = { onMove(-100f, 0f, 0f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_left_100")
                             ) {
-                                Text("-100", color = Color(0xFF38BDF8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("-100", color = AppColors.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(
                                 onClick = { onMove(-10f, 0f, 0f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_left_10")
                             ) {
-                                Text("-10", color = Color(0xFF38BDF8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("-10", color = AppColors.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(
                                 onClick = { onMove(-1f, 0f, 0f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_left_1")
                             ) {
-                                Text("-1", color = Color(0xFF10B981), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("-1", color = AppColors.Success, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(
                                 onClick = { onMove(1f, 0f, 0f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_right_1")
                             ) {
-                                Text("+1", color = Color(0xFF10B981), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("+1", color = AppColors.Success, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(
                                 onClick = { onMove(10f, 0f, 0f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_right_10")
                             ) {
-                                Text("+10", color = Color(0xFF38BDF8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("+10", color = AppColors.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(
                                 onClick = { onMove(100f, 0f, 0f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_right_100")
                             ) {
-                                Text("+100", color = Color(0xFF38BDF8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("+100", color = AppColors.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
 
@@ -382,7 +382,7 @@ fun TransformControlsBar(
                         ) {
                             Text(
                                 text = "محور Z (عمق):",
-                                color = Color(0xFF34D399),
+                                color = AppColors.SuccessLight,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -390,37 +390,37 @@ fun TransformControlsBar(
                                 onClick = { onMove(0f, 0f, -100f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_back_z_100")
                             ) {
-                                Text("-100", color = Color(0xFF34D399), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("-100", color = AppColors.SuccessLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(
                                 onClick = { onMove(0f, 0f, -10f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_back_z_10")
                             ) {
-                                Text("-10", color = Color(0xFF34D399), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("-10", color = AppColors.SuccessLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(
                                 onClick = { onMove(0f, 0f, -1f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_back_z_1")
                             ) {
-                                Text("-1", color = Color(0xFF10B981), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("-1", color = AppColors.Success, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(
                                 onClick = { onMove(0f, 0f, 1f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_front_z_1")
                             ) {
-                                Text("+1", color = Color(0xFF10B981), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("+1", color = AppColors.Success, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(
                                 onClick = { onMove(0f, 0f, 10f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_front_z_10")
                             ) {
-                                Text("+10", color = Color(0xFF34D399), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("+10", color = AppColors.SuccessLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(
                                 onClick = { onMove(0f, 0f, 100f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_front_z_100")
                             ) {
-                                Text("+100", color = Color(0xFF34D399), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("+100", color = AppColors.SuccessLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -439,7 +439,7 @@ fun TransformControlsBar(
                         ) {
                             Text(
                                 text = "محور Y (ارتفاع):",
-                                color = Color(0xFFFBBF24),
+                                color = AppColors.WarningLight,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -447,37 +447,37 @@ fun TransformControlsBar(
                                 onClick = { onMove(0f, -50f, 0f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_down_y_50")
                             ) {
-                                Text("-50", color = Color(0xFFFBBF24), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("-50", color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(
                                 onClick = { onMove(0f, -10f, 0f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_down_y_10")
                             ) {
-                                Text("-10", color = Color(0xFFFBBF24), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("-10", color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(
                                 onClick = { onMove(0f, -1f, 0f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_down_y_1")
                             ) {
-                                Text("-1", color = Color(0xFF10B981), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("-1", color = AppColors.Success, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(
                                 onClick = { onMove(0f, 1f, 0f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_up_y_1")
                             ) {
-                                Text("+1", color = Color(0xFF10B981), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("+1", color = AppColors.Success, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(
                                 onClick = { onMove(0f, 10f, 0f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_up_y_10")
                             ) {
-                                Text("+10", color = Color(0xFFFBBF24), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("+10", color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             IconButton(
                                 onClick = { onMove(0f, 50f, 0f) },
                                 modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("move_up_y_50")
                             ) {
-                                Text("+50", color = Color(0xFFFBBF24), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("+50", color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
 
@@ -487,7 +487,7 @@ fun TransformControlsBar(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text("محاذاة للجدار:", color = Color(0xFF94A3B8), fontSize = 10.sp)
+                            Text("محاذاة للجدار:", color = AppColors.TextSecondary, fontSize = 10.sp)
                             WallAlignmentChip(title = "شمالي", onClick = { onAlignWall(WallSide.NORTH) })
                             WallAlignmentChip(title = "جنوبي", onClick = { onAlignWall(WallSide.SOUTH) })
                             WallAlignmentChip(title = "غربي", onClick = { onAlignWall(WallSide.WEST) })
@@ -503,7 +503,7 @@ fun TransformControlsBar(
 @Composable
 private fun MetricItem(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(text = label, color = Color(0xFF64748B), fontSize = 9.sp)
+        Text(text = label, color = AppColors.TextSecondary, fontSize = 11.sp)
         Text(text = value, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
     }
 }
@@ -512,10 +512,10 @@ private fun MetricItem(label: String, value: String) {
 private fun WallAlignmentChip(title: String, onClick: () -> Unit) {
     SuggestionChip(
         onClick = onClick,
-        label = { Text(title, fontSize = 9.sp) },
+        label = { Text(title, fontSize = 11.sp) },
         colors = SuggestionChipDefaults.suggestionChipColors(
-            containerColor = Color(0xFF1E293B),
-            labelColor = Color(0xFF38BDF8)
+            containerColor = AppColors.Surface,
+            labelColor = AppColors.Accent
         ),
         modifier = Modifier.height(26.dp)
     )

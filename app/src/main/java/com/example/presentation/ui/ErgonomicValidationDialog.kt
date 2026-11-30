@@ -67,9 +67,9 @@ fun ErgonomicStatusChip(
     modifier: Modifier = Modifier
 ) {
     val badgeColor = when {
-        report.errorCount > 0 -> Color(0xFFDC2626)
-        report.warningCount > 0 -> Color(0xFFD97706)
-        else -> Color(0xFF059669)
+        report.errorCount > 0 -> AppColors.ErrorDeep
+        report.warningCount > 0 -> AppColors.WarningDark
+        else -> AppColors.SuccessDark
     }
 
     val statusLabel = when {
@@ -83,7 +83,7 @@ fun ErgonomicStatusChip(
             .clip(RoundedCornerShape(20.dp))
             .clickable { onClick() }
             .testTag("ergonomic_status_chip"),
-        color = Color(0xEB111827),
+        color = AppColors.SurfaceDark.copy(alpha = 0.92f),
         shape = RoundedCornerShape(20.dp),
         tonalElevation = 6.dp,
         shadowElevation = 6.dp
@@ -129,8 +129,8 @@ fun ErgonomicStatusChip(
                 }
                 Text(
                     text = subText,
-                    color = if (showOverlayOnCanvas) Color(0xFF93C5FD) else Color(0xFF9CA3AF),
-                    fontSize = 9.sp
+                    color = if (showOverlayOnCanvas) AppColors.BlueLight else AppColors.TextSecondary,
+                    fontSize = 11.sp
                 )
             }
         }
@@ -179,9 +179,9 @@ fun ErgonomicValidationDialog(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         val scoreColor = when {
-                            report.score >= 85 -> Color(0xFF059669)
-                            report.score >= 65 -> Color(0xFFD97706)
-                            else -> Color(0xFFDC2626)
+                            report.score >= 85 -> AppColors.SuccessDark
+                            report.score >= 65 -> AppColors.WarningDark
+                            else -> AppColors.ErrorDeep
                         }
                         Box(
                             modifier = Modifier
@@ -277,8 +277,8 @@ fun ErgonomicValidationDialog(
                         fontWeight = FontWeight.Bold
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SeverityCounterPill("أخطاء: ${report.errorCount}", Color(0xFFDC2626))
-                        SeverityCounterPill("تنبيهات: ${report.warningCount}", Color(0xFFD97706))
+                        SeverityCounterPill("أخطاء: ${report.errorCount}", AppColors.ErrorDeep)
+                        SeverityCounterPill("تنبيهات: ${report.warningCount}", AppColors.WarningDark)
                     }
                 }
 
@@ -290,7 +290,7 @@ fun ErgonomicValidationDialog(
                             .fillMaxWidth()
                             .padding(vertical = 12.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = Color(0xFF059669).copy(alpha = 0.1f)
+                            containerColor = AppColors.SuccessDark.copy(alpha = 0.1f)
                         ),
                         shape = RoundedCornerShape(14.dp)
                     ) {
@@ -304,14 +304,14 @@ fun ErgonomicValidationDialog(
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
                                 contentDescription = null,
-                                tint = Color(0xFF059669),
+                                tint = AppColors.SuccessDark,
                                 modifier = Modifier.size(32.dp)
                             )
                             Column {
                                 Text(
                                     text = "التصميم خالٍ من التعارضات الإرجونومية!",
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF059669)
+                                    color = AppColors.SuccessDark
                                 )
                                 Text(
                                     text = "جميع مسافات مثلث العمل (الحوض - الموقد - الثلاجة) وخلوص فتح أبواب الخزائن والممرات مطابقة للمعايير القياسية.",
@@ -345,7 +345,7 @@ fun ErgonomicValidationDialog(
 private fun WorkTriangleSummaryCard(triangle: WorkTriangleMetrics) {
     val sinkStoveCm = (triangle.sinkToStoveCenterMm / 10f).roundToInt()
     val isOptimal = triangle.isSinkStoveOptimal && triangle.isTriangleOptimal
-    val borderColor = if (isOptimal) Color(0xFF059669) else Color(0xFFD97706)
+    val borderColor = if (isOptimal) AppColors.SuccessDark else AppColors.WarningDark
 
     Card(
         modifier = Modifier
@@ -423,11 +423,11 @@ private fun MetricColumn(
             text = value,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
-            color = if (isOk) Color(0xFF059669) else Color(0xFFD97706)
+            color = if (isOk) AppColors.SuccessDark else AppColors.WarningDark
         )
         Text(
             text = sub,
-            fontSize = 9.sp,
+            fontSize = 11.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -457,9 +457,9 @@ private fun ErgonomicIssueCard(
     onAutoFixClick: () -> Unit
 ) {
     val accentColor = when (issue.severity) {
-        ValidationSeverity.ERROR -> Color(0xFFDC2626)
-        ValidationSeverity.WARNING -> Color(0xFFD97706)
-        ValidationSeverity.INFO -> Color(0xFF2563EB)
+        ValidationSeverity.ERROR -> AppColors.ErrorDeep
+        ValidationSeverity.WARNING -> AppColors.WarningDark
+        ValidationSeverity.INFO -> AppColors.Blue
     }
 
     val icon = when (issue.severity) {

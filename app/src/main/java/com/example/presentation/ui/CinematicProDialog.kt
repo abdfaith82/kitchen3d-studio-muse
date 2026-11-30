@@ -74,7 +74,7 @@ fun CinematicProDialog(
                 .fillMaxWidth(0.96f)
                 .fillMaxHeight(0.92f),
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0F172A)
+            color = AppColors.Background
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -94,7 +94,7 @@ fun CinematicProDialog(
                 }
                 Text(
                     text = "رندر واقعي • ستايلات عالمية • تحكم 3D احترافي",
-                    color = Color(0xFF94A3B8),
+                    color = AppColors.TextSecondary,
                     fontSize = 12.sp
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -105,10 +105,10 @@ fun CinematicProDialog(
                             onClick = { tab = index },
                             label = { Text(tabs[index], fontSize = 13.sp) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Color(0xFF7C3AED),
+                                selectedContainerColor = AppColors.Purple,
                                 selectedLabelColor = Color.White,
-                                containerColor = Color(0xFF1E293B),
-                                labelColor = Color(0xFFCBD5E1)
+                                containerColor = AppColors.Surface,
+                                labelColor = AppColors.TextSecondary
                             )
                         )
                     }
@@ -128,7 +128,7 @@ fun CinematicProDialog(
 private fun SectionTitle(text: String) {
     Text(
         text = text,
-        color = Color(0xFFF472B6),
+        color = AppColors.PinkLight,
         fontWeight = FontWeight.Bold,
         fontSize = 14.sp,
         modifier = Modifier.padding(top = 12.dp, bottom = 6.dp)
@@ -149,15 +149,15 @@ private fun SliderRow(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(label, color = Color.White, fontSize = 13.sp)
-            Text(format(value), color = Color(0xFF38BDF8), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(format(value), color = AppColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
         Slider(
             value = value,
             onValueChange = onChange,
             valueRange = range,
             colors = SliderDefaults.colors(
-                thumbColor = Color(0xFFA855F7),
-                activeTrackColor = Color(0xFFA855F7)
+                thumbColor = AppColors.PurpleBright,
+                activeTrackColor = AppColors.PurpleBright
             )
         )
     }
@@ -181,7 +181,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         item {
             SectionTitle("🕐 وقت اليوم — إضاءة الشمس وLED")
-            Text(selectedTime.descriptionAr, color = Color(0xFFCBD5E1), fontSize = 12.sp)
+            Text(selectedTime.descriptionAr, color = AppColors.TextSecondary, fontSize = 12.sp)
             Spacer(modifier = Modifier.height(8.dp))
         }
         item {
@@ -201,17 +201,17 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                         },
                         label = { Text(time.titleAr, fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFFF59E0B),
+                            selectedContainerColor = AppColors.Warning,
                             selectedLabelColor = Color.Black,
-                            containerColor = Color(0xFF1E293B),
-                            labelColor = Color(0xFFCBD5E1)
+                            containerColor = AppColors.Surface,
+                            labelColor = AppColors.TextSecondary
                         )
                     )
                 }
             }
             Text(
                 text = "شمس: ${selectedTime.sunKelvin.toInt()}K • ${selectedTime.sunLux.toInt()} لوكس • ارتفاع ${selectedTime.sunElevation.toInt()}°",
-                color = Color(0xFF94A3B8),
+                color = AppColors.TextSecondary,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 6.dp)
             )
@@ -225,10 +225,10 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                         onClick = { selectedLook = look },
                         label = { Text(look.titleAr, fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF7C3AED),
+                            selectedContainerColor = AppColors.Purple,
                             selectedLabelColor = Color.White,
-                            containerColor = Color(0xFF1E293B),
-                            labelColor = Color(0xFFCBD5E1)
+                            containerColor = AppColors.Surface,
+                            labelColor = AppColors.TextSecondary
                         )
                     )
                 }
@@ -243,15 +243,15 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                         onClick = { selectedLens = lens },
                         label = { Text("${lens.titleAr} • ${lens.horizontalFovDeg.toInt()}°", fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF0284C7),
+                            selectedContainerColor = AppColors.AccentDark,
                             selectedLabelColor = Color.White,
-                            containerColor = Color(0xFF1E293B),
-                            labelColor = Color(0xFFCBD5E1)
+                            containerColor = AppColors.Surface,
+                            labelColor = AppColors.TextSecondary
                         )
                     )
                 }
             }
-            Text(selectedLens.useCaseAr, color = Color(0xFF94A3B8), fontSize = 12.sp)
+            Text(selectedLens.useCaseAr, color = AppColors.TextSecondary, fontSize = 12.sp)
             SectionTitle("🖼️ نسبة الأبعاد")
         }
         item {
@@ -262,10 +262,10 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                         onClick = { selectedAspect = aspect },
                         label = { Text(aspect.titleAr, fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF059669),
+                            selectedContainerColor = AppColors.SuccessDark,
                             selectedLabelColor = Color.White,
-                            containerColor = Color(0xFF1E293B),
-                            labelColor = Color(0xFFCBD5E1)
+                            containerColor = AppColors.Surface,
+                            labelColor = AppColors.TextSecondary
                         )
                     )
                 }
@@ -280,7 +280,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
             )
             Text(
                 text = if (aperture <= 2.8f) "عمق ميدان ضحل — الخلفية ستضبب في التصدير، والهدف يبقى حاداً" else "عمق ميدان عميق — كل شيء واضح",
-                color = Color(0xFF94A3B8),
+                color = AppColors.TextSecondary,
                 fontSize = 12.sp
             )
             SliderRow(
@@ -344,7 +344,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                         "تضبب الخلفية في التصدير بينما يبقى هدف الكاميرا حاداً."
                 },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED))
+                colors = ButtonDefaults.buttonColors(containerColor = AppColors.Purple)
             ) {
                 Icon(Icons.Default.Movie, contentDescription = null, tint = Color.White)
                 Spacer(modifier = Modifier.width(8.dp))
@@ -353,7 +353,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
             appliedMessage?.let { msg ->
                 Text(
                     text = msg,
-                    color = Color(0xFF34D399),
+                    color = AppColors.SuccessLight,
                     fontSize = 13.sp,
                     modifier = Modifier.padding(top = 10.dp)
                 )
@@ -373,26 +373,26 @@ private fun GlobalStylesTab(viewModel: KitchenEditorViewModel) {
         item {
             Text(
                 text = "10 ستايلات عالمية حقيقية — ضغطة واحدة تطبّق الجدار والأرضية، ويمكن التراجع عنها بزر التراجع.",
-                color = Color(0xFFCBD5E1),
+                color = AppColors.TextSecondary,
                 fontSize = 13.sp
             )
         }
         items(GlobalKitchenStyle.values().toList()) { style ->
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = Color(0xFF1E293B),
+                color = AppColors.Surface,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Public, contentDescription = null, tint = Color(0xFF38BDF8))
+                        Icon(Icons.Default.Public, contentDescription = null, tint = AppColors.Accent)
                         Spacer(modifier = Modifier.width(8.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(style.titleAr, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            Text("${style.regionAr} • ${style.titleEn}", color = Color(0xFF94A3B8), fontSize = 11.sp)
+                            Text("${style.regionAr} • ${style.titleEn}", color = AppColors.TextSecondary, fontSize = 11.sp)
                         }
                     }
-                    Text(style.descriptionAr, color = Color(0xFFCBD5E1), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                    Text(style.descriptionAr, color = AppColors.TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                     Row(
                         modifier = Modifier.padding(top = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -411,13 +411,13 @@ private fun GlobalStylesTab(viewModel: KitchenEditorViewModel) {
                                         .background(Color(finish.colorHex))
                                         .border(1.dp, Color.White.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
                                 )
-                                Text(label, color = Color(0xFF94A3B8), fontSize = 10.sp)
+                                Text(label, color = AppColors.TextSecondary, fontSize = 10.sp)
                             }
                         }
                     }
                     Text(
                         text = style.recommendationAr(),
-                        color = Color(0xFF94A3B8),
+                        color = AppColors.TextSecondary,
                         fontSize = 11.sp,
                         modifier = Modifier.padding(top = 8.dp)
                     )
@@ -429,7 +429,7 @@ private fun GlobalStylesTab(viewModel: KitchenEditorViewModel) {
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (appliedStyle == style) Color(0xFF059669) else Color(0xFF0284C7)
+                            containerColor = if (appliedStyle == style) AppColors.SuccessDark else AppColors.AccentDark
                         )
                     ) {
                         Text(
@@ -466,15 +466,15 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                         onClick = { selectedMode = mode },
                         label = { Text(mode.titleAr, fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF7C3AED),
+                            selectedContainerColor = AppColors.Purple,
                             selectedLabelColor = Color.White,
-                            containerColor = Color(0xFF1E293B),
-                            labelColor = Color(0xFFCBD5E1)
+                            containerColor = AppColors.Surface,
+                            labelColor = AppColors.TextSecondary
                         )
                     )
                 }
             }
-            Text(selectedMode.descriptionAr, color = Color(0xFFCBD5E1), fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+            Text(selectedMode.descriptionAr, color = AppColors.TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
             SectionTitle("🧭 لقطات سريعة")
         }
         item {
@@ -503,24 +503,24 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                         onClick = { viewModel.setGizmoMode(mode) },
                         label = { Text(label, fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF059669),
+                            selectedContainerColor = AppColors.SuccessDark,
                             selectedLabelColor = Color.White,
-                            containerColor = Color(0xFF1E293B),
-                            labelColor = Color(0xFFCBD5E1)
+                            containerColor = AppColors.Surface,
+                            labelColor = AppColors.TextSecondary
                         )
                     )
                 }
             }
             Text(
                 text = "التحكم الدقيق: اسحب بإصبع واحد للتدوير، بإصبعين للإزاحة، وبالقرص للتقريب. في وضع المشي استخدم أزرار الحركة.",
-                color = Color(0xFF94A3B8),
+                color = AppColors.TextSecondary,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 6.dp)
             )
             SectionTitle("🎬 مسار سينمائي بمفاتيح (Keyframes)")
             Text(
                 text = "حرّك الكاميرا للقطة تعجبك ثم اضغط «+ إضافة اللقطة الحالية» — كرر ذلك 2-5 مرات ثم شغّل الجولة.",
-                color = Color(0xFFCBD5E1),
+                color = AppColors.TextSecondary,
                 fontSize = 12.sp
             )
         }
@@ -528,7 +528,7 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
             val kf = keyframes[index]
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = Color(0xFF1E293B),
+                color = AppColors.Surface,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -544,7 +544,7 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                         overflow = TextOverflow.Ellipsis
                     )
                     IconButton(onClick = { keyframes = keyframes.filterIndexed { i, _ -> i != index } }) {
-                        Icon(Icons.Default.Delete, contentDescription = "حذف اللقطة", tint = Color(0xFFF87171))
+                        Icon(Icons.Default.Delete, contentDescription = "حذف اللقطة", tint = AppColors.ErrorLight)
                     }
                 }
             }
@@ -600,7 +600,7 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                     },
                     enabled = !isPlaying,
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED))
+                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.Purple)
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.White)
                     Spacer(modifier = Modifier.width(4.dp))
@@ -608,11 +608,11 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                 }
             }
             playMessage?.let { msg ->
-                Text(msg, color = Color(0xFF34D399), fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                Text(msg, color = AppColors.SuccessLight, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
             }
             Text(
                 text = "نصيحة: اجعل اللقطة الأولى واسعة 24mm والأخيرة مقرّبة 85mm على الجزيرة — هكذا تبدأ الجولة بعرض الغرفة وتنتهي بتفاصيل الرخام.",
-                color = Color(0xFF94A3B8),
+                color = AppColors.TextSecondary,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 10.dp)
             )

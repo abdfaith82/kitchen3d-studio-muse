@@ -762,9 +762,9 @@ fun Viewport3D(
                                 close()
                             }
                             val zColor = when {
-                                zone.isCriticalSwingBlocked -> Color(0xFFEF4444)
-                                zone.isInsufficient -> Color(0xFFF59E0B)
-                                else -> Color(0xFF10B981)
+                                zone.isCriticalSwingBlocked -> AppColors.Error
+                                zone.isInsufficient -> AppColors.Warning
+                                else -> AppColors.Success
                             }
                             drawPath(zonePath, color = zColor.copy(alpha = 0.24f))
                             drawPath(zonePath, color = zColor.copy(alpha = 0.85f), style = Stroke(width = 2.2f))
@@ -815,7 +815,7 @@ fun Viewport3D(
                     val p0 = project3DTo2D(c0)?.first
                     val p1 = project3DTo2D(Vector3(c1.x, 0f, c1.z))?.first
                     if (p0 != null && p1 != null) {
-                        drawLine(Color(0x5594A3B8), p0, p1, strokeWidth = 2.5f)
+                        drawLine(AppColors.TextSecondary.copy(alpha = 0.33f), p0, p1, strokeWidth = 2.5f)
                     }
                 }
 
@@ -876,7 +876,7 @@ fun Viewport3D(
                                 endY = wallPts.maxOf { it.y }
                             )
                         )
-                        drawPath(wallPath, color = Color(0x441E293B).copy(alpha = 0.27f * cutawayAlpha), style = Stroke(width = 1.3f))
+                        drawPath(wallPath, color = AppColors.Surface.copy(alpha = 0.27f).copy(alpha = 0.27f * cutawayAlpha), style = Stroke(width = 1.3f))
                     }
                 }
 
@@ -918,9 +918,9 @@ fun Viewport3D(
                             for (i in 1 until framePts.size) lineTo(framePts[i].x, framePts[i].y)
                             close()
                         }
-                        val frameColor = if (opening.type == OpeningType.DOOR) Color(0xCC4A3525) else Color(0xAABAE6FD)
+                        val frameColor = if (opening.type == OpeningType.DOOR) Color(0xCC4A3525) else AppColors.AccentPale.copy(alpha = 0.67f)
                         drawPath(framePath, color = frameColor.copy(alpha = frameColor.alpha * cutawayAlpha))
-                        drawPath(framePath, color = Color(0xFF0F172A).copy(alpha = cutawayAlpha), style = Stroke(width = 3.5f))
+                        drawPath(framePath, color = AppColors.Background.copy(alpha = cutawayAlpha), style = Stroke(width = 3.5f))
                     }
                 }
             }
@@ -969,9 +969,9 @@ fun Viewport3D(
                 val t2 = project3DTo2D(Vector3(ghostPos.x + hw, ghostPos.y + gh, ghostPos.z + hd))?.first
                 val t3 = project3DTo2D(Vector3(ghostPos.x - hw, ghostPos.y + gh, ghostPos.z + hd))?.first
 
-                val ghostFill = if (isGhostColliding) Color(0x66EF4444) else Color(0x4410B981)
-                val ghostTopFill = if (isGhostColliding) Color(0x88EF4444) else Color(0x6634D399)
-                val ghostStroke = if (isGhostColliding) Color(0xFFEF4444) else Color(0xFF10B981)
+                val ghostFill = if (isGhostColliding) AppColors.Error.copy(alpha = 0.4f) else AppColors.Success.copy(alpha = 0.27f)
+                val ghostTopFill = if (isGhostColliding) AppColors.Error.copy(alpha = 0.53f) else AppColors.SuccessLight.copy(alpha = 0.4f)
+                val ghostStroke = if (isGhostColliding) AppColors.Error else AppColors.Success
 
                 if (b0 != null && b1 != null && b2 != null && b3 != null) {
                     val ghostFloorPath = Path().apply {
@@ -984,8 +984,8 @@ fun Viewport3D(
                     drawPath(ghostFloorPath, color = ghostFill)
                     drawPath(ghostFloorPath, color = ghostStroke, style = Stroke(width = if (isGhostColliding) 4.2f else 3f))
                     if (isGhostColliding) {
-                        drawLine(Color(0xFFEF4444), b0, b2, strokeWidth = 3f)
-                        drawLine(Color(0xFFEF4444), b1, b3, strokeWidth = 3f)
+                        drawLine(AppColors.Error, b0, b2, strokeWidth = 3f)
+                        drawLine(AppColors.Error, b1, b3, strokeWidth = 3f)
                     }
                 }
 
@@ -1113,22 +1113,22 @@ fun Viewport3D(
                     }
 
                     if (pO != null && pX != null) {
-                        drawLine(Color(0xFFEF4444), pO, pX, strokeWidth = 5f)
-                        drawCircle(Color(0xFFEF4444), radius = 10f, center = pX)
+                        drawLine(AppColors.Error, pO, pX, strokeWidth = 5f)
+                        drawCircle(AppColors.Error, radius = 10f, center = pX)
                         drawContext.canvas.nativeCanvas.drawText("X", pX.x + 8f, pX.y + 6f, labelPaint)
                     }
                     if (pO != null && pY != null) {
-                        drawLine(Color(0xFF10B981), pO, pY, strokeWidth = 5f)
-                        drawCircle(Color(0xFF10B981), radius = 10f, center = pY)
+                        drawLine(AppColors.Success, pO, pY, strokeWidth = 5f)
+                        drawCircle(AppColors.Success, radius = 10f, center = pY)
                         drawContext.canvas.nativeCanvas.drawText("Y", pY.x + 8f, pY.y - 6f, labelPaint)
                     }
                     if (pO != null && pZ != null) {
-                        drawLine(Color(0xFF38BDF8), pO, pZ, strokeWidth = 5f)
-                        drawCircle(Color(0xFF38BDF8), radius = 10f, center = pZ)
+                        drawLine(AppColors.Accent, pO, pZ, strokeWidth = 5f)
+                        drawCircle(AppColors.Accent, radius = 10f, center = pZ)
                         drawContext.canvas.nativeCanvas.drawText("Z", pZ.x + 8f, pZ.y + 6f, labelPaint)
                     }
                     if (pO != null) {
-                        drawCircle(if (isElemColliding) Color(0xFFEF4444) else Color.White, radius = 8f, center = pO)
+                        drawCircle(if (isElemColliding) AppColors.Error else Color.White, radius = 8f, center = pO)
                     }
 
                     // Draw compact 3D floating dimension tag directly on Canvas above the cabinet
@@ -1176,9 +1176,9 @@ fun Viewport3D(
                 val pEnd = project3DTo2D(guide.end)
                 if (pStart != null && pEnd != null) {
                     val guideColor = when {
-                        guide.isCollisionWarning -> Color(0xFFEF4444)
-                        guide.isWallGuide -> Color(0xFF10B981)
-                        else -> Color(0xFF06B6D4)
+                        guide.isCollisionWarning -> AppColors.Error
+                        guide.isWallGuide -> AppColors.Success
+                        else -> AppColors.Cyan
                     }
                     drawLine(
                         color = guideColor,
@@ -1197,14 +1197,14 @@ fun Viewport3D(
                 drawRect(color = Color(0xFFFFD68A).copy(alpha = warmBoostAlpha))
             } else if (state.artificialLightIntensity < 0.65f) {
                 val dimAlpha = ((0.65f - state.artificialLightIntensity) * 0.45f).coerceIn(0f, 0.32f)
-                drawRect(color = Color(0xFF020617).copy(alpha = dimAlpha))
+                drawRect(color = AppColors.BackgroundDeepest.copy(alpha = dimAlpha))
             }
 
             // VR Stereoscopic Dual-Eye Split Overlay when VR Headset Split is active
             if (state.isVrStereoscopicSplit) {
                 val midX = canvasW * 0.5f
                 drawLine(
-                    color = Color(0xFF38BDF8),
+                    color = AppColors.Accent,
                     start = Offset(midX, 0f),
                     end = Offset(midX, canvasH),
                     strokeWidth = 4f
@@ -1212,8 +1212,8 @@ fun Viewport3D(
                 // Left & Right eye reticles
                 val leftEyeCenter = Offset(canvasW * 0.25f, canvasH * 0.5f)
                 val rightEyeCenter = Offset(canvasW * 0.75f, canvasH * 0.5f)
-                drawCircle(Color(0xAA38BDF8), radius = 8f, center = leftEyeCenter, style = Stroke(width = 2f))
-                drawCircle(Color(0xAA38BDF8), radius = 8f, center = rightEyeCenter, style = Stroke(width = 2f))
+                drawCircle(AppColors.Accent.copy(alpha = 0.67f), radius = 8f, center = leftEyeCenter, style = Stroke(width = 2f))
+                drawCircle(AppColors.Accent.copy(alpha = 0.67f), radius = 8f, center = rightEyeCenter, style = Stroke(width = 2f))
             }
             }
         } else {
@@ -1227,8 +1227,8 @@ fun Viewport3D(
         // visible so the user can switch back to the old view in one tap).
         Surface(
             shape = RoundedCornerShape(14.dp),
-            color = Color(0xFF0F172A).copy(alpha = 0.84f),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155)),
+            color = AppColors.Background.copy(alpha = 0.84f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant),
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(top = 52.dp, start = 10.dp)
@@ -1243,7 +1243,7 @@ fun Viewport3D(
             ) {
                 Text(
                     text = if (useFilamentLive) "● Filament" else "○ Filament",
-                    color = if (useFilamentLive) Color(0xFF86EFAC) else Color(0xFFCBD5E1),
+                    color = if (useFilamentLive) AppColors.SuccessMint else AppColors.TextSecondary,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -1264,12 +1264,12 @@ fun Viewport3D(
                     .width(if (isGizmoCardCollapsed) 185.dp else 290.dp)
                     .border(
                         width = if (isSelectedColliding) 1.8.dp else 1.dp,
-                        color = if (isSelectedColliding) Color(0xFFEF4444) else Color.White.copy(alpha = 0.28f),
+                        color = if (isSelectedColliding) AppColors.Error else Color.White.copy(alpha = 0.28f),
                         shape = RoundedCornerShape(14.dp)
                     )
                     .testTag("direct_element_gizmo_menu"),
                 shape = RoundedCornerShape(14.dp),
-                color = if (isSelectedColliding) Color(0xFF7F1D1D).copy(alpha = 0.90f) else Color(0xFF0F172A).copy(alpha = 0.88f),
+                color = if (isSelectedColliding) AppColors.ErrorDeepest.copy(alpha = 0.90f) else AppColors.Background.copy(alpha = 0.88f),
                 tonalElevation = 8.dp
             ) {
                 Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
@@ -1280,7 +1280,7 @@ fun Viewport3D(
                     ) {
                         Text(
                             text = "${singleSelected.name} (${(singleSelected.dimensions.x / 10f).toInt()}×${(singleSelected.dimensions.y / 10f).toInt()}×${(singleSelected.dimensions.z / 10f).toInt()} سم)",
-                            color = if (isSelectedColliding) Color(0xFFFCA5A5) else Color(0xFF38BDF8),
+                            color = if (isSelectedColliding) AppColors.ErrorPale else AppColors.Accent,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1
@@ -1301,8 +1301,8 @@ fun Viewport3D(
                         Text(
                             text = state.collisionResult?.message?.takeIf { it.isNotBlank() }
                                 ?: "⛔ مؤشر التصادم: تداخل مادي بين عنصرين",
-                            color = Color(0xFFFECACA),
-                            fontSize = 9.sp,
+                            color = AppColors.ErrorSoft,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             modifier = Modifier.testTag("collision_indicator_3d_badge")
@@ -1311,8 +1311,8 @@ fun Viewport3D(
                     if (!isGizmoCardCollapsed) {
                         Text(
                             text = "الموضع X:${(singleSelected.position.x / 10f).toInt()} | Z:${(singleSelected.position.z / 10f).toInt()} | الارتفاع Y:${(singleSelected.position.y / 10f).toInt()} سم",
-                            color = Color(0xFF34D399),
-                            fontSize = 9.sp
+                            color = AppColors.SuccessLight,
+                            fontSize = 11.sp
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         // Direct 3D Axis Nudge & Dimension Buttons (stationary under user's finger)
@@ -1323,7 +1323,7 @@ fun Viewport3D(
                         ) {
                             // X Axis
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("X:", color = Color(0xFFEF4444), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text("X:", color = AppColors.Error, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                 IconButton(onClick = { onMoveSelected(-50f, 0f, 0f) }, modifier = Modifier.size(24.dp)) {
                                     Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "X-", tint = Color.White, modifier = Modifier.size(16.dp))
                                 }
@@ -1333,7 +1333,7 @@ fun Viewport3D(
                             }
                             // Z Axis (Depth)
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Z:", color = Color(0xFF38BDF8), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text("Z:", color = AppColors.Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                 IconButton(onClick = { onMoveSelected(0f, 0f, -50f) }, modifier = Modifier.size(24.dp)) {
                                     Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Z-", tint = Color.White, modifier = Modifier.size(16.dp))
                                 }
@@ -1343,7 +1343,7 @@ fun Viewport3D(
                             }
                             // Y Axis (Enforces Section 2 Lower Safety Limit >= Base + 60cm)
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Y:", color = Color(0xFF10B981), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text("Y:", color = AppColors.Success, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                 IconButton(
                                     onClick = { onMoveSelected(0f, -50f, 0f) },
                                     modifier = Modifier.size(24.dp).testTag("gizmo_move_down_y")
@@ -1359,7 +1359,7 @@ fun Viewport3D(
                             }
                             // Width +/- 5cm
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("عرض:", color = Color(0xFFFBBF24), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text("عرض:", color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 IconButton(
                                     onClick = {
                                         val minAllowedW = if (singleSelected.type.isFillerStrip) 10f else 100f
@@ -1390,8 +1390,8 @@ fun Viewport3D(
         if (!state.isCleanCanvasMode) {
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = Color(0xFF0F172A).copy(alpha = 0.84f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155)),
+                color = AppColors.Background.copy(alpha = 0.84f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = 52.dp, end = 10.dp)
@@ -1406,11 +1406,11 @@ fun Viewport3D(
                         val isSel = interactionMode3D == mode
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (isSel) Color(0xFF0284C7) else Color(0xFF1E293B),
+                            color = if (isSel) AppColors.AccentDark else AppColors.Surface,
                             modifier = Modifier
                                 .border(
                                     width = 1.dp,
-                                    color = if (isSel) Color(0xFF38BDF8) else Color(0xFF334155),
+                                    color = if (isSel) AppColors.Accent else AppColors.SurfaceVariant,
                                     shape = RoundedCornerShape(8.dp)
                                 )
                                 .padding(horizontal = 6.dp, vertical = 3.dp)
@@ -1421,8 +1421,8 @@ fun Viewport3D(
                         ) {
                             Text(
                                 text = mode.labelAr,
-                                color = if (isSel) Color.White else Color(0xFFCBD5E1),
-                                fontSize = 9.sp,
+                                color = if (isSel) Color.White else AppColors.TextSecondary,
+                                fontSize = 11.sp,
                                 fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal
                             )
                         }
@@ -1431,9 +1431,9 @@ fun Viewport3D(
                     if (onOpenFillerTool != null) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = Color(0xFFF59E0B).copy(alpha = 0.25f),
+                            color = AppColors.Warning.copy(alpha = 0.25f),
                             modifier = Modifier
-                                .border(1.dp, Color(0xFFF59E0B), RoundedCornerShape(8.dp))
+                                .border(1.dp, AppColors.Warning, RoundedCornerShape(8.dp))
                                 .padding(horizontal = 6.dp, vertical = 3.dp)
                                 .pointerInput(Unit) {
                                     detectTapGestures { onOpenFillerTool() }
@@ -1442,8 +1442,8 @@ fun Viewport3D(
                         ) {
                             Text(
                                 text = "📏 فيلر 1مم",
-                                color = Color(0xFFFDE68A),
-                                fontSize = 9.sp,
+                                color = AppColors.WarningPale,
+                                fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -1454,8 +1454,8 @@ fun Viewport3D(
             // Architectural 3D Visualization (ArchViz) Real-Time Style Switcher & 4K/8K Render Studio Trigger
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = Color(0xFF0F172A).copy(alpha = 0.86f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF475569)),
+                color = AppColors.Background.copy(alpha = 0.86f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Disabled),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = 86.dp, end = 10.dp)
@@ -1470,11 +1470,11 @@ fun Viewport3D(
                         val isSel = archVizMode == styleMode
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (isSel) Color(0xFF7C3AED) else Color(0xFF1E293B),
+                            color = if (isSel) AppColors.Purple else AppColors.Surface,
                             modifier = Modifier
                                 .border(
                                     width = 1.dp,
-                                    color = if (isSel) Color(0xFFC084FC) else Color(0xFF334155),
+                                    color = if (isSel) AppColors.PurpleSoft else AppColors.SurfaceVariant,
                                     shape = RoundedCornerShape(8.dp)
                                 )
                                 .padding(horizontal = 6.dp, vertical = 3.dp)
@@ -1485,8 +1485,8 @@ fun Viewport3D(
                         ) {
                             Text(
                                 text = styleMode.labelAr,
-                                color = if (isSel) Color.White else Color(0xFFE2E8F0),
-                                fontSize = 9.sp,
+                                color = if (isSel) Color.White else AppColors.TextBright,
+                                fontSize = 11.sp,
                                 fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal
                             )
                         }
@@ -1495,9 +1495,9 @@ fun Viewport3D(
                     if (onOpenRenderStudio != null) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = Color(0xFFA855F7).copy(alpha = 0.28f),
+                            color = AppColors.PurpleBright.copy(alpha = 0.28f),
                             modifier = Modifier
-                                .border(1.dp, Color(0xFFC084FC), RoundedCornerShape(8.dp))
+                                .border(1.dp, AppColors.PurpleSoft, RoundedCornerShape(8.dp))
                                 .padding(horizontal = 7.dp, vertical = 3.dp)
                                 .pointerInput(Unit) {
                                     detectTapGestures { onOpenRenderStudio() }
@@ -1506,8 +1506,8 @@ fun Viewport3D(
                         ) {
                             Text(
                                 text = "🎬 رندر 4K/8K",
-                                color = Color(0xFFF3E8FF),
-                                fontSize = 9.sp,
+                                color = AppColors.PurpleBg,
+                                fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -1518,8 +1518,8 @@ fun Viewport3D(
             // 3D Lighting Simulation Engine & VR 360° Gyroscope Walkthrough Bar
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = Color(0xFF0F172A).copy(alpha = 0.88f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.45f)),
+                color = AppColors.Background.copy(alpha = 0.88f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Accent.copy(alpha = 0.45f)),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = 120.dp, end = 10.dp)
@@ -1542,11 +1542,11 @@ fun Viewport3D(
                             abs(state.sunElevationDeg - sunAngles.second) < 8f
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (isActiveLight) Color(0xFFD97706) else Color(0xFF1E293B),
+                            color = if (isActiveLight) AppColors.WarningDark else AppColors.Surface,
                             modifier = Modifier
                                 .border(
                                     width = 1.dp,
-                                    color = if (isActiveLight) Color(0xFFFBBF24) else Color(0xFF334155),
+                                    color = if (isActiveLight) AppColors.WarningLight else AppColors.SurfaceVariant,
                                     shape = RoundedCornerShape(8.dp)
                                 )
                                 .padding(horizontal = 6.dp, vertical = 3.dp)
@@ -1573,8 +1573,8 @@ fun Viewport3D(
                         ) {
                             Text(
                                 text = label,
-                                color = if (isActiveLight) Color.White else Color(0xFFE2E8F0),
-                                fontSize = 9.sp,
+                                color = if (isActiveLight) Color.White else AppColors.TextBright,
+                                fontSize = 11.sp,
                                 fontWeight = if (isActiveLight) FontWeight.Bold else FontWeight.Normal
                             )
                         }
@@ -1584,11 +1584,11 @@ fun Viewport3D(
                     if (onToggleVrGyro != null) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (state.isVrGyroModeEnabled) Color(0xFF059669) else Color(0xFF1E293B),
+                            color = if (state.isVrGyroModeEnabled) AppColors.SuccessDark else AppColors.Surface,
                             modifier = Modifier
                                 .border(
                                     width = 1.dp,
-                                    color = if (state.isVrGyroModeEnabled) Color(0xFF34D399) else Color(0xFF38BDF8),
+                                    color = if (state.isVrGyroModeEnabled) AppColors.SuccessLight else AppColors.Accent,
                                     shape = RoundedCornerShape(8.dp)
                                 )
                                 .padding(horizontal = 7.dp, vertical = 3.dp)
@@ -1599,8 +1599,8 @@ fun Viewport3D(
                         ) {
                             Text(
                                 text = if (state.isVrGyroModeEnabled) "🕶️ VR 360° نشط" else "🕶️ جولة VR 360°",
-                                color = if (state.isVrGyroModeEnabled) Color.White else Color(0xFF7DD3FC),
-                                fontSize = 9.sp,
+                                color = if (state.isVrGyroModeEnabled) Color.White else AppColors.AccentSoft,
+                                fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -1610,11 +1610,11 @@ fun Viewport3D(
                     if (onToggleVrCameraSensor != null) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (state.isVrCameraSensorEnabled) Color(0xFF0D9488) else Color(0xFF1E293B),
+                            color = if (state.isVrCameraSensorEnabled) AppColors.Teal else AppColors.Surface,
                             modifier = Modifier
                                 .border(
                                     width = 1.dp,
-                                    color = if (state.isVrCameraSensorEnabled) Color(0xFF2DD4BF) else Color(0xFF10B981),
+                                    color = if (state.isVrCameraSensorEnabled) AppColors.TealLight else AppColors.Success,
                                     shape = RoundedCornerShape(8.dp)
                                 )
                                 .padding(horizontal = 7.dp, vertical = 3.dp)
@@ -1625,8 +1625,8 @@ fun Viewport3D(
                         ) {
                             Text(
                                 text = if (state.isVrCameraSensorEnabled) "📷 ملاحة كاميرا VR نشطة" else "📷 ملاحة VR بالكاميرا",
-                                color = if (state.isVrCameraSensorEnabled) Color.White else Color(0xFF6EE7B7),
-                                fontSize = 9.sp,
+                                color = if (state.isVrCameraSensorEnabled) Color.White else AppColors.SuccessPale,
+                                fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -1636,9 +1636,9 @@ fun Viewport3D(
                         if (onToggleVrAutoWalk != null) {
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = if (state.isVrAutoWalkEnabled) Color(0xFF0284C7) else Color(0xFF1E293B),
+                                color = if (state.isVrAutoWalkEnabled) AppColors.AccentDark else AppColors.Surface,
                                 modifier = Modifier
-                                    .border(1.dp, Color(0xFF38BDF8), RoundedCornerShape(8.dp))
+                                    .border(1.dp, AppColors.Accent, RoundedCornerShape(8.dp))
                                     .padding(horizontal = 6.dp, vertical = 3.dp)
                                     .pointerInput(state.isVrAutoWalkEnabled) {
                                         detectTapGestures { onToggleVrAutoWalk() }
@@ -1648,7 +1648,7 @@ fun Viewport3D(
                                 Text(
                                     text = if (state.isVrAutoWalkEnabled) "🚶 إيقاف المشي" else "🚶 مشي تلقائي",
                                     color = Color.White,
-                                    fontSize = 9.sp,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -1656,9 +1656,9 @@ fun Viewport3D(
                         if (onToggleVrSplit != null) {
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = if (state.isVrStereoscopicSplit) Color(0xFF7C3AED) else Color(0xFF1E293B),
+                                color = if (state.isVrStereoscopicSplit) AppColors.Purple else AppColors.Surface,
                                 modifier = Modifier
-                                    .border(1.dp, Color(0xFFA78BFA), RoundedCornerShape(8.dp))
+                                    .border(1.dp, AppColors.PurplePale, RoundedCornerShape(8.dp))
                                     .padding(horizontal = 6.dp, vertical = 3.dp)
                                     .pointerInput(state.isVrStereoscopicSplit) {
                                         detectTapGestures { onToggleVrSplit() }
@@ -1668,7 +1668,7 @@ fun Viewport3D(
                                 Text(
                                     text = "🥽 نظارة VR",
                                     color = Color.White,
-                                    fontSize = 9.sp,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -1678,11 +1678,11 @@ fun Viewport3D(
                     // 3D Wall & Floor Color Harmony Switcher Toggle Button
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = if (isWallFloorHarmonyOpen) Color(0xFF0284C7) else Color(0xFF1E293B),
+                        color = if (isWallFloorHarmonyOpen) AppColors.AccentDark else AppColors.Surface,
                         modifier = Modifier
                             .border(
                                 width = 1.dp,
-                                color = if (isWallFloorHarmonyOpen) Color(0xFF38BDF8) else Color(0xFFF59E0B),
+                                color = if (isWallFloorHarmonyOpen) AppColors.Accent else AppColors.Warning,
                                 shape = RoundedCornerShape(8.dp)
                             )
                             .padding(horizontal = 7.dp, vertical = 3.dp)
@@ -1693,8 +1693,8 @@ fun Viewport3D(
                     ) {
                         Text(
                             text = "🎨 ألوان الحوائط والأرضيات",
-                            color = if (isWallFloorHarmonyOpen) Color.White else Color(0xFFFDE68A),
-                            fontSize = 9.sp,
+                            color = if (isWallFloorHarmonyOpen) Color.White else AppColors.WarningPale,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -1716,8 +1716,8 @@ fun Viewport3D(
 
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color(0xFF0F172A).copy(alpha = 0.94f),
-                    border = androidx.compose.foundation.BorderStroke(1.2.dp, Color(0xFF38BDF8)),
+                    color = AppColors.Background.copy(alpha = 0.94f),
+                    border = androidx.compose.foundation.BorderStroke(1.2.dp, AppColors.Accent),
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(top = 154.dp, end = 10.dp)
@@ -1736,13 +1736,13 @@ fun Viewport3D(
                             Column {
                                 Text(
                                     text = "🎨 معاينة التناسق البصري للحوائط والأرضيات 3D",
-                                    color = Color(0xFF38BDF8),
+                                    color = AppColors.Accent,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = "مؤشر التناغم اللوني مع المطبخ: $harmonyScore% متناسق",
-                                    color = Color(0xFF34D399),
+                                    color = AppColors.SuccessLight,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -1750,7 +1750,7 @@ fun Viewport3D(
                             Icon(
                                 Icons.Default.Close,
                                 contentDescription = "إغلاق",
-                                tint = Color(0xFF94A3B8),
+                                tint = AppColors.TextSecondary,
                                 modifier = Modifier
                                     .size(16.dp)
                                     .clickable { isWallFloorHarmonyOpen = false }
@@ -1758,7 +1758,7 @@ fun Viewport3D(
                         }
 
                         // 1. Curated Harmony Presets (حائط + أرضية بضغطة واحدة)
-                        Text("ثنائيات التناسق المقترحة (حائط + أرضية + خزائن):", color = Color(0xFFFBBF24), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text("ثنائيات التناسق المقترحة (حائط + أرضية + خزائن):", color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1770,10 +1770,10 @@ fun Viewport3D(
                                     room.floorMaterial.id == preset.floorMaterial.id
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
-                                    color = if (isPresetActive) Color(0xFF0284C7) else Color(0xFF1E293B),
+                                    color = if (isPresetActive) AppColors.AccentDark else AppColors.Surface,
                                     border = androidx.compose.foundation.BorderStroke(
                                         1.dp,
-                                        if (isPresetActive) Color(0xFF38BDF8) else Color(0xFF334155)
+                                        if (isPresetActive) AppColors.Accent else AppColors.SurfaceVariant
                                     ),
                                     modifier = Modifier
                                         .clickable {
@@ -1807,7 +1807,7 @@ fun Viewport3D(
                                         Text(
                                             text = preset.titleAr,
                                             color = Color.White,
-                                            fontSize = 9.sp,
+                                            fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -1816,7 +1816,7 @@ fun Viewport3D(
                         }
 
                         // 2. Direct Wall Colors Row
-                        Text("ألوان الحوائط: ${room.wallFinish.name}", color = Color.White, fontSize = 9.sp)
+                        Text("ألوان الحوائط: ${room.wallFinish.name}", color = Color.White, fontSize = 11.sp)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1832,7 +1832,7 @@ fun Viewport3D(
                                         .background(Color(wallMat.colorHex))
                                         .border(
                                             width = if (isSel) 2.5.dp else 1.dp,
-                                            color = if (isSel) Color(0xFF38BDF8) else Color.White.copy(alpha = 0.45f),
+                                            color = if (isSel) AppColors.Accent else Color.White.copy(alpha = 0.45f),
                                             shape = CircleShape
                                         )
                                         .clickable { onChangeWallFinish?.invoke(wallMat) }
@@ -1842,7 +1842,7 @@ fun Viewport3D(
                         }
 
                         // 3. Direct Floor Colors Row
-                        Text("ألوان وخامات الأرضيات: ${room.floorMaterial.name}", color = Color.White, fontSize = 9.sp)
+                        Text("ألوان وخامات الأرضيات: ${room.floorMaterial.name}", color = Color.White, fontSize = 11.sp)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1858,7 +1858,7 @@ fun Viewport3D(
                                         .background(Color(floorMat.colorHex))
                                         .border(
                                             width = if (isSel) 2.5.dp else 1.dp,
-                                            color = if (isSel) Color(0xFFF59E0B) else Color.White.copy(alpha = 0.45f),
+                                            color = if (isSel) AppColors.Warning else Color.White.copy(alpha = 0.45f),
                                             shape = CircleShape
                                         )
                                         .clickable { onChangeFloorMaterial?.invoke(floorMat) }

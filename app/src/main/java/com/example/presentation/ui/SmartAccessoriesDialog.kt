@@ -46,9 +46,9 @@ fun SmartAccessoriesDialog(
     ) {
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             tonalElevation = 14.dp,
-            border = BorderStroke(1.dp, Color(0xFFF59E0B).copy(alpha = 0.6f)),
+            border = BorderStroke(1.dp, AppColors.Warning.copy(alpha = 0.6f)),
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .heightIn(max = 680.dp)
@@ -74,7 +74,7 @@ fun SmartAccessoriesDialog(
                         Icon(
                             imageVector = Icons.Default.Build,
                             contentDescription = "مكتبة الإكسسوارات الذكية",
-                            tint = Color(0xFFFBBF24)
+                            tint = AppColors.WarningLight
                         )
                         Column {
                             Text(
@@ -86,12 +86,12 @@ fun SmartAccessoriesDialog(
                             Text(
                                 text = "ترتبط تلقائياً بالخزائن المتوافقة وتحدّث جدول الكميات (BOM) والتكلفة",
                                 fontSize = 11.sp,
-                                color = Color(0xFF94A3B8)
+                                color = AppColors.TextSecondary
                             )
                         }
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
                     }
                 }
 
@@ -100,8 +100,8 @@ fun SmartAccessoriesDialog(
                 // Summary Bar
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = Color(0xFF1E293B),
-                    border = BorderStroke(1.dp, Color(0xFFF59E0B).copy(alpha = 0.4f)),
+                    color = AppColors.Surface,
+                    border = BorderStroke(1.dp, AppColors.Warning.copy(alpha = 0.4f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -114,13 +114,13 @@ fun SmartAccessoriesDialog(
                         Column {
                             Text(
                                 text = "إجمالي القطع المرتبطة بالخزائن الحالية: $totalLinkedUnits طقم",
-                                color = Color(0xFFFDE68A),
+                                color = AppColors.WarningPale,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp
                             )
                             Text(
                                 text = String.format(Locale.US, "إجمالي تكلفة الإكسسوارات في BOM: $%.0f", totalAccessoriesCost),
-                                color = Color(0xFF34D399),
+                                color = AppColors.SuccessLight,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -129,7 +129,7 @@ fun SmartAccessoriesDialog(
                             onClick = onEnableAllCompatible,
                             modifier = Modifier.testTag("enable_all_accessories_button")
                         ) {
-                            Text("تفعيل الكل تلقائياً", color = Color(0xFF38BDF8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("تفعيل الكل تلقائياً", color = AppColors.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -150,16 +150,16 @@ fun SmartAccessoriesDialog(
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = if (isEnabled && isCompatibleWithCurrentLayout) {
-                                Color(0xFF1E293B)
+                                AppColors.Surface
                             } else {
-                                Color(0xFF0F172A)
+                                AppColors.Background
                             },
                             border = BorderStroke(
                                 width = 1.dp,
                                 color = when {
-                                    isEnabled && isCompatibleWithCurrentLayout -> Color(0xFFF59E0B)
-                                    isCompatibleWithCurrentLayout -> Color(0xFF334155)
-                                    else -> Color(0xFF1E293B)
+                                    isEnabled && isCompatibleWithCurrentLayout -> AppColors.Warning
+                                    isCompatibleWithCurrentLayout -> AppColors.SurfaceVariant
+                                    else -> AppColors.Surface
                                 }
                             ),
                             modifier = Modifier
@@ -177,7 +177,7 @@ fun SmartAccessoriesDialog(
                                     checked = isEnabled,
                                     onCheckedChange = { onToggleAccessory(accessory.id) },
                                     colors = CheckboxDefaults.colors(
-                                        checkedColor = Color(0xFFF59E0B),
+                                        checkedColor = AppColors.Warning,
                                         checkmarkColor = Color.Black
                                     )
                                 )
@@ -194,12 +194,12 @@ fun SmartAccessoriesDialog(
                                         )
                                         Surface(
                                             shape = RoundedCornerShape(4.dp),
-                                            color = Color(0xFF334155)
+                                            color = AppColors.SurfaceVariant
                                         ) {
                                             Text(
                                                 text = accessory.code,
-                                                color = Color(0xFF38BDF8),
-                                                fontSize = 9.sp,
+                                                color = AppColors.Accent,
+                                                fontSize = 11.sp,
                                                 modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
                                             )
                                         }
@@ -207,18 +207,18 @@ fun SmartAccessoriesDialog(
                                     Text(
                                         text = accessory.descriptionAr,
                                         fontSize = 10.sp,
-                                        color = Color(0xFF94A3B8)
+                                        color = AppColors.TextSecondary
                                     )
                                     Text(
                                         text = "المقاس: ${accessory.dimensionsMm} | المواصفة: ${accessory.materialSpecAr}",
-                                        fontSize = 9.sp,
-                                        color = Color(0xFF64748B)
+                                        fontSize = 11.sp,
+                                        color = AppColors.TextSecondary
                                     )
                                     if (isCompatibleWithCurrentLayout) {
                                         Text(
                                             text = "✓ متوافق مع (${compatibleUnits.size}) وحدة في تصميمك: ${compatibleUnits.map { it.name }.distinct().joinToString("، ")}",
                                             fontSize = 10.sp,
-                                            color = Color(0xFF34D399),
+                                            color = AppColors.SuccessLight,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                     } else {
@@ -226,14 +226,14 @@ fun SmartAccessoriesDialog(
                                         Text(
                                             text = "يتطلب إضافة وحدة من نوع: $targetNames",
                                             fontSize = 10.sp,
-                                            color = Color(0xFFF59E0B)
+                                            color = AppColors.Warning
                                         )
                                     }
                                 }
                                 Column(horizontalAlignment = Alignment.End) {
                                     Text(
                                         text = String.format(Locale.US, "$%.0f / طقم", accessory.unitPriceUsd),
-                                        color = Color(0xFFFBBF24),
+                                        color = AppColors.WarningLight,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 11.sp
                                     )
@@ -241,7 +241,7 @@ fun SmartAccessoriesDialog(
                                         Icon(
                                             imageVector = Icons.Default.CheckCircle,
                                             contentDescription = "مرتبط بـ BOM",
-                                            tint = Color(0xFF10B981),
+                                            tint = AppColors.Success,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
@@ -260,7 +260,7 @@ fun SmartAccessoriesDialog(
                 ) {
                     Button(
                         onClick = onOpenBomDialog,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                         modifier = Modifier.testTag("accessories_view_bom_button")
                     ) {
                         Text("عرض جدول الكميات المحدّث (BOM)", fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -269,7 +269,7 @@ fun SmartAccessoriesDialog(
                         onClick = onDismiss,
                         modifier = Modifier.testTag("close_accessories_dialog_button")
                     ) {
-                        Text("تم / إغلاق", color = Color(0xFF38BDF8))
+                        Text("تم / إغلاق", color = AppColors.Accent)
                     }
                 }
             }

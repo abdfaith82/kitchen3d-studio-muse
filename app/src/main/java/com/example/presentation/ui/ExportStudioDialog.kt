@@ -178,7 +178,7 @@ fun ExportStudioDialog(
                 .fillMaxHeight(0.92f)
                 .imePadding()
                 .clip(RoundedCornerShape(20.dp)),
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             tonalElevation = 12.dp
         ) {
             Column(
@@ -197,12 +197,12 @@ fun ExportStudioDialog(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Surface(
-                            color = Color(0xFF0284C7).copy(alpha = 0.2f),
+                            color = AppColors.AccentDark.copy(alpha = 0.2f),
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.size(40.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.Share, contentDescription = null, tint = Color(0xFF38BDF8))
+                                Icon(Icons.Default.Share, contentDescription = null, tint = AppColors.Accent)
                             }
                         }
                         // v1.12 — the title Column had no weight, so on narrow
@@ -217,7 +217,7 @@ fun ExportStudioDialog(
                             Text(
                                 text = "فصل طبقات المخطط بالسنتمتر (الإنشائي + الكهرباء والسباكة والغاز) • إضافة شعار ورشتك يدوياً",
                                 fontSize = 11.sp,
-                                color = Color(0xFF94A3B8)
+                                color = AppColors.TextSecondary
                             )
                         }
                     }
@@ -236,8 +236,8 @@ fun ExportStudioDialog(
                                     exportStatusMessage = exportFailureMessage("تصدير ملف APK", e)
                                 }
                             },
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF34D399)),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF10B981)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.SuccessLight),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Success),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                             modifier = Modifier.testTag("btn_export_apk_package")
                         ) {
@@ -250,7 +250,7 @@ fun ExportStudioDialog(
                             onClick = onDismiss,
                             modifier = Modifier.testTag("close_export_dialog")
                         ) {
-                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
                         }
                     }
                 }
@@ -260,8 +260,8 @@ fun ExportStudioDialog(
                 // Navigation Tabs
                 PrimaryTabRow(
                     selectedTabIndex = selectedTab.ordinal,
-                    containerColor = Color(0xFF1E293B),
-                    contentColor = Color(0xFF38BDF8),
+                    containerColor = AppColors.Surface,
+                    contentColor = AppColors.Accent,
                     modifier = Modifier.clip(RoundedCornerShape(12.dp))
                 ) {
                     ExportTab.values().forEach { tab ->
@@ -282,7 +282,7 @@ fun ExportStudioDialog(
                         .weight(1f)
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFF1E293B).copy(alpha = 0.6f))
+                        .background(AppColors.Surface.copy(alpha = 0.6f))
                         .padding(16.dp)
                 ) {
                     when (selectedTab) {
@@ -603,23 +603,23 @@ fun ExportStudioDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         CircularProgressIndicator(
-                            color = Color(0xFF38BDF8),
+                            color = AppColors.Accent,
                             modifier = Modifier.size(20.dp),
                             strokeWidth = 2.dp
                         )
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text("جاري المعالجة والتوليد أوفلاين...", fontSize = 12.sp, color = Color(0xFF94A3B8))
+                        Text("جاري المعالجة والتوليد أوفلاين...", fontSize = 12.sp, color = AppColors.TextSecondary)
                     }
                 } else if (exportStatusMessage != null) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Surface(
-                        color = Color(0xFF0284C7).copy(alpha = 0.15f),
+                        color = AppColors.AccentDark.copy(alpha = 0.15f),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             text = exportStatusMessage!!,
-                            color = Color(0xFF38BDF8),
+                            color = AppColors.Accent,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                             textAlign = TextAlign.Center
@@ -667,9 +667,9 @@ private fun PdfBlueprintExportSection(
     ) {
         // 0. Direct Share with Workshops & Friends via Social Media & Email Card
         Surface(
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             shape = RoundedCornerShape(12.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF59E0B)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Warning),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -678,7 +678,7 @@ private fun PdfBlueprintExportSection(
             ) {
                 Text(
                     "مشاركة المخططات مباشرة مع الورش أو الأصدقاء (تواصل اجتماعي / بريد إلكتروني):",
-                    color = Color(0xFFFBBF24),
+                    color = AppColors.WarningLight,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -696,7 +696,7 @@ private fun PdfBlueprintExportSection(
                     Button(
                         onClick = onShareViaSocial,
                         enabled = !isProcessing,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF059669)),
+                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.SuccessDark),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.weight(1f).height(44.dp).testTag("btn_share_social_direct")
                     ) {
@@ -707,7 +707,7 @@ private fun PdfBlueprintExportSection(
                     Button(
                         onClick = { onShareViaEmail(workshopEmail) },
                         enabled = !isProcessing,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD97706)),
+                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.WarningDark),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.weight(1f).height(44.dp).testTag("btn_share_email_direct")
                     ) {
@@ -721,15 +721,15 @@ private fun PdfBlueprintExportSection(
 
         // 1. Custom Workshop Logo & Name Card (إضافة شعار ورشتك يدوياً)
         Surface(
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             shape = RoundedCornerShape(12.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF0284C7)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.AccentDark),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(
                     "إضافة شعار واسم ورشتك يدوياً على المخطط التنفيذي:",
-                    color = Color(0xFF38BDF8),
+                    color = AppColors.Accent,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -761,7 +761,7 @@ private fun PdfBlueprintExportSection(
                             modifier = Modifier
                                 .size(38.dp)
                                 .clip(RoundedCornerShape(6.dp))
-                                .border(1.dp, Color(0xFF38BDF8), RoundedCornerShape(6.dp))
+                                .border(1.dp, AppColors.Accent, RoundedCornerShape(6.dp))
                         )
                     }
                 }
@@ -770,9 +770,9 @@ private fun PdfBlueprintExportSection(
 
         // 2. Layer Separation Card (فصل طبقات المخطط بالسنتمتر كدليل عمل للموقع)
         Surface(
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             shape = RoundedCornerShape(12.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF10B981)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Success),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -783,7 +783,7 @@ private fun PdfBlueprintExportSection(
                 ) {
                     Text(
                         "فصل طبقات المخطط التنفيذي (Layer Separation):",
-                        color = Color(0xFF34D399),
+                        color = AppColors.SuccessLight,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -855,7 +855,7 @@ private fun PdfBlueprintExportSection(
                     .weight(1f)
                     .height(48.dp)
                     .testTag("btn_generate_pdf"),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -870,7 +870,7 @@ private fun PdfBlueprintExportSection(
                     .weight(1f)
                     .height(48.dp)
                     .testTag("btn_export_blueprint_print_image"),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(Icons.Default.Print, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -952,7 +952,7 @@ private fun DxfCadExportSection(
                 Text(
                     text = "متوافق مع AutoCAD, AlphaCAM, VCarve, Aspire, WoodWOP وماكينات CNC Router",
                     fontSize = 11.sp,
-                    color = Color(0xFF94A3B8)
+                    color = AppColors.TextSecondary
                 )
             }
             FilterChip(
@@ -1050,9 +1050,9 @@ private fun DxfCadExportSection(
 
         // Live CAD Statistics & Layer Table Summary
         Surface(
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             shape = RoundedCornerShape(10.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF1E293B)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Surface),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -1065,13 +1065,13 @@ private fun DxfCadExportSection(
                 ) {
                     Text(
                         text = "إجمالي الكيانات المسلسلة: ${dxfResult.totalEntitiesCount} كيان CAD/CNC",
-                        color = Color(0xFF34D399),
+                        color = AppColors.SuccessLight,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = "الحجم: ${String.format(Locale.US, "%.1f", dxfResult.fileSizeBytes / 1024f)} KB",
-                        color = Color(0xFF38BDF8),
+                        color = AppColors.Accent,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -1092,17 +1092,17 @@ private fun DxfCadExportSection(
 
         if (showRawDxfPreview) {
             Surface(
-                color = Color(0xFF020617),
+                color = AppColors.BackgroundDeepest,
                 shape = RoundedCornerShape(8.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("raw_dxf_code_preview_box")
             ) {
                 Text(
                     text = dxfResult.dxfContent.take(1200) + "\n... [EOF]",
-                    color = Color(0xFF38BDF8),
-                    fontSize = 9.sp,
+                    color = AppColors.Accent,
+                    fontSize = 11.sp,
                     lineHeight = 12.sp,
                     modifier = Modifier.padding(10.dp)
                 )
@@ -1116,7 +1116,7 @@ private fun DxfCadExportSection(
                 .fillMaxWidth()
                 .height(48.dp)
                 .testTag("btn_export_dxf"),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+            colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
             shape = RoundedCornerShape(12.dp)
         ) {
             Icon(Icons.Default.Architecture, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -1147,36 +1147,36 @@ private fun RoomPackageSection(
         Text(
             text = "تجميع ملف تعريف المخطط (JSON)، الخامات، الأبعاد، وتوزيع الخزائن وضغطها وتشفيرها في ملف واحد بامتداد .room لمشاركتها أوفلاين.",
             fontSize = 12.sp,
-            color = Color(0xFF94A3B8),
+            color = AppColors.TextSecondary,
             lineHeight = 18.sp
         )
 
         Surface(
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             shape = RoundedCornerShape(10.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("بيانات الحزمة الحالية:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                Text("المشروع: ${project.name}", fontSize = 11.sp, color = Color(0xFF38BDF8))
-                Text("عدد الخزائن والعناصر: ${project.elements.size} عنصر", fontSize = 11.sp, color = Color(0xFFCBD5E1))
-                Text("أبعاد الغرفة: ${(project.room.widthMm / 10f).toInt()} × ${(project.room.depthMm / 10f).toInt()} × ${(project.room.heightMm / 10f).toInt()} سم", fontSize = 11.sp, color = Color(0xFFCBD5E1))
+                Text("المشروع: ${project.name}", fontSize = 11.sp, color = AppColors.Accent)
+                Text("عدد الخزائن والعناصر: ${project.elements.size} عنصر", fontSize = 11.sp, color = AppColors.TextSecondary)
+                Text("أبعاد الغرفة: ${(project.room.widthMm / 10f).toInt()} × ${(project.room.depthMm / 10f).toInt()} × ${(project.room.heightMm / 10f).toInt()} سم", fontSize = 11.sp, color = AppColors.TextSecondary)
             }
         }
 
         if (lastImportedManifest != null) {
             Surface(
-                color = Color(0xFF064E3B).copy(alpha = 0.3f),
+                color = AppColors.SuccessDeep.copy(alpha = 0.3f),
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF34D399), modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = AppColors.SuccessLight, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         "آخر استيراد ناجح: ${lastImportedManifest.projectName} (${lastImportedManifest.elementCount} خزانة)",
                         fontSize = 11.sp,
-                        color = Color(0xFF6EE7B7)
+                        color = AppColors.SuccessPale
                     )
                 }
             }
@@ -1193,7 +1193,7 @@ private fun RoomPackageSection(
                     .height(48.dp)
                     .testTag("btn_import_room"),
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF38BDF8))
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.Accent)
             ) {
                 Icon(Icons.Default.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
@@ -1207,7 +1207,7 @@ private fun RoomPackageSection(
                     .weight(1f)
                     .height(48.dp)
                     .testTag("btn_export_room"),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6366F1)),
+                colors = ButtonDefaults.buttonColors(containerColor = AppColors.Indigo),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(Icons.Default.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -1237,20 +1237,20 @@ private fun JpgSnapshotSection(
         Text(
             text = "استخراج صورة هندسية عالية الدقة للمخطط التنفيذي بالسنتمتر مع طبقات الغرفة وتمديدات الخدمات (الكهرباء والسباكة والغاز) وشعار ورشتك جاهزة للطباعة الفورية.",
             fontSize = 12.sp,
-            color = Color(0xFF94A3B8),
+            color = AppColors.TextSecondary,
             lineHeight = 18.sp
         )
 
         Surface(
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             shape = RoundedCornerShape(10.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("مواصفات الصورة التنفيذية المصدرة:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                Text("• الصيغة: JPEG فائقة الوضوح للطباعة (Quality: 95%)", fontSize = 11.sp, color = Color(0xFFCBD5E1))
-                Text("• الدقة: A4 Print Resolution (1785 × 2526 px)", fontSize = 11.sp, color = Color(0xFFCBD5E1))
-                Text("• المحتوى: الطبقات المختارة بالسنتمتر + شعار واسم الورشة", fontSize = 11.sp, color = Color(0xFFCBD5E1))
+                Text("• الصيغة: JPEG فائقة الوضوح للطباعة (Quality: 95%)", fontSize = 11.sp, color = AppColors.TextSecondary)
+                Text("• الدقة: A4 Print Resolution (1785 × 2526 px)", fontSize = 11.sp, color = AppColors.TextSecondary)
+                Text("• المحتوى: الطبقات المختارة بالسنتمتر + شعار واسم الورشة", fontSize = 11.sp, color = AppColors.TextSecondary)
             }
         }
 
@@ -1263,7 +1263,7 @@ private fun JpgSnapshotSection(
                 .fillMaxWidth()
                 .height(48.dp)
                 .testTag("btn_export_jpg"),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFA855F7)),
+            colors = ButtonDefaults.buttonColors(containerColor = AppColors.PurpleBright),
             shape = RoundedCornerShape(12.dp)
         ) {
             Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -1282,7 +1282,7 @@ private fun ExportCheckboxItem(
     onCheckedChange: (Boolean) -> Unit
 ) {
     Surface(
-        color = if (checked) Color(0xFF0284C7).copy(alpha = 0.12f) else Color(0xFF0F172A),
+        color = if (checked) AppColors.AccentDark.copy(alpha = 0.12f) else AppColors.Background,
         shape = RoundedCornerShape(10.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -1295,19 +1295,19 @@ private fun ExportCheckboxItem(
             Checkbox(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
-                colors = CheckboxDefaults.colors(checkedColor = Color(0xFF0284C7))
+                colors = CheckboxDefaults.colors(checkedColor = AppColors.AccentDark)
             )
             Spacer(modifier = Modifier.width(6.dp))
             Icon(
                 icon,
                 contentDescription = null,
-                tint = if (checked) Color(0xFF38BDF8) else Color(0xFF64748B),
+                tint = if (checked) AppColors.Accent else AppColors.Border,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(title, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-                Text(desc, fontSize = 10.sp, color = Color(0xFF94A3B8), lineHeight = 14.sp)
+                Text(desc, fontSize = 10.sp, color = AppColors.TextSecondary, lineHeight = 14.sp)
             }
         }
     }
@@ -1316,11 +1316,11 @@ private fun ExportCheckboxItem(
 @Composable
 private fun DxfLayerBadge(name: String, colorCode: Int, desc: String) {
     val layerColor = when (colorCode) {
-        1 -> Color(0xFFEF4444)
-        2 -> Color(0xFFFBBF24)
-        3 -> Color(0xFF10B981)
-        4 -> Color(0xFF38BDF8)
-        6 -> Color(0xFFD946EF)
+        1 -> AppColors.Error
+        2 -> AppColors.WarningLight
+        3 -> AppColors.Success
+        4 -> AppColors.Accent
+        6 -> AppColors.Fuchsia
         else -> Color.White
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1333,7 +1333,7 @@ private fun DxfLayerBadge(name: String, colorCode: Int, desc: String) {
         Spacer(modifier = Modifier.width(8.dp))
         Text(name, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = layerColor)
         Spacer(modifier = Modifier.width(8.dp))
-        Text("• $desc", fontSize = 10.sp, color = Color(0xFF94A3B8))
+        Text("• $desc", fontSize = 10.sp, color = AppColors.TextSecondary)
     }
 }
 
@@ -1411,7 +1411,7 @@ private fun JsonDataExportSection(
                 Text(
                     text = "تصدير واستيراد هيكل المشروع، عناصر وخزائن التصميم 3D/2D، الكتالوج، وقوائم القص والتعشيق بصيغة JSON",
                     fontSize = 11.sp,
-                    color = Color(0xFF94A3B8)
+                    color = AppColors.TextSecondary
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1432,9 +1432,9 @@ private fun JsonDataExportSection(
 
         // 1. Export Mode Selector Pills
         Surface(
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             shape = RoundedCornerShape(10.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF0284C7).copy(alpha = 0.6f)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.AccentDark.copy(alpha = 0.6f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -1443,7 +1443,7 @@ private fun JsonDataExportSection(
             ) {
                 Text(
                     text = "اختر نمط استخراج ملف الـ JSON:",
-                    color = Color(0xFF38BDF8),
+                    color = AppColors.Accent,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -1484,7 +1484,7 @@ private fun JsonDataExportSection(
                 }
                 Text(
                     text = selectedMode.subtitleAr,
-                    color = Color(0xFFCBD5E1),
+                    color = AppColors.TextSecondary,
                     fontSize = 10.sp
                 )
             }
@@ -1543,9 +1543,9 @@ private fun JsonDataExportSection(
 
         // 3. Live JSON Metadata Summary Card
         Surface(
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             shape = RoundedCornerShape(10.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF1E293B)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Surface),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -1559,13 +1559,13 @@ private fun JsonDataExportSection(
                 ) {
                     Text(
                         text = "ملخص البيانات المسلسلة في JSON: ${jsonResult.exportedElementsCount} عنصر مطبخي",
-                        color = Color(0xFF34D399),
+                        color = AppColors.SuccessLight,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = "حجم الملف: ${String.format(Locale.US, "%.1f", jsonResult.fileSizeBytes / 1024f)} KB",
-                        color = Color(0xFF38BDF8),
+                        color = AppColors.Accent,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -1614,11 +1614,11 @@ private fun JsonDataExportSection(
 
         if (showRawJsonPreview) {
             Surface(
-                color = Color(0xFF020617),
+                color = AppColors.BackgroundDeepest,
                 shape = RoundedCornerShape(8.dp),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
-                    if (isLiveJsonEditing) Color(0xFF10B981) else Color(0xFF334155)
+                    if (isLiveJsonEditing) AppColors.Success else AppColors.SurfaceVariant
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1636,7 +1636,7 @@ private fun JsonDataExportSection(
                             } else {
                                 "معاينة وتعديل هيكل البيانات (JSON Schema Preview & Editor):"
                             },
-                            color = if (isLiveJsonEditing) Color(0xFF34D399) else Color(0xFF94A3B8),
+                            color = if (isLiveJsonEditing) AppColors.SuccessLight else AppColors.TextSecondary,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -1687,7 +1687,7 @@ private fun JsonDataExportSection(
                         ) {
                             Text(
                                 text = "اختر كائناً لتعديله بصيغة JSON:",
-                                color = Color(0xFFCBD5E1),
+                                color = AppColors.TextSecondary,
                                 fontSize = 10.sp
                             )
                             AssistChip(
@@ -1700,7 +1700,7 @@ private fun JsonDataExportSection(
                                     isLiveJsonEditing = true
                                     liveEditFeedback = "تم تحميل مصفوفة جميع العناصر (${project.elements.size}) للتعديل"
                                 },
-                                label = { Text("كل العناصر (${project.elements.size})", fontSize = 10.sp, color = Color(0xFF38BDF8)) }
+                                label = { Text("كل العناصر (${project.elements.size})", fontSize = 10.sp, color = AppColors.Accent) }
                             )
                             project.elements.forEachIndexed { idx, elem ->
                                 AssistChip(
@@ -1733,7 +1733,7 @@ private fun JsonDataExportSection(
                             textStyle = LocalTextStyle.current.copy(
                                 fontSize = 10.sp,
                                 lineHeight = 14.sp,
-                                color = Color(0xFF38BDF8)
+                                color = AppColors.Accent
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1748,7 +1748,7 @@ private fun JsonDataExportSection(
                         ) {
                             Text(
                                 text = liveEditFeedback ?: "يمكنك تعديل الأبعاد أو الإحداثيات أو الخامات وتطبيقها فوراً",
-                                color = Color(0xFF34D399),
+                                color = AppColors.SuccessLight,
                                 fontSize = 10.sp,
                                 modifier = Modifier.weight(1f)
                             )
@@ -1761,7 +1761,7 @@ private fun JsonDataExportSection(
                                         liveEditFeedback = "خطأ في صيغة JSON — راجع الأقواس والفواصل وحاول مجدداً."
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                 modifier = Modifier
                                     .height(34.dp)
@@ -1779,8 +1779,8 @@ private fun JsonDataExportSection(
                             } else {
                                 jsonResult.jsonContent
                             },
-                            color = Color(0xFF38BDF8),
-                            fontSize = 9.sp,
+                            color = AppColors.Accent,
+                            fontSize = 11.sp,
                             lineHeight = 13.sp
                         )
                     }
@@ -1800,7 +1800,7 @@ private fun JsonDataExportSection(
                     .weight(1.2f)
                     .height(48.dp)
                     .testTag("btn_export_json_file"),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(Icons.Default.DataObject, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -1822,7 +1822,7 @@ private fun JsonDataExportSection(
                     .weight(1.2f)
                     .height(48.dp)
                     .testTag("btn_export_elements_json_file"),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(Icons.Default.ViewInAr, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -1838,7 +1838,7 @@ private fun JsonDataExportSection(
                     .height(48.dp)
                     .testTag("btn_import_json_file"),
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF38BDF8))
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.Accent)
             ) {
                 Icon(Icons.Default.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(4.dp))

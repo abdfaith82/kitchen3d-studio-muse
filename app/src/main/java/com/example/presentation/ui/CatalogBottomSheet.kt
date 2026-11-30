@@ -84,7 +84,7 @@ fun CatalogBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Color(0xFF0F172A),
+        containerColor = AppColors.Background,
         contentColor = Color.White,
         modifier = modifier
     ) {
@@ -118,26 +118,26 @@ fun CatalogBottomSheet(
                         Spacer(modifier = Modifier.width(8.dp))
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = Color(0xFF0284C7).copy(alpha = 0.25f)
+                            color = AppColors.AccentDark.copy(alpha = 0.25f)
                         ) {
                             Text(
                                 text = "${allUnits.size} وحدة قياسية",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF38BDF8),
+                                color = AppColors.Accent,
                                 maxLines = 1,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
                     }
                 }
                 Text(
                     text = "خزائن سفلية، علوية، كورنرات علوية وسفلية، تاج للسقف، فيترينة LED وأجهزة",
                     fontSize = 11.sp,
-                    color = Color(0xFF94A3B8)
+                    color = AppColors.TextSecondary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
@@ -154,7 +154,7 @@ fun CatalogBottomSheet(
                                 onOpenPhotoCabinetDesigner()
                             },
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD97706)),
+                            colors = ButtonDefaults.buttonColors(containerColor = AppColors.WarningDark),
                             modifier = Modifier
                                 .height(34.dp)
                                 .testTag("catalog_open_photo_cabinet_designer_btn")
@@ -166,8 +166,8 @@ fun CatalogBottomSheet(
                         OutlinedButton(
                             onClick = onExportJson,
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF38BDF8)),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF0284C7)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.Accent),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.AccentDark),
                             modifier = Modifier
                                 .height(34.dp)
                                 .testTag("catalog_export_json_btn")
@@ -186,22 +186,22 @@ fun CatalogBottomSheet(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("ابحث عن خزانة، كورنر علوي/سفلي، فيترينة، تاج، مقاس (مثلاً 90 سم)...", fontSize = 12.sp, color = Color(0xFF64748B)) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(18.dp)) },
+                placeholder = { Text("ابحث عن خزانة، كورنر علوي/سفلي، فيترينة، تاج، مقاس (مثلاً 90 سم)...", fontSize = 12.sp, color = AppColors.TextSecondary) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(18.dp)) },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = { searchQuery = "" }) {
-                            Icon(Icons.Default.Close, contentDescription = "مسح", tint = Color(0xFF94A3B8), modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Close, contentDescription = "مسح", tint = AppColors.TextSecondary, modifier = Modifier.size(16.dp))
                         }
                     }
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(10.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF38BDF8),
-                    unfocusedBorderColor = Color(0xFF334155),
-                    focusedContainerColor = Color(0xFF1E293B),
-                    unfocusedContainerColor = Color(0xFF1E293B),
+                    focusedBorderColor = AppColors.Accent,
+                    unfocusedBorderColor = AppColors.SurfaceVariant,
+                    focusedContainerColor = AppColors.Surface,
+                    unfocusedContainerColor = AppColors.Surface,
                     focusedTextColor = Color.White,
                     unfocusedTextColor = Color.White
                 ),
@@ -222,7 +222,7 @@ fun CatalogBottomSheet(
                 Text(
                     text = "خلفية معاينة الخامة الواقعية:",
                     fontSize = 11.sp,
-                    color = Color(0xFFCBD5E1),
+                    color = AppColors.TextSecondary,
                     fontWeight = FontWeight.SemiBold
                 )
                 LazyRow(
@@ -233,10 +233,10 @@ fun CatalogBottomSheet(
                         val isSelected = selectedTextureBg == bg
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = Color(0xFF1E293B),
+                            color = AppColors.Surface,
                             border = BorderStroke(
                                 if (isSelected) 2.dp else 1.dp,
-                                if (isSelected) Color(0xFF38BDF8) else Color(0xFF334155)
+                                if (isSelected) AppColors.Accent else AppColors.SurfaceVariant
                             ),
                             modifier = Modifier
                                 .height(32.dp)
@@ -262,7 +262,7 @@ fun CatalogBottomSheet(
                                 Text(
                                     text = bg.titleAr,
                                     fontSize = 11.sp,
-                                    color = if (isSelected) Color(0xFF38BDF8) else Color.White,
+                                    color = if (isSelected) AppColors.Accent else Color.White,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                 )
                             }
@@ -288,10 +288,10 @@ fun CatalogBottomSheet(
                         },
                         label = { Text("الكل (${allUnits.size})", fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF0284C7),
+                            selectedContainerColor = AppColors.AccentDark,
                             selectedLabelColor = Color.White,
-                            containerColor = Color(0xFF1E293B),
-                            labelColor = Color(0xFF94A3B8)
+                            containerColor = AppColors.Surface,
+                            labelColor = AppColors.TextSecondary
                         )
                     )
                 }
@@ -307,10 +307,10 @@ fun CatalogBottomSheet(
                         },
                         label = { Text("وحدات الأدراج ($drawerCount)", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF10B981),
+                            selectedContainerColor = AppColors.Success,
                             selectedLabelColor = Color.White,
-                            containerColor = Color(0xFF1E293B),
-                            labelColor = Color(0xFF34D399)
+                            containerColor = AppColors.Surface,
+                            labelColor = AppColors.SuccessLight
                         ),
                         modifier = Modifier.testTag("catalog_filter_drawers")
                     )
@@ -327,10 +327,10 @@ fun CatalogBottomSheet(
                         },
                         label = { Text("خزائن الكورنرات علوية وسفلية ($cornerCount)", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFFD97706),
+                            selectedContainerColor = AppColors.WarningDark,
                             selectedLabelColor = Color.White,
-                            containerColor = Color(0xFF1E293B),
-                            labelColor = Color(0xFFFBBF24)
+                            containerColor = AppColors.Surface,
+                            labelColor = AppColors.WarningLight
                         ),
                         modifier = Modifier.testTag("catalog_filter_corners")
                     )
@@ -347,10 +347,10 @@ fun CatalogBottomSheet(
                         },
                         label = { Text("${cat.displayName} ($count)", fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF0284C7),
+                            selectedContainerColor = AppColors.AccentDark,
                             selectedLabelColor = Color.White,
-                            containerColor = Color(0xFF1E293B),
-                            labelColor = Color(0xFF94A3B8)
+                            containerColor = AppColors.Surface,
+                            labelColor = AppColors.TextSecondary
                         )
                     )
                 }
@@ -384,8 +384,8 @@ fun CatalogBottomSheet(
                 items(filteredItems, key = { it.code }) { item ->
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF1E293B),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155)),
+                        color = AppColors.Surface,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant),
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
@@ -407,7 +407,7 @@ fun CatalogBottomSheet(
                                 modifier = Modifier
                                     .size(58.dp)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFF0F172A))
+                                    .background(AppColors.Background)
                             ) {
                                 selectedTextureBg.drawableRes?.let { resId ->
                                     Image(
@@ -441,14 +441,14 @@ fun CatalogBottomSheet(
                                     )
                                     Surface(
                                         shape = RoundedCornerShape(6.dp),
-                                        color = Color(0xFF064E3B),
-                                        border = BorderStroke(1.dp, Color(0xFF10B981))
+                                        color = AppColors.SuccessDeep,
+                                        border = BorderStroke(1.dp, AppColors.Success)
                                     ) {
                                         Text(
                                             text = String.format(Locale.US, "$%.0f", unitPriceUsd),
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = Color(0xFF34D399),
+                                            color = AppColors.SuccessLight,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                         )
                                     }
@@ -457,7 +457,7 @@ fun CatalogBottomSheet(
                                 Text(
                                     text = "الأبعاد: ${item.defaultDimensions.x.toInt()} × ${item.defaultDimensions.y.toInt()} × ${item.defaultDimensions.z.toInt()} مم",
                                     fontSize = 12.sp,
-                                    color = Color(0xFF38BDF8)
+                                    color = AppColors.Accent
                                 )
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -467,13 +467,13 @@ fun CatalogBottomSheet(
                                         Text(
                                             text = "ارتفاع التثبيت: ${item.defaultElevationY.toInt()} مم",
                                             fontSize = 11.sp,
-                                            color = Color(0xFFFBBF24)
+                                            color = AppColors.WarningLight
                                         )
                                     } else {
                                         Text(
                                             text = "تثبيت أرضي + وزرة 10 سم",
                                             fontSize = 11.sp,
-                                            color = Color(0xFF94A3B8)
+                                            color = AppColors.TextSecondary
                                         )
                                     }
                                 }
@@ -490,7 +490,7 @@ fun CatalogBottomSheet(
                                             onDismiss()
                                         },
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF59E0B)),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Warning),
                                         modifier = Modifier
                                             .height(34.dp)
                                             .testTag("catalog_drag_place_${item.code}")
@@ -498,14 +498,14 @@ fun CatalogBottomSheet(
                                         Icon(
                                             Icons.Default.TouchApp,
                                             contentDescription = "سحب للمخطط",
-                                            tint = Color(0xFFF59E0B),
+                                            tint = AppColors.Warning,
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Spacer(modifier = Modifier.width(3.dp))
                                         Text(
                                             text = "سحب للمكان",
                                             fontSize = 10.sp,
-                                            color = Color(0xFFFBBF24),
+                                            color = AppColors.WarningLight,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -516,7 +516,7 @@ fun CatalogBottomSheet(
                                         onSelectType(item)
                                         onDismiss()
                                     },
-                                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xFF0284C7))
+                                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = AppColors.AccentDark)
                                 ) {
                                     Icon(Icons.Default.Add, contentDescription = "إضافة")
                                 }
@@ -573,13 +573,13 @@ fun CabinetPreviewThumbnail(
             type == KitchenElementType.REFRIGERATOR_FROST ||
                 type == KitchenElementType.REFRIGERATOR_FRENCH_DOOR ||
                 type == KitchenElementType.DISHWASHER_INTEGRATED ||
-                type == KitchenElementType.WASHING_MACHINE_FRONT -> Color(0xFF94A3B8)
+                type == KitchenElementType.WASHING_MACHINE_FRONT -> AppColors.TextSecondary
             type == KitchenElementType.COOKTOP_INDUCTION ||
                 type == KitchenElementType.COOKTOP_GAS_90 ||
-                type == KitchenElementType.RANGE_HOOD_BOX -> Color(0xFF475569)
-            type.category == ElementCategory.BRIDGE_CABINET -> Color(0xFF334155)
+                type == KitchenElementType.RANGE_HOOD_BOX -> AppColors.Disabled
+            type.category == ElementCategory.BRIDGE_CABINET -> AppColors.SurfaceVariant
             type.category == ElementCategory.TALL_UNIT -> Color(0xFFB48A5A)
-            type.category == ElementCategory.ISLAND_AND_SURFACE -> Color(0xFF1E293B)
+            type.category == ElementCategory.ISLAND_AND_SURFACE -> AppColors.Surface
             else -> Color(0xFFC8A165)
         }
         val topDepthColor = Color(
@@ -598,7 +598,7 @@ fun CabinetPreviewThumbnail(
         // 1. Recessed Toe-Kick (وزرة الألمنيوم السفلية)
         if (hasToeKick) {
             drawRect(
-                color = Color(0xFF090D16),
+                color = AppColors.BackgroundDeep,
                 topLeft = Offset(frontLeft + 2f, carcassBottom),
                 size = Size((boxW - 4f).coerceAtLeast(4f), toeKickH)
             )
@@ -615,11 +615,11 @@ fun CabinetPreviewThumbnail(
         val isCountertopUnit = type.category == ElementCategory.BASE_CABINET || type.category == ElementCategory.ISLAND_AND_SURFACE
         drawPath(
             path = topFacePath,
-            color = if (isCountertopUnit) Color(0xFFE2E8F0) else topDepthColor
+            color = if (isCountertopUnit) AppColors.TextBright else topDepthColor
         )
         drawPath(
             path = topFacePath,
-            color = Color(0xFF475569),
+            color = AppColors.Disabled,
             style = Stroke(width = 1f)
         )
 
@@ -632,7 +632,7 @@ fun CabinetPreviewThumbnail(
             close()
         }
         drawPath(path = sideFacePath, color = sideDepthColor)
-        drawPath(path = sideFacePath, color = Color(0xFF334155), style = Stroke(width = 1f))
+        drawPath(path = sideFacePath, color = AppColors.SurfaceVariant, style = Stroke(width = 1f))
 
         // 4. Front Elevation Carcass Face
         drawRoundRect(
@@ -642,7 +642,7 @@ fun CabinetPreviewThumbnail(
             cornerRadius = CornerRadius(2.5f, 2.5f)
         )
         drawRoundRect(
-            color = Color(0xFFCBD5E1),
+            color = AppColors.TextSecondary,
             topLeft = Offset(frontLeft, frontTop),
             size = Size(boxW, carcassH),
             cornerRadius = CornerRadius(2.5f, 2.5f),
@@ -652,7 +652,7 @@ fun CabinetPreviewThumbnail(
         // Countertop slab lip for base cabinets & islands
         if (isCountertopUnit) {
             drawLine(
-                color = Color(0xFFF8FAFC),
+                color = AppColors.TextPrimary,
                 start = Offset(frontLeft - 1.5f, frontTop + 1f),
                 end = Offset(frontRight + 1.5f, frontTop + 1f),
                 strokeWidth = 2.8f
@@ -664,55 +664,55 @@ fun CabinetPreviewThumbnail(
             type == KitchenElementType.BASE_SINK_UNIT || type == KitchenElementType.BASE_SINK_VENTED_100 -> {
                 // Stainless sink basin on top + arched chrome faucet + 2 doors
                 val midX = frontLeft + boxW * 0.5f
-                drawLine(Color(0xFF1E293B), Offset(midX, frontTop + 2f), Offset(midX, carcassBottom), strokeWidth = 1.4f)
+                drawLine(AppColors.Surface, Offset(midX, frontTop + 2f), Offset(midX, carcassBottom), strokeWidth = 1.4f)
                 // Handles
-                drawLine(Color(0xFFE2E8F0), Offset(midX - 4f, frontTop + carcassH * 0.25f), Offset(midX - 4f, frontTop + carcassH * 0.48f), strokeWidth = 1.6f)
-                drawLine(Color(0xFFE2E8F0), Offset(midX + 4f, frontTop + carcassH * 0.25f), Offset(midX + 4f, frontTop + carcassH * 0.48f), strokeWidth = 1.6f)
+                drawLine(AppColors.TextBright, Offset(midX - 4f, frontTop + carcassH * 0.25f), Offset(midX - 4f, frontTop + carcassH * 0.48f), strokeWidth = 1.6f)
+                drawLine(AppColors.TextBright, Offset(midX + 4f, frontTop + carcassH * 0.25f), Offset(midX + 4f, frontTop + carcassH * 0.48f), strokeWidth = 1.6f)
                 // Faucet arch above countertop
                 val faucetX = midX + isoX * 0.4f
                 val faucetBaseY = frontTop - isoY * 0.4f
-                drawLine(Color(0xFF38BDF8), Offset(faucetX, faucetBaseY), Offset(faucetX, faucetBaseY - 7f), strokeWidth = 2f)
-                drawLine(Color(0xFF38BDF8), Offset(faucetX, faucetBaseY - 7f), Offset(faucetX + 5f, faucetBaseY - 4f), strokeWidth = 1.8f)
+                drawLine(AppColors.Accent, Offset(faucetX, faucetBaseY), Offset(faucetX, faucetBaseY - 7f), strokeWidth = 2f)
+                drawLine(AppColors.Accent, Offset(faucetX, faucetBaseY - 7f), Offset(faucetX + 5f, faucetBaseY - 4f), strokeWidth = 1.8f)
             }
             type == KitchenElementType.COOKTOP_INDUCTION || type == KitchenElementType.COOKTOP_GAS_90 || type == KitchenElementType.RANGE_HOOD_BOX -> {
                 // Range hood chimney + canopy + 4 glowing red/orange induction rings on top
                 val midX = frontLeft + boxW * 0.5f
                 drawRect(
-                    color = Color(0xFF090D16),
+                    color = AppColors.BackgroundDeep,
                     topLeft = Offset(frontLeft + 3f, frontTop + carcassH * 0.22f),
                     size = Size((boxW - 6f).coerceAtLeast(4f), carcassH * 0.55f)
                 )
                 // Red burner indicators along top
-                drawCircle(Color(0xFFEF4444), radius = 2.2f, center = Offset(frontLeft + boxW * 0.32f, frontTop - isoY * 0.45f))
-                drawCircle(Color(0xFFEF4444), radius = 2.2f, center = Offset(frontLeft + boxW * 0.68f, frontTop - isoY * 0.45f))
+                drawCircle(AppColors.Error, radius = 2.2f, center = Offset(frontLeft + boxW * 0.32f, frontTop - isoY * 0.45f))
+                drawCircle(AppColors.Error, radius = 2.2f, center = Offset(frontLeft + boxW * 0.68f, frontTop - isoY * 0.45f))
                 // Hood bar above
-                drawLine(Color(0xFF94A3B8), Offset(midX, frontTop - isoY - 5f), Offset(midX, frontTop - isoY), strokeWidth = 3.5f)
+                drawLine(AppColors.TextSecondary, Offset(midX, frontTop - isoY - 5f), Offset(midX, frontTop - isoY), strokeWidth = 3.5f)
             }
             type == KitchenElementType.REFRIGERATOR_FROST || type == KitchenElementType.REFRIGERATOR_FRENCH_DOOR -> {
                 // Side-by-side double doors + water/ice dispenser pocket
                 val splitX = frontLeft + boxW * 0.44f
-                drawLine(Color(0xFF1E293B), Offset(splitX, frontTop), Offset(splitX, carcassBottom), strokeWidth = 1.6f)
+                drawLine(AppColors.Surface, Offset(splitX, frontTop), Offset(splitX, carcassBottom), strokeWidth = 1.6f)
                 // Ice dispenser
                 drawRect(
-                    color = Color(0xFF0F172A),
+                    color = AppColors.Background,
                     topLeft = Offset(frontLeft + 3f, frontTop + carcassH * 0.26f),
                     size = Size((splitX - frontLeft - 6f).coerceAtLeast(3f), carcassH * 0.20f)
                 )
                 // Long vertical handles
-                drawLine(Color(0xFFE2E8F0), Offset(splitX - 2.5f, frontTop + carcassH * 0.15f), Offset(splitX - 2.5f, frontTop + carcassH * 0.78f), strokeWidth = 1.5f)
-                drawLine(Color(0xFFE2E8F0), Offset(splitX + 2.5f, frontTop + carcassH * 0.15f), Offset(splitX + 2.5f, frontTop + carcassH * 0.78f), strokeWidth = 1.5f)
+                drawLine(AppColors.TextBright, Offset(splitX - 2.5f, frontTop + carcassH * 0.15f), Offset(splitX - 2.5f, frontTop + carcassH * 0.78f), strokeWidth = 1.5f)
+                drawLine(AppColors.TextBright, Offset(splitX + 2.5f, frontTop + carcassH * 0.15f), Offset(splitX + 2.5f, frontTop + carcassH * 0.78f), strokeWidth = 1.5f)
             }
             type == KitchenElementType.DISHWASHER_INTEGRATED || type == KitchenElementType.WASHING_MACHINE_FRONT -> {
                 // Top digital control strip + recessed handle
                 val ctrlH = (carcassH * 0.18f).coerceAtLeast(3f)
                 drawRect(
-                    color = Color(0xFF0F172A),
+                    color = AppColors.Background,
                     topLeft = Offset(frontLeft + 2f, frontTop + 2f),
                     size = Size((boxW - 4f).coerceAtLeast(4f), ctrlH)
                 )
-                drawCircle(Color(0xFF38BDF8), radius = 1.6f, center = Offset(frontRight - 5f, frontTop + 2f + ctrlH * 0.5f))
+                drawCircle(AppColors.Accent, radius = 1.6f, center = Offset(frontRight - 5f, frontTop + 2f + ctrlH * 0.5f))
                 drawLine(
-                    color = Color(0xFFE2E8F0),
+                    color = AppColors.TextBright,
                     start = Offset(frontLeft + boxW * 0.25f, frontTop + ctrlH + 4f),
                     end = Offset(frontLeft + boxW * 0.75f, frontTop + ctrlH + 4f),
                     strokeWidth = 1.8f
@@ -721,25 +721,25 @@ fun CabinetPreviewThumbnail(
             type.code.contains("vitrine") || type.code.contains("glass") -> {
                 // Dark smoked glass panel + glowing vertical warm LED strip + shelves
                 drawRect(
-                    color = Color(0xFF0F172A),
+                    color = AppColors.Background,
                     topLeft = Offset(frontLeft + 3f, frontTop + 3f),
                     size = Size((boxW - 6f).coerceAtLeast(4f), (carcassH - 6f).coerceAtLeast(4f))
                 )
                 drawLine(
-                    color = Color(0xFFFDE047),
+                    color = AppColors.Yellow,
                     start = Offset(frontLeft + 5f, frontTop + 4f),
                     end = Offset(frontLeft + 5f, carcassBottom - 4f),
                     strokeWidth = 2.2f
                 )
                 drawLine(
-                    color = Color(0xFFFDE047),
+                    color = AppColors.Yellow,
                     start = Offset(frontRight - 5f, frontTop + 4f),
                     end = Offset(frontRight - 5f, carcassBottom - 4f),
                     strokeWidth = 2.2f
                 )
                 for (i in 1..3) {
                     val sy = frontTop + (carcassH / 4f) * i
-                    drawLine(Color(0x99FDE68A), Offset(frontLeft + 4f, sy), Offset(frontRight - 4f, sy), strokeWidth = 1.2f)
+                    drawLine(AppColors.WarningPale.copy(alpha = 0.6f), Offset(frontLeft + 4f, sy), Offset(frontRight - 4f, sy), strokeWidth = 1.2f)
                 }
             }
             type.code.contains("niche") || type.code.contains("peninsula_lit") -> {
@@ -748,12 +748,12 @@ fun CabinetPreviewThumbnail(
                 for (i in 0 until count) {
                     val ny = frontTop + i * step + 2f
                     drawRect(
-                        color = Color(0xFF1E293B),
+                        color = AppColors.Surface,
                         topLeft = Offset(frontLeft + 3f, ny),
                         size = Size((boxW - 6f).coerceAtLeast(4f), (step - 4f).coerceAtLeast(2f))
                     )
                     drawLine(
-                        color = Color(0xFFFDE047),
+                        color = AppColors.Yellow,
                         start = Offset(frontLeft + 5f, ny + 1.5f),
                         end = Offset(frontRight - 5f, ny + 1.5f),
                         strokeWidth = 1.8f
@@ -763,64 +763,64 @@ fun CabinetPreviewThumbnail(
             type.code.contains("4_drawers") -> {
                 val step = carcassH / 4f
                 for (i in 1..3) {
-                    drawLine(Color(0xFF1E293B), Offset(frontLeft, frontTop + step * i), Offset(frontRight, frontTop + step * i), strokeWidth = 1.4f)
+                    drawLine(AppColors.Surface, Offset(frontLeft, frontTop + step * i), Offset(frontRight, frontTop + step * i), strokeWidth = 1.4f)
                 }
                 for (i in 0..3) {
                     val cy = frontTop + step * (i + 0.5f)
-                    drawLine(Color(0xFF0F172A), Offset(frontLeft + boxW * 0.32f, cy), Offset(frontLeft + boxW * 0.68f, cy), strokeWidth = 1.8f)
+                    drawLine(AppColors.Background, Offset(frontLeft + boxW * 0.32f, cy), Offset(frontLeft + boxW * 0.68f, cy), strokeWidth = 1.8f)
                 }
             }
             type.code.contains("drawers") || type.category == ElementCategory.ISLAND_AND_SURFACE -> {
                 val step = carcassH / 3f
                 for (i in 1..2) {
-                    drawLine(Color(0xFF1E293B), Offset(frontLeft, frontTop + step * i), Offset(frontRight, frontTop + step * i), strokeWidth = 1.4f)
+                    drawLine(AppColors.Surface, Offset(frontLeft, frontTop + step * i), Offset(frontRight, frontTop + step * i), strokeWidth = 1.4f)
                 }
                 for (i in 0..2) {
                     val cy = frontTop + step * (i + 0.5f)
-                    drawLine(Color(0xFF0F172A), Offset(frontLeft + boxW * 0.32f, cy), Offset(frontLeft + boxW * 0.68f, cy), strokeWidth = 1.8f)
+                    drawLine(AppColors.Background, Offset(frontLeft + boxW * 0.32f, cy), Offset(frontLeft + boxW * 0.68f, cy), strokeWidth = 1.8f)
                 }
             }
             type.code.contains("oven") -> {
                 drawRect(
-                    color = Color(0xFF090D16),
+                    color = AppColors.BackgroundDeep,
                     topLeft = Offset(frontLeft + 3f, frontTop + carcassH * 0.30f),
                     size = Size((boxW - 6f).coerceAtLeast(4f), carcassH * 0.42f)
                 )
-                drawLine(Color(0xFFE2E8F0), Offset(frontLeft + 5f, frontTop + carcassH * 0.35f), Offset(frontRight - 5f, frontTop + carcassH * 0.35f), strokeWidth = 1.8f)
-                drawLine(Color(0xFFF59E0B), Offset(frontLeft + 6f, frontTop + carcassH * 0.52f), Offset(frontRight - 6f, frontTop + carcassH * 0.52f), strokeWidth = 1.4f)
+                drawLine(AppColors.TextBright, Offset(frontLeft + 5f, frontTop + carcassH * 0.35f), Offset(frontRight - 5f, frontTop + carcassH * 0.35f), strokeWidth = 1.8f)
+                drawLine(AppColors.Warning, Offset(frontLeft + 6f, frontTop + carcassH * 0.52f), Offset(frontRight - 6f, frontTop + carcassH * 0.52f), strokeWidth = 1.4f)
             }
             type.code.contains("corner") -> {
                 // L-Corner vertical crease + two angled doors
                 val midX = frontLeft + boxW * 0.5f
-                drawLine(Color(0xFF0F172A), Offset(midX, frontTop), Offset(midX, carcassBottom), strokeWidth = 2f)
-                drawLine(Color(0xFF38BDF8), Offset(frontLeft, frontTop), Offset(midX, frontTop + 4f), strokeWidth = 1.8f)
+                drawLine(AppColors.Background, Offset(midX, frontTop), Offset(midX, carcassBottom), strokeWidth = 2f)
+                drawLine(AppColors.Accent, Offset(frontLeft, frontTop), Offset(midX, frontTop + 4f), strokeWidth = 1.8f)
             }
             type.code.contains("triple") || type.code.contains("120") -> {
                 val third = boxW / 3f
-                drawLine(Color(0xFF1E293B), Offset(frontLeft + third, frontTop), Offset(frontLeft + third, carcassBottom), strokeWidth = 1.4f)
-                drawLine(Color(0xFF1E293B), Offset(frontLeft + third * 2, frontTop), Offset(frontLeft + third * 2, carcassBottom), strokeWidth = 1.4f)
+                drawLine(AppColors.Surface, Offset(frontLeft + third, frontTop), Offset(frontLeft + third, carcassBottom), strokeWidth = 1.4f)
+                drawLine(AppColors.Surface, Offset(frontLeft + third * 2, frontTop), Offset(frontLeft + third * 2, carcassBottom), strokeWidth = 1.4f)
             }
             type.code.contains("double") || type.code.contains("80") || type.code.contains("90") -> {
                 val midX = frontLeft + boxW * 0.5f
-                drawLine(Color(0xFF1E293B), Offset(midX, frontTop), Offset(midX, carcassBottom), strokeWidth = 1.4f)
+                drawLine(AppColors.Surface, Offset(midX, frontTop), Offset(midX, carcassBottom), strokeWidth = 1.4f)
                 val hY1 = if (isWallOrBridge) carcassBottom - carcassH * 0.35f else frontTop + carcassH * 0.22f
                 val hY2 = if (isWallOrBridge) carcassBottom - carcassH * 0.12f else frontTop + carcassH * 0.45f
-                drawLine(Color(0xFF0F172A), Offset(midX - 3.5f, hY1), Offset(midX - 3.5f, hY2), strokeWidth = 1.6f)
-                drawLine(Color(0xFF0F172A), Offset(midX + 3.5f, hY1), Offset(midX + 3.5f, hY2), strokeWidth = 1.6f)
+                drawLine(AppColors.Background, Offset(midX - 3.5f, hY1), Offset(midX - 3.5f, hY2), strokeWidth = 1.6f)
+                drawLine(AppColors.Background, Offset(midX + 3.5f, hY1), Offset(midX + 3.5f, hY2), strokeWidth = 1.6f)
             }
             else -> {
                 // Single door handle
                 val handleX = frontRight - 4.5f
                 val hY1 = if (isWallOrBridge) carcassBottom - carcassH * 0.35f else frontTop + carcassH * 0.22f
                 val hY2 = if (isWallOrBridge) carcassBottom - carcassH * 0.12f else frontTop + carcassH * 0.48f
-                drawLine(Color(0xFF0F172A), Offset(handleX, hY1), Offset(handleX, hY2), strokeWidth = 1.8f)
+                drawLine(AppColors.Background, Offset(handleX, hY1), Offset(handleX, hY2), strokeWidth = 1.8f)
             }
         }
 
         // Under-cabinet warm LED strip glow for Wall cabinets
         if (type.category == ElementCategory.WALL_CABINET) {
             drawLine(
-                color = Color(0xFFFDE047),
+                color = AppColors.Yellow,
                 start = Offset(frontLeft + 2f, carcassBottom + 2f),
                 end = Offset(frontRight - 2f, carcassBottom + 2f),
                 strokeWidth = 2.8f

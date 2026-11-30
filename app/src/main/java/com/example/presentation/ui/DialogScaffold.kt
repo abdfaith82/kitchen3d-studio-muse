@@ -1,0 +1,88 @@
+package com.example.presentation.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+
+/**
+ * Phase C Slice 3 — ONE shared dialog shell (audit F17).
+ *
+ * Before this, all 31 dialogs copy-pasted the same header: a full-size
+ * Surface (BackgroundDeep, 22dp corners, 8dp padding) + a Row with a
+ * 20dp accent icon, a 15sp bold title and a close button. Any header fix
+ * had to be repeated 31 times — which is exactly why fixed headers stayed
+ * broken in other dialogs. This scaffold is the single header: icon +
+ * title + close ("إغلاق"), consistent surface shape/color/padding.
+ *
+ * The [content] lambda is a [ColumnScope] receiver, so callers keep their
+ * `LazyColumn(Modifier.weight(1f)...)` exactly as before.
+ *
+ * PILOT (this slice): WaterElectricDialog + CutListDialog only. Full
+ * rollout to the other 29 dialogs happens in Slice 4 (dialog
+ * consolidation) — the pilot must prove the component works first.
+ */
+@Composable
+fun DialogScaffold(
+    title: String,
+    icon: ImageVector,
+    onDismiss: () -> Unit,
+    testTag: String,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(8.dp)
+                .testTag(testTag),
+            shape = RoundedCornerShape(22.dp),
+            color = AppColors.BackgroundDeep
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        // Decorative: the title text right next to it says the same thing.
+                        Icon(icon, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(20.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(title, color = AppColors.TextPrimary, style = AppTypography.DialogTitle)
+                    }
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextPrimary)
+                    }
+                }
+
+                content()
+            }
+        }
+    }
+}

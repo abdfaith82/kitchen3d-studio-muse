@@ -24,6 +24,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -151,13 +153,14 @@ fun KitchenStudioScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = Color(0xFF020617),
+        containerColor = AppColors.BackgroundDeepest,
         topBar = {
             TopAppBar(
                 title = {
                     Column(
                         modifier = Modifier
                             .clickable { viewModel.openProjectsManager() }
+                            .semantics { role = Role.Button }
                             .padding(vertical = 4.dp)
                             .testTag("top_bar_project_title_btn")
                     ) {
@@ -171,11 +174,11 @@ fun KitchenStudioScreen(
                             Spacer(modifier = Modifier.width(6.dp))
                             Surface(
                                 shape = RoundedCornerShape(4.dp),
-                                color = Color(0xFF0284C7).copy(alpha = 0.25f)
+                                color = AppColors.AccentDark.copy(alpha = 0.25f)
                             ) {
                                 Text(
                                     text = "100% Offline CAD",
-                                    color = Color(0xFF38BDF8),
+                                    color = AppColors.Accent,
                                     fontSize = 10.sp,
                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                                 )
@@ -188,18 +191,18 @@ fun KitchenStudioScreen(
                             Icon(
                                 Icons.Default.FolderSpecial,
                                 contentDescription = null,
-                                tint = Color(0xFF38BDF8),
+                                tint = AppColors.Accent,
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
                                 text = state.project.name,
                                 fontSize = 11.sp,
-                                color = Color(0xFF94A3B8)
+                                color = AppColors.TextSecondary
                             )
                             Icon(
                                 Icons.Default.ArrowDropDown,
                                 contentDescription = null,
-                                tint = Color(0xFF94A3B8),
+                                tint = AppColors.TextSecondary,
                                 modifier = Modifier.size(14.dp)
                             )
                         }
@@ -229,11 +232,12 @@ fun KitchenStudioScreen(
                     // tap opens the bill of materials, as before).
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFF064E3B),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF10B981)),
+                        color = AppColors.SuccessDeep,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Success),
                         modifier = Modifier
                             .padding(horizontal = 4.dp)
                             .clickable { handleTopBarAction(TopBarActionIds.LIVE_COST_BADGE) }
+                            .semantics { role = Role.Button }
                             .testTag("top_bar_live_total_cost_badge")
                     ) {
                         Row(
@@ -244,12 +248,12 @@ fun KitchenStudioScreen(
                             Icon(
                                 Icons.Default.PieChart,
                                 contentDescription = stringResource(R.string.main_cost_distribution_desc),
-                                tint = Color(0xFF34D399),
+                                tint = AppColors.SuccessLight,
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
                                 text = String.format(java.util.Locale.US, "$%.0f", state.costDistribution.totalCostUsd),
-                                color = Color(0xFF34D399),
+                                color = AppColors.SuccessLight,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.ExtraBold
                             )
@@ -290,7 +294,7 @@ fun KitchenStudioScreen(
                         DropdownMenu(
                             expanded = overflowExpanded,
                             onDismissRequest = { overflowExpanded = false },
-                            containerColor = Color(0xFF0F172A)
+                            containerColor = AppColors.Background
                         ) {
                             for (descriptor in topBarActions) {
                                 if (descriptor.isCore || !descriptor.visible) continue
@@ -316,7 +320,7 @@ fun KitchenStudioScreen(
                                             Icon(
                                                 Icons.Default.Check,
                                                 contentDescription = null,
-                                                tint = Color(0xFF34D399)
+                                                tint = AppColors.SuccessLight
                                             )
                                         }
                                     } else {
@@ -330,14 +334,14 @@ fun KitchenStudioScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF0F172A)
+                    containerColor = AppColors.Background
                 )
             )
         },
         bottomBar = {
             // Bottom Studio Bar
             Surface(
-                color = Color(0xFF0F172A),
+                color = AppColors.Background,
                 tonalElevation = 8.dp,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -647,7 +651,7 @@ fun KitchenStudioScreen(
                             },
                             modifier = Modifier.weight(1f)
                         )
-                        HorizontalDivider(color = Color(0xFF334155), thickness = 2.dp)
+                        HorizontalDivider(color = AppColors.SurfaceVariant, thickness = 2.dp)
                         Viewport2D(
                             state = state,
                             onSelectElement = { id -> viewModel.selectElement(id) },
@@ -739,19 +743,20 @@ fun KitchenStudioScreen(
             if (!state.isCollapsibleSidebarOpen && !state.isCleanCanvasMode) {
                 Surface(
                     shape = RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp),
-                    color = Color(0xFF0F172A).copy(alpha = 0.65f),
+                    color = AppColors.Background.copy(alpha = 0.65f),
                     border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .clickable { viewModel.toggleCollapsibleSidebar() }
+                        .semantics { role = Role.Button }
                         .testTag("expand_collapsible_sidebar_pill")
                 ) {
                     Column(
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(Icons.Default.ChevronRight, contentDescription = stringResource(R.string.main_show_sidebar_desc), tint = Color(0xFF38BDF8), modifier = Modifier.size(18.dp))
-                        Text(stringResource(R.string.main_dimensions), color = Color.White, fontSize = 9.sp)
+                        Icon(Icons.Default.ChevronRight, contentDescription = stringResource(R.string.main_show_sidebar_desc), tint = AppColors.Accent, modifier = Modifier.size(18.dp))
+                        Text(stringResource(R.string.main_dimensions), color = Color.White, fontSize = 11.sp)
                     }
                 }
             }
@@ -796,11 +801,11 @@ fun KitchenStudioScreen(
                 bannerMsg?.let { msg ->
                     if (!state.isCleanCanvasMode) {
                         Surface(
-                            color = if (isRedCollisionAlert) Color(0xFF7F1D1D).copy(alpha = 0.92f) else Color(0xFF0F172A).copy(alpha = 0.78f),
+                            color = if (isRedCollisionAlert) AppColors.ErrorDeepest.copy(alpha = 0.92f) else AppColors.Background.copy(alpha = 0.78f),
                             shape = RoundedCornerShape(10.dp),
                             border = androidx.compose.foundation.BorderStroke(
                                 width = if (isRedCollisionAlert) 1.5.dp else 1.dp,
-                                color = if (isRedCollisionAlert) Color(0xFFEF4444) else Color(0xFFF59E0B)
+                                color = if (isRedCollisionAlert) AppColors.Error else AppColors.Warning
                             ),
                             modifier = Modifier
                                 .padding(horizontal = 16.dp, vertical = 2.dp)
@@ -813,13 +818,13 @@ fun KitchenStudioScreen(
                                 Icon(
                                     if (isRedCollisionAlert) Icons.Default.Warning else Icons.Default.Shield,
                                     contentDescription = null,
-                                    tint = if (isRedCollisionAlert) Color(0xFFEF4444) else Color(0xFFFBBF24),
+                                    tint = if (isRedCollisionAlert) AppColors.Error else AppColors.WarningLight,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     msg,
-                                    color = if (isRedCollisionAlert) Color(0xFFFECACA) else Color(0xFFFDE68A),
+                                    color = if (isRedCollisionAlert) AppColors.ErrorSoft else AppColors.WarningPale,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -827,7 +832,7 @@ fun KitchenStudioScreen(
                                 Icon(
                                     Icons.Default.Close,
                                     contentDescription = stringResource(R.string.main_dismiss_alert_desc),
-                                    tint = Color(0xFF94A3B8),
+                                    tint = AppColors.TextSecondary,
                                     modifier = Modifier
                                         .size(15.dp)
                                         .clickable { viewModel.clearSafetyConstraintBanner() }
@@ -902,12 +907,13 @@ fun KitchenStudioScreen(
             if (state.isCleanCanvasMode) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF0F172A).copy(alpha = 0.88f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF34D399)),
+                    color = AppColors.Background.copy(alpha = 0.88f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SuccessLight),
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(start = 10.dp, bottom = 10.dp)
                         .clickable { viewModel.toggleCleanCanvasMode() }
+                        .semantics { role = Role.Button }
                         .testTag("exit_clean_canvas_btn")
                 ) {
                     Row(
@@ -915,7 +921,7 @@ fun KitchenStudioScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Icon(Icons.Default.Visibility, contentDescription = null, tint = Color(0xFF34D399), modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Visibility, contentDescription = null, tint = AppColors.SuccessLight, modifier = Modifier.size(16.dp))
                         Text(stringResource(R.string.main_show_tools), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -937,7 +943,7 @@ fun KitchenStudioScreen(
                     Row(
                         modifier = Modifier
                             .padding(horizontal = 16.dp, vertical = 2.dp)
-                            .background(Color(0xFF0F172A).copy(alpha = 0.78f), RoundedCornerShape(10.dp))
+                            .background(AppColors.Background.copy(alpha = 0.78f), RoundedCornerShape(10.dp))
                             .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(10.dp))
                             .padding(horizontal = 8.dp, vertical = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -947,33 +953,33 @@ fun KitchenStudioScreen(
                             onClick = { viewModel.duplicateSelectedElements() },
                             modifier = Modifier.size(30.dp).testTag("duplicate_button")
                         ) {
-                            Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.main_duplicate_desc), tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.main_duplicate_desc), tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                         }
                         // v1.4 — Scale: enlarge / shrink the selected element (was missing entirely)
                         IconButton(
                             onClick = { viewModel.scaleSelectedElements(1f / 1.10f) },
                             modifier = Modifier.size(30.dp).testTag("quick_scale_down")
                         ) {
-                            Icon(Icons.Default.ZoomOut, contentDescription = stringResource(R.string.main_zoom_out_desc), tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.ZoomOut, contentDescription = stringResource(R.string.main_zoom_out_desc), tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                         }
                         IconButton(
                             onClick = { viewModel.scaleSelectedElements(1.10f) },
                             modifier = Modifier.size(30.dp).testTag("quick_scale_up")
                         ) {
-                            Icon(Icons.Default.ZoomIn, contentDescription = stringResource(R.string.main_zoom_in_desc), tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.ZoomIn, contentDescription = stringResource(R.string.main_zoom_in_desc), tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                         }
                         IconButton(
                             onClick = { viewModel.deleteSelectedElements() },
                             modifier = Modifier.size(30.dp).testTag("delete_button")
                         ) {
-                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_delete), tint = Color(0xFFEF4444), modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_delete), tint = AppColors.Error, modifier = Modifier.size(16.dp))
                         }
                         if (state.selectedElementIds.size >= 2) {
                             IconButton(
                                 onClick = { viewModel.groupSelectedElements() },
                                 modifier = Modifier.size(30.dp).testTag("group_button")
                             ) {
-                                Icon(Icons.Default.GroupWork, contentDescription = stringResource(R.string.main_group_desc), tint = Color(0xFF10B981), modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.GroupWork, contentDescription = stringResource(R.string.main_group_desc), tint = AppColors.Success, modifier = Modifier.size(16.dp))
                             }
                         }
                         IconButton(
@@ -1017,8 +1023,8 @@ fun KitchenStudioScreen(
                 val localOffset = activeFingerOffset - workspaceRootOrigin
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFF0F172A).copy(alpha = 0.90f),
-                    border = androidx.compose.foundation.BorderStroke(2.dp, Color(0xFF10B981)),
+                    color = AppColors.Background.copy(alpha = 0.90f),
+                    border = androidx.compose.foundation.BorderStroke(2.dp, AppColors.Success),
                     tonalElevation = 12.dp,
                     shadowElevation = 14.dp,
                     modifier = Modifier
@@ -1040,7 +1046,7 @@ fun KitchenStudioScreen(
                             modifier = Modifier
                                 .size(42.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFF1E293B))
+                                .background(AppColors.Surface)
                         )
                         Column {
                             Text(
@@ -1056,7 +1062,7 @@ fun KitchenStudioScreen(
                                 } else {
                                     stringResource(R.string.main_drag_hint)
                                 },
-                                color = Color(0xFF34D399),
+                                color = AppColors.SuccessLight,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -1133,7 +1139,7 @@ fun KitchenStudioScreen(
                     Text(stringResource(R.string.common_cancel))
                 }
             },
-            containerColor = Color(0xFF0F172A),
+            containerColor = AppColors.Background,
             textContentColor = Color.White,
             titleContentColor = Color.White
         )
@@ -1163,7 +1169,7 @@ fun KitchenStudioScreen(
                     Text(stringResource(R.string.common_cancel))
                 }
             },
-            containerColor = Color(0xFF0F172A),
+            containerColor = AppColors.Background,
             textContentColor = Color.White,
             titleContentColor = Color.White
         )
@@ -1192,7 +1198,7 @@ fun KitchenStudioScreen(
                     Text(stringResource(R.string.common_cancel))
                 }
             },
-            containerColor = Color(0xFF0F172A),
+            containerColor = AppColors.Background,
             textContentColor = Color.White,
             titleContentColor = Color.White
         )
@@ -1238,7 +1244,7 @@ private fun CollapsibleSlimGlassSidebar(
             .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(16.dp))
             .testTag("collapsible_slim_sidebar"),
         shape = RoundedCornerShape(16.dp),
-        color = Color(0xFF0F172A).copy(alpha = 0.68f), // Translucent Glassmorphic UI
+        color = AppColors.Background.copy(alpha = 0.68f), // Translucent Glassmorphic UI
         tonalElevation = 6.dp
     ) {
         Column(
@@ -1261,7 +1267,7 @@ private fun CollapsibleSlimGlassSidebar(
                     onClick = onHideSidebar,
                     modifier = Modifier.size(22.dp).testTag("hide_sidebar_inside_btn")
                 ) {
-                    Icon(Icons.Default.ChevronLeft, contentDescription = stringResource(R.string.main_hide_desc), tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.ChevronLeft, contentDescription = stringResource(R.string.main_hide_desc), tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                 }
             }
 
@@ -1270,7 +1276,7 @@ private fun CollapsibleSlimGlassSidebar(
             if (selected != null) {
                 Text(
                     text = stringResource(R.string.main_selected, selected.name),
-                    color = Color(0xFF38BDF8),
+                    color = AppColors.Accent,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -1283,15 +1289,15 @@ private fun CollapsibleSlimGlassSidebar(
                     text = if (selected.type.category == ElementCategory.WALL_CABINET)
                         stringResource(R.string.main_bottom_height, (selected.position.y / 10f).toInt())
                     else stringResource(R.string.main_y_height, (selected.position.y / 10f).toInt()),
-                    color = Color(0xFF34D399),
-                    fontSize = 9.sp
+                    color = AppColors.SuccessLight,
+                    fontSize = 11.sp
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(stringResource(R.string.main_cabinet_back), color = Color(0xFFCBD5E1), fontSize = 10.sp)
+                    Text(stringResource(R.string.main_cabinet_back), color = AppColors.TextSecondary, fontSize = 10.sp)
                     Switch(
                         checked = selected.hasBackPanel,
                         onCheckedChange = { onToggleBackPanel(it) },
@@ -1314,7 +1320,7 @@ private fun CollapsibleSlimGlassSidebar(
                         contentPadding = PaddingValues(2.dp),
                         modifier = Modifier.weight(1f).height(26.dp).testTag("sidebar_increase_height_btn")
                     ) {
-                        Text(stringResource(R.string.main_increase_height), fontSize = 9.sp)
+                        Text(stringResource(R.string.main_increase_height), fontSize = 11.sp)
                     }
                     OutlinedButton(
                         onClick = {
@@ -1328,7 +1334,7 @@ private fun CollapsibleSlimGlassSidebar(
                         contentPadding = PaddingValues(2.dp),
                         modifier = Modifier.weight(1f).height(26.dp)
                     ) {
-                        Text(stringResource(R.string.main_increase_width), fontSize = 9.sp)
+                        Text(stringResource(R.string.main_increase_width), fontSize = 11.sp)
                     }
                 }
                 HorizontalDivider(color = Color.White.copy(alpha = 0.14f), modifier = Modifier.padding(vertical = 4.dp))
@@ -1336,7 +1342,7 @@ private fun CollapsibleSlimGlassSidebar(
 
             Text(
                 text = stringResource(R.string.main_drag_or_tap),
-                color = Color(0xFFFBBF24),
+                color = AppColors.WarningLight,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -1353,10 +1359,10 @@ private fun CollapsibleSlimGlassSidebar(
                     val isSelectedCat = sidebarCategoryFilter == cat
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = if (isSelectedCat) Color(0xFF0284C7) else Color(0xFF1E293B),
+                        color = if (isSelectedCat) AppColors.AccentDark else AppColors.Surface,
                         border = androidx.compose.foundation.BorderStroke(
                             1.dp,
-                            if (isSelectedCat) Color(0xFF38BDF8) else Color(0xFF334155)
+                            if (isSelectedCat) AppColors.Accent else AppColors.SurfaceVariant
                         ),
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
@@ -1364,8 +1370,8 @@ private fun CollapsibleSlimGlassSidebar(
                     ) {
                         Text(
                             text = label,
-                            color = if (isSelectedCat) Color.White else Color(0xFFCBD5E1),
-                            fontSize = 9.sp,
+                            color = if (isSelectedCat) Color.White else AppColors.TextSecondary,
+                            fontSize = 11.sp,
                             fontWeight = if (isSelectedCat) FontWeight.Bold else FontWeight.Normal,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
@@ -1385,7 +1391,7 @@ private fun CollapsibleSlimGlassSidebar(
 
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFF1E293B).copy(alpha = 0.75f),
+                        color = AppColors.Surface.copy(alpha = 0.75f),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1425,7 +1431,7 @@ private fun CollapsibleSlimGlassSidebar(
                                 modifier = Modifier
                                     .size(40.dp)
                                     .clip(RoundedCornerShape(6.dp))
-                                    .background(Color(0xFF0F172A))
+                                    .background(AppColors.Background)
                             )
 
                             Column(
@@ -1448,14 +1454,14 @@ private fun CollapsibleSlimGlassSidebar(
                                 ) {
                                     Text(
                                         text = stringResource(R.string.main_catalog_dims, (type.defaultDimensions.x / 10f).toInt(), (type.defaultDimensions.z / 10f).toInt()),
-                                        color = Color(0xFF38BDF8),
-                                        fontSize = 9.sp,
+                                        color = AppColors.Accent,
+                                        fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
                                         text = stringResource(R.string.main_drag),
-                                        color = Color(0xFFF59E0B),
-                                        fontSize = 8.sp,
+                                        color = AppColors.Warning,
+                                        fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -1479,12 +1485,13 @@ private fun BottomStudioAction(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clickable(onClick = onClick)
+            .semantics { role = Role.Button }
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .testTag(tag)
     ) {
-        Icon(icon, contentDescription = label, tint = Color(0xFF38BDF8), modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = label, tint = AppColors.Accent, modifier = Modifier.size(22.dp))
         Spacer(modifier = Modifier.height(2.dp))
-        Text(text = label, color = Color(0xFFCBD5E1), fontSize = 11.sp)
+        Text(text = label, color = AppColors.TextSecondary, fontSize = 11.sp)
     }
 }
 
@@ -1492,14 +1499,14 @@ private fun BottomStudioAction(
 private fun TemplateItem(title: String, desc: String, onClick: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(8.dp),
-        color = Color(0xFF1E293B),
+        color = AppColors.Surface,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
     ) {
         Column(modifier = Modifier.padding(10.dp)) {
-            Text(title, fontWeight = FontWeight.SemiBold, color = Color(0xFF38BDF8), fontSize = 13.sp)
-            Text(desc, color = Color(0xFF94A3B8), fontSize = 11.sp)
+            Text(title, fontWeight = FontWeight.SemiBold, color = AppColors.Accent, fontSize = 13.sp)
+            Text(desc, color = AppColors.TextSecondary, fontSize = 11.sp)
         }
     }
 }

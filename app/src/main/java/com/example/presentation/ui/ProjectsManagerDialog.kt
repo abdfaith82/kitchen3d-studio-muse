@@ -58,10 +58,10 @@ fun ProjectsManagerDialog(
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.92f)
                 .clip(RoundedCornerShape(20.dp))
-                .border(1.dp, Color(0xFF334155), RoundedCornerShape(20.dp))
+                .border(1.dp, AppColors.SurfaceVariant, RoundedCornerShape(20.dp))
                 .imePadding()
                 .testTag("projects_manager_dialog"),
-            color = Color(0xFF0F172A)
+            color = AppColors.Background
         ) {
             Column(
                 modifier = Modifier
@@ -80,14 +80,14 @@ fun ProjectsManagerDialog(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFF0284C7).copy(alpha = 0.2f),
+                            color = AppColors.AccentDark.copy(alpha = 0.2f),
                             modifier = Modifier.size(44.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     Icons.Default.FolderSpecial,
                                     contentDescription = null,
-                                    tint = Color(0xFF38BDF8),
+                                    tint = AppColors.Accent,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -104,7 +104,7 @@ fun ProjectsManagerDialog(
                             Text(
                                 text = stringResource(R.string.projects_subtitle),
                                 fontSize = 11.sp,
-                                color = Color(0xFF94A3B8)
+                                color = AppColors.TextSecondary
                             )
                         }
                     }
@@ -129,11 +129,11 @@ fun ProjectsManagerDialog(
                     // Section 1: Current Active Project
                     item {
                         Card(
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
+                            colors = CardDefaults.cardColors(containerColor = AppColors.Surface),
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .border(1.dp, Color(0xFF0284C7).copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+                                .border(1.dp, AppColors.AccentDark.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
                         ) {
                             Column(modifier = Modifier.padding(16.dp)) {
                                 Row(
@@ -147,11 +147,11 @@ fun ProjectsManagerDialog(
                                     ) {
                                         Surface(
                                             shape = RoundedCornerShape(6.dp),
-                                            color = Color(0xFF10B981).copy(alpha = 0.2f)
+                                            color = AppColors.Success.copy(alpha = 0.2f)
                                         ) {
                                             Text(
                                                 text = stringResource(R.string.projects_active),
-                                                color = Color(0xFF34D399),
+                                                color = AppColors.SuccessLight,
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -174,7 +174,7 @@ fun ProjectsManagerDialog(
                                             )
                                             Toast.makeText(context, context.getString(R.string.projects_exporting_json), Toast.LENGTH_SHORT).show()
                                         },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                         shape = RoundedCornerShape(8.dp),
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                         modifier = Modifier.testTag("export_current_json_btn")
@@ -199,14 +199,14 @@ fun ProjectsManagerDialog(
                                 ) {
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
-                                        color = Color(0xFF334155),
+                                        color = AppColors.SurfaceVariant,
                                         modifier = Modifier.weight(1f)
                                     ) {
                                         Column(
                                             modifier = Modifier.padding(8.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
-                                            Text(stringResource(R.string.projects_room_dims_label), fontSize = 10.sp, color = Color(0xFF94A3B8))
+                                            Text(stringResource(R.string.projects_room_dims_label), fontSize = 10.sp, color = AppColors.TextSecondary)
                                             Text(
                                                 stringResource(R.string.projects_room_dims_m, (uiState.project.room.widthMm / 1000f), (uiState.project.room.depthMm / 1000f), (uiState.project.room.heightMm / 1000f)),
                                                 fontSize = 12.sp,
@@ -217,37 +217,37 @@ fun ProjectsManagerDialog(
                                     }
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
-                                        color = Color(0xFF334155),
+                                        color = AppColors.SurfaceVariant,
                                         modifier = Modifier.weight(1f)
                                     ) {
                                         Column(
                                             modifier = Modifier.padding(8.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
-                                            Text(stringResource(R.string.projects_elements_label), fontSize = 10.sp, color = Color(0xFF94A3B8))
+                                            Text(stringResource(R.string.projects_elements_label), fontSize = 10.sp, color = AppColors.TextSecondary)
                                             Text(
                                                 stringResource(R.string.projects_elements_count, uiState.project.elements.size),
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF38BDF8)
+                                                color = AppColors.Accent
                                             )
                                         }
                                     }
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
-                                        color = Color(0xFF334155),
+                                        color = AppColors.SurfaceVariant,
                                         modifier = Modifier.weight(1f)
                                     ) {
                                         Column(
                                             modifier = Modifier.padding(8.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
-                                            Text(stringResource(R.string.projects_autosave_label), fontSize = 10.sp, color = Color(0xFF94A3B8))
+                                            Text(stringResource(R.string.projects_autosave_label), fontSize = 10.sp, color = AppColors.TextSecondary)
                                             Text(
                                                 if (uiState.autoSaveState.status == com.example.data.local.autosave.AutoSaveStatus.SAVING) stringResource(R.string.projects_saving) else stringResource(R.string.projects_saved_local),
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF34D399)
+                                                color = AppColors.SuccessLight
                                             )
                                         }
                                     }
@@ -259,7 +259,7 @@ fun ProjectsManagerDialog(
                                 Text(
                                     text = stringResource(R.string.projects_save_as_hint),
                                     fontSize = 12.sp,
-                                    color = Color(0xFFCBD5E1)
+                                    color = AppColors.TextSecondary
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Row(
@@ -270,14 +270,14 @@ fun ProjectsManagerDialog(
                                     OutlinedTextField(
                                         value = newProjectName,
                                         onValueChange = { newProjectName = it },
-                                        placeholder = { Text(stringResource(R.string.projects_name_hint), color = Color(0xFF64748B), fontSize = 13.sp) },
+                                        placeholder = { Text(stringResource(R.string.projects_name_hint), color = AppColors.TextSecondary, fontSize = 13.sp) },
                                         singleLine = true,
                                         modifier = Modifier
                                             .weight(1f)
                                             .testTag("new_project_name_field"),
                                         colors = OutlinedTextFieldDefaults.colors(
-                                            focusedBorderColor = Color(0xFF0284C7),
-                                            unfocusedBorderColor = Color(0xFF475569),
+                                            focusedBorderColor = AppColors.AccentDark,
+                                            unfocusedBorderColor = AppColors.Disabled,
                                             focusedTextColor = Color.White,
                                             unfocusedTextColor = Color.White
                                         ),
@@ -291,7 +291,7 @@ fun ProjectsManagerDialog(
                                             newProjectName = ""
                                             Toast.makeText(context, context.getString(R.string.projects_saved_toast, name), Toast.LENGTH_SHORT).show()
                                         },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
                                         shape = RoundedCornerShape(10.dp),
                                         modifier = Modifier
                                             .height(52.dp)
@@ -312,8 +312,8 @@ fun ProjectsManagerDialog(
                                 ) {
                                     OutlinedButton(
                                         onClick = { showNewBlankConfirmation = true },
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFF59E0B)),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF59E0B)),
+                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.Warning),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Warning),
                                         shape = RoundedCornerShape(8.dp),
                                         modifier = Modifier
                                             .weight(1f)
@@ -329,8 +329,8 @@ fun ProjectsManagerDialog(
                                             viewModel.triggerImmediateAutoSave()
                                             Toast.makeText(context, context.getString(R.string.projects_snapshot_toast), Toast.LENGTH_SHORT).show()
                                         },
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF38BDF8)),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF38BDF8)),
+                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.Accent),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Accent),
                                         shape = RoundedCornerShape(8.dp),
                                         modifier = Modifier
                                             .weight(1f)
@@ -351,7 +351,7 @@ fun ProjectsManagerDialog(
                                         viewModel.saveCurrentDesignToFirestore(title)
                                     },
                                     enabled = !uiState.isCloudSyncing,
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -375,13 +375,13 @@ fun ProjectsManagerDialog(
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
-                                        color = Color(0xFF064E3B).copy(alpha = 0.45f),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF10B981)),
+                                        color = AppColors.SuccessDeep.copy(alpha = 0.45f),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Success),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
                                             text = msg,
-                                            color = Color(0xFF6EE7B7),
+                                            color = AppColors.SuccessPale,
                                             fontSize = 11.sp,
                                             modifier = Modifier.padding(8.dp)
                                         )
@@ -398,7 +398,7 @@ fun ProjectsManagerDialog(
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .border(1.dp, Color(0xFF38BDF8).copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+                                .border(1.dp, AppColors.Accent.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
                                 Row(
@@ -413,7 +413,7 @@ fun ProjectsManagerDialog(
                                         Icon(
                                             Icons.Default.CloudDone,
                                             contentDescription = null,
-                                            tint = Color(0xFF38BDF8),
+                                            tint = AppColors.Accent,
                                             modifier = Modifier.size(20.dp)
                                         )
                                         Column {
@@ -426,7 +426,7 @@ fun ProjectsManagerDialog(
                                             Text(
                                                 text = stringResource(R.string.projects_account, uiState.currentUserEmail ?: uiState.currentUserDisplayName ?: stringResource(R.string.projects_account_connected), uiState.cloudComponents.size),
                                                 fontSize = 10.sp,
-                                                color = Color(0xFF94A3B8)
+                                                color = AppColors.TextSecondary
                                             )
                                         }
                                     }
@@ -438,15 +438,15 @@ fun ProjectsManagerDialog(
                                     Text(
                                         text = stringResource(R.string.projects_no_cloud_designs),
                                         fontSize = 11.sp,
-                                        color = Color(0xFF94A3B8)
+                                        color = AppColors.TextSecondary
                                     )
                                 } else {
                                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         uiState.cloudDesigns.forEach { cloudDesign ->
                                             Surface(
                                                 shape = RoundedCornerShape(10.dp),
-                                                color = Color(0xFF1E293B),
-                                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155)),
+                                                color = AppColors.Surface,
+                                                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant),
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .testTag("cloud_design_item_${cloudDesign.id}")
@@ -475,7 +475,7 @@ fun ProjectsManagerDialog(
                                                                 cloudDesign.totalCostUsd
                                                             ),
                                                             fontSize = 11.sp,
-                                                            color = Color(0xFF34D399)
+                                                            color = AppColors.SuccessLight
                                                         )
                                                     }
                                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -486,7 +486,7 @@ fun ProjectsManagerDialog(
                                                             Icon(
                                                                 Icons.Default.Delete,
                                                                 contentDescription = stringResource(R.string.projects_delete_cloud_desc),
-                                                                tint = Color(0xFFEF4444),
+                                                                tint = AppColors.Error,
                                                                 modifier = Modifier.size(18.dp)
                                                             )
                                                         }
@@ -499,7 +499,7 @@ fun ProjectsManagerDialog(
                                                                     Toast.LENGTH_SHORT
                                                                 ).show()
                                                             },
-                                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                                                            colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                                             modifier = Modifier.height(34.dp)
                                                         ) {
@@ -526,7 +526,7 @@ fun ProjectsManagerDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(Icons.Default.Storage, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(20.dp))
+                                Icon(Icons.Default.Storage, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(20.dp))
                                 Text(
                                     text = stringResource(R.string.projects_local_projects, savedProjects.size),
                                     fontWeight = FontWeight.Bold,
@@ -537,7 +537,7 @@ fun ProjectsManagerDialog(
                             Text(
                                 text = stringResource(R.string.projects_stored_room),
                                 fontSize = 11.sp,
-                                color = Color(0xFF64748B)
+                                color = AppColors.TextSecondary
                             )
                         }
                     }
@@ -547,7 +547,7 @@ fun ProjectsManagerDialog(
                         item {
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = Color(0xFF1E293B).copy(alpha = 0.5f),
+                                color = AppColors.Surface.copy(alpha = 0.5f),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 12.dp)
@@ -556,10 +556,10 @@ fun ProjectsManagerDialog(
                                     modifier = Modifier.padding(24.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    Icon(Icons.Default.CloudQueue, contentDescription = null, tint = Color(0xFF64748B), modifier = Modifier.size(40.dp))
+                                    Icon(Icons.Default.CloudQueue, contentDescription = null, tint = AppColors.Border, modifier = Modifier.size(40.dp))
                                     Spacer(modifier = Modifier.height(8.dp))
-                                    Text(stringResource(R.string.projects_no_local), color = Color(0xFF94A3B8), fontSize = 14.sp)
-                                    Text(stringResource(R.string.projects_no_local_hint), color = Color(0xFF64748B), fontSize = 11.sp)
+                                    Text(stringResource(R.string.projects_no_local), color = AppColors.TextSecondary, fontSize = 14.sp)
+                                    Text(stringResource(R.string.projects_no_local_hint), color = AppColors.TextSecondary, fontSize = 11.sp)
                                 }
                             }
                         }
@@ -602,7 +602,7 @@ fun ProjectsManagerDialog(
             text = {
                 Text(
                     stringResource(R.string.projects_confirm_delete_body, targetProj?.name ?: ""),
-                    color = Color(0xFFCBD5E1)
+                    color = AppColors.TextSecondary
                 )
             },
             confirmButton = {
@@ -614,17 +614,17 @@ fun ProjectsManagerDialog(
                         }
                         projectToDeleteId = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444))
+                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.Error)
                 ) {
                     Text(stringResource(R.string.projects_delete_final), color = Color.White)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { projectToDeleteId = null }) {
-                    Text(stringResource(R.string.common_cancel), color = Color(0xFF94A3B8))
+                    Text(stringResource(R.string.common_cancel), color = AppColors.TextSecondary)
                 }
             },
-            containerColor = Color(0xFF1E293B)
+            containerColor = AppColors.Surface
         )
     }
 
@@ -636,7 +636,7 @@ fun ProjectsManagerDialog(
             text = {
                 Text(
                     stringResource(R.string.projects_new_blank_body),
-                    color = Color(0xFFCBD5E1)
+                    color = AppColors.TextSecondary
                 )
             },
             confirmButton = {
@@ -646,17 +646,17 @@ fun ProjectsManagerDialog(
                         showNewBlankConfirmation = false
                         Toast.makeText(context, context.getString(R.string.projects_blank_created_toast), Toast.LENGTH_SHORT).show()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7))
+                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark)
                 ) {
                     Text(stringResource(R.string.projects_create_new), color = Color.White)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showNewBlankConfirmation = false }) {
-                    Text(stringResource(R.string.common_cancel), color = Color(0xFF94A3B8))
+                    Text(stringResource(R.string.common_cancel), color = AppColors.TextSecondary)
                 }
             },
-            containerColor = Color(0xFF1E293B)
+            containerColor = AppColors.Surface
         )
     }
 }
@@ -672,14 +672,14 @@ private fun SavedProjectCard(
 ) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = if (isCurrentlyActive) Color(0xFF1E293B) else Color(0xFF131D31)
+            containerColor = if (isCurrentlyActive) AppColors.Surface else Color(0xFF131D31)
         ),
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier
             .fillMaxWidth()
             .border(
                 1.dp,
-                if (isCurrentlyActive) Color(0xFF0284C7) else Color(0xFF334155),
+                if (isCurrentlyActive) AppColors.AccentDark else AppColors.SurfaceVariant,
                 RoundedCornerShape(12.dp)
             )
             .testTag("saved_project_item_${projectMeta.id}")
@@ -706,11 +706,11 @@ private fun SavedProjectCard(
                         if (isCurrentlyActive) {
                             Surface(
                                 shape = RoundedCornerShape(4.dp),
-                                color = Color(0xFF0284C7).copy(alpha = 0.25f)
+                                color = AppColors.AccentDark.copy(alpha = 0.25f)
                             ) {
                                 Text(
                                     text = stringResource(R.string.projects_open_now),
-                                    color = Color(0xFF38BDF8),
+                                    color = AppColors.Accent,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -722,7 +722,7 @@ private fun SavedProjectCard(
                     Text(
                         text = stringResource(R.string.projects_last_updated, formattedDate, (projectMeta.roomWidthMm / 1000f), (projectMeta.roomDepthMm / 1000f), (projectMeta.roomHeightMm / 1000f)),
                         fontSize = 11.sp,
-                        color = Color(0xFF94A3B8)
+                        color = AppColors.TextSecondary
                     )
                 }
 
@@ -741,7 +741,7 @@ private fun SavedProjectCard(
                         Icon(
                             Icons.Default.Share,
                             contentDescription = stringResource(R.string.projects_export_json_desc),
-                            tint = Color(0xFF38BDF8),
+                            tint = AppColors.Accent,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -756,7 +756,7 @@ private fun SavedProjectCard(
                         Icon(
                             Icons.Default.Delete,
                             contentDescription = stringResource(R.string.projects_delete_project_desc),
-                            tint = Color(0xFFEF4444),
+                            tint = AppColors.Error,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -765,7 +765,7 @@ private fun SavedProjectCard(
                     Button(
                         onClick = onLoad,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isCurrentlyActive) Color(0xFF334155) else Color(0xFF0284C7)
+                            containerColor = if (isCurrentlyActive) AppColors.SurfaceVariant else AppColors.AccentDark
                         ),
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),

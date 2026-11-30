@@ -77,8 +77,8 @@ fun CameraControlPanel(
         // Collapsed: a single pill that never covers the design.
         Surface(
             shape = RoundedCornerShape(12.dp),
-            color = Color(0xFF0F172A).copy(alpha = 0.88f),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.5f)),
+            color = AppColors.Background.copy(alpha = 0.88f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Accent.copy(alpha = 0.5f)),
             modifier = Modifier
                 .clip(RoundedCornerShape(12.dp))
                 .clickable { expanded = !expanded }
@@ -89,7 +89,7 @@ fun CameraControlPanel(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Icon(Icons.Default.CameraAlt, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.CameraAlt, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                 Text(
                     text = "المنظور 🎥",
                     color = Color.White,
@@ -104,8 +104,8 @@ fun CameraControlPanel(
 
         Surface(
             shape = RoundedCornerShape(14.dp),
-            color = Color(0xFF0F172A).copy(alpha = 0.88f),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155)),
+            color = AppColors.Background.copy(alpha = 0.88f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant),
             modifier = Modifier.testTag("camera_control_panel")
         ) {
             // v1.5 — the panel was a tall opaque column covering half the
@@ -127,18 +127,18 @@ fun CameraControlPanel(
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     IconButton(onClick = { onOrbit(-15f, 0f) }, modifier = Modifier.size(34.dp).testTag("camera_yaw_left")) {
-                        Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "تدوير المنظور يساراً", tint = Color(0xFF38BDF8))
+                        Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "تدوير المنظور يساراً", tint = AppColors.Accent)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         IconButton(onClick = { onOrbit(0f, 10f) }, modifier = Modifier.size(34.dp).testTag("camera_pitch_up")) {
-                            Icon(Icons.Default.KeyboardArrowUp, contentDescription = "إمالة المنظور للأعلى", tint = Color(0xFF38BDF8))
+                            Icon(Icons.Default.KeyboardArrowUp, contentDescription = "إمالة المنظور للأعلى", tint = AppColors.Accent)
                         }
                         IconButton(onClick = { onOrbit(0f, -10f) }, modifier = Modifier.size(34.dp).testTag("camera_pitch_down")) {
-                            Icon(Icons.Default.KeyboardArrowDown, contentDescription = "إمالة المنظور للأسفل", tint = Color(0xFF38BDF8))
+                            Icon(Icons.Default.KeyboardArrowDown, contentDescription = "إمالة المنظور للأسفل", tint = AppColors.Accent)
                         }
                     }
                     IconButton(onClick = { onOrbit(15f, 0f) }, modifier = Modifier.size(34.dp).testTag("camera_yaw_right")) {
-                        Icon(Icons.Default.KeyboardArrowRight, contentDescription = "تدوير المنظور يميناً", tint = Color(0xFF38BDF8))
+                        Icon(Icons.Default.KeyboardArrowRight, contentDescription = "تدوير المنظور يميناً", tint = AppColors.Accent)
                     }
                 }
 
@@ -147,15 +147,15 @@ fun CameraControlPanel(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier
-                        .background(Color(0xFF1E293B), RoundedCornerShape(8.dp))
+                        .background(AppColors.Surface, RoundedCornerShape(8.dp))
                         .padding(horizontal = 4.dp, vertical = 2.dp)
                 ) {
                     IconButton(onClick = { onZoom(1f / 1.15f) }, modifier = Modifier.size(30.dp).testTag("camera_zoom_out")) {
-                        Icon(Icons.Default.ZoomOut, contentDescription = "تصغير المنظور", tint = Color(0xFF38BDF8), modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.ZoomOut, contentDescription = "تصغير المنظور", tint = AppColors.Accent, modifier = Modifier.size(18.dp))
                     }
                     Text("تقريب", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     IconButton(onClick = { onZoom(1.15f) }, modifier = Modifier.size(30.dp).testTag("camera_zoom_in")) {
-                        Icon(Icons.Default.ZoomIn, contentDescription = "تكبير المنظور", tint = Color(0xFF38BDF8), modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.ZoomIn, contentDescription = "تكبير المنظور", tint = AppColors.Accent, modifier = Modifier.size(18.dp))
                     }
                 }
 
@@ -173,7 +173,7 @@ fun CameraControlPanel(
                             pair.forEach { (preset, label) ->
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
-                                    color = Color(0xFF1E293B),
+                                    color = AppColors.Surface,
                                     modifier = Modifier
                                         .weight(1f)
                                         .clip(RoundedCornerShape(8.dp))
@@ -185,7 +185,7 @@ fun CameraControlPanel(
                                 ) {
                                     Text(
                                         text = label,
-                                        color = Color(0xFFE2E8F0),
+                                        color = AppColors.TextBright,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
@@ -204,7 +204,7 @@ fun CameraControlPanel(
                 // ViewModel no-ops safely otherwise, so the button stays harmless).
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = Color(0xFF0284C7).copy(alpha = 0.30f),
+                    color = AppColors.AccentDark.copy(alpha = 0.30f),
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .clickable {
@@ -215,7 +215,7 @@ fun CameraControlPanel(
                 ) {
                     Text(
                         text = "🎯 تركيز على العنصر المحدد",
-                        color = Color(0xFF38BDF8),
+                        color = AppColors.Accent,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
@@ -226,33 +226,33 @@ fun CameraControlPanel(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFF1E293B),
+                        color = AppColors.Surface,
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .clickable { onResetCamera() }
                             .testTag("camera_reset_btn")
                     ) {
                         Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.RestartAlt, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.RestartAlt, contentDescription = null, tint = AppColors.Warning, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(3.dp))
-                            Text("إعادة ضبط", color = Color(0xFFFBBF24), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text("إعادة ضبط", color = AppColors.WarningLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = if (isAutoRotate) Color(0xFF10B981).copy(alpha = 0.35f) else Color(0xFF1E293B),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, if (isAutoRotate) Color(0xFF10B981) else Color(0xFF334155)),
+                        color = if (isAutoRotate) AppColors.Success.copy(alpha = 0.35f) else AppColors.Surface,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, if (isAutoRotate) AppColors.Success else AppColors.SurfaceVariant),
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .clickable { onToggleAutoRotate() }
                             .testTag("camera_autorotate_btn")
                     ) {
                         Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Autorenew, contentDescription = null, tint = if (isAutoRotate) Color(0xFF34D399) else Color(0xFF94A3B8), modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.Autorenew, contentDescription = null, tint = if (isAutoRotate) AppColors.SuccessLight else AppColors.TextSecondary, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(3.dp))
                             Text(
                                 text = if (isAutoRotate) "دوران تلقائي ✓" else "دوران تلقائي",
-                                color = if (isAutoRotate) Color(0xFF34D399) else Color(0xFF94A3B8),
+                                color = if (isAutoRotate) AppColors.SuccessLight else AppColors.TextSecondary,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -261,8 +261,8 @@ fun CameraControlPanel(
                 }
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = Color(0xFFF59E0B).copy(alpha = 0.25f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF59E0B)),
+                    color = AppColors.Warning.copy(alpha = 0.25f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Warning),
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .clickable {
@@ -272,9 +272,9 @@ fun CameraControlPanel(
                         .testTag("camera_realistic_view_btn")
                 ) {
                     Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.WbSunny, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(14.dp))
+                        Icon(Icons.Default.WbSunny, contentDescription = null, tint = AppColors.WarningLight, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("🌞 منظر واقعي بضغطة واحدة", color = Color(0xFFFBBF24), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text("🌞 منظر واقعي بضغطة واحدة", color = AppColors.WarningLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }

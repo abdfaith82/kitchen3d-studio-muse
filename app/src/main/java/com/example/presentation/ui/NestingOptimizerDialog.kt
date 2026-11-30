@@ -165,7 +165,7 @@ fun NestingOptimizerDialog(
         Surface(
             modifier = Modifier.fillMaxSize().padding(12.dp).imePadding(),
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             tonalElevation = 12.dp
         ) {
             Column(
@@ -187,7 +187,7 @@ fun NestingOptimizerDialog(
                         Text(
                             text = "حساب بروفايلات الألمنيوم بالمتر الطولي، جوانب وأرضيات وسخات الميلامين، التحكم الفوري بالظهر، وحفظ القوالب المخصصة",
                             fontSize = 11.sp,
-                            color = Color(0xFF94A3B8)
+                            color = AppColors.TextSecondary
                         )
                     }
                     Row(
@@ -196,7 +196,7 @@ fun NestingOptimizerDialog(
                     ) {
                         Button(
                             onClick = onExportCncDxf,
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                            colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.height(36.dp).testTag("btn_nesting_export_cnc_dxf")
@@ -206,7 +206,7 @@ fun NestingOptimizerDialog(
                             Text("تصدير CNC DXF", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                         IconButton(onClick = onDismiss) {
-                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
                         }
                     }
                 }
@@ -217,7 +217,7 @@ fun NestingOptimizerDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFF1E293B), RoundedCornerShape(12.dp))
+                        .background(AppColors.Surface, RoundedCornerShape(12.dp))
                         .padding(10.dp),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
@@ -227,27 +227,27 @@ fun NestingOptimizerDialog(
                             report.aluminumSummary.totalMetersWithWaste,
                             report.aluminumSummary.requiredStandardBarsCount
                         ),
-                        color = Color(0xFF38BDF8)
+                        color = AppColors.Accent
                     )
                     KpiCard(
                         title = "ألواح الميلامين المطلوبة",
                         value = "${report.totalRawSheetsCount} ألواح",
-                        color = Color(0xFF10B981)
+                        color = AppColors.Success
                     )
                     KpiCard(
                         title = "حالة ظهر الخزائن",
                         value = if (hasBackPanel) "مفعّل ($backMaterialTypeText)" else "ملغى (0 لوح | مفرّغ 3D)",
-                        color = if (hasBackPanel) Color(0xFF34D399) else Color(0xFFF59E0B)
+                        color = if (hasBackPanel) AppColors.SuccessLight else AppColors.Warning
                     )
                     KpiCard(
                         title = "نسبة الهدر (Waste)",
                         value = "%.1f%%".format(report.overallWoodWastePct),
-                        color = if (report.overallWoodWastePct > 20f) Color(0xFFEF4444) else Color(0xFFF59E0B)
+                        color = if (report.overallWoodWastePct > 20f) AppColors.Error else AppColors.Warning
                     )
                     KpiCard(
                         title = "التكلفة التقديرية",
                         value = "$%.1f".format(report.estimatedTotalCost),
-                        color = Color(0xFF34D399)
+                        color = AppColors.SuccessLight
                     )
                 }
 
@@ -256,7 +256,7 @@ fun NestingOptimizerDialog(
                 // Navigation Tabs
                 TabRow(
                     selectedTabIndex = selectedTab,
-                    containerColor = Color(0xFF1E293B),
+                    containerColor = AppColors.Surface,
                     contentColor = Color.White
                 ) {
                     Tab(
@@ -297,14 +297,14 @@ fun NestingOptimizerDialog(
                             // 1. Saved Custom Presets Bar
                             item {
                                 Surface(
-                                    color = Color(0xFF1E293B),
+                                    color = AppColors.Surface,
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(10.dp)) {
                                         Text(
                                             "القوالب المخصصة المحفوظة (Saved Workshop Presets):",
-                                            color = Color(0xFF38BDF8),
+                                            color = AppColors.Accent,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold
                                         )
@@ -328,7 +328,7 @@ fun NestingOptimizerDialog(
                                                     },
                                                     label = { Text(p.name, fontSize = 11.sp) },
                                                     colors = FilterChipDefaults.filterChipColors(
-                                                        selectedContainerColor = Color(0xFF0284C7),
+                                                        selectedContainerColor = AppColors.AccentDark,
                                                         selectedLabelColor = Color.White
                                                     )
                                                 )
@@ -341,11 +341,11 @@ fun NestingOptimizerDialog(
                             // 2. Interactive Cabinet Backing System (نظام التحكم بالظهر)
                             item {
                                 Surface(
-                                    color = Color(0xFF1E293B),
+                                    color = AppColors.Surface,
                                     shape = RoundedCornerShape(12.dp),
                                     border = androidx.compose.foundation.BorderStroke(
                                         1.dp,
-                                        if (hasBackPanel) Color(0xFF10B981) else Color(0xFFF59E0B)
+                                        if (hasBackPanel) AppColors.Success else AppColors.Warning
                                     ),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -367,7 +367,7 @@ fun NestingOptimizerDialog(
                                                         "الحساب نشط: يتم حساب مقاس الظهر مع إضافة تداخل مجرى الريشة (${liveOverridePreset.backGrooveInsetMm.toInt()} مم من كل جهة)."
                                                     else
                                                         "تم الإلغاء: تم تصفير حسابات الظهر تماماً وتفريغ مجسم الـ 3D للخزائن فوراً.",
-                                                    color = if (hasBackPanel) Color(0xFF34D399) else Color(0xFFFBBF24),
+                                                    color = if (hasBackPanel) AppColors.SuccessLight else AppColors.WarningLight,
                                                     fontSize = 11.sp
                                                 )
                                             }
@@ -412,15 +412,15 @@ fun NestingOptimizerDialog(
                             // 3. Dynamic Manual Override UI (لوحة التحكم الديناميكية بالخامات والخصومات)
                             item {
                                 Surface(
-                                    color = Color(0xFF1E293B),
+                                    color = AppColors.Surface,
                                     shape = RoundedCornerShape(12.dp),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF0284C7)),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.AccentDark),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
                                         Text(
                                             "لوحة التحكم الديناميكية بالخامات والخصومات (Manual Override UI):",
-                                            color = Color(0xFF38BDF8),
+                                            color = AppColors.Accent,
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold
                                         )
@@ -499,14 +499,14 @@ fun NestingOptimizerDialog(
                                             )
                                             Button(
                                                 onClick = { onApplyManualOverride(liveOverridePreset) },
-                                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                                 modifier = Modifier.weight(1f)
                                             ) {
                                                 Text("تطبيق على المشهد 3D", fontSize = 11.sp)
                                             }
                                             Button(
                                                 onClick = { onSaveCustomPreset(liveOverridePreset) },
-                                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
                                                 modifier = Modifier.weight(1f).testTag("save_custom_preset_btn")
                                             ) {
                                                 Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -529,7 +529,7 @@ fun NestingOptimizerDialog(
                             items(groupedCategories) { cat ->
                                 val partsInCat = allCutParts.filter { it.category == cat }
                                 Surface(
-                                    color = Color(0xFF1E293B),
+                                    color = AppColors.Surface,
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -540,13 +540,13 @@ fun NestingOptimizerDialog(
                                         ) {
                                             Text(
                                                 text = cat.arabicTitle,
-                                                color = Color(0xFF38BDF8),
+                                                color = AppColors.Accent,
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 13.sp
                                             )
                                             Text(
                                                 text = "إجمالي القطع: ${partsInCat.sumOf { it.quantity }} قطعة",
-                                                color = Color(0xFF34D399),
+                                                color = AppColors.SuccessLight,
                                                 fontWeight = FontWeight.SemiBold,
                                                 fontSize = 12.sp
                                             )
@@ -557,7 +557,7 @@ fun NestingOptimizerDialog(
                                                 text = if (cat == CutPartCategory.CABINET_BACK_PANEL && !hasBackPanel)
                                                     "تم تصفير حساب الظهر (لا يوجد ظهر مفعّل)"
                                                 else "لا توجد قطع ضمن هذه الفئة",
-                                                color = Color(0xFFF59E0B),
+                                                color = AppColors.Warning,
                                                 fontSize = 11.sp
                                             )
                                         } else {
@@ -575,7 +575,7 @@ fun NestingOptimizerDialog(
                                                     )
                                                     Text(
                                                         text = "${part.quantity} × [${part.lengthMm.toInt()} × ${part.widthMm.toInt()} مم | (${(part.lengthMm / 10f)}×${(part.widthMm / 10f)} سم)]",
-                                                        color = Color(0xFFCBD5E1),
+                                                        color = AppColors.TextSecondary,
                                                         fontSize = 11.sp,
                                                         fontWeight = FontWeight.SemiBold
                                                     )
@@ -597,9 +597,9 @@ fun NestingOptimizerDialog(
                         ) {
                             item {
                                 Surface(
-                                    color = Color(0xFF1E293B),
+                                    color = AppColors.Surface,
                                     shape = RoundedCornerShape(12.dp),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF38BDF8)),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Accent),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
@@ -610,13 +610,13 @@ fun NestingOptimizerDialog(
                                         ) {
                                             Text(
                                                 "1. إعداد طول القضيب القياسي وخوارزمية تعشيق الألمنيوم (1D Bar Nesting):",
-                                                color = Color(0xFF38BDF8),
+                                                color = AppColors.Accent,
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 13.sp
                                             )
                                             Button(
                                                 onClick = onOpenAluminumBarNesting,
-                                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                                 modifier = Modifier.testTag("open_dedicated_alu_nesting_from_tab")
                                             ) {
@@ -673,7 +673,7 @@ fun NestingOptimizerDialog(
                                         }
 
                                         Spacer(modifier = Modifier.height(8.dp))
-                                        HorizontalDivider(color = Color(0xFF334155))
+                                        HorizontalDivider(color = AppColors.SurfaceVariant)
                                         Spacer(modifier = Modifier.height(6.dp))
 
                                         CostRow(
@@ -739,7 +739,7 @@ fun NestingOptimizerDialog(
                                                 )
                                             },
                                             colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = Color(0xFF0284C7),
+                                                selectedContainerColor = AppColors.AccentDark,
                                                 selectedLabelColor = Color.White
                                             )
                                         )
@@ -752,8 +752,8 @@ fun NestingOptimizerDialog(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .weight(1f)
-                                        .background(Color(0xFF020617), RoundedCornerShape(12.dp))
-                                        .border(1.dp, Color(0xFF334155), RoundedCornerShape(12.dp))
+                                        .background(AppColors.BackgroundDeepest, RoundedCornerShape(12.dp))
+                                        .border(1.dp, AppColors.SurfaceVariant, RoundedCornerShape(12.dp))
                                         .padding(12.dp)
                                 ) {
                                     Canvas(modifier = Modifier.fillMaxSize()) {
@@ -768,12 +768,12 @@ fun NestingOptimizerDialog(
                                         val originY = (canvasH - (rawL * scale)) * 0.5f
 
                                         drawRect(
-                                            color = Color(0xFF1E293B),
+                                            color = AppColors.Surface,
                                             topLeft = Offset(originX, originY),
                                             size = Size(rawW * scale, rawL * scale)
                                         )
                                         drawRect(
-                                            color = Color(0xFF475569),
+                                            color = AppColors.Disabled,
                                             topLeft = Offset(originX, originY),
                                             size = Size(rawW * scale, rawL * scale),
                                             style = Stroke(2f)
@@ -792,14 +792,14 @@ fun NestingOptimizerDialog(
                                             val pw = p.widthMm * scale
                                             val pl = p.lengthMm * scale
 
-                                            val partColor = if (i % 2 == 0) Color(0xFF0284C7).copy(alpha = 0.85f) else Color(0xFF0369A1).copy(alpha = 0.85f)
+                                            val partColor = if (i % 2 == 0) AppColors.AccentDark.copy(alpha = 0.85f) else AppColors.AccentDeep.copy(alpha = 0.85f)
                                             drawRect(
                                                 color = partColor,
                                                 topLeft = Offset(px, py),
                                                 size = Size(pw, pl)
                                             )
                                             drawRect(
-                                                color = Color(0xFFF59E0B),
+                                                color = AppColors.Warning,
                                                 topLeft = Offset(px, py),
                                                 size = Size(pw, pl),
                                                 style = Stroke(1.5f)
@@ -825,7 +825,7 @@ fun NestingOptimizerDialog(
                                         activeSheet.wasteAreaSqM,
                                         activeSheet.wastePercentage
                                     ),
-                                    color = Color(0xFF38BDF8),
+                                    color = AppColors.Accent,
                                     fontSize = 11.sp
                                 )
                             }
@@ -839,33 +839,33 @@ fun NestingOptimizerDialog(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             item {
-                                Text("تفاصيل التكاليف التقديرية (Cost Breakdown):", color = Color(0xFF38BDF8), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text("تفاصيل التكاليف التقديرية (Cost Breakdown):", color = AppColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             }
                             item {
                                 CostRow("تكلفة ألواح الميلامين والـ MDF (${report.totalMdf18Sheets} لوح هيكل + ${report.totalMdf8Sheets} لوح ظهر)", "$%.2f".format(report.estimatedWoodCost))
                                 CostRow("تكلفة بروفايلات الألمنيوم (${report.totalAluminumBarsCount} قضبان قياسية 6م)", "$%.2f".format(report.estimatedAluminumCost))
                                 CostRow("شريط القشاط PVC (%.1f متر طولي)".format(report.totalEdgeBandingMeters), "$%.2f".format(report.estimatedEdgeBandingCost))
                                 CostRow("الإكسسوارات والمفصلات والمجاري (${report.hardwareList.values.sum()} قطعة)", "$%.2f".format(report.estimatedHardwareCost))
-                                HorizontalDivider(color = Color(0xFF334155), modifier = Modifier.padding(vertical = 4.dp))
+                                HorizontalDivider(color = AppColors.SurfaceVariant, modifier = Modifier.padding(vertical = 4.dp))
                                 CostRow("إجمالي التكلفة التقديرية", "$%.2f".format(report.estimatedTotalCost), isTotal = true)
                             }
 
                             item {
                                 Spacer(modifier = Modifier.height(10.dp))
-                                Text("حصر الإكسسوارات والعتاد (Hardware Inventory):", color = Color(0xFF38BDF8), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text("حصر الإكسسوارات والعتاد (Hardware Inventory):", color = AppColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             }
 
                             items(report.hardwareList.entries.toList()) { (item, qty) ->
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .background(Color(0xFF1E293B), RoundedCornerShape(8.dp))
+                                        .background(AppColors.Surface, RoundedCornerShape(8.dp))
                                         .padding(horizontal = 12.dp, vertical = 6.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(item, color = Color.White, fontSize = 12.sp)
-                                    Text("$qty قطعة", color = Color(0xFF34D399), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text("$qty قطعة", color = AppColors.SuccessLight, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -876,7 +876,7 @@ fun NestingOptimizerDialog(
 
                 Button(
                     onClick = onDismiss,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                     modifier = Modifier.align(Alignment.End).testTag("close_nesting_dialog_btn")
                 ) {
                     Text("إغلاق / Done")
@@ -889,7 +889,7 @@ fun NestingOptimizerDialog(
 @Composable
 private fun KpiCard(title: String, value: String, color: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(title, color = Color(0xFF94A3B8), fontSize = 10.sp)
+        Text(title, color = AppColors.TextSecondary, fontSize = 10.sp)
         Text(value, color = color, fontWeight = FontWeight.Bold, fontSize = 12.sp)
     }
 }
@@ -902,7 +902,7 @@ private fun CostRow(title: String, amount: String, isTotal: Boolean = false) {
             .padding(vertical = 3.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(title, color = if (isTotal) Color(0xFFF59E0B) else Color.White, fontSize = if (isTotal) 13.sp else 12.sp, fontWeight = if (isTotal) FontWeight.Bold else FontWeight.Normal)
-        Text(amount, color = if (isTotal) Color(0xFF34D399) else Color(0xFF38BDF8), fontSize = if (isTotal) 14.sp else 12.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = if (isTotal) AppColors.Warning else Color.White, fontSize = if (isTotal) 13.sp else 12.sp, fontWeight = if (isTotal) FontWeight.Bold else FontWeight.Normal)
+        Text(amount, color = if (isTotal) AppColors.SuccessLight else AppColors.Accent, fontSize = if (isTotal) 14.sp else 12.sp, fontWeight = FontWeight.Bold)
     }
 }

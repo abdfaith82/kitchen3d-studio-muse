@@ -64,7 +64,7 @@ fun GlobalStudioDialog(
                 .fillMaxWidth(0.96f)
                 .fillMaxHeight(0.92f),
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0F172A)
+            color = AppColors.Background
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -84,11 +84,11 @@ fun GlobalStudioDialog(
                 }
                 Text(
                     text = tr(AppStrings.GLOBAL_SUBTITLE),
-                    color = Color(0xFFCBD5E1),
+                    color = AppColors.TextSecondary,
                     fontSize = 13.sp,
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
-                TabRow(selectedTabIndex = tab, containerColor = Color(0xFF1E293B)) {
+                TabRow(selectedTabIndex = tab, containerColor = AppColors.Surface) {
                     tabs.forEachIndexed { index, title ->
                         Tab(
                             selected = tab == index,
@@ -130,7 +130,7 @@ private fun GlobalTab(
     LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(tr(AppStrings.LANGUAGE), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text(tr(AppStrings.LANGUAGE_NOTE), color = Color(0xFFCBD5E1), fontSize = 12.sp)
+            Text(tr(AppStrings.LANGUAGE_NOTE), color = AppColors.TextSecondary, fontSize = 12.sp)
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -139,7 +139,7 @@ private fun GlobalTab(
                     Button(
                         onClick = { viewModel.setAppLanguage(language) },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (selected) Color(0xFF22D3EE) else Color(0xFF334155),
+                            containerColor = if (selected) AppColors.CyanBright else AppColors.SurfaceVariant,
                             contentColor = if (selected) Color.Black else Color.White
                         )
                     ) { Text("${language.nativeName} (${language.code})", fontSize = 13.sp) }
@@ -152,14 +152,14 @@ private fun GlobalTab(
                 Button(
                     onClick = { viewModel.setUnitSystem(MeasurementUnitSystem.METRIC) },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (state.unitSystem == MeasurementUnitSystem.METRIC) Color(0xFF22D3EE) else Color(0xFF334155),
+                        containerColor = if (state.unitSystem == MeasurementUnitSystem.METRIC) AppColors.CyanBright else AppColors.SurfaceVariant,
                         contentColor = if (state.unitSystem == MeasurementUnitSystem.METRIC) Color.Black else Color.White
                     )
                 ) { Text("متري Metric (cm / m²)", fontSize = 13.sp) }
                 Button(
                     onClick = { viewModel.setUnitSystem(MeasurementUnitSystem.IMPERIAL) },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (state.unitSystem == MeasurementUnitSystem.IMPERIAL) Color(0xFF22D3EE) else Color(0xFF334155),
+                        containerColor = if (state.unitSystem == MeasurementUnitSystem.IMPERIAL) AppColors.CyanBright else AppColors.SurfaceVariant,
                         contentColor = if (state.unitSystem == MeasurementUnitSystem.IMPERIAL) Color.Black else Color.White
                     )
                 ) { Text("إمبراطوري Imperial (in / ft²)", fontSize = 13.sp) }
@@ -173,20 +173,20 @@ private fun GlobalTab(
             Card(
                 onClick = { viewModel.setKitchenRegion(region) },
                 colors = CardDefaults.cardColors(
-                    containerColor = if (selected) Color(0xFF164E63) else Color(0xFF1E293B)
+                    containerColor = if (selected) Color(0xFF164E63) else AppColors.Surface
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(region.titleAr, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(region.titleEn, color = Color(0xFFCBD5E1), fontSize = 12.sp)
+                    Text(region.titleEn, color = AppColors.TextSecondary, fontSize = 12.sp)
                     Text(
                         "${tr(AppStrings.CURRENCY)}: ${region.currencyCode} (${region.currencySymbol}) • " +
                             "${tr(AppStrings.COUNTERTOP_HEIGHT)}: ${region.countertopHeightMm.toInt()} مم • " +
                             "${tr(AppStrings.WALKWAY)}: ${region.minWalkwayMm.toInt()} مم",
-                        color = Color(0xFFCBD5E1), fontSize = 12.sp
+                        color = AppColors.TextSecondary, fontSize = 12.sp
                     )
-                    Text(region.standardsSummaryAr(), color = Color(0xFF94A3B8), fontSize = 11.sp)
+                    Text(region.standardsSummaryAr(), color = AppColors.TextSecondary, fontSize = 11.sp)
                 }
             }
         }
@@ -203,44 +203,44 @@ private fun ReferenceTab(
     LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(tr(AppStrings.REF_TITLE), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text(tr(AppStrings.REF_SUBTITLE), color = Color(0xFFCBD5E1), fontSize = 12.sp)
+            Text(tr(AppStrings.REF_SUBTITLE), color = AppColors.TextSecondary, fontSize = 12.sp)
         }
         items(ReferenceKitchenPreset.entries) { preset ->
             val applied = appliedPresetId == preset.name
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = if (applied) Color(0xFF164E63) else Color(0xFF1E293B)
+                    containerColor = if (applied) Color(0xFF164E63) else AppColors.Surface
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(preset.titleAr, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text(preset.titleEn, color = Color(0xFFCBD5E1), fontSize = 12.sp)
-                    Text(preset.photoAr, color = Color(0xFF94A3B8), fontSize = 12.sp)
+                    Text(preset.titleEn, color = AppColors.TextSecondary, fontSize = 12.sp)
+                    Text(preset.photoAr, color = AppColors.TextSecondary, fontSize = 12.sp)
                     Text(
                         "${tr(AppStrings.REF_DIMENSIONS)}: ${preset.dimensionsText(state.unitSystem)}",
                         color = Color.White, fontSize = 13.sp
                     )
                     Text(
                         "${tr(AppStrings.REF_CABINETS)}: ${preset.cabinetFinish.name}",
-                        color = Color(0xFFCBD5E1), fontSize = 12.sp
+                        color = AppColors.TextSecondary, fontSize = 12.sp
                     )
                     Text(
                         "${tr(AppStrings.REF_COUNTERTOP)}: ${preset.countertopFinish.name}",
-                        color = Color(0xFFCBD5E1), fontSize = 12.sp
+                        color = AppColors.TextSecondary, fontSize = 12.sp
                     )
                     Text(
                         "${tr(AppStrings.REF_LIGHTING)}: ${preset.lightingKelvin.toInt()}K • ${preset.timeOfDay.titleAr}",
-                        color = Color(0xFFCBD5E1), fontSize = 12.sp
+                        color = AppColors.TextSecondary, fontSize = 12.sp
                     )
                     Text(
                         "${tr(AppStrings.REF_FEATURES)}: ${preset.featuresAr()}",
-                        color = Color(0xFFCBD5E1), fontSize = 12.sp
+                        color = AppColors.TextSecondary, fontSize = 12.sp
                     )
                     Button(
                         onClick = { onApply(preset) },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (applied) Color(0xFF10B981) else Color(0xFF22D3EE),
+                            containerColor = if (applied) AppColors.Success else AppColors.CyanBright,
                             contentColor = Color.Black
                         ),
                         modifier = Modifier.fillMaxWidth()
@@ -263,7 +263,7 @@ private fun RealismTab(
     LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(tr(AppStrings.REAL_TITLE), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text(tr(AppStrings.REAL_SUBTITLE), color = Color(0xFFCBD5E1), fontSize = 12.sp)
+            Text(tr(AppStrings.REAL_SUBTITLE), color = AppColors.TextSecondary, fontSize = 12.sp)
         }
         item {
             Text(tr(AppStrings.QUALITY), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -273,13 +273,13 @@ private fun RealismTab(
                     Button(
                         onClick = { onRealismChange(realism.copy(quality = quality)) },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (selected) Color(0xFF22D3EE) else Color(0xFF334155),
+                            containerColor = if (selected) AppColors.CyanBright else AppColors.SurfaceVariant,
                             contentColor = if (selected) Color.Black else Color.White
                         )
                     ) { Text(quality.titleAr, fontSize = 12.sp) }
                 }
             }
-            Text(realism.quality.summaryAr(), color = Color(0xFF94A3B8), fontSize = 11.sp)
+            Text(realism.quality.summaryAr(), color = AppColors.TextSecondary, fontSize = 11.sp)
         }
         item { RealismSlider(tr(AppStrings.SOFT_SHADOWS), realism.softShadowRadius, 0f..1f) { onRealismChange(realism.copy(softShadowRadius = it)) } }
         item { RealismSlider(tr(AppStrings.AMBIENT_OCCLUSION), realism.ambientOcclusion, 0f..1f) { onRealismChange(realism.copy(ambientOcclusion = it)) } }
@@ -294,10 +294,10 @@ private fun RealismTab(
             RealismSwitch(tr(AppStrings.GLASS_REFRACTION), realism.glassRefraction) { onRealismChange(realism.copy(glassRefraction = it)) }
         }
         item {
-            Text(realism.summaryAr(), color = Color(0xFFCBD5E1), fontSize = 12.sp)
+            Text(realism.summaryAr(), color = AppColors.TextSecondary, fontSize = 12.sp)
             Button(
                 onClick = onApply,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF22D3EE), contentColor = Color.Black),
+                colors = ButtonDefaults.buttonColors(containerColor = AppColors.CyanBright, contentColor = Color.Black),
                 modifier = Modifier.fillMaxWidth()
             ) { Text(tr(AppStrings.APPLY_SETTINGS), fontSize = 14.sp) }
         }
@@ -311,7 +311,7 @@ private fun RealismSlider(label: String, value: Float, range: ClosedFloatingPoin
             Text(label, color = Color.White, fontSize = 13.sp)
             Text(
                 String.format(Locale.US, "%.0f%%", value / range.endInclusive * 100f),
-                color = Color(0xFFCBD5E1), fontSize = 12.sp
+                color = AppColors.TextSecondary, fontSize = 12.sp
             )
         }
         Slider(value = value, onValueChange = onChange, valueRange = range, modifier = Modifier.fillMaxWidth())

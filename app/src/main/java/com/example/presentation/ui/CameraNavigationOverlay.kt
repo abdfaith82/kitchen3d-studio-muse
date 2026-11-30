@@ -56,8 +56,8 @@ fun CameraNavigationOverlay(
                 .align(Alignment.TopEnd)
                 .padding(top = 42.dp)
                 .clip(RoundedCornerShape(20.dp))
-                .background(Color(0xCC0F172A))
-                .border(1.dp, Color(0xFF334155), RoundedCornerShape(20.dp))
+                .background(AppColors.Background.copy(alpha = 0.8f))
+                .border(1.dp, AppColors.SurfaceVariant, RoundedCornerShape(20.dp))
                 .padding(horizontal = 6.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(3.dp)
@@ -74,7 +74,7 @@ fun CameraNavigationOverlay(
                 label = "مشي 160سم",
                 icon = Icons.Default.DirectionsWalk,
                 isSelected = state.cameraMode == CameraMode.FIRST_PERSON_WALK,
-                badgeColor = Color(0xFF10B981),
+                badgeColor = AppColors.Success,
                 onClick = { onPresetSelected(CameraNavigationPreset.FIRST_PERSON) },
                 tag = "preset_walk"
             )
@@ -100,7 +100,7 @@ fun CameraNavigationOverlay(
                     label = "تركيز",
                     icon = Icons.Default.CenterFocusStrong,
                     isSelected = state.activeCameraPreset == CameraNavigationPreset.FOCUS_SELECTION,
-                    badgeColor = Color(0xFFF59E0B),
+                    badgeColor = AppColors.Warning,
                     onClick = { onPresetSelected(CameraNavigationPreset.FOCUS_SELECTION) },
                     tag = "preset_focus"
                 )
@@ -116,7 +116,7 @@ fun CameraNavigationOverlay(
                     Icon(
                         Icons.Default.Refresh,
                         contentDescription = "إعادة ضبط الإزاحة",
-                        tint = Color(0xFF94A3B8),
+                        tint = AppColors.TextSecondary,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -139,32 +139,32 @@ fun CameraNavigationOverlay(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Surface(
-                        color = Color(0xCC0F172A),
+                        color = AppColors.Background.copy(alpha = 0.8f),
                         shape = RoundedCornerShape(8.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF0284C7))
+                        border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.AccentDark)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Icon(Icons.Default.Visibility, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
-                            Text("ارتفاع العين: 160 سم", color = Color(0xFFE2E8F0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Icon(Icons.Default.Visibility, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(16.dp))
+                            Text("ارتفاع العين: 160 سم", color = AppColors.TextBright, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
 
                     state.walkCollisionFeedback?.let { feedback ->
                         Surface(
-                            color = Color(0xE67F1D1D),
+                            color = AppColors.ErrorDeepest.copy(alpha = 0.9f),
                             shape = RoundedCornerShape(8.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEF4444))
+                            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Error)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Icon(Icons.Default.Shield, contentDescription = null, tint = Color(0xFFF87171), modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.Shield, contentDescription = null, tint = AppColors.ErrorLight, modifier = Modifier.size(16.dp))
                                 Text(feedback, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
@@ -195,7 +195,7 @@ fun CameraNavigationOverlay(
                     FilledTonalIconButton(
                         onClick = onToggleSprint,
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = if (state.isWalkSprinting) Color(0xFFF59E0B) else Color(0xCC1E293B),
+                            containerColor = if (state.isWalkSprinting) AppColors.Warning else AppColors.Surface.copy(alpha = 0.8f),
                             contentColor = if (state.isWalkSprinting) Color.Black else Color.White
                         ),
                         modifier = Modifier.testTag("btn_toggle_sprint")
@@ -203,7 +203,7 @@ fun CameraNavigationOverlay(
                         Icon(
                             Icons.Default.FlashOn,
                             contentDescription = "ركض سريع 2x",
-                            tint = if (state.isWalkSprinting) Color.Black else Color(0xFFF59E0B)
+                            tint = if (state.isWalkSprinting) Color.Black else AppColors.Warning
                         )
                     }
 
@@ -211,7 +211,7 @@ fun CameraNavigationOverlay(
                     FilledIconButton(
                         onClick = onExitWalk,
                         colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = Color(0xCCEF4444),
+                            containerColor = AppColors.Error.copy(alpha = 0.8f),
                             contentColor = Color.White
                         ),
                         modifier = Modifier.testTag("btn_exit_walk")
@@ -225,12 +225,12 @@ fun CameraNavigationOverlay(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(top = 48.dp),
-                    color = Color(0x990F172A),
+                    color = AppColors.Background.copy(alpha = 0.6f),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
                         text = "اسحب الشاشة للالتفات 360°",
-                        color = Color(0xFF94A3B8),
+                        color = AppColors.TextSecondary,
                         fontSize = 10.sp,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
@@ -251,7 +251,7 @@ private fun PresetChip(
 ) {
     Surface(
         onClick = onClick,
-        color = if (isSelected) (badgeColor ?: Color(0xFF0284C7)) else Color.Transparent,
+        color = if (isSelected) (badgeColor ?: AppColors.AccentDark) else Color.Transparent,
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier.testTag(tag)
     ) {
@@ -263,12 +263,12 @@ private fun PresetChip(
             Icon(
                 icon,
                 contentDescription = null,
-                tint = if (isSelected) Color.White else Color(0xFF94A3B8),
+                tint = if (isSelected) Color.White else AppColors.TextSecondary,
                 modifier = Modifier.size(14.dp)
             )
             Text(
                 text = label,
-                color = if (isSelected) Color.White else Color(0xFFCBD5E1),
+                color = if (isSelected) Color.White else AppColors.TextSecondary,
                 fontSize = 11.sp,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
             )
@@ -292,8 +292,8 @@ fun VirtualJoystick(
         modifier = modifier
             .size((radiusDp * 2).dp)
             .clip(CircleShape)
-            .background(Color(0x800F172A))
-            .border(2.dp, Color(0x6638BDF8), CircleShape)
+            .background(AppColors.Background.copy(alpha = 0.5f))
+            .border(2.dp, AppColors.Accent.copy(alpha = 0.4f), CircleShape)
             .pointerInput(Unit) {
                 detectDragGestures(
                     onDragStart = { offset ->
@@ -337,8 +337,8 @@ fun VirtualJoystick(
                 .offset { IntOffset(thumbOffset.x.roundToInt(), thumbOffset.y.roundToInt()) }
                 .size(46.dp)
                 .clip(CircleShape)
-                .background(Color(0xEE0284C7))
-                .border(2.dp, Color(0xFF38BDF8), CircleShape),
+                .background(AppColors.AccentDark.copy(alpha = 0.93f))
+                .border(2.dp, AppColors.Accent, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(

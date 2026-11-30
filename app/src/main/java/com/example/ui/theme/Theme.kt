@@ -21,7 +21,7 @@ private val StudioDarkColorScheme = darkColorScheme(
     surface = SlateDark900,
     onSurface = SlateLight100,
     surfaceVariant = SlateDark800,
-    onSurfaceVariant = SlateMuted400,
+    onSurfaceVariant = SlateMuted300, // Phase C Slice 3: raised from SlateMuted400 (audit F11)
     outline = SlateDark700,
     error = CoralError
 )

@@ -72,8 +72,8 @@ fun SmartLayoutDialog(
                 .fillMaxHeight(0.92f)
                 .testTag("smart_layout_dialog"),
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0B1120),
-            border = BorderStroke(1.5.dp, Color(0xFF334155)),
+            color = AppColors.BackgroundDeep,
+            border = BorderStroke(1.5.dp, AppColors.SurfaceVariant),
             tonalElevation = 12.dp
         ) {
             Column(
@@ -94,13 +94,13 @@ fun SmartLayoutDialog(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = Color(0xFF8B5CF6).copy(alpha = 0.2f),
-                            border = BorderStroke(1.dp, Color(0xFF8B5CF6))
+                            color = AppColors.PurpleLight.copy(alpha = 0.2f),
+                            border = BorderStroke(1.dp, AppColors.PurpleLight)
                         ) {
                             Icon(
                                 Icons.Default.AutoAwesome,
                                 contentDescription = null,
-                                tint = Color(0xFFC4B5FD),
+                                tint = AppColors.PurpleMist,
                                 modifier = Modifier.padding(8.dp).size(22.dp)
                             )
                         }
@@ -113,7 +113,7 @@ fun SmartLayoutDialog(
                             )
                             Text(
                                 text = "يولّد مطبخاً كاملاً من أبعاد غرفتك: حوض وموقد وثلاجة بمثلث عمل صحيح",
-                                color = Color(0xFF94A3B8),
+                                color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
                         }
@@ -140,15 +140,15 @@ fun SmartLayoutDialog(
                                 .clickable { shape = s }
                                 .testTag("smart_layout_shape_${s.name.lowercase()}"),
                             shape = RoundedCornerShape(12.dp),
-                            color = if (selected) Color(0xFF8B5CF6) else Color(0xFF1E293B),
-                            border = BorderStroke(1.dp, if (selected) Color(0xFFC4B5FD) else Color(0xFF334155))
+                            color = if (selected) AppColors.PurpleLight else AppColors.Surface,
+                            border = BorderStroke(1.dp, if (selected) AppColors.PurpleMist else AppColors.SurfaceVariant)
                         ) {
                             Column(
                                 modifier = Modifier.padding(vertical = 10.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(s.titleAr, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                Text(s.titleEn, color = Color(0xFF94A3B8), fontSize = 10.sp)
+                                Text(s.titleEn, color = AppColors.TextSecondary, fontSize = 10.sp)
                             }
                         }
                     }
@@ -177,8 +177,8 @@ fun SmartLayoutDialog(
                                 .clickable { mainWall = w }
                                 .testTag("smart_layout_wall_${w.name.lowercase()}"),
                             shape = RoundedCornerShape(12.dp),
-                            color = if (selected) Color(0xFF8B5CF6) else Color(0xFF1E293B),
-                            border = BorderStroke(1.dp, if (selected) Color(0xFFC4B5FD) else Color(0xFF334155))
+                            color = if (selected) AppColors.PurpleLight else AppColors.Surface,
+                            border = BorderStroke(1.dp, if (selected) AppColors.PurpleMist else AppColors.SurfaceVariant)
                         ) {
                             Text(
                                 label,
@@ -224,8 +224,8 @@ fun SmartLayoutDialog(
                 // Live preview
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF1E293B),
-                    border = BorderStroke(1.dp, Color(0xFF334155)),
+                    color = AppColors.Surface,
+                    border = BorderStroke(1.dp, AppColors.SurfaceVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
@@ -234,33 +234,33 @@ fun SmartLayoutDialog(
                         if (result.elements.isEmpty()) {
                             Text(
                                 "لا يمكن توليد تخطيط لهذه الغرفة.",
-                                color = Color(0xFFFCA5A5),
+                                color = AppColors.ErrorPale,
                                 fontSize = 12.sp
                             )
                         } else {
                             Text(
                                 "${result.elements.size} وحدة: $baseCount سفلية • $wallCount علوية • $tallCount عمودية • $applianceCount أجهزة",
-                                color = Color(0xFFCBD5E1),
+                                color = AppColors.TextSecondary,
                                 fontSize = 12.sp
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 "حوض–موقد: ${result.sinkToStoveMm?.toInt() ?: "—"} مم (المثالي 1200–2700)",
-                                color = Color(0xFFCBD5E1),
+                                color = AppColors.TextSecondary,
                                 fontSize = 12.sp
                             )
                             Text(
                                 "محيط مثلث العمل: ${result.trianglePerimeterMm?.toInt() ?: "—"} مم (المثالي 3400–7900)",
-                                color = Color(0xFFCBD5E1),
+                                color = AppColors.TextSecondary,
                                 fontSize = 12.sp
                             )
                         }
                         for (warning in result.warnings) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Warning, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(14.dp))
+                                Icon(Icons.Default.Warning, contentDescription = null, tint = AppColors.WarningLight, modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(warning, color = Color(0xFFFCD34D), fontSize = 11.sp)
+                                Text(warning, color = AppColors.WarningSoft, fontSize = 11.sp)
                             }
                         }
                     }
@@ -275,7 +275,7 @@ fun SmartLayoutDialog(
                         .fillMaxWidth()
                         .height(48.dp)
                         .testTag("apply_smart_layout_button"),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF8B5CF6))
+                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.PurpleLight)
                 ) {
                     Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
@@ -284,7 +284,7 @@ fun SmartLayoutDialog(
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     "التطبيق يستبدل مطبخك الحالي بالكامل — وستظهر نافذة تأكيد، ويمكنك التراجع فوراً.",
-                    color = Color(0xFF94A3B8),
+                    color = AppColors.TextSecondary,
                     fontSize = 11.sp
                 )
             }

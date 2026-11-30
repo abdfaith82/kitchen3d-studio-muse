@@ -306,7 +306,7 @@ fun PerspectiveOverlayDialog(
                 .padding(8.dp)
                 .imePadding(),
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             tonalElevation = 12.dp
         ) {
             Column(
@@ -330,14 +330,14 @@ fun PerspectiveOverlayDialog(
                         Text(
                             text = "افتح البث المباشر للكاميرا أو صوّر المطبخ، صمّم خزائن 3D بالوقت الفعلي مع المقاسات الفورية، واستورد وعدّل كائنات JSON مباشرة",
                             fontSize = 10.sp,
-                            color = Color(0xFF94A3B8)
+                            color = AppColors.TextSecondary
                         )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFF064E3B),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF10B981)),
+                            color = AppColors.SuccessDeep,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Success),
                             modifier = Modifier.testTag("camera_live_autosave_badge")
                         ) {
                             Row(
@@ -348,13 +348,13 @@ fun PerspectiveOverlayDialog(
                                 Icon(
                                     Icons.Default.Save,
                                     contentDescription = null,
-                                    tint = Color(0xFF34D399),
+                                    tint = AppColors.SuccessLight,
                                     modifier = Modifier.size(12.dp)
                                 )
                                 Text(
                                     text = "Room Auto-Save (${state.autoSaveState.secondsUntilNextSave}ث)",
-                                    color = Color(0xFFA7F3D0),
-                                    fontSize = 9.sp,
+                                    color = AppColors.SuccessPalest,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -365,19 +365,19 @@ fun PerspectiveOverlayDialog(
                         ) {
                             Icon(
                                 if (isTopControlsCollapsed) Icons.Default.ExpandMore else Icons.Default.ExpandLess,
-                                contentDescription = null,
-                                tint = Color(0xFF38BDF8),
+                                contentDescription = "طي أو توسيع عناصر التحكم",
+                                tint = AppColors.Accent,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(3.dp))
                             Text(
                                 if (isTopControlsCollapsed) "إظهار الأدوات" else "إخفاء الأدوات",
-                                color = Color(0xFF38BDF8),
+                                color = AppColors.Accent,
                                 fontSize = 10.sp
                             )
                         }
                         IconButton(onClick = onDismiss) {
-                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
                         }
                     }
                 }
@@ -413,7 +413,7 @@ fun PerspectiveOverlayDialog(
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isLiveCameraStreamActive) Color(0xFFDC2626) else Color(0xFF10B981)
+                                containerColor = if (isLiveCameraStreamActive) AppColors.ErrorDeep else AppColors.Success
                             ),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                             modifier = Modifier
@@ -422,7 +422,7 @@ fun PerspectiveOverlayDialog(
                         ) {
                             Icon(
                                 if (isLiveCameraStreamActive) Icons.Default.VideocamOff else Icons.Default.Videocam,
-                                contentDescription = null,
+                                contentDescription = "تشغيل أو إيقاف بث الكاميرا الحي",
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
@@ -448,7 +448,7 @@ fun PerspectiveOverlayDialog(
                                     cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                                 }
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                            colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                             modifier = Modifier
                                 .height(32.dp)
@@ -486,9 +486,9 @@ fun PerspectiveOverlayDialog(
                                 .height(32.dp)
                                 .testTag("camera_import_json_object_btn")
                         ) {
-                            Icon(Icons.Default.DataObject, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.DataObject, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("استيراد كائن JSON", fontSize = 10.sp, color = Color(0xFF38BDF8), fontWeight = FontWeight.Bold)
+                            Text("استيراد كائن JSON", fontSize = 10.sp, color = AppColors.Accent, fontWeight = FontWeight.Bold)
                         }
 
                         // Import Object via Camera Scan Button (analyzes live camera frame into Professional CAD/BIM & PBR JSON)
@@ -519,7 +519,7 @@ fun PerspectiveOverlayDialog(
                                 mode = OverlayMode.JSON_OBJECT_EDITOR
                                 jsonStatusMessage = "${scan.summaryAr} • JSON احترافي (CAD/BIM v2.0)"
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D9488)),
+                            colors = ButtonDefaults.buttonColors(containerColor = AppColors.Teal),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                             modifier = Modifier
                                 .height(32.dp)
@@ -558,12 +558,12 @@ fun PerspectiveOverlayDialog(
                                 label = { Text(m.arabicTitle, fontSize = 10.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = when (m) {
-                                        OverlayMode.CALIBRATE_PERSPECTIVE -> Color(0xFF0284C7)
-                                        OverlayMode.SMART_INPAINTING -> Color(0xFFF59E0B)
-                                        OverlayMode.PLACE_CABINETS -> Color(0xFF10B981)
-                                        OverlayMode.IMAGE_TO_IMAGE_RENDER -> Color(0xFFA855F7)
-                                        OverlayMode.JSON_OBJECT_EDITOR -> Color(0xFF0D9488)
-                                        OverlayMode.AR_MATERIAL_SWAPPER -> Color(0xFFEC4899)
+                                        OverlayMode.CALIBRATE_PERSPECTIVE -> AppColors.AccentDark
+                                        OverlayMode.SMART_INPAINTING -> AppColors.Warning
+                                        OverlayMode.PLACE_CABINETS -> AppColors.Success
+                                        OverlayMode.IMAGE_TO_IMAGE_RENDER -> AppColors.PurpleBright
+                                        OverlayMode.JSON_OBJECT_EDITOR -> AppColors.Teal
+                                        OverlayMode.AR_MATERIAL_SWAPPER -> AppColors.Pink
                                     },
                                     selectedLabelColor = Color.White
                                 ),
@@ -589,7 +589,7 @@ fun PerspectiveOverlayDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 4.dp)
-                            .background(Color(0xFF1E293B), RoundedCornerShape(10.dp))
+                            .background(AppColors.Surface, RoundedCornerShape(10.dp))
                             .padding(horizontal = 8.dp, vertical = 5.dp)
                             .horizontalScroll(rememberScrollState())
                             .testTag("live_camera_design_catalog_bar"),
@@ -598,7 +598,7 @@ fun PerspectiveOverlayDialog(
                     ) {
                         Text(
                             text = "تصميم مباشر على الكاميرا (Live Mode):",
-                            color = Color(0xFF38BDF8),
+                            color = AppColors.Accent,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -626,8 +626,8 @@ fun PerspectiveOverlayDialog(
                         liveCatalogItems.forEach { (elemType, shortTitle) ->
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = Color(0xFF0F172A),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155)),
+                                color = AppColors.Background,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant),
                                 modifier = Modifier
                                     .clickable {
                                         onAddElement(elemType)
@@ -647,14 +647,14 @@ fun PerspectiveOverlayDialog(
                                     Column {
                                         Text(
                                             text = "+ $shortTitle",
-                                            color = Color(0xFF34D399),
-                                            fontSize = 9.5.sp,
+                                            color = AppColors.SuccessLight,
+                                            fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
                                             text = "${elemType.defaultDimensions.x.toInt() / 10}×${elemType.defaultDimensions.y.toInt() / 10} سم",
-                                            color = Color(0xFF94A3B8),
-                                            fontSize = 8.sp
+                                            color = AppColors.TextSecondary,
+                                            fontSize = 11.sp
                                         )
                                     }
                                 }
@@ -668,27 +668,27 @@ fun PerspectiveOverlayDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp)
-                                .background(Color(0xFF1E293B), RoundedCornerShape(8.dp))
+                                .background(AppColors.Surface, RoundedCornerShape(8.dp))
                                 .padding(horizontal = 10.dp, vertical = 4.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 text = "التعديل الإحلالي الذكي (Inpainting): اسحب فوق أي خزانة قديمة بالصورة لمسحها وتنظيف الحائط تلقائياً (${inpaintRegions.size} منطقة منظفة)",
-                                color = Color(0xFFFDE68A),
+                                color = AppColors.WarningPale,
                                 fontSize = 10.sp
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                 TextButton(
                                     onClick = { if (inpaintRegions.isNotEmpty()) inpaintRegions.removeAt(inpaintRegions.lastIndex) }
                                 ) {
-                                    Text("تراجع مسح", color = Color(0xFF38BDF8), fontSize = 10.sp)
+                                    Text("تراجع مسح", color = AppColors.Accent, fontSize = 10.sp)
                                 }
                                 TextButton(
                                     onClick = { inpaintRegions.clear() },
                                     modifier = Modifier.testTag("clear_inpaint_regions_btn")
                                 ) {
-                                    Text("استعادة الأصل", color = Color(0xFFEF4444), fontSize = 10.sp)
+                                    Text("استعادة الأصل", color = AppColors.Error, fontSize = 10.sp)
                                 }
                             }
                         }
@@ -697,20 +697,20 @@ fun PerspectiveOverlayDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp)
-                                .background(Color(0xFF1E293B), RoundedCornerShape(8.dp))
+                                .background(AppColors.Surface, RoundedCornerShape(8.dp))
                                 .padding(horizontal = 10.dp, vertical = 4.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 text = "محرك Image-to-Image نشط: قراءة الضوء الطبيعي + لمعان بروفايلات الألمنيوم + انعكاس الزجاج الأسود المدخن + الظلال الواقعية",
-                                color = Color(0xFFE9D5FF),
+                                color = AppColors.PurpleFaint,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
                                 text = "الأسلوب: PBR واقعي",
-                                color = Color(0xFF34D399),
+                                color = AppColors.SuccessLight,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -733,8 +733,8 @@ fun PerspectiveOverlayDialog(
                             .weight(if (mode == OverlayMode.JSON_OBJECT_EDITOR) 1.15f else 1f)
                             .fillMaxHeight()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFF020617), RoundedCornerShape(12.dp))
-                            .border(1.dp, Color(0xFF334155), RoundedCornerShape(12.dp))
+                            .background(AppColors.BackgroundDeepest, RoundedCornerShape(12.dp))
+                            .border(1.dp, AppColors.SurfaceVariant, RoundedCornerShape(12.dp))
                             .pointerInput(mode) {
                                 detectTapGestures { tapPos ->
                                     if (mode != OverlayMode.CALIBRATE_PERSPECTIVE && mode != OverlayMode.SMART_INPAINTING) {
@@ -921,7 +921,7 @@ fun PerspectiveOverlayDialog(
                             if (isLiveCameraStreamActive) {
                                 val bracketLen = 28f
                                 val pad = 16f
-                                val bracketColor = Color(0xAA10B981)
+                                val bracketColor = AppColors.Success.copy(alpha = 0.67f)
                                 // Top-left
                                 drawLine(bracketColor, Offset(pad, pad), Offset(pad + bracketLen, pad), strokeWidth = 3f)
                                 drawLine(bracketColor, Offset(pad, pad), Offset(pad, pad + bracketLen), strokeWidth = 3f)
@@ -964,7 +964,7 @@ fun PerspectiveOverlayDialog(
                             // 4. Perspective Matching Engineering Grid
                             if (showPerspectiveEngineeringGrid || mode == OverlayMode.CALIBRATE_PERSPECTIVE) {
                                 drawLine(
-                                    color = Color(0xFFF59E0B).copy(alpha = 0.85f),
+                                    color = AppColors.Warning.copy(alpha = 0.85f),
                                     start = Offset(0f, cam.horizonY),
                                     end = Offset(canvasW, cam.horizonY),
                                     strokeWidth = 2f
@@ -981,7 +981,7 @@ fun PerspectiveOverlayDialog(
                                     val pSouth = cam.project3DToImage(Vector3(xMm, 0f, roomD))
                                     if (pNorth != null && pSouth != null) {
                                         drawLine(
-                                            color = Color(0x5538BDF8),
+                                            color = AppColors.Accent.copy(alpha = 0.33f),
                                             start = pNorth,
                                             end = pSouth,
                                             strokeWidth = 1.2f
@@ -991,7 +991,7 @@ fun PerspectiveOverlayDialog(
                                     val pEast = cam.project3DToImage(Vector3(roomW, 0f, zMm))
                                     if (pWest != null && pEast != null) {
                                         drawLine(
-                                            color = Color(0x4438BDF8),
+                                            color = AppColors.Accent.copy(alpha = 0.27f),
                                             start = pWest,
                                             end = pEast,
                                             strokeWidth = 1.2f
@@ -1007,13 +1007,13 @@ fun PerspectiveOverlayDialog(
                                         lineTo(quadPins.backLeft.x, quadPins.backLeft.y)
                                         close()
                                     }
-                                    drawPath(quadPath, color = Color(0x280284C7))
-                                    drawPath(quadPath, color = Color(0xFF0284C7), style = Stroke(width = 2.5f))
+                                    drawPath(quadPath, color = AppColors.AccentDark.copy(alpha = 0.16f))
+                                    drawPath(quadPath, color = AppColors.AccentDark, style = Stroke(width = 2.5f))
 
                                     val pins = listOf(quadPins.frontLeft, quadPins.frontRight, quadPins.backRight, quadPins.backLeft)
                                     pins.forEach { pin ->
                                         drawCircle(Color.White, radius = 11f, center = pin)
-                                        drawCircle(Color(0xFF0284C7), radius = 7.5f, center = pin)
+                                        drawCircle(AppColors.AccentDark, radius = 7.5f, center = pin)
                                     }
                                 }
                             }
@@ -1158,8 +1158,8 @@ fun PerspectiveOverlayDialog(
                                     .padding(10.dp)
                                     .testTag("live_camera_active_hud_badge"),
                                 shape = RoundedCornerShape(10.dp),
-                                color = Color(0xCC064E3B),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF10B981))
+                                color = AppColors.SuccessDeep.copy(alpha = 0.8f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Success)
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -1170,7 +1170,7 @@ fun PerspectiveOverlayDialog(
                                         modifier = Modifier
                                             .size(8.dp)
                                             .clip(RoundedCornerShape(4.dp))
-                                            .background(Color(0xFF10B981))
+                                            .background(AppColors.Success)
                                     )
                                     Text(
                                         text = "وضع التصميم المباشر بالكاميرا نشط (Live Camera Design Mode • 1mm CAD)",
@@ -1189,8 +1189,8 @@ fun PerspectiveOverlayDialog(
                                     .align(Alignment.BottomCenter)
                                     .padding(10.dp),
                                 shape = RoundedCornerShape(14.dp),
-                                color = Color(0xEE0F172A),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF10B981))
+                                color = AppColors.Background.copy(alpha = 0.93f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Success)
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -1201,13 +1201,13 @@ fun PerspectiveOverlayDialog(
                                 ) {
                                     Text(
                                         text = "${selectedElement.name} (${selectedElement.dimensions.x.roundToInt()}×${selectedElement.dimensions.z.roundToInt()}×${selectedElement.dimensions.y.roundToInt()} مم)",
-                                        color = Color(0xFF34D399),
+                                        color = AppColors.SuccessLight,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     // Direct X / Z / Y Nudge Controls on Camera View
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("X:", color = Color(0xFFEF4444), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        Text("X:", color = AppColors.Error, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                         IconButton(
                                             onClick = { onMoveElement(selectedElement.id, selectedElement.position + Vector3(-50f, 0f, 0f)) },
                                             modifier = Modifier.size(24.dp)
@@ -1222,7 +1222,7 @@ fun PerspectiveOverlayDialog(
                                         }
                                     }
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("Z:", color = Color(0xFF38BDF8), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        Text("Z:", color = AppColors.Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                         IconButton(
                                             onClick = { onMoveElement(selectedElement.id, selectedElement.position + Vector3(0f, 0f, -50f)) },
                                             modifier = Modifier.size(24.dp)
@@ -1237,7 +1237,7 @@ fun PerspectiveOverlayDialog(
                                         }
                                     }
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("Y:", color = Color(0xFF10B981), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        Text("Y:", color = AppColors.Success, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                         IconButton(
                                             onClick = { onMoveElement(selectedElement.id, selectedElement.position + Vector3(0f, -50f, 0f)) },
                                             modifier = Modifier.size(24.dp)
@@ -1306,7 +1306,7 @@ fun PerspectiveOverlayDialog(
                                             )
                                             mode = OverlayMode.JSON_OBJECT_EDITOR
                                         },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D9488)),
+                                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.Teal),
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                         modifier = Modifier
                                             .height(28.dp)
@@ -1318,7 +1318,7 @@ fun PerspectiveOverlayDialog(
                                     }
                                     Button(
                                         onClick = { mode = OverlayMode.AR_MATERIAL_SWAPPER },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.Purple),
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                         modifier = Modifier
                                             .height(28.dp)
@@ -1332,7 +1332,7 @@ fun PerspectiveOverlayDialog(
                                         onClick = onDeleteSelected,
                                         modifier = Modifier.size(28.dp)
                                     ) {
-                                        Icon(Icons.Default.Delete, contentDescription = "حذف", tint = Color(0xFFEF4444), modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.Delete, contentDescription = "حذف", tint = AppColors.Error, modifier = Modifier.size(16.dp))
                                     }
                                 }
                             }
@@ -1348,8 +1348,8 @@ fun PerspectiveOverlayDialog(
                                     .fillMaxWidth()
                                     .testTag("ar_live_material_swapper_bar"),
                                 shape = RoundedCornerShape(14.dp),
-                                color = Color(0xF00F172A),
-                                border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFFA855F7))
+                                color = AppColors.Background.copy(alpha = 0.94f),
+                                border = androidx.compose.foundation.BorderStroke(1.5.dp, AppColors.PurpleBright)
                             ) {
                                 Column(
                                     modifier = Modifier.padding(10.dp),
@@ -1366,14 +1366,14 @@ fun PerspectiveOverlayDialog(
                                             } else {
                                                 "🎨 وجّه الكاميرا واضغط على أي خزانة لتغيير الخشب أو الرخام فوراً"
                                             },
-                                            color = Color(0xFFE9D5FF),
+                                            color = AppColors.PurpleFaint,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold
                                         )
                                         jsonStatusMessage?.let { msg ->
                                             Text(
                                                 text = msg,
-                                                color = Color(0xFF34D399),
+                                                color = AppColors.SuccessLight,
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
@@ -1389,7 +1389,7 @@ fun PerspectiveOverlayDialog(
                                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Text("الخشب/الواجهة:", color = Color(0xFFCBD5E1), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            Text("الخشب/الواجهة:", color = AppColors.TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                             val woodFinishes = listOf(
                                                 MaterialFinish.NATURAL_OAK,
                                                 MaterialFinish.WALNUT_DARK,
@@ -1404,10 +1404,10 @@ fun PerspectiveOverlayDialog(
                                                 val isCurr = targetElem.material == finish
                                                 Surface(
                                                     shape = RoundedCornerShape(8.dp),
-                                                    color = if (isCurr) Color(0xFF4C1D95) else Color(0xFF1E293B),
+                                                    color = if (isCurr) AppColors.PurpleDeep else AppColors.Surface,
                                                     border = androidx.compose.foundation.BorderStroke(
                                                         width = if (isCurr) 1.5.dp else 1.dp,
-                                                        color = if (isCurr) Color(0xFFC084FC) else Color(0xFF334155)
+                                                        color = if (isCurr) AppColors.PurpleSoft else AppColors.SurfaceVariant
                                                     ),
                                                     modifier = Modifier
                                                         .clickable {
@@ -1456,7 +1456,7 @@ fun PerspectiveOverlayDialog(
                                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Text("الرخام/الجرانيت:", color = Color(0xFFCBD5E1), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            Text("الرخام/الجرانيت:", color = AppColors.TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                             val marbleFinishes = listOf(
                                                 MaterialFinish.CARRARA_MARBLE,
                                                 MaterialFinish.BLACK_GRANITE,
@@ -1467,10 +1467,10 @@ fun PerspectiveOverlayDialog(
                                                 val isCurr = targetElem.countertopMaterial == counterFinish
                                                 Surface(
                                                     shape = RoundedCornerShape(8.dp),
-                                                    color = if (isCurr) Color(0xFF065F46) else Color(0xFF1E293B),
+                                                    color = if (isCurr) AppColors.SuccessBg else AppColors.Surface,
                                                     border = androidx.compose.foundation.BorderStroke(
                                                         width = if (isCurr) 1.5.dp else 1.dp,
-                                                        color = if (isCurr) Color(0xFF34D399) else Color(0xFF334155)
+                                                        color = if (isCurr) AppColors.SuccessLight else AppColors.SurfaceVariant
                                                     ),
                                                     modifier = Modifier
                                                         .clickable {
@@ -1524,8 +1524,8 @@ fun PerspectiveOverlayDialog(
                                 .fillMaxHeight()
                                 .testTag("camera_json_object_editor_panel"),
                             shape = RoundedCornerShape(14.dp),
-                            color = Color(0xFF0B1120),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF0D9488))
+                            color = AppColors.BackgroundDeep,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Teal)
                         ) {
                             Column(
                                 modifier = Modifier
@@ -1541,7 +1541,7 @@ fun PerspectiveOverlayDialog(
                                 ) {
                                     Text(
                                         text = "استيراد وتعديل كائنات JSON بالوقت الفعلي",
-                                        color = Color(0xFF2DD4BF),
+                                        color = AppColors.TealLight,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -1572,7 +1572,7 @@ fun PerspectiveOverlayDialog(
                                                 onImportOrUpdateJson(proJson)
                                                 jsonStatusMessage = "${scan.summaryAr} • JSON احترافي (CAD/BIM v2.0)"
                                             },
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                                            colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                             modifier = Modifier
                                                 .height(28.dp)
@@ -1613,7 +1613,7 @@ fun PerspectiveOverlayDialog(
                                 // Quick Numeric & Property Editor synced to JSON
                                 if (selectedElement != null) {
                                     Surface(
-                                        color = Color(0xFF1E293B),
+                                        color = AppColors.Surface,
                                         shape = RoundedCornerShape(10.dp),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
@@ -1623,7 +1623,7 @@ fun PerspectiveOverlayDialog(
                                         ) {
                                             Text(
                                                 text = "تعديل سريع للكائن المحدد (${selectedElement.name}) وتوليد JSON:",
-                                                color = Color(0xFF38BDF8),
+                                                color = AppColors.Accent,
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
@@ -1634,21 +1634,21 @@ fun PerspectiveOverlayDialog(
                                                 OutlinedTextField(
                                                     value = editWidthMmText,
                                                     onValueChange = { editWidthMmText = it },
-                                                    label = { Text("العرض W (مم)", fontSize = 9.sp) },
+                                                    label = { Text("العرض W (مم)", fontSize = 11.sp) },
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 OutlinedTextField(
                                                     value = editDepthMmText,
                                                     onValueChange = { editDepthMmText = it },
-                                                    label = { Text("العمق D (مم)", fontSize = 9.sp) },
+                                                    label = { Text("العمق D (مم)", fontSize = 11.sp) },
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 OutlinedTextField(
                                                     value = editHeightMmText,
                                                     onValueChange = { editHeightMmText = it },
-                                                    label = { Text("الارتفاع H (مم)", fontSize = 9.sp) },
+                                                    label = { Text("الارتفاع H (مم)", fontSize = 11.sp) },
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
@@ -1660,21 +1660,21 @@ fun PerspectiveOverlayDialog(
                                                 OutlinedTextField(
                                                     value = editPosXMmText,
                                                     onValueChange = { editPosXMmText = it },
-                                                    label = { Text("الموضع X (مم)", fontSize = 9.sp) },
+                                                    label = { Text("الموضع X (مم)", fontSize = 11.sp) },
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 OutlinedTextField(
                                                     value = editPosYMmText,
                                                     onValueChange = { editPosYMmText = it },
-                                                    label = { Text("الارتفاع Y (مم)", fontSize = 9.sp) },
+                                                    label = { Text("الارتفاع Y (مم)", fontSize = 11.sp) },
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 OutlinedTextField(
                                                     value = editPosZMmText,
                                                     onValueChange = { editPosZMmText = it },
-                                                    label = { Text("الموضع Z (مم)", fontSize = 9.sp) },
+                                                    label = { Text("الموضع Z (مم)", fontSize = 11.sp) },
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
@@ -1705,7 +1705,7 @@ fun PerspectiveOverlayDialog(
                                                     onImportOrUpdateJson(newJson)
                                                     jsonStatusMessage = "تم تحديث أبعاد وموضع الكائن وتوليد كود JSON فوراً"
                                                 },
-                                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .height(32.dp),
@@ -1725,7 +1725,7 @@ fun PerspectiveOverlayDialog(
                                     textStyle = LocalTextStyle.current.copy(
                                         fontFamily = FontFamily.Monospace,
                                         fontSize = 10.sp,
-                                        color = Color(0xFF38BDF8)
+                                        color = AppColors.Accent
                                     ),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -1736,7 +1736,7 @@ fun PerspectiveOverlayDialog(
                                 jsonStatusMessage?.let { msg ->
                                     Text(
                                         text = msg,
-                                        color = Color(0xFF34D399),
+                                        color = AppColors.SuccessLight,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -1757,7 +1757,7 @@ fun PerspectiveOverlayDialog(
                                                 jsonStatusMessage = "خطأ في صيغة JSON: ${e.localizedMessage}"
                                             }
                                         },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
                                         modifier = Modifier
                                             .weight(1.3f)
                                             .height(36.dp)
@@ -1840,14 +1840,14 @@ fun PerspectiveOverlayDialog(
                             OverlayMode.AR_MATERIAL_SWAPPER ->
                                 "وجّه الكاميرا نحو أي خزانة مصممة واضغط لتبديل الخشب أو الرخام فوراً وتحديث ملف JSON الخاص بها تلقائياً"
                         },
-                        color = Color(0xFF38BDF8),
+                        color = AppColors.Accent,
                         fontSize = 11.sp,
                         modifier = Modifier.weight(1f)
                     )
 
                     Button(
                         onClick = onDismiss,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7))
+                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark)
                     ) {
                         Text("تم / حفظ التعديلات")
                     }

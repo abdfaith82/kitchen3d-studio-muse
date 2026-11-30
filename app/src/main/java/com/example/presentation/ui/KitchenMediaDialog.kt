@@ -382,7 +382,7 @@ fun KitchenMediaDialog(
         Surface(
             modifier = Modifier.fillMaxWidth(0.96f).fillMaxHeight(0.94f).imePadding(),
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0F172A)
+            color = AppColors.Background
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -399,7 +399,7 @@ fun KitchenMediaDialog(
                         Text(
                             text = "السلسلة: وصف نصي من مشروعك ← صورة واقعية ← فيديو متحرك",
                             fontSize = 11.sp,
-                            color = Color(0xFFA78BFA)
+                            color = AppColors.PurplePale
                         )
                     }
                     IconButton(onClick = onDismiss, modifier = Modifier.testTag("close_kitchen_media_dialog")) {
@@ -410,7 +410,7 @@ fun KitchenMediaDialog(
                 Spacer(modifier = Modifier.height(10.dp))
                 TabRow(
                     selectedTabIndex = tab,
-                    containerColor = Color(0xFF1E293B),
+                    containerColor = AppColors.Surface,
                     contentColor = Color.White
                 ) {
                     tabs.forEachIndexed { i, title ->
@@ -436,7 +436,7 @@ fun KitchenMediaDialog(
                     // ===== FREE SITES TAB =====
                         Text(
                             text = "مواقع توليد الصور المجانية من لقطتك — افتح أياً منها، وسجّل دخولك إن طلب، ثم الصق الوصف المنسوخ من زر النسخ بالأسفل.",
-                            color = Color(0xFFCBD5E1),
+                            color = AppColors.TextSecondary,
                             fontSize = 11.sp
                         )
                         OutlinedButton(
@@ -459,10 +459,10 @@ fun KitchenMediaDialog(
                                 val sel = FREE_IMAGE_SITES[selectedSite] == site
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
-                                    color = if (sel) Color(0xFF4C1D95) else Color(0xFF1E293B),
+                                    color = if (sel) AppColors.PurpleDeep else AppColors.Surface,
                                     border = androidx.compose.foundation.BorderStroke(
                                         1.dp,
-                                        if (sel) Color(0xFFA78BFA) else Color(0xFF334155)
+                                        if (sel) AppColors.PurplePale else AppColors.SurfaceVariant
                                     ),
                                     modifier = Modifier
                                         .clickable { selectedSite = FREE_IMAGE_SITES.indexOf(site) }
@@ -475,14 +475,14 @@ fun KitchenMediaDialog(
                                         Icon(
                                             Icons.Default.Public,
                                             contentDescription = null,
-                                            tint = Color(0xFFA78BFA),
+                                            tint = AppColors.PurplePale,
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(text = site.titleAr, color = Color.White, fontSize = 11.sp)
                                         if (sel) {
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Icon(Icons.Default.Check, contentDescription = null, tint = Color(0xFFA78BFA), modifier = Modifier.size(13.dp))
+                                            Icon(Icons.Default.Check, contentDescription = null, tint = AppColors.PurplePale, modifier = Modifier.size(13.dp))
                                         }
                                     }
                                 }
@@ -495,7 +495,7 @@ fun KitchenMediaDialog(
                         ) {
                             Text(
                                 text = FREE_IMAGE_SITES[selectedSite].noteAr,
-                                color = Color(0xFFF59E0B),
+                                color = AppColors.Warning,
                                 fontSize = 11.sp,
                                 modifier = Modifier.weight(1f)
                             )
@@ -566,7 +566,7 @@ fun KitchenMediaDialog(
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
                                     color = Color(0xFF1E3A5F).copy(alpha = 0.5f),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF38BDF8)),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Accent),
                                     modifier = Modifier.fillMaxWidth().testTag("camera_reference_card")
                                 ) {
                                     Column(
@@ -582,7 +582,7 @@ fun KitchenMediaDialog(
                                         Text(
                                             text = "صوّر مطبخك الحقيقي — الصورة تصبح الإطار الأول للفيديو في التبويب التالي، ويمكنك رفعها لمواقع الصور من تبويب المواقع.",
                                             fontSize = 10.sp,
-                                            color = Color(0xFFCBD5E1)
+                                            color = AppColors.TextSecondary
                                         )
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             Button(
@@ -590,7 +590,7 @@ fun KitchenMediaDialog(
                                                     if (hasCameraPermission) cameraLauncher.launch(null)
                                                     else cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                                                 },
-                                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                                 modifier = Modifier.weight(1f).testTag("camera_capture_button")
                                             ) {
                                                 Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -611,7 +611,7 @@ fun KitchenMediaDialog(
                                             }
                                         }
                                         if (cameraStatus != null) {
-                                            Text(text = cameraStatus!!, color = Color(0xFFCBD5E1), fontSize = 11.sp)
+                                            Text(text = cameraStatus!!, color = AppColors.TextSecondary, fontSize = 11.sp)
                                         }
                                         if (referenceBitmap != null) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -627,7 +627,7 @@ fun KitchenMediaDialog(
                                                 Spacer(modifier = Modifier.width(8.dp))
                                                 Text(
                                                     text = "صورتك المرجعية جاهزة ✓",
-                                                    color = Color(0xFF34D399),
+                                                    color = AppColors.SuccessLight,
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.Bold,
                                                     modifier = Modifier.weight(1f)
@@ -641,7 +641,7 @@ fun KitchenMediaDialog(
                                                     },
                                                     modifier = Modifier.testTag("remove_camera_reference_button")
                                                 ) {
-                                                    Icon(Icons.Default.Delete, contentDescription = "إزالة الصورة", tint = Color(0xFFFCA5A5))
+                                                    Icon(Icons.Default.Delete, contentDescription = "إزالة الصورة", tint = AppColors.ErrorPale)
                                                 }
                                             }
                                         }
@@ -653,7 +653,7 @@ fun KitchenMediaDialog(
                                     text = "النمط (يُبنى منه الوصف تلقائياً):",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
-                                    color = Color(0xFFC4B5FD)
+                                    color = AppColors.PurpleMist
                                 )
                             }
                             item {
@@ -662,10 +662,10 @@ fun KitchenMediaDialog(
                                         val sel = style == s
                                         Surface(
                                             shape = RoundedCornerShape(10.dp),
-                                            color = if (sel) Color(0xFF4C1D95) else Color(0xFF1E293B),
+                                            color = if (sel) AppColors.PurpleDeep else AppColors.Surface,
                                             border = androidx.compose.foundation.BorderStroke(
                                                 1.dp,
-                                                if (sel) Color(0xFFA78BFA) else Color(0xFF334155)
+                                                if (sel) AppColors.PurplePale else AppColors.SurfaceVariant
                                             ),
                                             modifier = Modifier
                                                 .clickable {
@@ -705,7 +705,7 @@ fun KitchenMediaDialog(
                                     )
                                     Text(
                                         text = "أبعاد الغرفة: ${(currentRoom.widthMm / 1000f)}م × ${(currentRoom.depthMm / 1000f)}م",
-                                        color = Color(0xFF94A3B8),
+                                        color = AppColors.TextSecondary,
                                         fontSize = 11.sp
                                     )
                                 }
@@ -724,7 +724,7 @@ fun KitchenMediaDialog(
                                 Button(
                                     onClick = { generateImage() },
                                     enabled = !imageLoading,
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.Purple),
                                     modifier = Modifier.fillMaxWidth().testTag("generate_kitchen_image_button")
                                 ) {
                                     if (imageLoading) {
@@ -740,7 +740,7 @@ fun KitchenMediaDialog(
                             }
                             if (imageStatus != null) {
                                 item {
-                                    Text(text = imageStatus!!, color = Color(0xFFCBD5E1), fontSize = 11.sp)
+                                    Text(text = imageStatus!!, color = AppColors.TextSecondary, fontSize = 11.sp)
                                 }
                             }
                             if (imageBitmap != null) {
@@ -795,17 +795,17 @@ fun KitchenMediaDialog(
                             item {
                                 Text(
                                     text = "يُحرَّك الإطار المولّد من تبويب الصورة عبر Magic Hour — مفتاح مجاني بلا بطاقة، لكن الرصيد محدود (نحو 15 مقطعاً قصيراً إجمالاً).",
-                                    color = Color(0xFFCBD5E1),
+                                    color = AppColors.TextSecondary,
                                     fontSize = 11.sp
                                 )
                             }
                             item {
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
-                                    color = if (hasMagicHourKey) Color(0xFF064E3B).copy(alpha = 0.4f) else Color(0xFF451A03).copy(alpha = 0.45f),
+                                    color = if (hasMagicHourKey) AppColors.SuccessDeep.copy(alpha = 0.4f) else AppColors.WarningDeepest.copy(alpha = 0.45f),
                                     border = androidx.compose.foundation.BorderStroke(
                                         1.dp,
-                                        if (hasMagicHourKey) Color(0xFF10B981) else Color(0xFFF59E0B)
+                                        if (hasMagicHourKey) AppColors.Success else AppColors.Warning
                                     ),
                                     modifier = Modifier.fillMaxWidth().testTag("magichour_key_card")
                                 ) {
@@ -822,7 +822,7 @@ fun KitchenMediaDialog(
                                         Text(
                                             text = "من magichour.ai ← سجّل مجاناً ← API Keys ← انسخ المفتاح. يُحفظ مشفّراً على جهازك فقط.",
                                             fontSize = 10.sp,
-                                            color = Color(0xFFCBD5E1)
+                                            color = AppColors.TextSecondary
                                         )
                                         if (hasMagicHourKey && !showMagicHourKeyField) {
                                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -863,7 +863,7 @@ fun KitchenMediaDialog(
                                                     }
                                                 },
                                                 enabled = magicHourKeyInput.isNotBlank(),
-                                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.Purple),
                                                 modifier = Modifier.fillMaxWidth().testTag("save_magichour_key_button")
                                             ) {
                                                 Text("حفظ المفتاح", fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -880,7 +880,7 @@ fun KitchenMediaDialog(
                                         videoSource != null -> "🎬 مصدر الفيديو: الصورة المولّدة."
                                         else -> "🎬 لا يوجد مصدر بعد — صوّر مطبخك أو ولّد صورة من التبويب الأول."
                                     },
-                                    color = Color(0xFFF59E0B),
+                                    color = AppColors.Warning,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -890,7 +890,7 @@ fun KitchenMediaDialog(
                                     text = "نموذج الفيديو (مجاني — 480p):",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
-                                    color = Color(0xFFC4B5FD)
+                                    color = AppColors.PurpleMist
                                 )
                             }
                             item {
@@ -899,10 +899,10 @@ fun KitchenMediaDialog(
                                         val sel = videoModel == m
                                         Surface(
                                             shape = RoundedCornerShape(10.dp),
-                                            color = if (sel) Color(0xFF4C1D95) else Color(0xFF1E293B),
+                                            color = if (sel) AppColors.PurpleDeep else AppColors.Surface,
                                             border = androidx.compose.foundation.BorderStroke(
                                                 1.dp,
-                                                if (sel) Color(0xFFA78BFA) else Color(0xFF334155)
+                                                if (sel) AppColors.PurplePale else AppColors.SurfaceVariant
                                             ),
                                             modifier = Modifier
                                                 .clickable { videoModel = m }
@@ -922,7 +922,7 @@ fun KitchenMediaDialog(
                                 Button(
                                     onClick = { startVideo() },
                                     enabled = !videoBusy,
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDB2777)),
+                                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.PinkDark),
                                     modifier = Modifier.fillMaxWidth().testTag("generate_kitchen_video_button")
                                 ) {
                                     if (videoBusy) {
@@ -940,7 +940,7 @@ fun KitchenMediaDialog(
                             }
                             if (videoStatus != null) {
                                 item {
-                                    Text(text = videoStatus!!, color = Color(0xFFCBD5E1), fontSize = 11.sp)
+                                    Text(text = videoStatus!!, color = AppColors.TextSecondary, fontSize = 11.sp)
                                 }
                             }
                             // v1.11: polling progress + resume/retry controls.
@@ -949,13 +949,13 @@ fun KitchenMediaDialog(
                                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         LinearProgressIndicator(
                                             progress = { (videoPollAttempts / 60f).coerceIn(0f, 1f) },
-                                            color = Color(0xFFEC4899),
-                                            trackColor = Color(0xFF1E293B),
+                                            color = AppColors.Pink,
+                                            trackColor = AppColors.Surface,
                                             modifier = Modifier.fillMaxWidth().height(6.dp)
                                         )
                                         Text(
                                             text = "أتحقق من حالة الفيديو… ($videoPollAttempts من 60) — عادة يجهز خلال دقيقة.",
-                                            color = Color(0xFF94A3B8),
+                                            color = AppColors.TextSecondary,
                                             fontSize = 10.sp
                                         )
                                     }

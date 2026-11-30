@@ -349,9 +349,9 @@ fun ModelImporterDialog(
     ) {
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             tonalElevation = 12.dp,
-            border = BorderStroke(1.dp, Color(0xFF334155)),
+            border = BorderStroke(1.dp, AppColors.SurfaceVariant),
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .heightIn(max = 720.dp)
@@ -381,11 +381,11 @@ fun ModelImporterDialog(
                         Text(
                             text = "اختر طريقة الاستيراد: عبر الكاميرا مباشرة 📷 أو من ملف (GLB, OBJ, DXF, JSON) 📁 أو من المعرض 🖼️ مع التحويل الفوري إلى كائن 3D و JSON قابل للتعديل",
                             fontSize = 11.sp,
-                            color = Color(0xFF94A3B8)
+                            color = AppColors.TextSecondary
                         )
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
                     }
                 }
 
@@ -399,9 +399,9 @@ fun ModelImporterDialog(
                     ImportSourceChoice.values().forEach { choice ->
                         val isSelected = selectedSourceChoice == choice
                         val activeColor = when (choice) {
-                            ImportSourceChoice.CAMERA_SCAN -> Color(0xFF10B981)
-                            ImportSourceChoice.FILE_STORAGE -> Color(0xFF0284C7)
-                            ImportSourceChoice.PHOTO_GALLERY -> Color(0xFFF59E0B)
+                            ImportSourceChoice.CAMERA_SCAN -> AppColors.Success
+                            ImportSourceChoice.FILE_STORAGE -> AppColors.AccentDark
+                            ImportSourceChoice.PHOTO_GALLERY -> AppColors.Warning
                         }
                         val icon = when (choice) {
                             ImportSourceChoice.CAMERA_SCAN -> Icons.Default.PhotoCamera
@@ -416,10 +416,10 @@ fun ModelImporterDialog(
 
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = if (isSelected) activeColor.copy(alpha = 0.22f) else Color(0xFF1E293B),
+                            color = if (isSelected) activeColor.copy(alpha = 0.22f) else AppColors.Surface,
                             border = BorderStroke(
                                 width = if (isSelected) 1.5.dp else 1.dp,
-                                color = if (isSelected) activeColor else Color(0xFF334155)
+                                color = if (isSelected) activeColor else AppColors.SurfaceVariant
                             ),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
@@ -434,20 +434,20 @@ fun ModelImporterDialog(
                                 Icon(
                                     imageVector = icon,
                                     contentDescription = choice.titleAr,
-                                    tint = if (isSelected) activeColor else Color(0xFF94A3B8),
+                                    tint = if (isSelected) activeColor else AppColors.TextSecondary,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Column {
                                     Text(
                                         text = choice.titleAr,
-                                        color = if (isSelected) Color.White else Color(0xFFCBD5E1),
+                                        color = if (isSelected) Color.White else AppColors.TextSecondary,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
                                         text = choice.subtitleAr,
-                                        color = Color(0xFF94A3B8),
-                                        fontSize = 9.sp
+                                        color = AppColors.TextSecondary,
+                                        fontSize = 11.sp
                                     )
                                 }
                             }
@@ -460,8 +460,8 @@ fun ModelImporterDialog(
                     ImportSourceChoice.CAMERA_SCAN -> {
                         Surface(
                             shape = RoundedCornerShape(14.dp),
-                            color = Color(0xFF1E293B),
-                            border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.6f)),
+                            color = AppColors.Surface,
+                            border = BorderStroke(1.dp, AppColors.Success.copy(alpha = 0.6f)),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("camera_import_panel")
@@ -482,7 +482,7 @@ fun ModelImporterDialog(
                                         Icon(
                                             Icons.Default.CameraEnhance,
                                             contentDescription = null,
-                                            tint = Color(0xFF34D399),
+                                            tint = AppColors.SuccessLight,
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Text(
@@ -504,11 +504,11 @@ fun ModelImporterDialog(
                                             Icon(
                                                 Icons.Default.ViewInAr,
                                                 contentDescription = null,
-                                                tint = Color(0xFFF59E0B),
+                                                tint = AppColors.Warning,
                                                 modifier = Modifier.size(14.dp)
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("فتح كاميرا AR الكاملة", color = Color(0xFFFBBF24), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            Text("فتح كاميرا AR الكاملة", color = AppColors.WarningLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
@@ -521,7 +521,7 @@ fun ModelImporterDialog(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("نوع الكائن الممسوح:", color = Color(0xFFCBD5E1), fontSize = 10.sp)
+                                    Text("نوع الكائن الممسوح:", color = AppColors.TextSecondary, fontSize = 10.sp)
                                     CameraObjectScanner.CameraImportPresetCategory.values().forEach { cat ->
                                         FilterChip(
                                             selected = selectedCameraCategory == cat,
@@ -536,7 +536,7 @@ fun ModelImporterDialog(
                                             },
                                             label = { Text(cat.titleAr, fontSize = 10.sp) },
                                             colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = Color(0xFF0D9488),
+                                                selectedContainerColor = AppColors.Teal,
                                                 selectedLabelColor = Color.White
                                             ),
                                             modifier = Modifier.testTag("camera_import_cat_${cat.name}")
@@ -564,7 +564,7 @@ fun ModelImporterDialog(
                                                 cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                                             }
                                         },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
                                         modifier = Modifier
                                             .weight(1.1f)
                                             .height(42.dp)
@@ -595,7 +595,7 @@ fun ModelImporterDialog(
                                             }
                                         },
                                         colors = ButtonDefaults.filledTonalButtonColors(
-                                            containerColor = if (isLiveScannerActive) Color(0xFFDC2626) else Color(0xFF0284C7),
+                                            containerColor = if (isLiveScannerActive) AppColors.ErrorDeep else AppColors.AccentDark,
                                             contentColor = Color.White
                                         ),
                                         modifier = Modifier
@@ -605,7 +605,7 @@ fun ModelImporterDialog(
                                     ) {
                                         Icon(
                                             if (isLiveScannerActive) Icons.Default.VideocamOff else Icons.Default.QrCodeScanner,
-                                            contentDescription = null,
+                                            contentDescription = "تشغيل أو إيقاف الماسح الحي",
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
@@ -635,15 +635,15 @@ fun ModelImporterDialog(
                                                 "InstantCameraScan_${System.currentTimeMillis()}.jpg"
                                             )
                                         },
-                                        border = BorderStroke(1.dp, Color(0xFF34D399)),
+                                        border = BorderStroke(1.dp, AppColors.SuccessLight),
                                         modifier = Modifier
                                             .weight(0.95f)
                                             .height(42.dp)
                                             .testTag("instant_camera_scan_to_json_btn")
                                     ) {
-                                        Icon(Icons.Default.AutoFixHigh, contentDescription = null, tint = Color(0xFF34D399), modifier = Modifier.size(15.dp))
+                                        Icon(Icons.Default.AutoFixHigh, contentDescription = null, tint = AppColors.SuccessLight, modifier = Modifier.size(15.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("مسح فوري 3D", fontSize = 10.sp, color = Color(0xFF34D399), fontWeight = FontWeight.Bold)
+                                        Text("مسح فوري 3D", fontSize = 10.sp, color = AppColors.SuccessLight, fontWeight = FontWeight.Bold)
                                     }
                                 }
 
@@ -654,8 +654,8 @@ fun ModelImporterDialog(
                                             .fillMaxWidth()
                                             .height(190.dp)
                                             .clip(RoundedCornerShape(12.dp))
-                                            .background(Color(0xFF020617))
-                                            .border(1.5.dp, Color(0xFF10B981), RoundedCornerShape(12.dp))
+                                            .background(AppColors.BackgroundDeepest)
+                                            .border(1.5.dp, AppColors.Success, RoundedCornerShape(12.dp))
                                             .testTag("live_camera_scanner_viewfinder")
                                     ) {
                                         if (hasCameraPermission) {
@@ -713,7 +713,7 @@ fun ModelImporterDialog(
                                                 // Architectural optical camera simulator backdrop when permission not yet granted
                                                 drawRect(
                                                     brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                                                        colors = listOf(Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF0B1120))
+                                                        colors = listOf(AppColors.Background, AppColors.Surface, AppColors.BackgroundDeep)
                                                     )
                                                 )
                                             }
@@ -722,7 +722,7 @@ fun ModelImporterDialog(
                                             val rectW = size.width - padX * 2f
                                             val rectH = size.height - padY * 2f
                                             drawRect(
-                                                color = Color(0xFF10B981),
+                                                color = AppColors.Success,
                                                 topLeft = Offset(padX, padY),
                                                 size = Size(rectW, rectH),
                                                 style = Stroke(
@@ -733,12 +733,12 @@ fun ModelImporterDialog(
                                             // Center crosshair
                                             val cx = size.width * 0.5f
                                             val cy = size.height * 0.5f
-                                            drawLine(Color(0xFF38BDF8), Offset(cx - 18f, cy), Offset(cx + 18f, cy), strokeWidth = 1.8f)
-                                            drawLine(Color(0xFF38BDF8), Offset(cx, cy - 18f), Offset(cx, cy + 18f), strokeWidth = 1.8f)
+                                            drawLine(AppColors.Accent, Offset(cx - 18f, cy), Offset(cx + 18f, cy), strokeWidth = 1.8f)
+                                            drawLine(AppColors.Accent, Offset(cx, cy - 18f), Offset(cx, cy + 18f), strokeWidth = 1.8f)
                                         }
 
                                         Surface(
-                                            color = Color(0xCC0F172A),
+                                            color = AppColors.Background.copy(alpha = 0.8f),
                                             shape = RoundedCornerShape(6.dp),
                                             modifier = Modifier
                                                 .align(Alignment.TopStart)
@@ -746,8 +746,8 @@ fun ModelImporterDialog(
                                         ) {
                                             Text(
                                                 text = "LIVE CAD OPTICAL SCANNER • 1mm Precision • PBR Sampler",
-                                                color = Color(0xFF38BDF8),
-                                                fontSize = 9.sp,
+                                                color = AppColors.Accent,
+                                                fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                             )
@@ -771,7 +771,7 @@ fun ModelImporterDialog(
                                                     "LiveCameraScan_${System.currentTimeMillis()}.jpg"
                                                 )
                                             },
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                                            colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
                                             modifier = Modifier
                                                 .align(Alignment.BottomCenter)
                                                 .padding(bottom = 8.dp)
@@ -789,8 +789,8 @@ fun ModelImporterDialog(
                                 latestCameraAnalysis?.let { scan ->
                                     Surface(
                                         shape = RoundedCornerShape(12.dp),
-                                        color = Color(0xFF0F172A),
-                                        border = BorderStroke(1.dp, Color(0xFF10B981)),
+                                        color = AppColors.Background,
+                                        border = BorderStroke(1.dp, AppColors.Success),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .testTag("camera_scan_result_summary_card")
@@ -809,7 +809,7 @@ fun ModelImporterDialog(
                                                         .size(72.dp)
                                                         .clip(RoundedCornerShape(10.dp))
                                                         .background(Color(scan.sampledColorHex))
-                                                        .border(1.5.dp, Color(0xFF38BDF8), RoundedCornerShape(10.dp)),
+                                                        .border(1.5.dp, AppColors.Accent, RoundedCornerShape(10.dp)),
                                                     contentAlignment = Alignment.Center
                                                 ) {
                                                     capturedCameraBitmap?.let { bmp ->
@@ -821,7 +821,7 @@ fun ModelImporterDialog(
                                                             )
                                                             val b = scan.boundingBoxNormalized
                                                             drawRect(
-                                                                color = Color(0xFF10B981),
+                                                                color = AppColors.Success,
                                                                 topLeft = Offset(size.width * b[0], size.height * b[1]),
                                                                 size = Size(
                                                                     size.width * (b[2] - b[0]),
@@ -855,13 +855,13 @@ fun ModelImporterDialog(
                                                         )
                                                         Surface(
                                                             shape = RoundedCornerShape(6.dp),
-                                                            color = Color(0xFF0D9488).copy(alpha = 0.25f),
-                                                            border = BorderStroke(1.dp, Color(0xFF14B8A6))
+                                                            color = AppColors.Teal.copy(alpha = 0.25f),
+                                                            border = BorderStroke(1.dp, AppColors.TealBright)
                                                         ) {
                                                             Text(
                                                                 text = "CAD/BIM JSON v2.0",
-                                                                color = Color(0xFF2DD4BF),
-                                                                fontSize = 9.sp,
+                                                                color = AppColors.TealLight,
+                                                                fontSize = 11.sp,
                                                                 fontWeight = FontWeight.Bold,
                                                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                                             )
@@ -869,7 +869,7 @@ fun ModelImporterDialog(
                                                     }
                                                     Text(
                                                         text = "الأبعاد الهندسية (1مم): ${scan.element.dimensions.x.roundToInt()}×${scan.element.dimensions.y.roundToInt()}×${scan.element.dimensions.z.roundToInt()} مم",
-                                                        color = Color(0xFF38BDF8),
+                                                        color = AppColors.Accent,
                                                         fontSize = 10.sp,
                                                         fontWeight = FontWeight.SemiBold
                                                     )
@@ -885,7 +885,7 @@ fun ModelImporterDialog(
                                                         )
                                                         Text(
                                                             text = "خامة PBR: ${scan.matchedMaterial.name} • Roughness ${(scan.customCameraMaterial.roughness * 100).roundToInt()}%",
-                                                            color = Color(0xFF34D399),
+                                                            color = AppColors.SuccessLight,
                                                             fontSize = 10.sp
                                                         )
                                                     }
@@ -901,34 +901,34 @@ fun ModelImporterDialog(
                                             ) {
                                                 Surface(
                                                     shape = RoundedCornerShape(6.dp),
-                                                    color = Color(0xFF1E293B)
+                                                    color = AppColors.Surface
                                                 ) {
                                                     Text(
                                                         text = "سماكة البدن: 18 مم CNC",
-                                                        color = Color(0xFFE2E8F0),
-                                                        fontSize = 9.sp,
+                                                        color = AppColors.TextBright,
+                                                        fontSize = 11.sp,
                                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                                                     )
                                                 }
                                                 Surface(
                                                     shape = RoundedCornerShape(6.dp),
-                                                    color = Color(0xFF1E293B)
+                                                    color = AppColors.Surface
                                                 ) {
                                                     Text(
                                                         text = "بروفايل مقبض: Gola Aluminum",
-                                                        color = Color(0xFF38BDF8),
-                                                        fontSize = 9.sp,
+                                                        color = AppColors.Accent,
+                                                        fontSize = 11.sp,
                                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                                                     )
                                                 }
                                                 Surface(
                                                     shape = RoundedCornerShape(6.dp),
-                                                    color = Color(0xFF1E293B)
+                                                    color = AppColors.Surface
                                                 ) {
                                                     Text(
                                                         text = "مفصلات: Soft-Close 110°",
-                                                        color = Color(0xFF34D399),
-                                                        fontSize = 9.sp,
+                                                        color = AppColors.SuccessLight,
+                                                        fontSize = 11.sp,
                                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                                                     )
                                                 }
@@ -947,7 +947,7 @@ fun ModelImporterDialog(
                         ) {
                             Button(
                                 onClick = { filePicker.launch("*/*") },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(42.dp)
@@ -971,18 +971,18 @@ fun ModelImporterDialog(
                                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                                     )
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B)),
+                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.Warning),
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(42.dp)
                                     .testTag("pick_gallery_photo_for_import_btn")
                             ) {
-                                Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = Color(0xFF0F172A), modifier = Modifier.size(18.dp))
+                                Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = AppColors.Background, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     "اختيار صورة كائن أو مطبخ من المعرض وتحويلها إلى 3D & JSON",
                                     fontSize = 11.sp,
-                                    color = Color(0xFF0F172A),
+                                    color = AppColors.Background,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -998,15 +998,15 @@ fun ModelImporterDialog(
                     ) {
                         OutlinedButton(
                             onClick = { filePicker.launch("*/*") },
-                            border = BorderStroke(1.dp, Color(0xFF0284C7)),
+                            border = BorderStroke(1.dp, AppColors.AccentDark),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(36.dp)
                                 .testTag("pick_3d_file_btn")
                         ) {
-                            Icon(Icons.Default.FolderOpen, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(15.dp))
+                            Icon(Icons.Default.FolderOpen, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("أو استيراد ملف كائن (*.json, *.glb, *.obj, *.dxf)", fontSize = 10.sp, color = Color(0xFF38BDF8))
+                            Text("أو استيراد ملف كائن (*.json, *.glb, *.obj, *.dxf)", fontSize = 10.sp, color = AppColors.Accent)
                         }
                     }
                 }
@@ -1020,7 +1020,7 @@ fun ModelImporterDialog(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.size(22.dp), color = Color(0xFF38BDF8))
+                        CircularProgressIndicator(modifier = Modifier.size(22.dp), color = AppColors.Accent)
                         Spacer(modifier = Modifier.width(10.dp))
                         Text("جاري تحليل الكائن وتحويله إلى هيكل JSON قابل للتعديل...", color = Color.White, fontSize = 12.sp)
                     }
@@ -1031,14 +1031,14 @@ fun ModelImporterDialog(
                     val err = importResult as ImportResult.Error
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFFEF4444).copy(alpha = 0.2f),
-                        border = BorderStroke(1.dp, Color(0xFFEF4444)),
+                        color = AppColors.Error.copy(alpha = 0.2f),
+                        border = BorderStroke(1.dp, AppColors.Error),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.ErrorOutline, contentDescription = null, tint = Color(0xFFFCA5A5))
+                            Icon(Icons.Default.ErrorOutline, contentDescription = null, tint = AppColors.ErrorPale)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = err.message, color = Color(0xFFFCA5A5), fontSize = 11.sp)
+                            Text(text = err.message, color = AppColors.ErrorPale, fontSize = 11.sp)
                         }
                     }
                 }
@@ -1048,7 +1048,7 @@ fun ModelImporterDialog(
                     val stats = (importResult as? ImportResult.Success<*>)?.stats
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF1E293B),
+                        color = AppColors.Surface,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
@@ -1056,14 +1056,14 @@ fun ModelImporterDialog(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text(mesh.name, fontWeight = FontWeight.Bold, color = Color(0xFF38BDF8), fontSize = 13.sp)
+                                Text(mesh.name, fontWeight = FontWeight.Bold, color = AppColors.Accent, fontSize = 13.sp)
                                 Surface(
                                     shape = RoundedCornerShape(4.dp),
-                                    color = Color(0xFF10B981).copy(alpha = 0.2f)
+                                    color = AppColors.Success.copy(alpha = 0.2f)
                                 ) {
                                     Text(
                                         text = "${stats?.format ?: "3D"} ➔ JSON",
-                                        color = Color(0xFF34D399),
+                                        color = AppColors.SuccessLight,
                                         fontSize = 10.sp,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                     )
@@ -1072,7 +1072,7 @@ fun ModelImporterDialog(
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "النقاط: ${mesh.vertexCount} • المثلثات: ${mesh.triangleCount} • الأبعاد الأصلية: ${mesh.aabb.extents.x.toInt()}×${mesh.aabb.extents.y.toInt()}×${mesh.aabb.extents.z.toInt()} مم",
-                                color = Color(0xFFCBD5E1),
+                                color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
                         }
@@ -1083,14 +1083,14 @@ fun ModelImporterDialog(
                 importedDxf?.let { dxf ->
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF1E293B),
+                        color = AppColors.Surface,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
-                            Text("${dxf.fileName} (CAD DXF ➔ JSON)", fontWeight = FontWeight.Bold, color = Color(0xFF38BDF8), fontSize = 13.sp)
+                            Text("${dxf.fileName} (CAD DXF ➔ JSON)", fontWeight = FontWeight.Bold, color = AppColors.Accent, fontSize = 13.sp)
                             Text(
                                 text = "إجمالي الخطوط: ${dxf.lines.size} • الطبقات: ${dxf.layers.joinToString(", ")} • الأبعاد: ${dxf.bounds.extents.x.toInt()} × ${dxf.bounds.extents.z.toInt()} مم",
-                                color = Color(0xFFCBD5E1),
+                                color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
                         }
@@ -1100,8 +1100,8 @@ fun ModelImporterDialog(
                 // Interactive Object-to-JSON Converter & Editor Card
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF0B1120),
-                    border = BorderStroke(1.dp, Color(0xFF0D9488)),
+                    color = AppColors.BackgroundDeep,
+                    border = BorderStroke(1.dp, AppColors.Teal),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("imported_object_json_editor_card")
@@ -1117,7 +1117,7 @@ fun ModelImporterDialog(
                         ) {
                             Text(
                                 text = "محرر خصائص وكود الكائن بصيغة JSON (Import & Edit Object JSON):",
-                                color = Color(0xFF2DD4BF),
+                                color = AppColors.TealLight,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -1148,9 +1148,9 @@ fun ModelImporterDialog(
                                 },
                                 modifier = Modifier.testTag("sync_fields_to_json_btn")
                             ) {
-                                Icon(Icons.Default.Sync, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(14.dp))
+                                Icon(Icons.Default.Sync, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("تحديث الكود من الأبعاد", color = Color(0xFF38BDF8), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text("تحديث الكود من الأبعاد", color = AppColors.Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             }
                         }
 
@@ -1162,28 +1162,28 @@ fun ModelImporterDialog(
                             OutlinedTextField(
                                 value = editName,
                                 onValueChange = { editName = it },
-                                label = { Text("اسم الكائن", fontSize = 9.sp) },
+                                label = { Text("اسم الكائن", fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1.4f).testTag("json_obj_name_input")
                             )
                             OutlinedTextField(
                                 value = editWidthMm,
                                 onValueChange = { editWidthMm = it },
-                                label = { Text("العرض W (مم)", fontSize = 9.sp) },
+                                label = { Text("العرض W (مم)", fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f).testTag("json_obj_width_input")
                             )
                             OutlinedTextField(
                                 value = editDepthMm,
                                 onValueChange = { editDepthMm = it },
-                                label = { Text("العمق D (مم)", fontSize = 9.sp) },
+                                label = { Text("العمق D (مم)", fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f).testTag("json_obj_depth_input")
                             )
                             OutlinedTextField(
                                 value = editHeightMm,
                                 onValueChange = { editHeightMm = it },
-                                label = { Text("الارتفاع H (مم)", fontSize = 9.sp) },
+                                label = { Text("الارتفاع H (مم)", fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f).testTag("json_obj_height_input")
                             )
@@ -1196,28 +1196,28 @@ fun ModelImporterDialog(
                             OutlinedTextField(
                                 value = editPosXMm,
                                 onValueChange = { editPosXMm = it },
-                                label = { Text("الموضع X (مم)", fontSize = 9.sp) },
+                                label = { Text("الموضع X (مم)", fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
                             OutlinedTextField(
                                 value = editPosYMm,
                                 onValueChange = { editPosYMm = it },
-                                label = { Text("الارتفاع Y (مم)", fontSize = 9.sp) },
+                                label = { Text("الارتفاع Y (مم)", fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
                             OutlinedTextField(
                                 value = editPosZMm,
                                 onValueChange = { editPosZMm = it },
-                                label = { Text("الموضع Z (مم)", fontSize = 9.sp) },
+                                label = { Text("الموضع Z (مم)", fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
                             OutlinedTextField(
                                 value = editRotYDeg,
                                 onValueChange = { editRotYDeg = it },
-                                label = { Text("الدوران °", fontSize = 9.sp) },
+                                label = { Text("الدوران °", fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(0.9f)
                             )
@@ -1231,7 +1231,7 @@ fun ModelImporterDialog(
                             textStyle = LocalTextStyle.current.copy(
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 10.sp,
-                                color = Color(0xFF38BDF8)
+                                color = AppColors.Accent
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1242,7 +1242,7 @@ fun ModelImporterDialog(
                         statusBanner?.let { msg ->
                             Text(
                                 text = msg,
-                                color = Color(0xFF34D399),
+                                color = AppColors.SuccessLight,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -1292,7 +1292,7 @@ fun ModelImporterDialog(
                                         statusBanner = "خطأ في قراءة JSON: ${e.localizedMessage}"
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
                                 modifier = Modifier
                                     .weight(1.4f)
                                     .height(42.dp)
@@ -1353,7 +1353,7 @@ fun ModelImporterDialog(
                     onClick = onDismiss,
                     modifier = Modifier.align(Alignment.End)
                 ) {
-                    Text("إغلاق", color = Color(0xFF94A3B8))
+                    Text("إغلاق", color = AppColors.TextSecondary)
                 }
             }
         }

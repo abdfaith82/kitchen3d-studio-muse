@@ -174,7 +174,7 @@ fun MaterialPickerSheet(
         // v1.12 — the sheet used to open only half-expanded, hiding the
         // finishes list below the fold (same fix as CatalogBottomSheet).
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Color(0xFF0F172A),
+        containerColor = AppColors.Background,
         contentColor = Color.White
     ) {
         Column(
@@ -199,11 +199,11 @@ fun MaterialPickerSheet(
                     Text(
                         text = stringResource(R.string.materials_subtitle),
                         fontSize = 11.sp,
-                        color = Color(0xFF94A3B8)
+                        color = AppColors.TextSecondary
                     )
                 }
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close), tint = Color(0xFF94A3B8))
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close), tint = AppColors.TextSecondary)
                 }
             }
 
@@ -212,8 +212,8 @@ fun MaterialPickerSheet(
             // Camera & Gallery Texture Capture Card (Inspired by Reference Video 2)
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = Color(0xFF1E293B),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.5f)),
+                color = AppColors.Surface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Accent.copy(alpha = 0.5f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -236,17 +236,17 @@ fun MaterialPickerSheet(
                                 modifier = Modifier
                                     .size(44.dp)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .border(1.5.dp, Color(0xFF10B981), RoundedCornerShape(8.dp))
+                                    .border(1.5.dp, AppColors.Success, RoundedCornerShape(8.dp))
                             )
                         } ?: Box(
                             modifier = Modifier
                                 .size(44.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFF0F172A))
-                                .border(1.dp, Color(0xFF334155), RoundedCornerShape(8.dp)),
+                                .background(AppColors.Background)
+                                .border(1.dp, AppColors.SurfaceVariant, RoundedCornerShape(8.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.CameraAlt, contentDescription = null, tint = Color(0xFF38BDF8))
+                            Icon(Icons.Default.CameraAlt, contentDescription = null, tint = AppColors.Accent)
                         }
 
                         Column {
@@ -261,7 +261,7 @@ fun MaterialPickerSheet(
                                     stringResource(R.string.materials_captured_applied, stringResource(target.titleRes))
                                 else
                                     stringResource(R.string.materials_capture_prompt),
-                                color = if (capturedTextureBitmap != null) Color(0xFF34D399) else Color(0xFF94A3B8),
+                                color = if (capturedTextureBitmap != null) AppColors.SuccessLight else AppColors.TextSecondary,
                                 fontSize = 10.sp
                             )
                         }
@@ -280,7 +280,7 @@ fun MaterialPickerSheet(
                                     cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                                 }
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                            colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                             modifier = Modifier
                                 .height(34.dp)
@@ -302,9 +302,9 @@ fun MaterialPickerSheet(
                                 .height(34.dp)
                                 .testTag("pick_gallery_material_btn")
                         ) {
-                            Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(15.dp), tint = Color(0xFF38BDF8))
+                            Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(15.dp), tint = AppColors.Accent)
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(stringResource(R.string.materials_gallery), fontSize = 11.sp, color = Color(0xFF38BDF8))
+                            Text(stringResource(R.string.materials_gallery), fontSize = 11.sp, color = AppColors.Accent)
                         }
                     }
                 }
@@ -313,7 +313,7 @@ fun MaterialPickerSheet(
             Spacer(modifier = Modifier.height(10.dp))
 
             // Target selector (Cabinet / Countertop / Floor / Wall)
-            Text(stringResource(R.string.materials_apply_to), color = Color(0xFF94A3B8), fontSize = 12.sp)
+            Text(stringResource(R.string.materials_apply_to), color = AppColors.TextSecondary, fontSize = 12.sp)
             Spacer(modifier = Modifier.height(6.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -325,10 +325,10 @@ fun MaterialPickerSheet(
                         onClick = { target = t },
                         label = { Text(stringResource(t.titleRes), fontSize = 11.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF0284C7),
+                            selectedContainerColor = AppColors.AccentDark,
                             selectedLabelColor = Color.White,
-                            containerColor = Color(0xFF1E293B),
-                            labelColor = Color(0xFF94A3B8)
+                            containerColor = AppColors.Surface,
+                            labelColor = AppColors.TextSecondary
                         )
                     )
                 }
@@ -339,7 +339,7 @@ fun MaterialPickerSheet(
             // Photorealistic Generated Material Swatches (رخام، خشب، جرانيت)
             Text(
                 text = stringResource(R.string.materials_swatches_title),
-                color = Color(0xFF38BDF8),
+                color = AppColors.Accent,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -368,8 +368,8 @@ fun MaterialPickerSheet(
                 photoSwatches.forEach { (titleAr, resId, finishObj) ->
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFF1E293B),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.6f)),
+                        color = AppColors.Surface,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Accent.copy(alpha = 0.6f)),
                         modifier = Modifier
                             .weight(1f)
                             .height(68.dp)
@@ -417,10 +417,10 @@ fun MaterialPickerSheet(
                 items(allFinishes) { finish ->
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF1E293B),
+                        color = AppColors.Surface,
                         border = androidx.compose.foundation.BorderStroke(
                             1.dp,
-                            if (finish.id.startsWith("cam_mat_")) Color(0xFF10B981) else Color(0xFF334155)
+                            if (finish.id.startsWith("cam_mat_")) AppColors.Success else AppColors.SurfaceVariant
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -454,12 +454,12 @@ fun MaterialPickerSheet(
                                 Text(
                                     text = if (finish.id.startsWith("cam_mat_")) stringResource(R.string.materials_custom_captured) else finish.category.title,
                                     fontSize = 11.sp,
-                                    color = if (finish.id.startsWith("cam_mat_")) Color(0xFF34D399) else Color(0xFF94A3B8)
+                                    color = if (finish.id.startsWith("cam_mat_")) AppColors.SuccessLight else AppColors.TextSecondary
                                 )
                             }
                             Text(
                                 text = stringResource(R.string.materials_apply),
-                                color = Color(0xFF38BDF8),
+                                color = AppColors.Accent,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )

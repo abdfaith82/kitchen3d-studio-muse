@@ -157,9 +157,9 @@ fun AluminumBarNestingDialog(
                 .imePadding()
                 .testTag("aluminum_bar_nesting_dialog"),
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             tonalElevation = 12.dp,
-            border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.45f))
+            border = BorderStroke(1.dp, AppColors.Accent.copy(alpha = 0.45f))
         ) {
             Column(
                 modifier = Modifier
@@ -177,7 +177,7 @@ fun AluminumBarNestingDialog(
                             Icon(
                                 Icons.Default.ContentCut,
                                 contentDescription = null,
-                                tint = Color(0xFF38BDF8),
+                                tint = AppColors.Accent,
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -191,7 +191,7 @@ fun AluminumBarNestingDialog(
                         Text(
                             text = "أدخل أطوال القضبان القياسية واحسب كشف القص الأمثل لبروفايلات الخزائن مع نسب الهدر والقطع الفردية",
                             fontSize = 11.sp,
-                            color = Color(0xFF94A3B8)
+                            color = AppColors.TextSecondary
                         )
                     }
 
@@ -215,7 +215,7 @@ fun AluminumBarNestingDialog(
                             onClick = onDismiss,
                             modifier = Modifier.testTag("close_alu_nesting_dialog_btn")
                         ) {
-                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
                         }
                     }
                 }
@@ -226,8 +226,8 @@ fun AluminumBarNestingDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFF1E293B), RoundedCornerShape(12.dp))
-                        .border(1.dp, Color(0xFF334155), RoundedCornerShape(12.dp))
+                        .background(AppColors.Surface, RoundedCornerShape(12.dp))
+                        .border(1.dp, AppColors.SurfaceVariant, RoundedCornerShape(12.dp))
                         .padding(10.dp),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
@@ -235,14 +235,14 @@ fun AluminumBarNestingDialog(
                         title = "إجمالي القضبان القياسية",
                         value = "${nestingResult.totalBarsCount} قضيب",
                         subValue = "إجمالي الخام: ${String.format(Locale.US, "%.2f", nestingResult.totalStockMeters)} م.ط",
-                        color = Color(0xFF38BDF8),
+                        color = AppColors.Accent,
                         tag = "kpi_total_bars"
                     )
                     NestingKpiMetric(
                         title = "إجمالي القطع الفردية المقصوصة",
                         value = "${nestingResult.totalIndividualCutPiecesCount} قطعة",
                         subValue = "الصافي: ${String.format(Locale.US, "%.2f", nestingResult.totalNetCutMeters)} م.ط",
-                        color = Color(0xFF10B981),
+                        color = AppColors.Success,
                         tag = "kpi_total_cut_pieces"
                     )
                     NestingKpiMetric(
@@ -251,14 +251,14 @@ fun AluminumBarNestingDialog(
                         subValue = if (nestingResult.savedBarsCount > 0)
                             "وفّر ${nestingResult.savedBarsCount} قضيب مقارنة بالقص العشوائي"
                         else "توزيع مثالي بأعلى كفاءة",
-                        color = Color(0xFF34D399),
+                        color = AppColors.SuccessLight,
                         tag = "kpi_utilization_pct"
                     )
                     NestingKpiMetric(
                         title = "نسبة الهدر الكلية (Waste %)",
                         value = "${String.format(Locale.US, "%.1f", nestingResult.overallWastePercentage)}%",
                         subValue = "فضلات: ${(nestingResult.totalRemnantOffcutMm / unitFactor).roundToInt()} $unitLabel | منشار: ${((nestingResult.totalKerfLossMm + nestingResult.totalEndTrimLossMm) / unitFactor).roundToInt()} $unitLabel",
-                        color = if (nestingResult.overallWastePercentage <= 12f) Color(0xFFFBBF24) else Color(0xFFEF4444),
+                        color = if (nestingResult.overallWastePercentage <= 12f) AppColors.WarningLight else AppColors.Error,
                         tag = "kpi_waste_pct"
                     )
                 }
@@ -267,9 +267,9 @@ fun AluminumBarNestingDialog(
 
                 // Standard Aluminum Bar Length Configuration Panel
                 Surface(
-                    color = Color(0xFF1E293B),
+                    color = AppColors.Surface,
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Color(0xFF0284C7)),
+                    border = BorderStroke(1.dp, AppColors.AccentDark),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(10.dp)) {
@@ -280,12 +280,12 @@ fun AluminumBarNestingDialog(
                         ) {
                             Text(
                                 text = "إعدادات أطوال قضبان الألمنيوم القياسية وخوارزمية التعشيق (Standard Bar Lengths & Nesting):",
-                                color = Color(0xFF38BDF8),
+                                color = AppColors.Accent,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("فرز حسب نوع القطاع:", color = Color(0xFFCBD5E1), fontSize = 10.sp)
+                                Text("فرز حسب نوع القطاع:", color = AppColors.TextSecondary, fontSize = 10.sp)
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Switch(
                                     checked = groupByProfileType,
@@ -332,7 +332,7 @@ fun AluminumBarNestingDialog(
                                             )
                                         },
                                         colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = Color(0xFF0284C7),
+                                            selectedContainerColor = AppColors.AccentDark,
                                             selectedLabelColor = Color.White
                                         ),
                                         modifier = Modifier.testTag("preset_bar_len_${barLenMm.roundToInt()}")
@@ -351,7 +351,7 @@ fun AluminumBarNestingDialog(
                                         onUpdatePrimaryBarLengthMm(mm)
                                     }
                                 },
-                                label = { Text("طول القضيب القياسي ($unitLabel)", fontSize = 9.sp) },
+                                label = { Text("طول القضيب القياسي ($unitLabel)", fontSize = 11.sp) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 singleLine = true,
                                 modifier = Modifier
@@ -371,7 +371,7 @@ fun AluminumBarNestingDialog(
                                         onUpdatePrimaryBarLengthMm(mm)
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                 modifier = Modifier.testTag("add_standard_bar_length_btn")
                             ) {
@@ -399,8 +399,8 @@ fun AluminumBarNestingDialog(
                                         onClick = { selectedStrategy = strategy },
                                         label = { Text(strategy.titleAr, fontSize = 10.sp) },
                                         colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = Color(0xFF10B981).copy(alpha = 0.28f),
-                                            selectedLabelColor = Color(0xFF6EE7B7)
+                                            selectedContainerColor = AppColors.Success.copy(alpha = 0.28f),
+                                            selectedLabelColor = AppColors.SuccessPale
                                         ),
                                         modifier = Modifier.testTag("strategy_chip_${strategy.name}")
                                     )
@@ -410,7 +410,7 @@ fun AluminumBarNestingDialog(
                             OutlinedTextField(
                                 value = sawKerfText,
                                 onValueChange = { sawKerfText = it },
-                                label = { Text("شفرة المنشار Kerf (مم)", fontSize = 9.sp) },
+                                label = { Text("شفرة المنشار Kerf (مم)", fontSize = 11.sp) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 singleLine = true,
                                 modifier = Modifier
@@ -421,7 +421,7 @@ fun AluminumBarNestingDialog(
                             OutlinedTextField(
                                 value = endTrimText,
                                 onValueChange = { endTrimText = it },
-                                label = { Text("تهذيب الطرف Trim (مم)", fontSize = 9.sp) },
+                                label = { Text("تهذيب الطرف Trim (مم)", fontSize = 11.sp) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 singleLine = true,
                                 modifier = Modifier
@@ -437,7 +437,7 @@ fun AluminumBarNestingDialog(
                 // Navigation Tabs
                 TabRow(
                     selectedTabIndex = activeTab,
-                    containerColor = Color(0xFF1E293B),
+                    containerColor = AppColors.Surface,
                     contentColor = Color.White
                 ) {
                     Tab(
@@ -491,14 +491,14 @@ fun AluminumBarNestingDialog(
                             if (nestingResult.oversizedCutAdjustments.isNotEmpty()) {
                                 item {
                                     Surface(
-                                        color = Color(0xFF451A03),
+                                        color = AppColors.WarningDeepest,
                                         shape = RoundedCornerShape(10.dp),
-                                        border = BorderStroke(1.dp, Color(0xFFF59E0B)),
+                                        border = BorderStroke(1.dp, AppColors.Warning),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Column(modifier = Modifier.padding(10.dp)) {
                                             nestingResult.oversizedCutAdjustments.forEach { note ->
-                                                Text(note, color = Color(0xFFFDE68A), fontSize = 11.sp)
+                                                Text(note, color = AppColors.WarningPale, fontSize = 11.sp)
                                             }
                                         }
                                     }
@@ -515,7 +515,7 @@ fun AluminumBarNestingDialog(
                                     ) {
                                         Text(
                                             text = "لا توجد قطع قص مطلوبة حالياً. أضف خزائن أو أدخل مقاسات قطع مخصصة من التبويب الثاني.",
-                                            color = Color(0xFF94A3B8),
+                                            color = AppColors.TextSecondary,
                                             fontSize = 13.sp
                                         )
                                     }
@@ -544,9 +544,9 @@ fun AluminumBarNestingDialog(
                         ) {
                             // Custom Cut Piece Adder Card
                             Surface(
-                                color = Color(0xFF1E293B),
+                                color = AppColors.Surface,
                                 shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, Color(0xFF10B981)),
+                                border = BorderStroke(1.dp, AppColors.Success),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
@@ -557,14 +557,14 @@ fun AluminumBarNestingDialog(
                                     ) {
                                         Text(
                                             text = "إضافة مقاسات قطع ألمنيوم مطلوبة يدوياً لقائمة القص:",
-                                            color = Color(0xFF34D399),
+                                            color = AppColors.SuccessLight,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 12.sp
                                         )
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
                                                 text = "تضمين خزائن المشهد 3D (${sceneCabinets.size} خزانة):",
-                                                color = Color(0xFFCBD5E1),
+                                                color = AppColors.TextSecondary,
                                                 fontSize = 10.sp
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
@@ -633,7 +633,7 @@ fun AluminumBarNestingDialog(
                                                 customCuts = updated
                                                 onUpdateCustomCuts(updated)
                                             },
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                                            colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
                                             modifier = Modifier.testTag("add_custom_cut_btn")
                                         ) {
                                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -682,11 +682,11 @@ fun AluminumBarNestingDialog(
                             ) {
                                 items(allCutInputs, key = { it.id }) { item ->
                                     Surface(
-                                        color = Color(0xFF1E293B),
+                                        color = AppColors.Surface,
                                         shape = RoundedCornerShape(10.dp),
                                         border = BorderStroke(
                                             1.dp,
-                                            if (item.isCustomUserAdded) Color(0xFF10B981) else Color(0xFF334155)
+                                            if (item.isCustomUserAdded) AppColors.Success else AppColors.SurfaceVariant
                                         ),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
@@ -706,7 +706,7 @@ fun AluminumBarNestingDialog(
                                                 )
                                                 Text(
                                                     text = "${AluminumBarNestingOptimizer.profileCategoryTitleAr(item.profileTypeCode)} | ${item.orientation.labelAr}",
-                                                    color = Color(0xFF94A3B8),
+                                                    color = AppColors.TextSecondary,
                                                     fontSize = 10.sp
                                                 )
                                             }
@@ -716,7 +716,7 @@ fun AluminumBarNestingDialog(
                                             ) {
                                                 Text(
                                                     text = "${item.quantity} قطعة × ${item.lengthMm.roundToInt()} مم (${String.format(Locale.US, "%.1f", item.lengthMm / 10f)} سم)",
-                                                    color = Color(0xFF38BDF8),
+                                                    color = AppColors.Accent,
                                                     fontSize = 12.sp,
                                                     fontWeight = FontWeight.Bold
                                                 )
@@ -732,7 +732,7 @@ fun AluminumBarNestingDialog(
                                                         Icon(
                                                             Icons.Default.Delete,
                                                             contentDescription = "حذف القطعة",
-                                                            tint = Color(0xFFEF4444),
+                                                            tint = AppColors.Error,
                                                             modifier = Modifier.size(16.dp)
                                                         )
                                                     }
@@ -756,15 +756,15 @@ fun AluminumBarNestingDialog(
                             // Breakdown by Standard Bar Length Used
                             item {
                                 Surface(
-                                    color = Color(0xFF1E293B),
+                                    color = AppColors.Surface,
                                     shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, Color(0xFF38BDF8)),
+                                    border = BorderStroke(1.dp, AppColors.Accent),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
                                         Text(
                                             text = "تحليل الهدر والأطوال القياسية المستخدمة (Waste & Yield Analytics):",
-                                            color = Color(0xFF38BDF8),
+                                            color = AppColors.Accent,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 13.sp
                                         )
@@ -807,7 +807,7 @@ fun AluminumBarNestingDialog(
                             // Breakdown by Profile Category
                             items(nestingResult.categorySummaries) { cat ->
                                 Surface(
-                                    color = Color(0xFF1E293B),
+                                    color = AppColors.Surface,
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -824,7 +824,7 @@ fun AluminumBarNestingDialog(
                                             )
                                             Text(
                                                 text = "${cat.barsCount} قضيب | ${cat.cutPiecesCount} قطعة",
-                                                color = Color(0xFF38BDF8),
+                                                color = AppColors.Accent,
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 12.sp
                                             )
@@ -832,7 +832,7 @@ fun AluminumBarNestingDialog(
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Text(
                                             text = "صافي القص: ${String.format(Locale.US, "%.2f", cat.totalNetCutMeters)} م.ط من أصل ${String.format(Locale.US, "%.2f", cat.totalStockMeters)} م.ط | استغلال: ${String.format(Locale.US, "%.1f", cat.utilizationPercentage)}% | هدر: ${String.format(Locale.US, "%.1f", cat.wastePercentage)}%",
-                                            color = Color(0xFFCBD5E1),
+                                            color = AppColors.TextSecondary,
                                             fontSize = 11.sp
                                         )
                                     }
@@ -846,7 +846,7 @@ fun AluminumBarNestingDialog(
                 copiedReportBanner?.let { msg ->
                     Spacer(modifier = Modifier.height(4.dp))
                     Surface(
-                        color = Color(0xFF065F46),
+                        color = AppColors.SuccessBg,
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -874,17 +874,17 @@ fun AluminumBarNestingDialog(
                             clipboard?.setPrimaryClip(ClipData.newPlainText("Aluminum Nesting Cut List", reportText))
                             copiedReportBanner = "تم نسخ كشف قص وتعشيق قضبان الألمنيوم (${nestingResult.totalBarsCount} قضيب / ${nestingResult.totalIndividualCutPiecesCount} قطعة) إلى الحافظة بنجاح."
                         },
-                        border = BorderStroke(1.dp, Color(0xFF38BDF8)),
+                        border = BorderStroke(1.dp, AppColors.Accent),
                         modifier = Modifier.testTag("copy_alu_cut_list_btn")
                     ) {
-                        Icon(Icons.Default.ContentCopy, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.ContentCopy, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("نسخ كشف القص للورشة", color = Color(0xFF38BDF8), fontSize = 11.sp)
+                        Text("نسخ كشف القص للورشة", color = AppColors.Accent, fontSize = 11.sp)
                     }
 
                     Button(
                         onClick = onDismiss,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                         modifier = Modifier.testTag("done_alu_nesting_btn")
                     ) {
                         Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -915,8 +915,8 @@ fun OptimizedAluminumBarCard(
 
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = Color(0xFF1E293B),
-        border = BorderStroke(1.dp, Color(0xFF334155)),
+        color = AppColors.Surface,
+        border = BorderStroke(1.dp, AppColors.SurfaceVariant),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("nested_bar_card_${bar.barIndex}")
@@ -938,12 +938,12 @@ fun OptimizedAluminumBarCard(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Surface(
-                            color = Color(0xFF0284C7).copy(alpha = 0.25f),
+                            color = AppColors.AccentDark.copy(alpha = 0.25f),
                             shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
                                 text = "${bar.cutPieces.size} قطع مقصوصة",
-                                color = Color(0xFF38BDF8),
+                                color = AppColors.Accent,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -952,7 +952,7 @@ fun OptimizedAluminumBarCard(
                     }
                     Text(
                         text = bar.profileCategoryLabel,
-                        color = Color(0xFF94A3B8),
+                        color = AppColors.TextSecondary,
                         fontSize = 11.sp
                     )
                 }
@@ -960,24 +960,24 @@ fun OptimizedAluminumBarCard(
                 // Utilization & Waste % Badges
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Surface(
-                        color = Color(0xFF065F46),
+                        color = AppColors.SuccessBg,
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
                             text = "استغلال ${String.format(Locale.US, "%.1f", bar.utilizationPercentage)}%",
-                            color = Color(0xFF6EE7B7),
+                            color = AppColors.SuccessPale,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
                     Surface(
-                        color = if (bar.wastePercentage <= 12f) Color(0xFF78350F) else Color(0xFF7F1D1D),
+                        color = if (bar.wastePercentage <= 12f) AppColors.WarningDeep else AppColors.ErrorDeepest,
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
                             text = "هدر ${String.format(Locale.US, "%.1f", bar.wastePercentage)}%",
-                            color = if (bar.wastePercentage <= 12f) Color(0xFFFDE68A) else Color(0xFFFECACA),
+                            color = if (bar.wastePercentage <= 12f) AppColors.WarningPale else AppColors.ErrorSoft,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -996,7 +996,7 @@ fun OptimizedAluminumBarCard(
             // Individual Cut Pieces List
             Text(
                 text = "تفصيل القطع الفردية المقصوصة من هذا القضيب (Individual Cut Pieces):",
-                color = Color(0xFF38BDF8),
+                color = AppColors.Accent,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -1007,7 +1007,7 @@ fun OptimizedAluminumBarCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 2.dp)
-                        .background(Color(0xFF0F172A), RoundedCornerShape(6.dp))
+                        .background(AppColors.Background, RoundedCornerShape(6.dp))
                         .padding(horizontal = 8.dp, vertical = 5.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -1022,7 +1022,7 @@ fun OptimizedAluminumBarCard(
                         ) {
                             Text(
                                 text = "#${piece.pieceNumberOnBar}",
-                                color = Color(0xFF0F172A),
+                                color = AppColors.Background,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 10.sp,
                                 modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
@@ -1038,15 +1038,15 @@ fun OptimizedAluminumBarCard(
                             )
                             Text(
                                 text = "موقع القص على القضيب: ${piece.startOffsetMm.roundToInt()} مم ← ${piece.endOffsetMm.roundToInt()} مم (شفرة ${String.format(Locale.US, "%.1f", piece.kerfAfterMm)} مم)",
-                                color = Color(0xFF94A3B8),
-                                fontSize = 9.sp
+                                color = AppColors.TextSecondary,
+                                fontSize = 11.sp
                             )
                         }
                     }
 
                     Text(
                         text = "${piece.lengthMm.roundToInt()} مم (${String.format(Locale.US, "%.1f", piece.lengthCm)} سم)",
-                        color = Color(0xFF38BDF8),
+                        color = AppColors.Accent,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -1063,7 +1063,7 @@ fun OptimizedAluminumBarCard(
             ) {
                 Text(
                     text = "الصافي المقصوص: ${(bar.netCutLengthMm / unitFactor).roundToInt()} $unitLabel | فاقد المنشار والتهذيب: ${((bar.totalKerfLossMm + bar.endTrimMm) / unitFactor).roundToInt()} $unitLabel",
-                    color = Color(0xFFCBD5E1),
+                    color = AppColors.TextSecondary,
                     fontSize = 10.sp
                 )
                 Text(
@@ -1072,7 +1072,7 @@ fun OptimizedAluminumBarCard(
                     } else {
                         "الفضلة الهالكة (Scrap): ${(bar.remnantOffcutMm / unitFactor).roundToInt()} $unitLabel"
                     },
-                    color = if (isReusable) Color(0xFFFBBF24) else Color(0xFFF87171),
+                    color = if (isReusable) AppColors.WarningLight else AppColors.ErrorLight,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -1107,8 +1107,8 @@ fun AluminumBarVisualStrip(
         modifier = modifier
             .fillMaxWidth()
             .height(44.dp)
-            .background(Color(0xFF020617), RoundedCornerShape(8.dp))
-            .border(1.dp, Color(0xFF475569), RoundedCornerShape(8.dp))
+            .background(AppColors.BackgroundDeepest, RoundedCornerShape(8.dp))
+            .border(1.dp, AppColors.Disabled, RoundedCornerShape(8.dp))
             .padding(4.dp)
     ) {
         val totalBarMm = bar.stockLengthMm.coerceAtLeast(1f)
@@ -1117,7 +1117,7 @@ fun AluminumBarVisualStrip(
 
         // Draw background bar track
         drawRoundRect(
-            color = Color(0xFF1E293B),
+            color = AppColors.Surface,
             topLeft = Offset.Zero,
             size = Size(w, h),
             cornerRadius = CornerRadius(6f, 6f)
@@ -1126,7 +1126,7 @@ fun AluminumBarVisualStrip(
         // Draw End Trim on left
         val trimWidthPx = ((bar.endTrimMm / totalBarMm) * w).coerceAtLeast(2f)
         drawRect(
-            color = Color(0xFF64748B),
+            color = AppColors.Border,
             topLeft = Offset(0f, 0f),
             size = Size(trimWidthPx, h)
         )
@@ -1144,7 +1144,7 @@ fun AluminumBarVisualStrip(
                 size = Size(pieceWidthPx, h)
             )
             drawRect(
-                color = Color(0xFF0F172A),
+                color = AppColors.Background,
                 topLeft = Offset(startX, 0f),
                 size = Size(pieceWidthPx, h),
                 style = Stroke(width = 1.5f)
@@ -1154,7 +1154,7 @@ fun AluminumBarVisualStrip(
             if (piece.kerfAfterMm > 0f) {
                 val kerfPx = ((piece.kerfAfterMm / totalBarMm) * w).coerceAtLeast(2f)
                 drawRect(
-                    color = Color(0xFFEF4444),
+                    color = AppColors.Error,
                     topLeft = Offset(endX, 0f),
                     size = Size(kerfPx.coerceAtMost(w - endX), h)
                 )
@@ -1182,7 +1182,7 @@ fun AluminumBarVisualStrip(
             val wasteWidthPx = (w - wasteStartX).coerceAtLeast(0f)
             if (wasteWidthPx > 1f) {
                 drawRect(
-                    color = Color(0xFF7F1D1D).copy(alpha = 0.65f),
+                    color = AppColors.ErrorDeepest.copy(alpha = 0.65f),
                     topLeft = Offset(wasteStartX, 0f),
                     size = Size(wasteWidthPx, h)
                 )
@@ -1190,7 +1190,7 @@ fun AluminumBarVisualStrip(
                 var hx = wasteStartX
                 while (hx < w) {
                     drawLine(
-                        color = Color(0xFFF87171).copy(alpha = 0.45f),
+                        color = AppColors.ErrorLight.copy(alpha = 0.45f),
                         start = Offset(hx, h),
                         end = Offset((hx + 12f).coerceAtMost(w), 0f),
                         strokeWidth = 1.5f
@@ -1212,13 +1212,13 @@ fun AluminumBarVisualStrip(
 
 private fun cutPiecePaletteColor(index: Int): Color {
     val palette = listOf(
-        Color(0xFF0284C7), // Sky Blue
-        Color(0xFF0D9488), // Teal
-        Color(0xFF2563EB), // Royal Blue
-        Color(0xFF059669), // Emerald
-        Color(0xFF7C3AED), // Violet
-        Color(0xFFD97706), // Amber
-        Color(0xFF0891B2)  // Cyan
+        AppColors.AccentDark, // Sky Blue
+        AppColors.Teal, // Teal
+        AppColors.Blue, // Royal Blue
+        AppColors.SuccessDark, // Emerald
+        AppColors.Purple, // Violet
+        AppColors.WarningDark, // Amber
+        AppColors.AccentDark  // Cyan
     )
     return palette[index % palette.size]
 }
@@ -1237,9 +1237,9 @@ private fun NestingKpiMetric(
             .padding(horizontal = 6.dp)
             .testTag(tag)
     ) {
-        Text(text = title, color = Color(0xFF94A3B8), fontSize = 10.sp)
+        Text(text = title, color = AppColors.TextSecondary, fontSize = 10.sp)
         Text(text = value, color = color, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-        Text(text = subValue, color = Color(0xFFCBD5E1), fontSize = 9.sp)
+        Text(text = subValue, color = AppColors.TextSecondary, fontSize = 11.sp)
     }
 }
 
@@ -1257,13 +1257,13 @@ private fun SummaryMetricRow(
     ) {
         Text(
             text = label,
-            color = if (highlight) Color(0xFFFDE68A) else Color(0xFFCBD5E1),
+            color = if (highlight) AppColors.WarningPale else AppColors.TextSecondary,
             fontSize = 11.sp,
             fontWeight = if (highlight) FontWeight.Bold else FontWeight.Normal
         )
         Text(
             text = value,
-            color = if (highlight) Color(0xFF34D399) else Color.White,
+            color = if (highlight) AppColors.SuccessLight else Color.White,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold
         )

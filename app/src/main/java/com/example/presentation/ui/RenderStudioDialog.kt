@@ -374,7 +374,7 @@ fun RenderStudioDialog(
                 .padding(8.dp)
                 .testTag("render_studio_4k_dialog"),
             shape = RoundedCornerShape(22.dp),
-            color = Color(0xFF090D16),
+            color = AppColors.BackgroundDeep,
             tonalElevation = 8.dp
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
@@ -387,12 +387,12 @@ fun RenderStudioDialog(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = Color(0xFFD97706).copy(alpha = 0.22f),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF59E0B))
+                                color = AppColors.WarningDark.copy(alpha = 0.22f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Warning)
                             ) {
                                 Text(
                                     text = "4K / 8K",
-                                    color = Color(0xFFFBBF24),
+                                    color = AppColors.WarningLight,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -408,7 +408,7 @@ fun RenderStudioDialog(
                                 Text(
                                     "حفاظ صارم على الأبعاد • خامات PBR واقعية • إضاءة محيطة وظلال شمس ناعمة وإكسسوارات رخامة",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFF94A3B8),
+                                    color = AppColors.TextSecondary,
                                     fontSize = 11.sp
                                 )
                             }
@@ -435,7 +435,7 @@ fun RenderStudioDialog(
                                 Text(
                                     "${effectiveSize.first}×${effectiveSize.second}",
                                     fontSize = 11.sp,
-                                    color = Color(0xFF38BDF8),
+                                    color = AppColors.Accent,
                                     fontWeight = FontWeight.Bold
                                 )
                             },
@@ -443,12 +443,12 @@ fun RenderStudioDialog(
                                 Icon(
                                     Icons.Default.HighQuality,
                                     contentDescription = null,
-                                    tint = Color(0xFF38BDF8),
+                                    tint = AppColors.Accent,
                                     modifier = Modifier.size(16.dp)
                                 )
                             },
                             colors = AssistChipDefaults.assistChipColors(
-                                containerColor = Color(0xFF1E293B)
+                                containerColor = AppColors.Surface
                             )
                         )
                         // Phase B Slice 1 — Filament spike entry (debug only).
@@ -459,7 +459,7 @@ fun RenderStudioDialog(
                                     Text(
                                         "Filament",
                                         fontSize = 11.sp,
-                                        color = Color(0xFF86EFAC),
+                                        color = AppColors.SuccessMint,
                                         fontWeight = FontWeight.Bold
                                     )
                                 },
@@ -467,27 +467,27 @@ fun RenderStudioDialog(
                                     Icon(
                                         Icons.Default.Science,
                                         contentDescription = null,
-                                        tint = Color(0xFF86EFAC),
+                                        tint = AppColors.SuccessMint,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 },
                                 colors = AssistChipDefaults.assistChipColors(
-                                    containerColor = Color(0xFF14532D)
+                                    containerColor = AppColors.SuccessDeepest
                                 ),
                                 modifier = Modifier.testTag("filament_spike_entry_chip")
                             )
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color(0xFF0F172A)
+                        containerColor = AppColors.Background
                     )
                 )
 
                 // Tabs Navigation
                 PrimaryTabRow(
                     selectedTabIndex = selectedTab,
-                    containerColor = Color(0xFF0F172A),
-                    contentColor = Color(0xFFFBBF24),
+                    containerColor = AppColors.Background,
+                    contentColor = AppColors.WarningLight,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     tabTitles.forEachIndexed { index, title ->
@@ -499,7 +499,7 @@ fun RenderStudioDialog(
                                 Text(
                                     title,
                                     fontSize = 12.sp,
-                                    color = if (selectedTab == index) Color(0xFFFBBF24) else Color(0xFF94A3B8),
+                                    color = if (selectedTab == index) AppColors.WarningLight else AppColors.TextSecondary,
                                     fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal
                                 )
                             }
@@ -628,7 +628,7 @@ fun RenderStudioDialog(
 
                 // Persistent Bottom 4K Cinematic Render Action Bar
                 Surface(
-                    color = Color(0xFF0F172A),
+                    color = AppColors.Background,
                     tonalElevation = 10.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -645,7 +645,7 @@ fun RenderStudioDialog(
                             ) {
                                 Text(
                                     text = "جاري إخراج الصورة السينمائية (${effectiveSize.first}×${effectiveSize.second})...",
-                                    color = Color(0xFFFBBF24),
+                                    color = AppColors.WarningLight,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp
                                 )
@@ -659,8 +659,8 @@ fun RenderStudioDialog(
                             Spacer(modifier = Modifier.height(6.dp))
                             LinearProgressIndicator(
                                 progress = { (renderProgress?.percent ?: 0) / 100f },
-                                color = Color(0xFFF59E0B),
-                                trackColor = Color(0xFF1E293B),
+                                color = AppColors.Warning,
+                                trackColor = AppColors.Surface,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(7.dp)
@@ -669,7 +669,7 @@ fun RenderStudioDialog(
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = renderProgress?.stageDescription ?: "جاري تهيئة تتبع الأشعة الفيزيائي...",
-                                color = Color(0xFF94A3B8),
+                                color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
                             Spacer(modifier = Modifier.height(8.dp))
@@ -678,7 +678,7 @@ fun RenderStudioDialog(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("cancel_render_button"),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFCA5A5))
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.ErrorPale)
                             ) {
                                 Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -703,10 +703,10 @@ fun RenderStudioDialog(
                                         val isSelected = selectedResolution == preset
                                         Surface(
                                             shape = RoundedCornerShape(10.dp),
-                                            color = if (isSelected) Color(0xFF1E3A8A) else Color(0xFF1E293B),
+                                            color = if (isSelected) AppColors.BlueDeep else AppColors.Surface,
                                             border = androidx.compose.foundation.BorderStroke(
                                                 1.dp,
-                                                if (isSelected) Color(0xFF38BDF8) else Color(0xFF334155)
+                                                if (isSelected) AppColors.Accent else AppColors.SurfaceVariant
                                             ),
                                             modifier = Modifier
                                                 .clickable { selectedResolution = preset }
@@ -719,7 +719,7 @@ fun RenderStudioDialog(
                                                     RenderResolutionPreset.UHD_4K -> "4K UHD"
                                                     RenderResolutionPreset.UHD_8K -> "8K"
                                                 },
-                                                color = if (isSelected) Color.White else Color(0xFF94A3B8),
+                                                color = if (isSelected) Color.White else AppColors.TextSecondary,
                                                 fontSize = 11.sp,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp)
@@ -730,10 +730,10 @@ fun RenderStudioDialog(
                                     item {
                                         Surface(
                                             shape = RoundedCornerShape(10.dp),
-                                            color = if (enableAntiAliasing) Color(0xFF1E3A8A) else Color(0xFF1E293B),
+                                            color = if (enableAntiAliasing) AppColors.BlueDeep else AppColors.Surface,
                                             border = androidx.compose.foundation.BorderStroke(
                                                 1.dp,
-                                                if (enableAntiAliasing) Color(0xFF38BDF8) else Color(0xFF334155)
+                                                if (enableAntiAliasing) AppColors.Accent else AppColors.SurfaceVariant
                                             ),
                                             modifier = Modifier
                                                 .clickable { enableAntiAliasing = !enableAntiAliasing }
@@ -741,7 +741,7 @@ fun RenderStudioDialog(
                                         ) {
                                             Text(
                                                 text = if (enableAntiAliasing) "تنعيم الحواف ✓" else "تنعيم الحواف",
-                                                color = if (enableAntiAliasing) Color.White else Color(0xFF94A3B8),
+                                                color = if (enableAntiAliasing) Color.White else AppColors.TextSecondary,
                                                 fontSize = 11.sp,
                                                 fontWeight = if (enableAntiAliasing) FontWeight.Bold else FontWeight.Medium,
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp)
@@ -759,7 +759,7 @@ fun RenderStudioDialog(
                                         .testTag("start_4k_render_button"),
                                     shape = RoundedCornerShape(12.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color(0xFFD97706),
+                                        containerColor = AppColors.WarningDark,
                                         contentColor = Color.White
                                     )
                                 ) {
@@ -781,7 +781,7 @@ fun RenderStudioDialog(
                                         .testTag("start_panorama_render_button"),
                                     shape = RoundedCornerShape(12.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color(0xFF0EA5E9),
+                                        containerColor = AppColors.AccentLight,
                                         contentColor = Color.White
                                     )
                                 ) {
@@ -797,7 +797,7 @@ fun RenderStudioDialog(
                                 if (is8kFallback) {
                                     Text(
                                         text = "ذاكرة هذا الجهاز لا تسمح برندر 8K كامل — سيُخرج بدقة ${effectiveSize.first}×${effectiveSize.second}.",
-                                        color = Color(0xFF94A3B8),
+                                        color = AppColors.TextSecondary,
                                         fontSize = 11.sp
                                     )
                                 }
@@ -883,14 +883,14 @@ private fun Cinematic4KStudioMainScreen(
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF050811)),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .border(1.dp, Color(0x44F59E0B), RoundedCornerShape(16.dp))
+                    .border(1.dp, AppColors.Warning.copy(alpha = 0.27f), RoundedCornerShape(16.dp))
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     // Stage Top Overlay Header
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Color(0xFF0F172A))
+                            .background(AppColors.Background)
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
@@ -903,7 +903,7 @@ private fun Cinematic4KStudioMainScreen(
                                 modifier = Modifier
                                     .size(8.dp)
                                     .clip(CircleShape)
-                                    .background(if (showRenderedOutputView && lastResult != null) Color(0xFF10B981) else Color(0xFFF59E0B))
+                                    .background(if (showRenderedOutputView && lastResult != null) AppColors.Success else AppColors.Warning)
                             )
                             Text(
                                 text = if (showRenderedOutputView && lastResult != null) {
@@ -921,7 +921,7 @@ private fun Cinematic4KStudioMainScreen(
                             if (lastResult != null) {
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
-                                    color = if (!showRenderedOutputView) Color(0xFF0284C7) else Color(0xFF1E293B),
+                                    color = if (!showRenderedOutputView) AppColors.AccentDark else AppColors.Surface,
                                     modifier = Modifier.clickable { onToggleOutputView(false) }
                                 ) {
                                     Text(
@@ -933,7 +933,7 @@ private fun Cinematic4KStudioMainScreen(
                                 }
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
-                                    color = if (showRenderedOutputView) Color(0xFFD97706) else Color(0xFF1E293B),
+                                    color = if (showRenderedOutputView) AppColors.WarningDark else AppColors.Surface,
                                     modifier = Modifier.clickable { onToggleOutputView(true) }
                                 ) {
                                     Text(
@@ -947,7 +947,7 @@ private fun Cinematic4KStudioMainScreen(
                             }
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = if (cinematicLetterbox) Color(0xFFD97706) else Color(0xFF1E293B),
+                                color = if (cinematicLetterbox) AppColors.WarningDark else AppColors.Surface,
                                 modifier = Modifier
                                     .clickable { onToggleLetterbox() }
                                     .testTag("toggle_cinemascope_btn")
@@ -962,7 +962,7 @@ private fun Cinematic4KStudioMainScreen(
                             // v1.17 — false-colour brightness map toggle (Slice 7: relative brightness, not lux).
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = if (showFalseColor) Color(0xFFDC2626) else Color(0xFF1E293B),
+                                color = if (showFalseColor) AppColors.ErrorDeep else AppColors.Surface,
                                 modifier = Modifier.clickable { onToggleFalseColor() }
                             ) {
                                 Text(
@@ -978,7 +978,7 @@ private fun Cinematic4KStudioMainScreen(
                     if (showFalseColor && lastResult != null) {
                         Text(
                             text = "خريطة سطوع نسبي (ألوان زائفة): أزرق = أخفت • أخضر = متوسط • أحمر = أسطع — توزيع نسبي وليست قياس لوكس",
-                            color = Color(0xFF94A3B8),
+                            color = AppColors.TextSecondary,
                             fontSize = 11.sp,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                         )
@@ -1034,7 +1034,7 @@ private fun Cinematic4KStudioMainScreen(
                                         .padding(horizontal = 10.dp, vertical = 8.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Surface(shape = RoundedCornerShape(6.dp), color = Color(0xCC7C3AED)) {
+                                    Surface(shape = RoundedCornerShape(6.dp), color = AppColors.Purple.copy(alpha = 0.8f)) {
                                         Text(
                                             "بعد: رندر واقعي PBR (${(splitComparisonRatio * 100).roundToInt()}%)",
                                             color = Color.White,
@@ -1043,10 +1043,10 @@ private fun Cinematic4KStudioMainScreen(
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                         )
                                     }
-                                    Surface(shape = RoundedCornerShape(6.dp), color = Color(0xCC0F172A)) {
+                                    Surface(shape = RoundedCornerShape(6.dp), color = AppColors.Background.copy(alpha = 0.8f)) {
                                         Text(
                                             "قبل: النموذج الهندسي 3D CAD",
-                                            color = Color(0xFF38BDF8),
+                                            color = AppColors.Accent,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -1077,8 +1077,8 @@ private fun Cinematic4KStudioMainScreen(
                             // Toggle Before/After Split Comparison Pill
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = if (isBeforeAfterSplitMode) Color(0xFF7C3AED) else Color(0xCC0F172A),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC084FC)),
+                                color = if (isBeforeAfterSplitMode) AppColors.Purple else AppColors.Background.copy(alpha = 0.8f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.PurpleSoft),
                                 modifier = Modifier
                                     .align(Alignment.BottomStart)
                                     .padding(10.dp)
@@ -1123,11 +1123,11 @@ private fun Cinematic4KStudioMainScreen(
                                 gallerySaveStatus?.let { msg ->
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
-                                        color = Color(0xDD064E3B)
+                                        color = AppColors.SuccessDeep.copy(alpha = 0.87f)
                                     ) {
                                         Text(
                                             text = msg,
-                                            color = Color(0xFF6EE7B7),
+                                            color = AppColors.SuccessPale,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
@@ -1137,7 +1137,7 @@ private fun Cinematic4KStudioMainScreen(
                                 Button(
                                     onClick = { onSaveToGallery(lastResult.bitmap) },
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color(0xFF059669),
+                                        containerColor = AppColors.SuccessDark,
                                         contentColor = Color.White
                                     ),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
@@ -1159,7 +1159,7 @@ private fun Cinematic4KStudioMainScreen(
         // 2. One-Tap Cinematic Mood Presets (أنماط الإخراج السينمائي الجاهزة)
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF111827)),
+                colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark),
                 shape = RoundedCornerShape(14.dp)
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
@@ -1170,11 +1170,11 @@ private fun Cinematic4KStudioMainScreen(
                     ) {
                         Text(
                             text = "1. أنماط الإضاءة والإخراج السينمائي (Cinematic Mood Presets)",
-                            color = Color(0xFFFBBF24),
+                            color = AppColors.WarningLight,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
-                        Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = Color(0xFFFBBF24), modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = AppColors.WarningLight, modifier = Modifier.size(16.dp))
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1182,10 +1182,10 @@ private fun Cinematic4KStudioMainScreen(
                             val isSelected = activeMoodPreset == preset
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = if (isSelected) Color(0xFF78350F).copy(alpha = 0.65f) else Color(0xFF1E293B),
+                                color = if (isSelected) AppColors.WarningDeep.copy(alpha = 0.65f) else AppColors.Surface,
                                 border = androidx.compose.foundation.BorderStroke(
                                     width = if (isSelected) 1.5.dp else 1.dp,
-                                    color = if (isSelected) Color(0xFFF59E0B) else Color(0xFF334155)
+                                    color = if (isSelected) AppColors.Warning else AppColors.SurfaceVariant
                                 ),
                                 modifier = Modifier
                                     .width(215.dp)
@@ -1195,14 +1195,14 @@ private fun Cinematic4KStudioMainScreen(
                                 Column(modifier = Modifier.padding(10.dp)) {
                                     Text(
                                         text = preset.titleAr,
-                                        color = if (isSelected) Color(0xFFFDE68A) else Color.White,
+                                        color = if (isSelected) AppColors.WarningPale else Color.White,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 12.sp
                                     )
                                     Spacer(modifier = Modifier.height(3.dp))
                                     Text(
                                         text = preset.subtitleAr,
-                                        color = Color(0xFF94A3B8),
+                                        color = AppColors.TextSecondary,
                                         fontSize = 10.sp,
                                         lineHeight = 13.sp
                                     )
@@ -1217,13 +1217,13 @@ private fun Cinematic4KStudioMainScreen(
         // 3. Cinematic Camera Shots (زوايا الكاميرا والعدسات المعمارية)
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF111827)),
+                colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark),
                 shape = RoundedCornerShape(14.dp)
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(
                         text = "2. زوايا الكاميرا السينمائية (Architectural Camera Angles)",
-                        color = Color(0xFF38BDF8),
+                        color = AppColors.Accent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -1252,13 +1252,13 @@ private fun Cinematic4KStudioMainScreen(
         // 4. Cinematic Post-Processing & Optical Lens Controls (المؤثرات البصرية والعدسة السينمائية)
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF111827)),
+                colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark),
                 shape = RoundedCornerShape(14.dp)
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(
                         text = "3. المؤثرات السينمائية ومعالجة الألوان (Post-Processing & ACES Grading)",
-                        color = Color(0xFF34D399),
+                        color = AppColors.SuccessLight,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -1268,8 +1268,8 @@ private fun Cinematic4KStudioMainScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("توهج الإضاءة والانعكاسات (HDR Specular Bloom)", color = Color(0xFFE2E8F0), fontSize = 11.sp)
-                        Text("${(bloomIntensity * 100).roundToInt()}%", color = Color(0xFFFBBF24), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("توهج الإضاءة والانعكاسات (HDR Specular Bloom)", color = AppColors.TextBright, fontSize = 11.sp)
+                        Text("${(bloomIntensity * 100).roundToInt()}%", color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Slider(
                         value = bloomIntensity,
@@ -1281,8 +1281,8 @@ private fun Cinematic4KStudioMainScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("تظليل أطراف العدسة السينمائية (Optical Vignette)", color = Color(0xFFE2E8F0), fontSize = 11.sp)
-                        Text("${(vignetteStrength * 100).roundToInt()}%", color = Color(0xFF38BDF8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("تظليل أطراف العدسة السينمائية (Optical Vignette)", color = AppColors.TextBright, fontSize = 11.sp)
+                        Text("${(vignetteStrength * 100).roundToInt()}%", color = AppColors.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Slider(
                         value = vignetteStrength,
@@ -1294,8 +1294,8 @@ private fun Cinematic4KStudioMainScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("الدفء اللوني الذهبي (Golden Warmth Grading)", color = Color(0xFFE2E8F0), fontSize = 11.sp)
-                        Text("${(warmthShift * 100).roundToInt()}%", color = Color(0xFFF59E0B), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("الدفء اللوني الذهبي (Golden Warmth Grading)", color = AppColors.TextBright, fontSize = 11.sp)
+                        Text("${(warmthShift * 100).roundToInt()}%", color = AppColors.Warning, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Slider(
                         value = warmthShift,
@@ -1307,8 +1307,8 @@ private fun Cinematic4KStudioMainScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("التباين السينمائي (Filmic S-Curve Contrast)", color = Color(0xFFE2E8F0), fontSize = 11.sp)
-                        Text("${String.format("%.2f", contrastBoost)}x", color = Color(0xFF34D399), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("التباين السينمائي (Filmic S-Curve Contrast)", color = AppColors.TextBright, fontSize = 11.sp)
+                        Text("${String.format("%.2f", contrastBoost)}x", color = AppColors.SuccessLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Slider(
                         value = contrastBoost,
@@ -1317,7 +1317,7 @@ private fun Cinematic4KStudioMainScreen(
                     )
 
                     Spacer(modifier = Modifier.height(6.dp))
-                    HorizontalDivider(color = Color(0xFF1E293B))
+                    HorizontalDivider(color = AppColors.Surface)
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Row(
@@ -1328,13 +1328,13 @@ private fun Cinematic4KStudioMainScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 "إكسسوارات الرخامة الواقعية (Countertop Staging Props)",
-                                color = Color(0xFFFDE68A),
+                                color = AppColors.WarningPale,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 "إضافة غلاية مينيماليست، نبتة داخلية، وبرطمانات زجاجية مع الحفاظ الصارم على أبعاد الخزائن",
-                                color = Color(0xFF94A3B8),
+                                color = AppColors.TextSecondary,
                                 fontSize = 10.sp
                             )
                         }
@@ -1688,7 +1688,7 @@ private fun LightingTabContent(
     ) {
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF111827))
+                colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
@@ -1715,7 +1715,7 @@ private fun LightingTabContent(
         // whole sun setup — azimuth, elevation, colour temperature, lux, LED.
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF111827))
+                colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Row(
@@ -1729,7 +1729,7 @@ private fun LightingTabContent(
                             color = Color.White,
                             style = MaterialTheme.typography.titleSmall
                         )
-                        Icon(Icons.Default.WbSunny, contentDescription = null, tint = Color(0xFFF59E0B))
+                        Icon(Icons.Default.WbSunny, contentDescription = null, tint = AppColors.Warning)
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     // Phase B Slice 5 — NOAA sun for the persisted location,
@@ -1743,7 +1743,7 @@ private fun LightingTabContent(
                     )
                     Text(
                         "الساعة ${DaylightSimulation.hourLabel(daylightHour)} — ${daylight.labelAr} • ارتفاع ${daylight.elevationDegrees.roundToInt()}° • ${daylight.colorTemperatureKelvin.roundToInt()}K • شروق ${DaylightSimulation.hourLabel(daylight.sunriseHour)} • غروب ${DaylightSimulation.hourLabel(daylight.sunsetHour)}",
-                        color = Color(0xFFCBD5E1),
+                        color = AppColors.TextSecondary,
                         style = MaterialTheme.typography.bodySmall
                     )
                     Slider(
@@ -1765,7 +1765,7 @@ private fun LightingTabContent(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         "منزلق الساعة يضبط السمت والارتفاع وحرارة اللون وشدة الشمس معاً؛ الليل يشغّل شرائط LED تلقائياً.",
-                        color = Color(0xFF94A3B8),
+                        color = AppColors.TextSecondary,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -1774,7 +1774,7 @@ private fun LightingTabContent(
 
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF111827))
+                colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Row(
@@ -1788,18 +1788,18 @@ private fun LightingTabContent(
                             color = Color.White,
                             style = MaterialTheme.typography.titleSmall
                         )
-                        Icon(Icons.Default.WbSunny, contentDescription = null, tint = Color(0xFFF59E0B))
+                        Icon(Icons.Default.WbSunny, contentDescription = null, tint = AppColors.Warning)
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("زاوية السمت (Azimuth): ${sunAzimuth.roundToInt()}°", color = Color(0xFFCBD5E1), style = MaterialTheme.typography.bodySmall)
+                    Text("زاوية السمت (Azimuth): ${sunAzimuth.roundToInt()}°", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                     Slider(
                         value = sunAzimuth,
                         onValueChange = onSunAzimuthChange,
                         valueRange = 0f..360f
                     )
 
-                    Text("ارتفاع الشمس (Elevation): ${sunElevation.roundToInt()}°", color = Color(0xFFCBD5E1), style = MaterialTheme.typography.bodySmall)
+                    Text("ارتفاع الشمس (Elevation): ${sunElevation.roundToInt()}°", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                     Slider(
                         value = sunElevation,
                         onValueChange = onSunElevationChange,
@@ -1810,7 +1810,7 @@ private fun LightingTabContent(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("حرارة اللون: ${sunKelvin.roundToInt()} K", color = Color(0xFFCBD5E1), style = MaterialTheme.typography.bodySmall)
+                        Text("حرارة اللون: ${sunKelvin.roundToInt()} K", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                         val sunColorRgb = ColorTemperatureConverter.kelvinToRgb(sunKelvin)
                         Box(
                             modifier = Modifier
@@ -1830,7 +1830,7 @@ private fun LightingTabContent(
 
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF111827))
+                colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Row(
@@ -1848,7 +1848,7 @@ private fun LightingTabContent(
                             Text(
                                 "توليد إجرائي تلقائي لإضاءة أسطح العمل والرخام",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF94A3B8)
+                                color = AppColors.TextSecondary
                             )
                         }
                         Switch(
@@ -1863,7 +1863,7 @@ private fun LightingTabContent(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("حرارة إضاءة الـ LED: ${ledKelvin.roundToInt()} K", color = Color(0xFFCBD5E1), style = MaterialTheme.typography.bodySmall)
+                                Text("حرارة إضاءة الـ LED: ${ledKelvin.roundToInt()} K", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                                 val ledColorRgb = ColorTemperatureConverter.kelvinToRgb(ledKelvin)
                                 Box(
                                     modifier = Modifier
@@ -1878,7 +1878,7 @@ private fun LightingTabContent(
                                 valueRange = 2500f..6500f
                             )
 
-                            Text("شدة الإضاءة: ${ledLumens.roundToInt()} Lumens/m", color = Color(0xFFCBD5E1), style = MaterialTheme.typography.bodySmall)
+                            Text("شدة الإضاءة: ${ledLumens.roundToInt()} Lumens/m", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                             Slider(
                                 value = ledLumens,
                                 onValueChange = onLedLumensChange,
@@ -1904,11 +1904,11 @@ private fun MaterialsAndDeviceTabContent(
     ) {
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF111827))
+                colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Memory, contentDescription = null, tint = Color(0xFF38BDF8))
+                        Icon(Icons.Default.Memory, contentDescription = null, tint = AppColors.Accent)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             "مواصفات الجهاز (Device Profiling)",
@@ -1920,7 +1920,7 @@ private fun MaterialsAndDeviceTabContent(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         deviceSpec.summaryAr,
-                        color = Color(0xFFCBD5E1),
+                        color = AppColors.TextSecondary,
                         style = MaterialTheme.typography.bodySmall
                     )
                     Spacer(modifier = Modifier.height(10.dp))
@@ -1949,7 +1949,7 @@ private fun MaterialsAndDeviceTabContent(
         items(PbrMaterial.ALL_PBR_PRESETS) { mat ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF111827))
+                colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark)
             ) {
                 Row(
                     modifier = Modifier
@@ -1962,7 +1962,7 @@ private fun MaterialsAndDeviceTabContent(
                             .size(36.dp)
                             .clip(CircleShape)
                             .background(Color(mat.baseColor.x, mat.baseColor.y, mat.baseColor.z))
-                            .border(1.dp, Color(0xFF475569), CircleShape)
+                            .border(1.dp, AppColors.Disabled, CircleShape)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
@@ -1972,7 +1972,7 @@ private fun MaterialsAndDeviceTabContent(
                                     if (mat.clearcoat > 0f) " | Clearcoat: ${mat.clearcoat}" else "" +
                                     if (mat.transmission > 0f) " | Refraction IOR: ${mat.ior}" else "",
                             fontSize = 11.sp,
-                            color = Color(0xFF94A3B8)
+                            color = AppColors.TextSecondary
                         )
                     }
                 }
@@ -2004,7 +2004,7 @@ private fun CameraExposureTabContent(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Card(
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF111827))
+            colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark)
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
                 Text(
@@ -2015,21 +2015,21 @@ private fun CameraExposureTabContent(
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
-                Text("فتحة العدسة: f/${String.format("%.1f", aperture)}", color = Color(0xFFCBD5E1), style = MaterialTheme.typography.bodySmall)
+                Text("فتحة العدسة: f/${String.format("%.1f", aperture)}", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                 Slider(
                     value = aperture,
                     onValueChange = onApertureChange,
                     valueRange = 1.4f..16.0f
                 )
 
-                Text("سرعة الغالق: 1/${shutterFrac.roundToInt()} ثانية", color = Color(0xFFCBD5E1), style = MaterialTheme.typography.bodySmall)
+                Text("سرعة الغالق: 1/${shutterFrac.roundToInt()} ثانية", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                 Slider(
                     value = shutterFrac,
                     onValueChange = onShutterChange,
                     valueRange = 10f..500f
                 )
 
-                Text("حساسية الضوء (ISO): ${iso.roundToInt()}", color = Color(0xFFCBD5E1), style = MaterialTheme.typography.bodySmall)
+                Text("حساسية الضوء (ISO): ${iso.roundToInt()}", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                 Slider(
                     value = iso,
                     onValueChange = onIsoChange,
@@ -2043,11 +2043,11 @@ private fun CameraExposureTabContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("قيمة التعريض المحسوبة (EV100):", fontSize = 12.sp, color = Color(0xFF94A3B8))
+                        Text("قيمة التعريض المحسوبة (EV100):", fontSize = 12.sp, color = AppColors.TextSecondary)
                         Text(
                             String.format("%.2f EV", tempExposure.ev100),
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFFFBBF24),
+                            color = AppColors.WarningLight,
                             fontSize = 16.sp
                         )
                     }
@@ -2109,8 +2109,8 @@ private fun ArchVizJsonPipelineTabContent(
     ) {
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF111827)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF7C3AED))
+                colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark),
+                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Purple)
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
@@ -2122,18 +2122,18 @@ private fun ArchVizJsonPipelineTabContent(
                             Text(
                                 "محرك التصور المعماري الواقعي (ArchViz Image-to-Realism Pipeline)",
                                 fontWeight = FontWeight.ExtraBold,
-                                color = Color(0xFFF3E8FF),
+                                color = AppColors.PurpleBg,
                                 fontSize = 14.sp
                             )
                             Text(
                                 "الخطوات الهندسية الـ 4: القفل الهيكلي (Structural Lock) • إكساء PBR • فيزياء الإضاءة • محاكاة عدسة DSLR",
-                                color = Color(0xFF94A3B8),
+                                color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
                         }
                         Button(
                             onClick = onTriggerRender,
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                            colors = ButtonDefaults.buttonColors(containerColor = AppColors.Purple),
                             shape = RoundedCornerShape(10.dp)
                         ) {
                             Icon(Icons.Default.CameraEnhance, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -2148,12 +2148,12 @@ private fun ArchVizJsonPipelineTabContent(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("العدسة المعمارية (Tilt-Shift):", color = Color(0xFFCBD5E1), fontSize = 11.sp)
+                        Text("العدسة المعمارية (Tilt-Shift):", color = AppColors.TextSecondary, fontSize = 11.sp)
                         listOf(24, 35).forEach { mm ->
                             val isSel = focalLengthMm == mm
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = if (isSel) Color(0xFF7C3AED) else Color(0xFF1E293B),
+                                color = if (isSel) AppColors.Purple else AppColors.Surface,
                                 modifier = Modifier.clickable { focalLengthMm = mm }
                             ) {
                                 Text(
@@ -2174,7 +2174,7 @@ private fun ArchVizJsonPipelineTabContent(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 "Conditioning Scale: ${String.format("%.2f", conditioningScale)}",
-                                color = Color(0xFFCBD5E1),
+                                color = AppColors.TextSecondary,
                                 fontSize = 10.sp
                             )
                             Slider(
@@ -2186,7 +2186,7 @@ private fun ArchVizJsonPipelineTabContent(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 "Guidance Scale: ${String.format("%.1f", guidanceScale)}",
-                                color = Color(0xFFCBD5E1),
+                                color = AppColors.TextSecondary,
                                 fontSize = 10.sp
                             )
                             Slider(
@@ -2198,7 +2198,7 @@ private fun ArchVizJsonPipelineTabContent(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 "Denoising Strength: ${String.format("%.2f", denoisingStrength)}",
-                                color = Color(0xFFCBD5E1),
+                                color = AppColors.TextSecondary,
                                 fontSize = 10.sp
                             )
                             Slider(
@@ -2216,7 +2216,7 @@ private fun ArchVizJsonPipelineTabContent(
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF050811)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155))
+                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant)
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
@@ -2226,13 +2226,13 @@ private fun ArchVizJsonPipelineTabContent(
                     ) {
                         Text(
                             "مخرجات JSON للتصدير إلى أدوات خارجية (برومبت متوافق مع ControlNet / V-Ray / UE5)",
-                            color = Color(0xFF38BDF8),
+                            color = AppColors.Accent,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             copyFeedback?.let { msg ->
-                                Text(msg, color = Color(0xFF34D399), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(msg, color = AppColors.SuccessLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                             OutlinedButton(
                                 onClick = {
@@ -2242,24 +2242,24 @@ private fun ArchVizJsonPipelineTabContent(
                                 },
                                 modifier = Modifier.testTag("copy_archviz_json_btn")
                             ) {
-                                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp), tint = Color(0xFF38BDF8))
+                                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp), tint = AppColors.Accent)
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("نسخ JSON", color = Color(0xFF38BDF8), fontSize = 11.sp)
+                                Text("نسخ JSON", color = AppColors.Accent, fontSize = 11.sp)
                             }
                         }
                     }
 
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFF0B1120),
+                        color = AppColors.BackgroundDeep,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .border(1.dp, Color(0xFF1E293B), RoundedCornerShape(10.dp))
+                            .border(1.dp, AppColors.Surface, RoundedCornerShape(10.dp))
                             .padding(12.dp)
                     ) {
                         Text(
                             text = jsonString,
-                            color = Color(0xFFA7F3D0),
+                            color = AppColors.SuccessPalest,
                             fontSize = 11.sp,
                             lineHeight = 16.sp,
                             modifier = Modifier.testTag("archviz_json_output_text")

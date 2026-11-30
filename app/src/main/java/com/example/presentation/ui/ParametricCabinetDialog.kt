@@ -133,7 +133,7 @@ fun ParametricCabinetDialog(
                 .padding(14.dp)
                 .imePadding(),
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             tonalElevation = 12.dp
         ) {
             Column(
@@ -158,12 +158,12 @@ fun ParametricCabinetDialog(
                             Spacer(modifier = Modifier.width(8.dp))
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
-                                color = Color(0xFF0284C7).copy(alpha = 0.25f)
+                                color = AppColors.AccentDark.copy(alpha = 0.25f)
                             ) {
                                 Text(
                                     text = "${generatedAssetMesh.subMeshCount} صندوق إجرائي | ${generatedAssetMesh.totalTriangleCount} مثلث",
                                     fontSize = 10.sp,
-                                    color = Color(0xFF38BDF8),
+                                    color = AppColors.Accent,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
                             }
@@ -171,11 +171,11 @@ fun ParametricCabinetDialog(
                         Text(
                             text = "توليد شبكات 3D إجرائية مع التحكم الفوري بالظهر (نعم/لا) وسخات الميلامين وبروفايلات الألمنيوم",
                             fontSize = 11.sp,
-                            color = Color(0xFF94A3B8)
+                            color = AppColors.TextSecondary
                         )
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
                     }
                 }
 
@@ -192,10 +192,10 @@ fun ParametricCabinetDialog(
                             onClick = { selectedArchetype = arch },
                             label = { Text(arch.titleAr, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Color(0xFF0284C7),
+                                selectedContainerColor = AppColors.AccentDark,
                                 selectedLabelColor = Color.White,
-                                containerColor = Color(0xFF1E293B),
-                                labelColor = Color(0xFF94A3B8)
+                                containerColor = AppColors.Surface,
+                                labelColor = AppColors.TextSecondary
                             ),
                             modifier = Modifier.testTag("archetype_tab_${arch.id}")
                         )
@@ -212,10 +212,10 @@ fun ParametricCabinetDialog(
                     items(archetypePresets, key = { it.id }) { preset ->
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = Color(0xFF1E293B),
+                            color = AppColors.Surface,
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp,
-                                if (cabinetName == preset.titleAr) Color(0xFF38BDF8) else Color(0xFF334155)
+                                if (cabinetName == preset.titleAr) AppColors.Accent else AppColors.SurfaceVariant
                             ),
                             modifier = Modifier
                                 .clickable {
@@ -241,7 +241,7 @@ fun ParametricCabinetDialog(
                                 Text(preset.titleAr, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                 Text(
                                     "${preset.defaultCabinet.widthMm.toInt()}×${preset.defaultCabinet.heightMm.toInt()}×${preset.defaultCabinet.depthMm.toInt()} مم",
-                                    color = Color(0xFF38BDF8),
+                                    color = AppColors.Accent,
                                     fontSize = 10.sp
                                 )
                             }
@@ -257,8 +257,8 @@ fun ParametricCabinetDialog(
                         modifier = Modifier
                             .weight(1.05f)
                             .fillMaxHeight()
-                            .background(Color(0xFF020617), RoundedCornerShape(14.dp))
-                            .border(1.dp, Color(0xFF334155), RoundedCornerShape(14.dp))
+                            .background(AppColors.BackgroundDeepest, RoundedCornerShape(14.dp))
+                            .border(1.dp, AppColors.SurfaceVariant, RoundedCornerShape(14.dp))
                             .padding(8.dp)
                     ) {
                         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -331,9 +331,9 @@ fun ParametricCabinetDialog(
                                 )
 
                                 val strokeCol = if (sub.role == CabinetMeshPartRole.LED_LIGHT_STRIP) {
-                                    Color(0xFFFEF08A)
+                                    AppColors.YellowLight
                                 } else {
-                                    Color(0x660F172A)
+                                    AppColors.Background.copy(alpha = 0.4f)
                                 }
                                 drawPath(frontPath, color = strokeCol, style = Stroke(width = 1.2f))
                             }
@@ -343,7 +343,7 @@ fun ParametricCabinetDialog(
                         Column(
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
-                                .background(Color(0xCC0F172A), RoundedCornerShape(8.dp))
+                                .background(AppColors.Background.copy(alpha = 0.8f), RoundedCornerShape(8.dp))
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
@@ -357,7 +357,7 @@ fun ParametricCabinetDialog(
                                     "الظهر: موجود ($backPanelMaterialType | ريشة ${parsedGrooveInset.toInt()} مم)"
                                 else
                                     "الظهر: لا يوجد ظهر (تم تفريغ مجسم الـ 3D وتصفير حساب الظهر فوراً)",
-                                color = if (hasBackPanel) Color(0xFF34D399) else Color(0xFFF59E0B),
+                                color = if (hasBackPanel) AppColors.SuccessLight else AppColors.Warning,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -376,11 +376,11 @@ fun ParametricCabinetDialog(
                         // Section 4: Interactive Cabinet Backing Options (نظام التحكم بالظهر)
                         item {
                             Surface(
-                                color = Color(0xFF1E293B),
+                                color = AppColors.Surface,
                                 shape = RoundedCornerShape(12.dp),
                                 border = androidx.compose.foundation.BorderStroke(
                                     1.dp,
-                                    if (hasBackPanel) Color(0xFF10B981) else Color(0xFFF59E0B)
+                                    if (hasBackPanel) AppColors.Success else AppColors.Warning
                                 ),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -400,7 +400,7 @@ fun ParametricCabinetDialog(
                                             Text(
                                                 if (hasBackPanel) "نعم يوجد ظهر (حساب الظهر + مجرى الريشة مفعّل)"
                                                 else "لا يوجد ظهر (تفريغ الـ 3D وتصفير حسابات الظهر فوراً)",
-                                                color = if (hasBackPanel) Color(0xFF34D399) else Color(0xFFFBBF24),
+                                                color = if (hasBackPanel) AppColors.SuccessLight else AppColors.WarningLight,
                                                 fontSize = 10.sp
                                             )
                                         }
@@ -441,14 +441,14 @@ fun ParametricCabinetDialog(
                         // Section 4: Manual Override UI for Board Thickness, Top Stretchers & Aluminum Profile
                         item {
                             Surface(
-                                color = Color(0xFF1E293B),
+                                color = AppColors.Surface,
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(10.dp)) {
                                     Text(
                                         "لوحة التحكم اليدوي بالخامات وسخات الميلامين (Manual Override):",
-                                        color = Color(0xFF38BDF8),
+                                        color = AppColors.Accent,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -488,7 +488,7 @@ fun ParametricCabinetDialog(
 
                         // 1. Dimensions
                         item {
-                            Text("أبعاد الصندوق المرن (Parametric Dimensions):", color = Color(0xFF38BDF8), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("أبعاد الصندوق المرن (Parametric Dimensions):", color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             ParametricSlider(
                                 label = "العرض (Width): ${widthMm.toInt()} مم (${(widthMm / 10f).toInt()} سم)",
                                 value = widthMm,
@@ -511,8 +511,8 @@ fun ParametricCabinetDialog(
 
                         // 2. Shelves, Drawers & Architectural Options
                         item {
-                            HorizontalDivider(color = Color(0xFF334155))
-                            Text("التقسيمات والإضافات المعمارية:", color = Color(0xFF38BDF8), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            HorizontalDivider(color = AppColors.SurfaceVariant)
+                            Text("التقسيمات والإضافات المعمارية:", color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -521,10 +521,10 @@ fun ParametricCabinetDialog(
                                 Text("الأرفف الداخلية: $shelvesCount", color = Color.White, fontSize = 12.sp)
                                 Row {
                                     IconButton(onClick = { if (shelvesCount > 0) shelvesCount-- }, modifier = Modifier.size(28.dp)) {
-                                        Icon(Icons.Default.Remove, contentDescription = null, tint = Color.White)
+                                        Icon(Icons.Default.Remove, contentDescription = "تقليل عدد الأرفف", tint = Color.White)
                                     }
                                     IconButton(onClick = { if (shelvesCount < 6) shelvesCount++ }, modifier = Modifier.size(28.dp)) {
-                                        Icon(Icons.Default.Add, contentDescription = null, tint = Color.White)
+                                        Icon(Icons.Default.Add, contentDescription = "زيادة عدد الأرفف", tint = Color.White)
                                     }
                                 }
                             }
@@ -536,10 +536,10 @@ fun ParametricCabinetDialog(
                                 Text("الأدراج (Drawers Stack): $drawersCount", color = Color.White, fontSize = 12.sp)
                                 Row {
                                     IconButton(onClick = { if (drawersCount > 0) drawersCount-- }, modifier = Modifier.size(28.dp)) {
-                                        Icon(Icons.Default.Remove, contentDescription = null, tint = Color.White)
+                                        Icon(Icons.Default.Remove, contentDescription = "تقليل عدد الأدراج", tint = Color.White)
                                     }
                                     IconButton(onClick = { if (drawersCount < 5) drawersCount++ }, modifier = Modifier.size(28.dp)) {
-                                        Icon(Icons.Default.Add, contentDescription = null, tint = Color.White)
+                                        Icon(Icons.Default.Add, contentDescription = "زيادة عدد الأدراج", tint = Color.White)
                                     }
                                 }
                             }
@@ -568,8 +568,8 @@ fun ParametricCabinetDialog(
 
                         // 3. Door Profile Styles
                         item {
-                            HorizontalDivider(color = Color(0xFF334155))
-                            Text("موديل ونوع الباب (Door Profile):", color = Color(0xFF38BDF8), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            HorizontalDivider(color = AppColors.SurfaceVariant)
+                            Text("موديل ونوع الباب (Door Profile):", color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
                                 items(DoorStyle.values()) { style ->
                                     FilterChip(
@@ -577,7 +577,7 @@ fun ParametricCabinetDialog(
                                         onClick = { doorStyle = style },
                                         label = { Text(style.title.take(15), fontSize = 10.sp) },
                                         colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = Color(0xFF0284C7),
+                                            selectedContainerColor = AppColors.AccentDark,
                                             selectedLabelColor = Color.White
                                         )
                                     )
@@ -587,8 +587,8 @@ fun ParametricCabinetDialog(
 
                         // 4. Handle Styles
                         item {
-                            HorizontalDivider(color = Color(0xFF334155))
-                            Text("شكل المقابض (Handle Style):", color = Color(0xFF38BDF8), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            HorizontalDivider(color = AppColors.SurfaceVariant)
+                            Text("شكل المقابض (Handle Style):", color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
                                 items(HandleStyle.values()) { style ->
                                     FilterChip(
@@ -596,7 +596,7 @@ fun ParametricCabinetDialog(
                                         onClick = { handleStyle = style },
                                         label = { Text(style.title.take(15), fontSize = 10.sp) },
                                         colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = Color(0xFF0284C7),
+                                            selectedContainerColor = AppColors.AccentDark,
                                             selectedLabelColor = Color.White
                                         )
                                     )
@@ -615,7 +615,7 @@ fun ParametricCabinetDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("إلغاء", color = Color(0xFF94A3B8))
+                        Text("إلغاء", color = AppColors.TextSecondary)
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
@@ -623,7 +623,7 @@ fun ParametricCabinetDialog(
                             onApplyCabinet(parametricModel)
                             onDismiss()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                         modifier = Modifier.testTag("apply_parametric_cabinet_btn")
                     ) {
                         Icon(Icons.Default.Check, contentDescription = null)
@@ -650,9 +650,9 @@ private fun ParametricSlider(
             onValueChange = onValueChange,
             valueRange = range,
             colors = SliderDefaults.colors(
-                thumbColor = Color(0xFF38BDF8),
-                activeTrackColor = Color(0xFF0284C7),
-                inactiveTrackColor = Color(0xFF334155)
+                thumbColor = AppColors.Accent,
+                activeTrackColor = AppColors.AccentDark,
+                inactiveTrackColor = AppColors.SurfaceVariant
             )
         )
     }

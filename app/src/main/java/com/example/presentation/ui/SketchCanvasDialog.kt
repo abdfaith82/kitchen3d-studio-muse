@@ -230,9 +230,9 @@ fun SketchCanvasDialog(
                 .padding(4.dp)
                 .imePadding(),
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             tonalElevation = 12.dp,
-            border = BorderStroke(1.dp, Color(0xFF334155))
+            border = BorderStroke(1.dp, AppColors.SurfaceVariant)
         ) {
             Column(
                 modifier = Modifier
@@ -258,12 +258,12 @@ fun SketchCanvasDialog(
                             )
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
-                                color = Color(0xFF10B981).copy(alpha = 0.22f),
-                                border = BorderStroke(1.dp, Color(0xFF10B981))
+                                color = AppColors.Success.copy(alpha = 0.22f),
+                                border = BorderStroke(1.dp, AppColors.Success)
                             ) {
                                 Text(
                                     text = if (isInstant3DConversionEnabled) "تحويل 3D فوري نشط ⚡" else "وضع سكتش",
-                                    color = Color(0xFF34D399),
+                                    color = AppColors.SuccessLight,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -273,11 +273,11 @@ fun SketchCanvasDialog(
                         Text(
                             text = "ارسم الجدران والخزائن باليد — الخطوط تلتصق ببعضها مغناطيسياً وتتحول إلى ثلاثي الأبعاد بمجرد رسمها",
                             fontSize = 11.sp,
-                            color = Color(0xFF94A3B8)
+                            color = AppColors.TextSecondary
                         )
                     }
                     IconButton(onClick = { requestCloseSketch() }) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
                     }
                 }
 
@@ -295,8 +295,8 @@ fun SketchCanvasDialog(
                             onClick = { isMagneticAutoSnapEnabled = !isMagneticAutoSnapEnabled },
                             label = { Text("لاصق تلقائي للخطوط 🧲", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Color(0xFF10B981).copy(alpha = 0.25f),
-                                selectedLabelColor = Color(0xFF34D399)
+                                selectedContainerColor = AppColors.Success.copy(alpha = 0.25f),
+                                selectedLabelColor = AppColors.SuccessLight
                             ),
                             modifier = Modifier.testTag("toggle_magnetic_line_snap")
                         )
@@ -307,8 +307,8 @@ fun SketchCanvasDialog(
                             onClick = { isInstant3DConversionEnabled = !isInstant3DConversionEnabled },
                             label = { Text("تحويل 3D بمجرد الرسم ⚡", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Color(0xFF0284C7).copy(alpha = 0.3f),
-                                selectedLabelColor = Color(0xFF38BDF8)
+                                selectedContainerColor = AppColors.AccentDark.copy(alpha = 0.3f),
+                                selectedLabelColor = AppColors.Accent
                             ),
                             modifier = Modifier.testTag("toggle_instant_3d_conversion")
                         )
@@ -319,8 +319,8 @@ fun SketchCanvasDialog(
                             onClick = { showLive3DSplitPreview = !showLive3DSplitPreview },
                             label = { Text("معاينة 3D حية أثناء الرسم", fontSize = 11.sp) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Color(0xFFA855F7).copy(alpha = 0.28f),
-                                selectedLabelColor = Color(0xFFE9D5FF)
+                                selectedContainerColor = AppColors.PurpleBright.copy(alpha = 0.28f),
+                                selectedLabelColor = AppColors.PurpleFaint
                             ),
                             modifier = Modifier.testTag("toggle_live_3d_split_preview")
                         )
@@ -365,16 +365,16 @@ fun SketchCanvasDialog(
                                 label = { Text(type.title, fontSize = 11.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = when (type) {
-                                        StrokeType.WALL -> Color(0xFF0284C7)
-                                        StrokeType.BASE_CABINET -> Color(0xFF10B981)
-                                        StrokeType.WALL_CABINET -> Color(0xFFA855F7)
-                                        StrokeType.ISLAND -> Color(0xFFEC4899)
-                                        StrokeType.DOOR -> Color(0xFFF59E0B)
-                                        StrokeType.WINDOW -> Color(0xFF38BDF8)
+                                        StrokeType.WALL -> AppColors.AccentDark
+                                        StrokeType.BASE_CABINET -> AppColors.Success
+                                        StrokeType.WALL_CABINET -> AppColors.PurpleBright
+                                        StrokeType.ISLAND -> AppColors.Pink
+                                        StrokeType.DOOR -> AppColors.Warning
+                                        StrokeType.WINDOW -> AppColors.Accent
                                     },
                                     selectedLabelColor = Color.White,
-                                    containerColor = Color(0xFF1E293B),
-                                    labelColor = Color(0xFFCBD5E1)
+                                    containerColor = AppColors.Surface,
+                                    labelColor = AppColors.TextSecondary
                                 )
                             )
                         }
@@ -384,7 +384,7 @@ fun SketchCanvasDialog(
                         // Camera Capture button for Sketch/Room background
                         FilledIconButton(
                             onClick = { launchCameraForSketch() },
-                            colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color(0xFF10B981)),
+                            colors = IconButtonDefaults.filledIconButtonColors(containerColor = AppColors.Success),
                             modifier = Modifier.size(34.dp).testTag("camera_sketch_btn")
                         ) {
                             Icon(Icons.Default.PhotoCamera, contentDescription = "تصوير بالكاميرا", modifier = Modifier.size(17.dp))
@@ -435,7 +435,7 @@ fun SketchCanvasDialog(
                             },
                             modifier = Modifier.size(34.dp)
                         ) {
-                            Icon(Icons.Default.Delete, contentDescription = "مسح", tint = Color(0xFFEF4444))
+                            Icon(Icons.Default.Delete, contentDescription = "مسح", tint = AppColors.Error)
                         }
                     }
                 }
@@ -445,8 +445,8 @@ fun SketchCanvasDialog(
                 if (selectedStroke != null) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFF1E293B),
-                        border = BorderStroke(1.dp, Color(0xFF38BDF8)),
+                        color = AppColors.Surface,
+                        border = BorderStroke(1.dp, AppColors.Accent),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
@@ -456,7 +456,7 @@ fun SketchCanvasDialog(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(Icons.Default.Edit, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Edit, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                             Text(
                                 text = "تعديل طول ${selectedStroke.type.shortTitle} المحدد (سم):",
                                 color = Color.White,
@@ -489,7 +489,7 @@ fun SketchCanvasDialog(
                                 Text("تطبيق المقاس", fontSize = 11.sp)
                             }
                             TextButton(onClick = { selectedStrokeId = null }) {
-                                Text("إغلاق", fontSize = 10.sp, color = Color(0xFF94A3B8))
+                                Text("إغلاق", fontSize = 10.sp, color = AppColors.TextSecondary)
                             }
                         }
                     }
@@ -630,22 +630,22 @@ fun SketchCanvasDialog(
                             val majorStep = 100f
                             var gx = 0f
                             while (gx < size.width) {
-                                drawLine(Color(0x1238BDF8), Offset(gx, 0f), Offset(gx, size.height), strokeWidth = 0.8f)
+                                drawLine(AppColors.Accent.copy(alpha = 0.07f), Offset(gx, 0f), Offset(gx, size.height), strokeWidth = 0.8f)
                                 gx += minorStep
                             }
                             var gy = 0f
                             while (gy < size.height) {
-                                drawLine(Color(0x1238BDF8), Offset(0f, gy), Offset(size.width, gy), strokeWidth = 0.8f)
+                                drawLine(AppColors.Accent.copy(alpha = 0.07f), Offset(0f, gy), Offset(size.width, gy), strokeWidth = 0.8f)
                                 gy += minorStep
                             }
                             gx = 0f
                             while (gx < size.width) {
-                                drawLine(Color(0x2838BDF8), Offset(gx, 0f), Offset(gx, size.height), strokeWidth = 1.4f)
+                                drawLine(AppColors.Accent.copy(alpha = 0.16f), Offset(gx, 0f), Offset(gx, size.height), strokeWidth = 1.4f)
                                 gx += majorStep
                             }
                             gy = 0f
                             while (gy < size.height) {
-                                drawLine(Color(0x2838BDF8), Offset(0f, gy), Offset(size.width, gy), strokeWidth = 1.4f)
+                                drawLine(AppColors.Accent.copy(alpha = 0.16f), Offset(0f, gy), Offset(size.width, gy), strokeWidth = 1.4f)
                                 gy += majorStep
                             }
 
@@ -671,12 +671,12 @@ fun SketchCanvasDialog(
                                 if (s != null && e != null) {
                                     val isSelected = stroke.id == selectedStrokeId
                                     val strokeColor = when (stroke.type) {
-                                        StrokeType.WALL -> if (isSelected) Color(0xFF38BDF8) else Color(0xFF0284C7)
-                                        StrokeType.BASE_CABINET -> Color(0xFF10B981)
-                                        StrokeType.WALL_CABINET -> Color(0xFFA855F7)
-                                        StrokeType.ISLAND -> Color(0xFFEC4899)
-                                        StrokeType.DOOR -> Color(0xFFF59E0B)
-                                        StrokeType.WINDOW -> Color(0xFF38BDF8)
+                                        StrokeType.WALL -> if (isSelected) AppColors.Accent else AppColors.AccentDark
+                                        StrokeType.BASE_CABINET -> AppColors.Success
+                                        StrokeType.WALL_CABINET -> AppColors.PurpleBright
+                                        StrokeType.ISLAND -> AppColors.Pink
+                                        StrokeType.DOOR -> AppColors.Warning
+                                        StrokeType.WINDOW -> AppColors.Accent
                                     }
 
                                     val dx = e.x - s.x
@@ -719,12 +719,12 @@ fun SketchCanvasDialog(
 
                                     // Magnetic Joint Snap Rings at vertices
                                     drawCircle(
-                                        color = if (stroke.snappedToStartVertex) Color(0xFF10B981) else strokeColor,
+                                        color = if (stroke.snappedToStartVertex) AppColors.Success else strokeColor,
                                         radius = 7f,
                                         center = s
                                     )
                                     drawCircle(
-                                        color = if (stroke.snappedToEndVertex) Color(0xFF10B981) else strokeColor,
+                                        color = if (stroke.snappedToEndVertex) AppColors.Success else strokeColor,
                                         radius = 7f,
                                         center = e
                                     )
@@ -794,21 +794,21 @@ fun SketchCanvasDialog(
                                     com.example.core.sketch.SnappedStrokeResult(s, ortho, null, null)
                                 }
 
-                                val previewColor = if (isCalibrating) Color(0xFF10B981) else Color(0xFF38BDF8)
+                                val previewColor = if (isCalibrating) AppColors.Success else AppColors.Accent
                                 drawLine(previewColor, snapRes.start, snapRes.end, strokeWidth = 6f)
 
                                 // Draw magnetic snap target rings when glued to existing vertices!
                                 snapRes.snappedStartTarget?.let { target ->
-                                    drawCircle(Color(0xFF10B981), radius = 14f, center = target, style = Stroke(width = 3f))
+                                    drawCircle(AppColors.Success, radius = 14f, center = target, style = Stroke(width = 3f))
                                 }
                                 snapRes.snappedEndTarget?.let { target ->
-                                    drawCircle(Color(0xFF10B981), radius = 16f, center = target, style = Stroke(width = 3.5f))
+                                    drawCircle(AppColors.Success, radius = 16f, center = target, style = Stroke(width = 3.5f))
                                 }
 
                                 // Draw alignment guide lines if aligned with parallel wall
                                 snapRes.alignedAxisCoordX?.let { ax ->
                                     drawLine(
-                                        color = Color(0xFF10B981).copy(alpha = 0.7f),
+                                        color = AppColors.Success.copy(alpha = 0.7f),
                                         start = Offset(ax, 0f),
                                         end = Offset(ax, size.height),
                                         strokeWidth = 1.5f,
@@ -817,7 +817,7 @@ fun SketchCanvasDialog(
                                 }
                                 snapRes.alignedAxisCoordY?.let { ay ->
                                     drawLine(
-                                        color = Color(0xFF10B981).copy(alpha = 0.7f),
+                                        color = AppColors.Success.copy(alpha = 0.7f),
                                         start = Offset(0f, ay),
                                         end = Offset(size.width, ay),
                                         strokeWidth = 1.5f,
@@ -846,9 +846,9 @@ fun SketchCanvasDialog(
 
                             // 5. Calibration Marker
                             calibrationMarker?.let { cal ->
-                                drawLine(Color(0xFF10B981), cal.startPx, cal.endPx, strokeWidth = 3f)
-                                drawCircle(Color(0xFF10B981), radius = 6f, center = cal.startPx)
-                                drawCircle(Color(0xFF10B981), radius = 6f, center = cal.endPx)
+                                drawLine(AppColors.Success, cal.startPx, cal.endPx, strokeWidth = 3f)
+                                drawCircle(AppColors.Success, radius = 6f, center = cal.startPx)
+                                drawCircle(AppColors.Success, radius = 6f, center = cal.endPx)
                             }
                         }
 
@@ -857,13 +857,13 @@ fun SketchCanvasDialog(
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
                                 .padding(8.dp)
-                                .background(Color(0xCC0F172A), RoundedCornerShape(10.dp))
-                                .border(1.dp, Color(0xFF334155), RoundedCornerShape(10.dp))
+                                .background(AppColors.Background.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
+                                .border(1.dp, AppColors.SurfaceVariant, RoundedCornerShape(10.dp))
                                 .padding(horizontal = 8.dp, vertical = 4.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("قوالب رسم فورية:", color = Color(0xFF94A3B8), fontSize = 10.sp)
+                            Text("قوالب رسم فورية:", color = AppColors.TextSecondary, fontSize = 10.sp)
                             AssistChip(
                                 onClick = {
                                     val w = max(400f, canvasSize.x)
@@ -882,7 +882,7 @@ fun SketchCanvasDialog(
                                     )
                                     strokes = presetStrokes
                                 },
-                                label = { Text("غرفة كاملة + مطبخ 3D", fontSize = 10.sp, color = Color(0xFF38BDF8)) }
+                                label = { Text("غرفة كاملة + مطبخ 3D", fontSize = 10.sp, color = AppColors.Accent) }
                             )
                             AssistChip(
                                 onClick = {
@@ -899,7 +899,7 @@ fun SketchCanvasDialog(
                                     )
                                     strokes = presetStrokes
                                 },
-                                label = { Text("سكتش مطبخ L-Shape", fontSize = 10.sp, color = Color(0xFF34D399)) }
+                                label = { Text("سكتش مطبخ L-Shape", fontSize = 10.sp, color = AppColors.SuccessLight) }
                             )
                         }
                     }
@@ -911,8 +911,8 @@ fun SketchCanvasDialog(
                         Surface(
                             modifier = paneModifier,
                             shape = RoundedCornerShape(14.dp),
-                            color = Color(0xFF020617),
-                            border = BorderStroke(1.dp, Color(0xFF0284C7))
+                            color = AppColors.BackgroundDeepest,
+                            border = BorderStroke(1.dp, AppColors.AccentDark)
                         ) {
                             Column(
                                 modifier = Modifier
@@ -926,13 +926,13 @@ fun SketchCanvasDialog(
                                 ) {
                                     Text(
                                         text = "المجسم الثلاثي الأبعاد الفوري (3D Live)",
-                                        color = Color(0xFF38BDF8),
+                                        color = AppColors.Accent,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 12.sp
                                     )
                                     Text(
                                         text = "${(liveConversionResult.room.widthMm / 10f).toInt()}×${(liveConversionResult.room.depthMm / 10f).toInt()} سم",
-                                        color = Color(0xFF34D399),
+                                        color = AppColors.SuccessLight,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -974,8 +974,8 @@ fun SketchCanvasDialog(
                                         val floorPath = Path().apply {
                                             moveTo(f0.x, f0.y); lineTo(f1.x, f1.y); lineTo(f2.x, f2.y); lineTo(f3.x, f3.y); close()
                                         }
-                                        drawPath(floorPath, color = Color(0xFF1E293B))
-                                        drawPath(floorPath, color = Color(0xFF38BDF8), style = Stroke(width = 2f))
+                                        drawPath(floorPath, color = AppColors.Surface)
+                                        drawPath(floorPath, color = AppColors.Accent, style = Stroke(width = 2f))
 
                                         // Draw 3D Extruded Walls
                                         val h = rm.heightMm
@@ -993,8 +993,8 @@ fun SketchCanvasDialog(
                                             val wPath = Path().apply {
                                                 moveTo(p0.x, p0.y); lineTo(p1.x, p1.y); lineTo(p2.x, p2.y); lineTo(p3.x, p3.y); close()
                                             }
-                                            drawPath(wPath, color = Color(0xFF0284C7).copy(alpha = 0.28f))
-                                            drawPath(wPath, color = Color(0xFF38BDF8), style = Stroke(width = 2f))
+                                            drawPath(wPath, color = AppColors.AccentDark.copy(alpha = 0.28f))
+                                            drawPath(wPath, color = AppColors.Accent, style = Stroke(width = 2f))
                                         }
 
                                         // Draw 3D Cabinets generated from sketch
@@ -1028,7 +1028,7 @@ fun SketchCanvasDialog(
                                 Text(
                                     text = "الجدران المرسومة: ${liveConversionResult.wallSegmentsCount} | الوحدات 3D: ${liveConversionResult.generatedElements.size}" +
                                             if (liveConversionResult.isClosedLoop) " | [مخطط مغلق محكم ✓]" else "",
-                                    color = Color(0xFFCBD5E1),
+                                    color = AppColors.TextSecondary,
                                     fontSize = 10.sp
                                 )
                             }
@@ -1092,7 +1092,7 @@ fun SketchCanvasDialog(
                         }
                         dismissSketch()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(46.dp)
@@ -1120,7 +1120,7 @@ fun SketchCanvasDialog(
                                 showDiscardSketchConfirm = false
                                 discardSketchAndClose()
                             }) {
-                                Text("تجاهل الرسم", color = Color(0xFFEF4444))
+                                Text("تجاهل الرسم", color = AppColors.Error)
                             }
                         },
                         dismissButton = {

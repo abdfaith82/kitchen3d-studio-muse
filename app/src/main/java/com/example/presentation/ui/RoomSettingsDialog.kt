@@ -87,9 +87,9 @@ fun RoomSettingsDialog(
     ) {
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             tonalElevation = 14.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF334155)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant),
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.9f)
@@ -120,11 +120,11 @@ fun RoomSettingsDialog(
                         Text(
                             text = stringResource(R.string.room_subtitle),
                             fontSize = 11.sp,
-                            color = Color(0xFF94A3B8)
+                            color = AppColors.TextSecondary
                         )
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close), tint = Color(0xFF94A3B8))
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close), tint = AppColors.TextSecondary)
                     }
                 }
 
@@ -133,7 +133,7 @@ fun RoomSettingsDialog(
                 // 3 Section Tabs
                 TabRow(
                     selectedTabIndex = selectedTab,
-                    containerColor = Color(0xFF1E293B),
+                    containerColor = AppColors.Surface,
                     contentColor = Color.White
                 ) {
                     Tab(
@@ -171,7 +171,7 @@ fun RoomSettingsDialog(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(stringResource(R.string.room_selected_wall), color = Color(0xFF94A3B8), fontSize = 11.sp, maxLines = 1)
+                    Text(stringResource(R.string.room_selected_wall), color = AppColors.TextSecondary, fontSize = 11.sp, maxLines = 1)
                     WallSide.values().forEach { side ->
                         val wallObj = room.walls.find { it.side == side }
                         FilterChip(
@@ -185,10 +185,10 @@ fun RoomSettingsDialog(
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Color(0xFF0284C7),
+                                selectedContainerColor = AppColors.AccentDark,
                                 selectedLabelColor = Color.White,
-                                containerColor = Color(0xFF1E293B),
-                                labelColor = Color(0xFFCBD5E1)
+                                containerColor = AppColors.Surface,
+                                labelColor = AppColors.TextSecondary
                             )
                         )
                     }
@@ -207,14 +207,14 @@ fun RoomSettingsDialog(
                             // 1. Kitchen Layout Shape Selector (L-Shape, U-Shape, Rectangular)
                             item {
                                 Surface(
-                                    color = Color(0xFF1E293B),
+                                    color = AppColors.Surface,
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
                                         Text(
                                             stringResource(R.string.room_layout_shape),
-                                            color = Color(0xFF38BDF8),
+                                            color = AppColors.Accent,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold
                                         )
@@ -229,7 +229,7 @@ fun RoomSettingsDialog(
                                                     onClick = { onApplyRoomLayoutShape(shape) },
                                                     label = { Text(shape.arabicTitle, fontSize = 11.sp) },
                                                     colors = FilterChipDefaults.filterChipColors(
-                                                        selectedContainerColor = Color(0xFF10B981),
+                                                        selectedContainerColor = AppColors.Success,
                                                         selectedLabelColor = Color.White
                                                     ),
                                                     modifier = Modifier.testTag("room_shape_${shape.name}")
@@ -244,9 +244,9 @@ fun RoomSettingsDialog(
                             if (currentWall != null) {
                                 item {
                                     Surface(
-                                        color = Color(0xFF1E293B),
+                                        color = AppColors.Surface,
                                         shape = RoundedCornerShape(12.dp),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF0284C7)),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.AccentDark),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Column(modifier = Modifier.padding(12.dp)) {
@@ -262,7 +262,7 @@ fun RoomSettingsDialog(
                                                     fontWeight = FontWeight.Bold
                                                 )
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    Text(stringResource(R.string.room_enable_wall_drawing), color = Color(0xFFCBD5E1), fontSize = 11.sp)
+                                                    Text(stringResource(R.string.room_enable_wall_drawing), color = AppColors.TextSecondary, fontSize = 11.sp)
                                                     Spacer(modifier = Modifier.width(6.dp))
                                                     Switch(
                                                         checked = currentWall.isEnabled,
@@ -317,7 +317,7 @@ fun RoomSettingsDialog(
                                                         currentWall.isEnabled
                                                     )
                                                 },
-                                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                                 modifier = Modifier.fillMaxWidth().testTag("apply_individual_wall_btn")
                                             ) {
                                                 Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -332,12 +332,12 @@ fun RoomSettingsDialog(
                             // 3. Global Room Bounding Sliders
                             item {
                                 Surface(
-                                    color = Color(0xFF1E293B),
+                                    color = AppColors.Surface,
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
-                                        Text(stringResource(R.string.room_overall_dims), color = Color(0xFF94A3B8), fontSize = 12.sp)
+                                        Text(stringResource(R.string.room_overall_dims), color = AppColors.TextSecondary, fontSize = 12.sp)
 
                                         DimensionSlider(
                                             label = stringResource(R.string.room_width_label, (widthMm / 10f).toInt(), widthMm.toInt()),
@@ -362,7 +362,7 @@ fun RoomSettingsDialog(
 
                                         Button(
                                             onClick = { onUpdateDimensions(widthMm, depthMm, heightMm) },
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                                            colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                             modifier = Modifier.fillMaxWidth().testTag("apply_room_dimensions")
                                         ) {
                                             Text(stringResource(R.string.room_apply_dims))
@@ -376,27 +376,27 @@ fun RoomSettingsDialog(
                             // Tab 1: Windows & Doors + Active Window Safety Zone
                             item {
                                 Surface(
-                                    color = Color(0xFF1E293B),
+                                    color = AppColors.Surface,
                                     shape = RoundedCornerShape(12.dp),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF59E0B)),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Warning),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(12.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Icon(Icons.Default.Shield, contentDescription = null, tint = Color(0xFFF59E0B))
+                                        Icon(Icons.Default.Shield, contentDescription = null, tint = AppColors.Warning)
                                         Spacer(modifier = Modifier.width(10.dp))
                                         Column {
                                             Text(
                                                 stringResource(R.string.room_window_safety_title),
-                                                color = Color(0xFFFDE68A),
+                                                color = AppColors.WarningPale,
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 12.sp
                                             )
                                             Text(
                                                 stringResource(R.string.room_window_safety_body),
-                                                color = Color(0xFFCBD5E1),
+                                                color = AppColors.TextSecondary,
                                                 fontSize = 11.sp
                                             )
                                         }
@@ -407,14 +407,14 @@ fun RoomSettingsDialog(
                             if (currentWall != null) {
                                 item {
                                     Surface(
-                                        color = Color(0xFF1E293B),
+                                        color = AppColors.Surface,
                                         shape = RoundedCornerShape(12.dp),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Column(modifier = Modifier.padding(12.dp)) {
                                             Text(
                                                 stringResource(R.string.room_add_opening, currentWall.side.title),
-                                                color = Color(0xFF38BDF8),
+                                                color = AppColors.Accent,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
@@ -496,7 +496,7 @@ fun RoomSettingsDialog(
                                                         val sillMm = (openingSillCmText.toFloatOrNull() ?: 0f) * 10f
                                                         onAddOpening(currentWall.id, openingType, offMm, wMm, hMm, sillMm)
                                                     },
-                                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                                                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                                     modifier = Modifier.weight(1f)
                                                 ) {
                                                     Text(stringResource(R.string.room_add_manual), fontSize = 11.sp)
@@ -526,7 +526,7 @@ fun RoomSettingsDialog(
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .background(Color(0xFF1E293B), RoundedCornerShape(8.dp))
+                                            .background(AppColors.Surface, RoundedCornerShape(8.dp))
                                             .padding(horizontal = 12.dp, vertical = 8.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
@@ -541,12 +541,12 @@ fun RoomSettingsDialog(
                                             Text(
                                                 text = stringResource(R.string.room_opening_offset, (op.offsetMm / 10f).toInt(), (op.sillHeightMm / 10f).toInt()) +
                                                         if (op.type == OpeningType.WINDOW) stringResource(R.string.room_window_safety_active) else "",
-                                                color = Color(0xFF38BDF8),
+                                                color = AppColors.Accent,
                                                 fontSize = 10.sp
                                             )
                                         }
                                         IconButton(onClick = { onRemoveOpening(currentWall.id, op.id) }) {
-                                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_delete), tint = Color(0xFFEF4444))
+                                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_delete), tint = AppColors.Error)
                                         }
                                     }
                                 }
@@ -558,21 +558,21 @@ fun RoomSettingsDialog(
                             if (currentWall != null) {
                                 item {
                                     Surface(
-                                        color = Color(0xFF1E293B),
+                                        color = AppColors.Surface,
                                         shape = RoundedCornerShape(12.dp),
-                                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF10B981)),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Success),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Column(modifier = Modifier.padding(12.dp)) {
                                             Text(
                                                 stringResource(R.string.room_utilities_title, currentWall.side.title),
-                                                color = Color(0xFF34D399),
+                                                color = AppColors.SuccessLight,
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
                                                 stringResource(R.string.room_utilities_body),
-                                                color = Color(0xFFCBD5E1),
+                                                color = AppColors.TextSecondary,
                                                 fontSize = 11.sp
                                             )
 
@@ -589,7 +589,7 @@ fun RoomSettingsDialog(
                                                         },
                                                         label = { Text("${uType.codeBadge} - ${uType.arabicTitle}", fontSize = 10.sp) },
                                                         colors = FilterChipDefaults.filterChipColors(
-                                                            selectedContainerColor = Color(0xFF0284C7),
+                                                            selectedContainerColor = AppColors.AccentDark,
                                                             selectedLabelColor = Color.White
                                                         ),
                                                         modifier = Modifier.testTag("utility_type_${uType.name}")
@@ -642,7 +642,7 @@ fun RoomSettingsDialog(
                                                         utilityLabelText
                                                     )
                                                 },
-                                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
                                                 modifier = Modifier.fillMaxWidth().testTag("add_utility_point_btn")
                                             ) {
                                                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -657,7 +657,7 @@ fun RoomSettingsDialog(
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .background(Color(0xFF1E293B), RoundedCornerShape(8.dp))
+                                            .background(AppColors.Surface, RoundedCornerShape(8.dp))
                                             .border(1.dp, Color(pt.type.colorHex), RoundedCornerShape(8.dp))
                                             .padding(horizontal = 12.dp, vertical = 8.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -673,12 +673,12 @@ fun RoomSettingsDialog(
                                             Text(
                                                 text = stringResource(R.string.room_utility_dims, pt.offsetCm.toInt(), pt.elevationCm.toInt()) +
                                                         if (pt.isInBacksplash60cmZone) stringResource(R.string.room_utility_in_zone) else "",
-                                                color = Color(0xFF34D399),
+                                                color = AppColors.SuccessLight,
                                                 fontSize = 11.sp
                                             )
                                         }
                                         IconButton(onClick = { onRemoveUtilityPoint(currentWall.id, pt.id) }) {
-                                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_delete), tint = Color(0xFFEF4444))
+                                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_delete), tint = AppColors.Error)
                                         }
                                     }
                                 }
@@ -695,7 +695,7 @@ fun RoomSettingsDialog(
                 ) {
                     Button(
                         onClick = onDismiss,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7))
+                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark)
                     ) {
                         Text(stringResource(R.string.room_close_save), color = Color.White)
                     }
@@ -719,9 +719,9 @@ private fun DimensionSlider(
             onValueChange = onValueChange,
             valueRange = range,
             colors = SliderDefaults.colors(
-                thumbColor = Color(0xFF38BDF8),
-                activeTrackColor = Color(0xFF0284C7),
-                inactiveTrackColor = Color(0xFF334155)
+                thumbColor = AppColors.Accent,
+                activeTrackColor = AppColors.AccentDark,
+                inactiveTrackColor = AppColors.SurfaceVariant
             )
         )
     }

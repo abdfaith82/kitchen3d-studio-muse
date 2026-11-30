@@ -80,9 +80,9 @@ fun GeminiKitchenDesignDialog(
     ) {
         Surface(
             shape = RoundedCornerShape(22.dp),
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             tonalElevation = 16.dp,
-            border = BorderStroke(1.dp, Color(0xFF8B5CF6).copy(alpha = 0.6f)),
+            border = BorderStroke(1.dp, AppColors.PurpleLight.copy(alpha = 0.6f)),
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .heightIn(max = 720.dp)
@@ -110,13 +110,13 @@ fun GeminiKitchenDesignDialog(
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = Color(0xFF7C3AED).copy(alpha = 0.25f),
-                            border = BorderStroke(1.dp, Color(0xFFA78BFA))
+                            color = AppColors.Purple.copy(alpha = 0.25f),
+                            border = BorderStroke(1.dp, AppColors.PurplePale)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.AutoAwesome,
                                 contentDescription = "Gemini AI",
-                                tint = Color(0xFFC4B5FD),
+                                tint = AppColors.PurpleMist,
                                 modifier = Modifier.padding(8.dp).size(20.dp)
                             )
                         }
@@ -130,12 +130,12 @@ fun GeminiKitchenDesignDialog(
                             Text(
                                 text = "Gemini أو Groq — تصميم مطبخ متكامل ثلاثي الأبعاد حسب أبعاد غرفتك والنمط المفضل",
                                 fontSize = 11.sp,
-                                color = Color(0xFFA78BFA)
+                                color = AppColors.PurplePale
                             )
                         }
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
                     }
                 }
 
@@ -144,7 +144,7 @@ fun GeminiKitchenDesignDialog(
                     text = "اختر مزود الذكاء الاصطناعي (كلاهما مجاني، بلا بطاقة):",
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
-                    color = Color(0xFFC4B5FD)
+                    color = AppColors.PurpleMist
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -154,10 +154,10 @@ fun GeminiKitchenDesignDialog(
                         val isSel = aiProvider == provider
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = if (isSel) Color(0xFF4C1D95).copy(alpha = 0.45f) else Color(0xFF1E293B),
+                            color = if (isSel) AppColors.PurpleDeep.copy(alpha = 0.45f) else AppColors.Surface,
                             border = BorderStroke(
                                 width = if (isSel) 1.5.dp else 1.dp,
-                                color = if (isSel) Color(0xFFA78BFA) else Color(0xFF334155)
+                                color = if (isSel) AppColors.PurplePale else AppColors.SurfaceVariant
                             ),
                             modifier = Modifier
                                 .weight(1f)
@@ -182,14 +182,14 @@ fun GeminiKitchenDesignDialog(
                                         Icon(
                                             imageVector = Icons.Default.Check,
                                             contentDescription = "محدد",
-                                            tint = Color(0xFFA78BFA),
+                                            tint = AppColors.PurplePale,
                                             modifier = Modifier.size(14.dp)
                                         )
                                     }
                                 }
                                 Text(
                                     text = provider.subtitleAr,
-                                    color = Color(0xFF94A3B8),
+                                    color = AppColors.TextSecondary,
                                     fontSize = 10.sp
                                 )
                             }
@@ -200,10 +200,10 @@ fun GeminiKitchenDesignDialog(
                 // 0.5 Free API key for the selected provider — encrypted on-device.
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = if (hasApiKey) Color(0xFF064E3B).copy(alpha = 0.4f) else Color(0xFF451A03).copy(alpha = 0.45f),
+                    color = if (hasApiKey) AppColors.SuccessDeep.copy(alpha = 0.4f) else AppColors.WarningDeepest.copy(alpha = 0.45f),
                     border = BorderStroke(
                         1.dp,
-                        if (hasApiKey) Color(0xFF10B981) else Color(0xFFF59E0B)
+                        if (hasApiKey) AppColors.Success else AppColors.Warning
                     ),
                     modifier = Modifier.fillMaxWidth().testTag("ai_provider_key_card")
                 ) {
@@ -220,7 +220,7 @@ fun GeminiKitchenDesignDialog(
                         Text(
                             text = aiProvider.keySourceAr + " يُحفظ مشفّراً على جهازك فقط، ولا يُرسل إلا إلى ${aiProvider.arabicTitle}.",
                             fontSize = 10.sp,
-                            color = Color(0xFFCBD5E1)
+                            color = AppColors.TextSecondary
                         )
                         if (hasApiKey && !showKeyField) {
                             Row(
@@ -254,7 +254,7 @@ fun GeminiKitchenDesignDialog(
                                     }
                                 },
                                 enabled = apiKeyInput.isNotBlank(),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.Purple),
                                 modifier = Modifier.fillMaxWidth().testTag("save_ai_provider_key_button")
                             ) {
                                 Text("حفظ المفتاح", fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -266,8 +266,8 @@ fun GeminiKitchenDesignDialog(
                 // 1. Room Dimensions Input
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFF1E293B),
-                    border = BorderStroke(1.dp, Color(0xFF334155)),
+                    color = AppColors.Surface,
+                    border = BorderStroke(1.dp, AppColors.SurfaceVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -281,7 +281,7 @@ fun GeminiKitchenDesignDialog(
                             text = "1. أبعاد الغرفة بالمليمتر (${MeasurementUnitSystem.formatLength(wMm, unitSystem)} × ${MeasurementUnitSystem.formatLength(dMm, unitSystem)}):",
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp,
-                            color = Color(0xFF38BDF8)
+                            color = AppColors.Accent
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -318,7 +318,7 @@ fun GeminiKitchenDesignDialog(
                             text = "شكل التوزيع المعماري للغرفة:",
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 11.sp,
-                            color = Color(0xFFCBD5E1)
+                            color = AppColors.TextSecondary
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -342,7 +342,7 @@ fun GeminiKitchenDesignDialog(
                         ) {
                             Text(
                                 text = "تضمين جزيرة مطبخ وسطية / بار إفطار (إن سمحت المساحة)",
-                                color = Color(0xFFE2E8F0),
+                                color = AppColors.TextBright,
                                 fontSize = 11.sp
                             )
                             Switch(
@@ -358,7 +358,7 @@ fun GeminiKitchenDesignDialog(
                     text = "2. اختر تفضيلات النمط المعماري والخامات:",
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
-                    color = Color(0xFFC4B5FD)
+                    color = AppColors.PurpleMist
                 )
 
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -366,10 +366,10 @@ fun GeminiKitchenDesignDialog(
                         val isSelected = selectedStyle == style
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = if (isSelected) Color(0xFF4C1D95).copy(alpha = 0.45f) else Color(0xFF1E293B),
+                            color = if (isSelected) AppColors.PurpleDeep.copy(alpha = 0.45f) else AppColors.Surface,
                             border = BorderStroke(
                                 width = if (isSelected) 1.5.dp else 1.dp,
-                                color = if (isSelected) Color(0xFFA78BFA) else Color(0xFF334155)
+                                color = if (isSelected) AppColors.PurplePale else AppColors.SurfaceVariant
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -396,7 +396,7 @@ fun GeminiKitchenDesignDialog(
                                     )
                                     Text(
                                         text = style.subtitleAr,
-                                        color = Color(0xFF94A3B8),
+                                        color = AppColors.TextSecondary,
                                         fontSize = 10.sp
                                     )
                                 }
@@ -404,7 +404,7 @@ fun GeminiKitchenDesignDialog(
                                     Icon(
                                         imageVector = Icons.Default.Check,
                                         contentDescription = "محدد",
-                                        tint = Color(0xFFA78BFA)
+                                        tint = AppColors.PurplePale
                                     )
                                 }
                             }
@@ -430,7 +430,7 @@ fun GeminiKitchenDesignDialog(
                         onGenerateDesign(w, d, h, selectedShape, selectedStyle, includeIsland, customNotes)
                     },
                     enabled = aiState !is AiDesignUiState.Loading && hasApiKey,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.Purple),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
@@ -454,7 +454,7 @@ fun GeminiKitchenDesignDialog(
                     Text(
                         text = "⚠️ أدخل مفتاح ${aiProvider.arabicTitle} المجاني أعلاه أولاً — زر التوليد يعمل بعد حفظ المفتاح.",
                         fontSize = 11.sp,
-                        color = Color(0xFFFBBF24),
+                        color = AppColors.WarningLight,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -466,8 +466,8 @@ fun GeminiKitchenDesignDialog(
                     is AiDesignUiState.Error -> {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFF7F1D1D).copy(alpha = 0.55f),
-                            border = BorderStroke(1.dp, Color(0xFFEF4444)),
+                            color = AppColors.ErrorDeepest.copy(alpha = 0.55f),
+                            border = BorderStroke(1.dp, AppColors.Error),
                             modifier = Modifier.fillMaxWidth().testTag("gemini_ai_error_banner")
                         ) {
                             Row(
@@ -475,10 +475,10 @@ fun GeminiKitchenDesignDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(Icons.Default.Warning, contentDescription = null, tint = Color(0xFFFCA5A5))
+                                Icon(Icons.Default.Warning, contentDescription = null, tint = AppColors.ErrorPale)
                                 Text(
                                     text = aiState.message,
-                                    color = Color(0xFFFECACA),
+                                    color = AppColors.ErrorSoft,
                                     fontSize = 11.sp,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -488,8 +488,8 @@ fun GeminiKitchenDesignDialog(
                     is AiDesignUiState.Success -> {
                         Surface(
                             shape = RoundedCornerShape(14.dp),
-                            color = Color(0xFF064E3B).copy(alpha = 0.4f),
-                            border = BorderStroke(1.5.dp, Color(0xFF10B981)),
+                            color = AppColors.SuccessDeep.copy(alpha = 0.4f),
+                            border = BorderStroke(1.5.dp, AppColors.Success),
                             modifier = Modifier.fillMaxWidth().testTag("gemini_ai_success_card")
                         ) {
                             Column(
@@ -498,39 +498,39 @@ fun GeminiKitchenDesignDialog(
                             ) {
                                 Text(
                                     text = "✨ التصميم المقترح: ${aiState.proposalTitle}",
-                                    color = Color(0xFF34D399),
+                                    color = AppColors.SuccessLight,
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 14.sp
                                 )
                                 Text(
                                     text = aiState.architecturalSummaryAr,
-                                    color = Color(0xFFE2E8F0),
+                                    color = AppColors.TextBright,
                                     fontSize = 11.sp
                                 )
                                 if (aiState.ergonomicNotesAr.isNotBlank()) {
                                     Text(
                                         text = "📐 مثلث العمل ومعايير التركيب: ${aiState.ergonomicNotesAr}",
-                                        color = Color(0xFFBAE6FD),
+                                        color = AppColors.AccentPale,
                                         fontSize = 11.sp
                                     )
                                 }
                                 if (aiState.lightingRecommendationAr.isNotBlank()) {
                                     Text(
                                         text = "💡 توصيات الإضاءة: ${aiState.lightingRecommendationAr}",
-                                        color = Color(0xFFFDE68A),
+                                        color = AppColors.WarningPale,
                                         fontSize = 11.sp
                                     )
                                 }
                                 if (aiState.suggestedAccessoriesAr.isNotEmpty()) {
                                     Text(
                                         text = "🔩 الإكسسوارات الداخلية المقترحة: ${aiState.suggestedAccessoriesAr.joinToString(" • ")}",
-                                        color = Color(0xFFC4B5FD),
+                                        color = AppColors.PurpleMist,
                                         fontSize = 10.sp
                                     )
                                 }
                                 Text(
                                     text = "عدد الوحدات المولّدة: ${aiState.generatedProject.elements.size} وحدة ثلاثية الأبعاد جاهزة للتركيب",
-                                    color = Color(0xFF6EE7B7),
+                                    color = AppColors.SuccessPale,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 11.sp
                                 )
@@ -544,7 +544,7 @@ fun GeminiKitchenDesignDialog(
                                     },
                                     // v1.12 (P0-1) — never offer to apply an empty design.
                                     enabled = aiState.generatedProject.elements.isNotEmpty(),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("apply_gemini_design_button")
@@ -554,7 +554,7 @@ fun GeminiKitchenDesignDialog(
                                     Text(
                                         text = "تطبيق التصميم فوراً في بيئة 3D / 2D",
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = Color(0xFF064E3B)
+                                        color = AppColors.SuccessDeep
                                     )
                                 }
                             }

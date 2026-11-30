@@ -489,14 +489,14 @@ fun Viewport2D(
             while (minorX <= room.widthMm) {
                 val topPt = worldMmToScreen(minorX, 0f)
                 val botPt = worldMmToScreen(minorX, room.depthMm)
-                drawLine(Color(0x0D94A3B8), topPt, botPt, strokeWidth = 0.8f)
+                drawLine(AppColors.TextSecondary.copy(alpha = 0.05f), topPt, botPt, strokeWidth = 0.8f)
                 minorX += minorStepMm
             }
             var minorZ = 0f
             while (minorZ <= room.depthMm) {
                 val leftPt = worldMmToScreen(0f, minorZ)
                 val rightPt = worldMmToScreen(room.widthMm, minorZ)
-                drawLine(Color(0x0D94A3B8), leftPt, rightPt, strokeWidth = 0.8f)
+                drawLine(AppColors.TextSecondary.copy(alpha = 0.05f), leftPt, rightPt, strokeWidth = 0.8f)
                 minorZ += minorStepMm
             }
 
@@ -505,14 +505,14 @@ fun Viewport2D(
             while (curX <= room.widthMm) {
                 val topPt = worldMmToScreen(curX, 0f)
                 val botPt = worldMmToScreen(curX, room.depthMm)
-                drawLine(Color(0x2694A3B8), topPt, botPt, strokeWidth = 1.2f)
+                drawLine(AppColors.TextSecondary.copy(alpha = 0.15f), topPt, botPt, strokeWidth = 1.2f)
                 curX += gridStepMm
             }
             var curZ = 0f
             while (curZ <= room.depthMm) {
                 val leftPt = worldMmToScreen(0f, curZ)
                 val rightPt = worldMmToScreen(room.widthMm, curZ)
-                drawLine(Color(0x2694A3B8), leftPt, rightPt, strokeWidth = 1.2f)
+                drawLine(AppColors.TextSecondary.copy(alpha = 0.15f), leftPt, rightPt, strokeWidth = 1.2f)
                 curZ += gridStepMm
             }
 
@@ -527,7 +527,7 @@ fun Viewport2D(
 
             // 3. Draw Room Walls with Thickness & Dynamic Openings
             val wallThickPx = room.wallThicknessMm * baseScale
-            val wallPaintColor = Color(0xFF1E293B)
+            val wallPaintColor = AppColors.Surface
 
             // North Wall
             drawRect(
@@ -562,13 +562,13 @@ fun Viewport2D(
                             val startPt = worldMmToScreen(opening.offsetMm, 0f)
                             val wPx = opening.widthMm * baseScale
                             drawRect(
-                                color = Color(0xFF0F172A),
+                                color = AppColors.Background,
                                 topLeft = Offset(startPt.x, startPt.y - wallThickPx),
                                 size = Size(wPx, wallThickPx)
                             )
                             if (opening.type == OpeningType.DOOR) {
                                 drawArc(
-                                    color = Color(0xFFF59E0B),
+                                    color = AppColors.Warning,
                                     startAngle = 0f,
                                     sweepAngle = 90f,
                                     useCenter = true,
@@ -578,7 +578,7 @@ fun Viewport2D(
                                 )
                             } else {
                                 drawLine(
-                                    Color(0xFF38BDF8),
+                                    AppColors.Accent,
                                     Offset(startPt.x, startPt.y - wallThickPx * 0.5f),
                                     Offset(startPt.x + wPx, startPt.y - wallThickPx * 0.5f),
                                     strokeWidth = 2f
@@ -589,13 +589,13 @@ fun Viewport2D(
                             val startPt = worldMmToScreen(opening.offsetMm, room.depthMm)
                             val wPx = opening.widthMm * baseScale
                             drawRect(
-                                color = Color(0xFF0F172A),
+                                color = AppColors.Background,
                                 topLeft = Offset(startPt.x, startPt.y),
                                 size = Size(wPx, wallThickPx)
                             )
                             if (opening.type == OpeningType.DOOR) {
                                 drawArc(
-                                    color = Color(0xFFF59E0B),
+                                    color = AppColors.Warning,
                                     startAngle = 180f,
                                     sweepAngle = 90f,
                                     useCenter = true,
@@ -611,7 +611,7 @@ fun Viewport2D(
             }
 
             // 4. Draw Millimeter Dimension Lines along Outer Walls
-            val dimColor = Color(0xFF94A3B8)
+            val dimColor = AppColors.TextSecondary
             val dimNorthY = floorTopLeft.y - wallThickPx - 20f
             drawLine(dimColor, Offset(floorTopLeft.x, dimNorthY), Offset(floorBottomRight.x, dimNorthY), strokeWidth = 1.5f)
             drawLine(dimColor, Offset(floorTopLeft.x, dimNorthY - 8f), Offset(floorTopLeft.x, dimNorthY + 8f), strokeWidth = 1.5f)
@@ -679,7 +679,7 @@ fun Viewport2D(
                 }
 
                 val fillColor = if (isDirectlyColliding) {
-                    Color(0x88EF4444) // Vivid crimson red fill when overlapping or violating ergonomic clearance
+                    AppColors.Error.copy(alpha = 0.53f) // Vivid crimson red fill when overlapping or violating ergonomic clearance
                 } else {
                     Color(elem.material.colorHex).copy(alpha = if (isSelected) 0.95f else 0.85f)
                 }
@@ -695,7 +695,7 @@ fun Viewport2D(
                     var hx = minX
                     while (hx <= maxX) {
                         drawLine(
-                            color = Color(0xCCFCA5A5),
+                            color = AppColors.ErrorPale.copy(alpha = 0.8f),
                             start = Offset(hx, minY),
                             end = Offset((hx - (maxY - minY) * 0.45f).coerceIn(minX, maxX), maxY),
                             strokeWidth = 2.0f
@@ -705,7 +705,7 @@ fun Viewport2D(
                     // Outer Red Bounding Box (مربع أحمر حول أي خزانة تتقاطع أو تنتهك المسافة الدنيا)
                     val padPx = 6f
                     drawRect(
-                        color = Color(0xFFEF4444),
+                        color = AppColors.Error,
                         topLeft = Offset(minX - padPx, minY - padPx),
                         size = Size((maxX - minX) + padPx * 2f, (maxY - minY) + padPx * 2f),
                         style = Stroke(
@@ -716,10 +716,10 @@ fun Viewport2D(
                 }
 
                 val strokeColor = when {
-                    isDirectlyColliding -> Color(0xFFEF4444) // Bright Red collision / ergonomic clearance violation highlight
-                    isSelected -> Color(0xFF06B6D4) // Bright Cyan selection
-                    affectedByIssue -> Color(0xFFF59E0B) // Amber ergonomic warning highlight
-                    else -> Color(0xFF334155)
+                    isDirectlyColliding -> AppColors.Error // Bright Red collision / ergonomic clearance violation highlight
+                    isSelected -> AppColors.Cyan // Bright Cyan selection
+                    affectedByIssue -> AppColors.Warning // Amber ergonomic warning highlight
+                    else -> AppColors.SurfaceVariant
                 }
                 drawPath(
                     elemPath,
@@ -730,12 +730,12 @@ fun Viewport2D(
                 // Front Edge Highlight (Indicator of cabinet opening direction)
                 val frontP0 = screenCorners[2]
                 val frontP1 = screenCorners[3]
-                drawLine(if (isDirectlyColliding) Color(0xFFFCA5A5) else Color(0xFFF59E0B), frontP0, frontP1, strokeWidth = 3.2f)
+                drawLine(if (isDirectlyColliding) AppColors.ErrorPale else AppColors.Warning, frontP0, frontP1, strokeWidth = 3.2f)
 
                 when (elem.type.category) {
                     ElementCategory.APPLIANCE -> {
                         val centerPt = worldMmToScreen(elem.position.x, elem.position.z)
-                        drawCircle(Color(0x55000000), radius = 18f * baseScale * 0.5f, center = centerPt)
+                        drawCircle(Color.Black.copy(alpha = 0.33f), radius = 18f * baseScale * 0.5f, center = centerPt)
                     }
                     else -> {}
                 }
@@ -790,9 +790,9 @@ fun Viewport2D(
                         val endPt = worldMmToScreen(endWorld.x, endWorld.z)
 
                         val zoneColor = when {
-                            zone.isCriticalSwingBlocked -> Color(0xFFEF4444)
-                            zone.isInsufficient -> Color(0xFFF59E0B)
-                            else -> Color(0xFF10B981)
+                            zone.isCriticalSwingBlocked -> AppColors.Error
+                            zone.isInsufficient -> AppColors.Warning
+                            else -> AppColors.Success
                         }
 
                         drawLine(
@@ -851,7 +851,7 @@ fun Viewport2D(
                 report.workTriangle?.let { tri ->
                     val sinkPt = worldMmToScreen(tri.sinkPositionMm.x, tri.sinkPositionMm.z)
                     val stovePt = worldMmToScreen(tri.stovePositionMm.x, tri.stovePositionMm.z)
-                    val sinkStoveColor = if (tri.isSinkStoveOptimal) Color(0xFF34D399) else Color(0xFFF87171)
+                    val sinkStoveColor = if (tri.isSinkStoveOptimal) AppColors.SuccessLight else AppColors.ErrorLight
 
                     drawLine(
                         color = sinkStoveColor,
@@ -863,7 +863,7 @@ fun Viewport2D(
 
                     tri.fridgePositionMm?.let { fridgePos ->
                         val fridgePt = worldMmToScreen(fridgePos.x, fridgePos.z)
-                        val legColor = if (tri.isTriangleOptimal) Color(0xFF38BDF8) else Color(0xFFFBBF24)
+                        val legColor = if (tri.isTriangleOptimal) AppColors.Accent else AppColors.WarningLight
                         drawLine(
                             color = legColor.copy(alpha = 0.75f),
                             start = sinkPt,
@@ -911,9 +911,9 @@ fun Viewport2D(
                 val s = worldMmToScreen(guide.start.x, guide.start.z)
                 val e = worldMmToScreen(guide.end.x, guide.end.z)
                 val guideColor = when {
-                    guide.isCollisionWarning -> Color(0xFFEF4444)
-                    guide.isWallGuide -> Color(0xFF10B981)
-                    else -> Color(0xFF06B6D4)
+                    guide.isCollisionWarning -> AppColors.Error
+                    guide.isWallGuide -> AppColors.Success
+                    else -> AppColors.Cyan
                 }
 
                 drawLine(
@@ -931,8 +931,8 @@ fun Viewport2D(
             fun drawCadDimensionPill(
                 center: Offset,
                 text: String,
-                bgColor: Color = Color(0xEB0F172A),
-                borderColor: Color = Color(0xFF38BDF8),
+                bgColor: Color = AppColors.Background.copy(alpha = 0.92f),
+                borderColor: Color = AppColors.Accent,
                 textColorInt: Int = android.graphics.Color.WHITE,
                 textSizePx: Float = 20f
             ) {
@@ -987,9 +987,9 @@ fun Viewport2D(
                 val southGapMm = (room.depthMm - aabb.max.z).coerceAtLeast(0f).roundToInt()
 
                 val wallLineColor = when {
-                    isResizingFurniture -> Color(0xFFF59E0B)
-                    isDraggingFurniture -> Color(0xFF22D3EE)
-                    else -> Color(0xAA38BDF8)
+                    isResizingFurniture -> AppColors.Warning
+                    isDraggingFurniture -> AppColors.CyanBright
+                    else -> AppColors.Accent.copy(alpha = 0.67f)
                 }
 
                 // West Wall Clearance Line & Label
@@ -1006,7 +1006,7 @@ fun Viewport2D(
                     drawCadDimensionPill(
                         center = Offset((westWallScreen.x + elemWestScreen.x) * 0.5f, elemWestScreen.y - 18f),
                         text = "◀ غرب: $westGapMm مم (${String.format(java.util.Locale.US, "%.1f", westGapMm / 10f)} سم)",
-                        borderColor = Color(0xFF38BDF8),
+                        borderColor = AppColors.Accent,
                         textColorInt = android.graphics.Color.rgb(125, 211, 252),
                         textSizePx = 18f
                     )
@@ -1026,7 +1026,7 @@ fun Viewport2D(
                     drawCadDimensionPill(
                         center = Offset((elemEastScreen.x + eastWallScreen.x) * 0.5f, elemEastScreen.y + 20f),
                         text = "شرق: $eastGapMm مم (${String.format(java.util.Locale.US, "%.1f", eastGapMm / 10f)} سم) ▶",
-                        borderColor = Color(0xFF38BDF8),
+                        borderColor = AppColors.Accent,
                         textColorInt = android.graphics.Color.rgb(125, 211, 252),
                         textSizePx = 18f
                     )
@@ -1046,7 +1046,7 @@ fun Viewport2D(
                     drawCadDimensionPill(
                         center = Offset(elemNorthScreen.x, (northWallScreen.y + elemNorthScreen.y) * 0.5f),
                         text = "▲ شمال: $northGapMm مم",
-                        borderColor = Color(0xFF38BDF8),
+                        borderColor = AppColors.Accent,
                         textColorInt = android.graphics.Color.rgb(125, 211, 252),
                         textSizePx = 18f
                     )
@@ -1066,7 +1066,7 @@ fun Viewport2D(
                     drawCadDimensionPill(
                         center = Offset(elemSouthScreen.x, (elemSouthScreen.y + southWallScreen.y) * 0.5f),
                         text = "▼ جنوب: $southGapMm مم",
-                        borderColor = Color(0xFF38BDF8),
+                        borderColor = AppColors.Accent,
                         textColorInt = android.graphics.Color.rgb(125, 211, 252),
                         textSizePx = 18f
                     )
@@ -1085,13 +1085,13 @@ fun Viewport2D(
                     if (gapX in 1..1500) {
                         val pStart = worldMmToScreen(nbBox.max.x, midZWorld)
                         val pEnd = worldMmToScreen(aabb.min.x, midZWorld)
-                        drawLine(Color(0xFF10B981), pStart, pEnd, strokeWidth = 2.8f)
-                        drawCircle(Color(0xFF10B981), radius = 4.5f, center = pStart)
-                        drawCircle(Color(0xFF10B981), radius = 4.5f, center = pEnd)
+                        drawLine(AppColors.Success, pStart, pEnd, strokeWidth = 2.8f)
+                        drawCircle(AppColors.Success, radius = 4.5f, center = pStart)
+                        drawCircle(AppColors.Success, radius = 4.5f, center = pEnd)
                         drawCadDimensionPill(
                             center = Offset((pStart.x + pEnd.x) * 0.5f, pStart.y - 22f),
                             text = "↔ فجوة: $gapX مم",
-                            borderColor = Color(0xFF10B981),
+                            borderColor = AppColors.Success,
                             textColorInt = android.graphics.Color.rgb(110, 231, 183),
                             textSizePx = 18f
                         )
@@ -1108,13 +1108,13 @@ fun Viewport2D(
                     if (gapX in 1..1500) {
                         val pStart = worldMmToScreen(aabb.max.x, midZWorld)
                         val pEnd = worldMmToScreen(nbBox.min.x, midZWorld)
-                        drawLine(Color(0xFF10B981), pStart, pEnd, strokeWidth = 2.8f)
-                        drawCircle(Color(0xFF10B981), radius = 4.5f, center = pStart)
-                        drawCircle(Color(0xFF10B981), radius = 4.5f, center = pEnd)
+                        drawLine(AppColors.Success, pStart, pEnd, strokeWidth = 2.8f)
+                        drawCircle(AppColors.Success, radius = 4.5f, center = pStart)
+                        drawCircle(AppColors.Success, radius = 4.5f, center = pEnd)
                         drawCadDimensionPill(
                             center = Offset((pStart.x + pEnd.x) * 0.5f, pStart.y - 22f),
                             text = "↔ فجوة: $gapX مم",
-                            borderColor = Color(0xFF10B981),
+                            borderColor = AppColors.Success,
                             textColorInt = android.graphics.Color.rgb(110, 231, 183),
                             textSizePx = 18f
                         )
@@ -1134,7 +1134,7 @@ fun Viewport2D(
 
                 // Top Width Dimension Line + Witness Ticks + Pill Label
                 val widthLineY = boxTopLeft.y - 24f
-                val wLineColor = if (isResizingFurniture) Color(0xFFF59E0B) else Color(0xFF34D399)
+                val wLineColor = if (isResizingFurniture) AppColors.Warning else AppColors.SuccessLight
                 drawLine(wLineColor, Offset(boxTopLeft.x, widthLineY), Offset(boxBottomRight.x, widthLineY), strokeWidth = 2.4f)
                 drawLine(wLineColor, Offset(boxTopLeft.x, widthLineY - 7f), Offset(boxTopLeft.x, boxTopLeft.y), strokeWidth = 1.8f)
                 drawLine(wLineColor, Offset(boxBottomRight.x, widthLineY - 7f), Offset(boxBottomRight.x, boxTopLeft.y), strokeWidth = 1.8f)
@@ -1143,7 +1143,7 @@ fun Viewport2D(
                 drawCadDimensionPill(
                     center = Offset((boxTopLeft.x + boxBottomRight.x) * 0.5f, widthLineY - 18f),
                     text = "العرض W: $widthMm مم (${String.format(java.util.Locale.US, "%.1f", widthMm / 10f)} سم)$deltaWTag",
-                    bgColor = if (isResizingFurniture) Color(0xF2451A03) else Color(0xF2064E3B),
+                    bgColor = if (isResizingFurniture) AppColors.WarningDeepest.copy(alpha = 0.95f) else AppColors.SuccessDeep.copy(alpha = 0.95f),
                     borderColor = wLineColor,
                     textColorInt = if (isResizingFurniture) android.graphics.Color.rgb(253, 230, 138) else android.graphics.Color.rgb(167, 243, 208),
                     textSizePx = 20f
@@ -1151,7 +1151,7 @@ fun Viewport2D(
 
                 // Right Depth Dimension Line + Witness Ticks + Pill Label
                 val depthLineX = boxBottomRight.x + 24f
-                val dLineColor = if (isResizingFurniture) Color(0xFFF59E0B) else Color(0xFF38BDF8)
+                val dLineColor = if (isResizingFurniture) AppColors.Warning else AppColors.Accent
                 drawLine(dLineColor, Offset(depthLineX, boxTopLeft.y), Offset(depthLineX, boxBottomRight.y), strokeWidth = 2.4f)
                 drawLine(dLineColor, Offset(boxBottomRight.x, boxTopLeft.y), Offset(depthLineX + 7f, boxTopLeft.y), strokeWidth = 1.8f)
                 drawLine(dLineColor, Offset(boxBottomRight.x, boxBottomRight.y), Offset(depthLineX + 7f, boxBottomRight.y), strokeWidth = 1.8f)
@@ -1160,7 +1160,7 @@ fun Viewport2D(
                 drawCadDimensionPill(
                     center = Offset(depthLineX + 78f, (boxTopLeft.y + boxBottomRight.y) * 0.5f),
                     text = "العمق D: $depthMm مم (${String.format(java.util.Locale.US, "%.1f", depthMm / 10f)} سم)$deltaDTag",
-                    bgColor = if (isResizingFurniture) Color(0xF2451A03) else Color(0xF20C4A6E),
+                    bgColor = if (isResizingFurniture) AppColors.WarningDeepest.copy(alpha = 0.95f) else Color(0xF20C4A6E),
                     borderColor = dLineColor,
                     textColorInt = if (isResizingFurniture) android.graphics.Color.rgb(253, 230, 138) else android.graphics.Color.rgb(186, 230, 253),
                     textSizePx = 19f
@@ -1173,8 +1173,8 @@ fun Viewport2D(
                 drawCadDimensionPill(
                     center = Offset(elemCenterScreen.x, boxBottomRight.y + 32f),
                     text = "H: $heightMm مم | X: ${sel.position.x.roundToInt()} مم • Z: ${sel.position.z.roundToInt()} مم$moveDeltaTag",
-                    bgColor = Color(0xF20F172A),
-                    borderColor = if (isDraggingFurniture) Color(0xFF22D3EE) else Color(0xFF64748B),
+                    bgColor = AppColors.Background.copy(alpha = 0.95f),
+                    borderColor = if (isDraggingFurniture) AppColors.CyanBright else AppColors.Border,
                     textColorInt = android.graphics.Color.rgb(226, 232, 240),
                     textSizePx = 19f
                 )
@@ -1192,11 +1192,11 @@ fun Viewport2D(
                         val isHandleActive = activeResizeHandle == hType
                         val handleRadius = if (hType == ResizeHandle2D.CORNER_SE) 11f else 9f
                         val handleFill = when {
-                            isHandleActive -> Color(0xFFF59E0B)
-                            hType == ResizeHandle2D.CORNER_SE -> Color(0xFF10B981)
-                            else -> Color(0xFF06B6D4)
+                            isHandleActive -> AppColors.Warning
+                            hType == ResizeHandle2D.CORNER_SE -> AppColors.Success
+                            else -> AppColors.Cyan
                         }
-                        drawCircle(Color(0xFF0F172A), radius = handleRadius + 3f, center = pt)
+                        drawCircle(AppColors.Background, radius = handleRadius + 3f, center = pt)
                         drawCircle(handleFill, radius = handleRadius, center = pt)
                         drawCircle(Color.White, radius = 3.5f, center = pt)
                     }
@@ -1233,8 +1233,8 @@ fun Viewport2D(
                     width = (gBottomRight.x - gTopLeft.x).coerceAtLeast(4f),
                     height = (gBottomRight.y - gTopLeft.y).coerceAtLeast(4f)
                 )
-                val gFill = if (isGhostColliding) Color(0x66EF4444) else Color(0x5510B981)
-                val gStroke = if (isGhostColliding) Color(0xFFEF4444) else Color(0xFF10B981)
+                val gFill = if (isGhostColliding) AppColors.Error.copy(alpha = 0.4f) else AppColors.Success.copy(alpha = 0.33f)
+                val gStroke = if (isGhostColliding) AppColors.Error else AppColors.Success
 
                 drawRect(color = gFill, topLeft = gTopLeft, size = gSize)
                 drawRect(color = gStroke, topLeft = gTopLeft, size = gSize, style = Stroke(width = 3.5f))
@@ -1242,7 +1242,7 @@ fun Viewport2D(
                 drawCadDimensionPill(
                     center = Offset((gTopLeft.x + gBottomRight.x) * 0.5f, gTopLeft.y - 22f),
                     text = "${dragType.title} • W:${ghostDims.x.toInt()}×D:${ghostDims.z.toInt()}×H:${ghostDims.y.toInt()} مم",
-                    bgColor = if (isGhostColliding) Color(0xEE7F1D1D) else Color(0xEE064E3B),
+                    bgColor = if (isGhostColliding) AppColors.ErrorDeepest.copy(alpha = 0.93f) else AppColors.SuccessDeep.copy(alpha = 0.93f),
                     borderColor = gStroke,
                     textColorInt = if (isGhostColliding) android.graphics.Color.rgb(254, 202, 202) else android.graphics.Color.rgb(167, 243, 208),
                     textSizePx = 20f
@@ -1260,14 +1260,14 @@ fun Viewport2D(
                 // Dashed orthogonal ΔX / ΔZ helper lines
                 val cornerPt = Offset(pB.x, pA.y)
                 drawLine(
-                    color = Color(0x88FBBF24),
+                    color = AppColors.WarningLight.copy(alpha = 0.53f),
                     start = pA,
                     end = cornerPt,
                     strokeWidth = 2f,
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f), 0f)
                 )
                 drawLine(
-                    color = Color(0x88FBBF24),
+                    color = AppColors.WarningLight.copy(alpha = 0.53f),
                     start = cornerPt,
                     end = pB,
                     strokeWidth = 2f,
@@ -1276,15 +1276,15 @@ fun Viewport2D(
 
                 // Main ruler line with graduation ticks
                 drawLine(
-                    color = Color(0xFFF59E0B),
+                    color = AppColors.Warning,
                     start = pA,
                     end = pB,
                     strokeWidth = 4f
                 )
-                drawCircle(color = Color(0xFF0F172A), radius = 14f, center = pA)
-                drawCircle(color = Color(0xFFF59E0B), radius = 11f, center = pA)
-                drawCircle(color = Color(0xFF0F172A), radius = 14f, center = pB)
-                drawCircle(color = Color(0xFF10B981), radius = 11f, center = pB)
+                drawCircle(color = AppColors.Background, radius = 14f, center = pA)
+                drawCircle(color = AppColors.Warning, radius = 11f, center = pA)
+                drawCircle(color = AppColors.Background, radius = 14f, center = pB)
+                drawCircle(color = AppColors.Success, radius = 11f, center = pB)
 
                 val pinPaint = Paint().apply {
                     color = android.graphics.Color.BLACK
@@ -1302,8 +1302,8 @@ fun Viewport2D(
                 drawCadDimensionPill(
                     center = midRuler,
                     text = "📏 المسطرة: $metricStr ($imperialStr) | ΔX:${dxMm.roundToInt()} ΔZ:${dzMm.roundToInt()} مم",
-                    bgColor = Color(0xF5451A03),
-                    borderColor = Color(0xFFFBBF24),
+                    bgColor = AppColors.WarningDeepest.copy(alpha = 0.96f),
+                    borderColor = AppColors.WarningLight,
                     textColorInt = android.graphics.Color.rgb(254, 243, 199),
                     textSizePx = 20f
                 )
@@ -1321,8 +1321,8 @@ fun Viewport2D(
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xD90F172A))
-                    .border(1.dp, Color(0x4038BDF8), RoundedCornerShape(12.dp))
+                    .background(AppColors.Background.copy(alpha = 0.85f))
+                    .border(1.dp, AppColors.Accent.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
                     .padding(horizontal = 10.dp, vertical = 6.dp)
                     .testTag("floorplan_2d_snap_hud"),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1330,7 +1330,7 @@ fun Viewport2D(
             ) {
                 Text(
                     text = "دقة السحب 2D:",
-                    color = Color(0xFF94A3B8),
+                    color = AppColors.TextSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -1339,14 +1339,14 @@ fun Viewport2D(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
-                            .background(if (isSelected) Color(0xFF0284C7) else Color(0xFF1E293B))
+                            .background(if (isSelected) AppColors.AccentDark else AppColors.Surface)
                             .clickable { snapGridStepMm = step }
                             .padding(horizontal = 7.dp, vertical = 3.dp)
                             .testTag("snap_step_${step.toInt()}mm")
                     ) {
                         Text(
                             text = "${step.toInt()} مم",
-                            color = if (isSelected) Color.White else Color(0xFFCBD5E1),
+                            color = if (isSelected) Color.White else AppColors.TextSecondary,
                             fontSize = 11.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                         )
@@ -1356,7 +1356,7 @@ fun Viewport2D(
                 state.singleSelectedElement?.let { sel ->
                     Text(
                         text = "| X:${sel.position.x.roundToInt()} Z:${sel.position.z.roundToInt()} مم",
-                        color = Color(0xFF38BDF8),
+                        color = AppColors.Accent,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -1370,8 +1370,8 @@ fun Viewport2D(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFF1E293B))
-                                .border(1.dp, Color(0x3338BDF8), RoundedCornerShape(6.dp))
+                                .background(AppColors.Surface)
+                                .border(1.dp, AppColors.Accent.copy(alpha = 0.2f), RoundedCornerShape(6.dp))
                                 .clickable {
                                     val oldPos = sel.position
                                     val oldRot = sel.rotationY
@@ -1384,7 +1384,7 @@ fun Viewport2D(
                         ) {
                             Text(
                                 text = label,
-                                color = Color(0xFFE2E8F0),
+                                color = AppColors.TextBright,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Medium
                             )
@@ -1397,8 +1397,8 @@ fun Viewport2D(
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xE60F172A))
-                    .border(1.dp, Color(0x4038BDF8), RoundedCornerShape(12.dp))
+                    .background(AppColors.Background.copy(alpha = 0.9f))
+                    .border(1.dp, AppColors.Accent.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
                     .padding(horizontal = 10.dp, vertical = 6.dp)
                     .testTag("floorplan_2d_undo_redo_hud"),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1408,7 +1408,7 @@ fun Viewport2D(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (undoRedo.canUndo) Color(0xFF0369A1) else Color(0xFF1E293B))
+                        .background(if (undoRedo.canUndo) AppColors.AccentDeep else AppColors.Surface)
                         .clickable(enabled = undoRedo.canUndo) { onUndo() }
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                         .testTag("floorplan_2d_undo_btn")
@@ -1420,12 +1420,12 @@ fun Viewport2D(
                         Icon(
                             Icons.Default.Undo,
                             contentDescription = "تراجع 2D",
-                            tint = if (undoRedo.canUndo) Color.White else Color(0xFF64748B),
+                            tint = if (undoRedo.canUndo) Color.White else AppColors.Border,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
                             text = if (undoRedo.undoCount > 0) "تراجع (${undoRedo.undoCount})" else "تراجع",
-                            color = if (undoRedo.canUndo) Color.White else Color(0xFF64748B),
+                            color = if (undoRedo.canUndo) Color.White else AppColors.TextSecondary,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -1436,7 +1436,7 @@ fun Viewport2D(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (undoRedo.canRedo) Color(0xFF0369A1) else Color(0xFF1E293B))
+                        .background(if (undoRedo.canRedo) AppColors.AccentDeep else AppColors.Surface)
                         .clickable(enabled = undoRedo.canRedo) { onRedo() }
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                         .testTag("floorplan_2d_redo_btn")
@@ -1448,12 +1448,12 @@ fun Viewport2D(
                         Icon(
                             Icons.Default.Redo,
                             contentDescription = "إعادة 2D",
-                            tint = if (undoRedo.canRedo) Color.White else Color(0xFF64748B),
+                            tint = if (undoRedo.canRedo) Color.White else AppColors.Border,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
                             text = if (undoRedo.redoCount > 0) "إعادة (${undoRedo.redoCount})" else "إعادة",
-                            color = if (undoRedo.canRedo) Color.White else Color(0xFF64748B),
+                            color = if (undoRedo.canRedo) Color.White else AppColors.TextSecondary,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -1464,8 +1464,8 @@ fun Viewport2D(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (showCommandHistoryPanel) Color(0xFF0284C7) else Color(0xFF1E293B))
-                        .border(1.dp, Color(0x4038BDF8), RoundedCornerShape(8.dp))
+                        .background(if (showCommandHistoryPanel) AppColors.AccentDark else AppColors.Surface)
+                        .border(1.dp, AppColors.Accent.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
                         .clickable { showCommandHistoryPanel = !showCommandHistoryPanel }
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                         .testTag("floorplan_2d_history_toggle_btn")
@@ -1477,7 +1477,7 @@ fun Viewport2D(
                         Icon(
                             Icons.Default.History,
                             contentDescription = "سجل الأوامر",
-                            tint = Color(0xFF38BDF8),
+                            tint = AppColors.Accent,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
@@ -1486,7 +1486,7 @@ fun Viewport2D(
                             } else {
                                 "سجل الأوامر (Command Stack)"
                             },
-                            color = Color(0xFFE2E8F0),
+                            color = AppColors.TextBright,
                             fontSize = 10.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -1501,14 +1501,14 @@ fun Viewport2D(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
-                            .background(if (isCurrentShape) Color(0xFF0D9488) else Color(0xFF1E293B))
+                            .background(if (isCurrentShape) AppColors.Teal else AppColors.Surface)
                             .clickable { onApplyRoomLayoutShape(shape) }
                             .padding(horizontal = 6.dp, vertical = 3.dp)
                             .testTag("floorplan_2d_shape_${shape.name.lowercase()}")
                     ) {
                         Text(
                             text = shape.titleAr.substringBefore(" "),
-                            color = if (isCurrentShape) Color.White else Color(0xFF94A3B8),
+                            color = if (isCurrentShape) Color.White else AppColors.TextSecondary,
                             fontSize = 10.sp,
                             fontWeight = if (isCurrentShape) FontWeight.Bold else FontWeight.Normal
                         )
@@ -1519,15 +1519,15 @@ fun Viewport2D(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
-                        .background(Color(0xFF065F46))
-                        .border(1.dp, Color(0xFF10B981), RoundedCornerShape(6.dp))
+                        .background(AppColors.SuccessBg)
+                        .border(1.dp, AppColors.Success, RoundedCornerShape(6.dp))
                         .clickable { onExportFloorPlanDxf() }
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                         .testTag("floorplan_2d_export_dxf_btn")
                 ) {
                     Text(
                         text = "CAD DXF ⬇",
-                        color = Color(0xFF6EE7B7),
+                        color = AppColors.SuccessPale,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -1538,15 +1538,15 @@ fun Viewport2D(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
-                            .background(Color(0xFF78350F))
-                            .border(1.dp, Color(0xFFF59E0B), RoundedCornerShape(6.dp))
+                            .background(AppColors.WarningDeep)
+                            .border(1.dp, AppColors.Warning, RoundedCornerShape(6.dp))
                             .clickable { onOpenFillerTool() }
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                             .testTag("floorplan_2d_open_filler_btn")
                     ) {
                         Text(
                             text = "📏 فيلر الجدار 1مم",
-                            color = Color(0xFFFDE68A),
+                            color = AppColors.WarningPale,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -1558,50 +1558,50 @@ fun Viewport2D(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
-                            .background(Color(0xFF1E293B))
-                            .border(1.dp, Color(0x3338BDF8), RoundedCornerShape(6.dp))
+                            .background(AppColors.Surface)
+                            .border(1.dp, AppColors.Accent.copy(alpha = 0.2f), RoundedCornerShape(6.dp))
                             .clickable { onRotateSelected(90f) }
                             .padding(horizontal = 6.dp, vertical = 3.dp)
                             .testTag("floorplan_2d_rotate_90_btn")
                     ) {
-                        Text("↻ 90°", color = Color(0xFF38BDF8), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text("↻ 90°", color = AppColors.Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
 
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
-                            .background(Color(0xFF1E293B))
-                            .border(1.dp, Color(0x3334D399), RoundedCornerShape(6.dp))
+                            .background(AppColors.Surface)
+                            .border(1.dp, AppColors.SuccessLight.copy(alpha = 0.2f), RoundedCornerShape(6.dp))
                             .clickable { onDuplicateSelected() }
                             .padding(horizontal = 6.dp, vertical = 3.dp)
                             .testTag("floorplan_2d_duplicate_btn")
                     ) {
-                        Text("تكرار", color = Color(0xFF34D399), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text("تكرار", color = AppColors.SuccessLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
 
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
-                            .background(Color(0xFF1E293B))
-                            .border(1.dp, Color(0x33EF4444), RoundedCornerShape(6.dp))
+                            .background(AppColors.Surface)
+                            .border(1.dp, AppColors.Error.copy(alpha = 0.2f), RoundedCornerShape(6.dp))
                             .clickable { onDeleteSelected() }
                             .padding(horizontal = 6.dp, vertical = 3.dp)
                             .testTag("floorplan_2d_delete_btn")
                     ) {
-                        Text("حذف", color = Color(0xFFF87171), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text("حذف", color = AppColors.ErrorLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
 
                     if (state.singleSelectedElement != null) {
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFF1E293B))
-                                .border(1.dp, Color(0x33F59E0B), RoundedCornerShape(6.dp))
+                                .background(AppColors.Surface)
+                                .border(1.dp, AppColors.Warning.copy(alpha = 0.2f), RoundedCornerShape(6.dp))
                                 .clickable { onAlignSelectedToWall(WallSide.NORTH) }
                                 .padding(horizontal = 6.dp, vertical = 3.dp)
                                 .testTag("floorplan_2d_align_north_btn")
                         ) {
-                            Text("محاذاة شمال", color = Color(0xFFFBBF24), fontSize = 10.sp)
+                            Text("محاذاة شمال", color = AppColors.WarningLight, fontSize = 10.sp)
                         }
                     }
                 }
@@ -1610,8 +1610,8 @@ fun Viewport2D(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
-                        .background(if (showAllCabinetDimensions2D) Color(0xFF0284C7) else Color(0xFF1E293B))
-                        .border(1.dp, Color(0x4038BDF8), RoundedCornerShape(6.dp))
+                        .background(if (showAllCabinetDimensions2D) AppColors.AccentDark else AppColors.Surface)
+                        .border(1.dp, AppColors.Accent.copy(alpha = 0.25f), RoundedCornerShape(6.dp))
                         .clickable { showAllCabinetDimensions2D = !showAllCabinetDimensions2D }
                         .padding(horizontal = 7.dp, vertical = 3.dp)
                         .testTag("floorplan_2d_toggle_all_dims_btn")
@@ -1628,15 +1628,15 @@ fun Viewport2D(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
-                        .background(if (isVirtualRulerActive) Color(0xFFD97706) else Color(0xFF1E293B))
-                        .border(1.dp, Color(0xFFF59E0B), RoundedCornerShape(6.dp))
+                        .background(if (isVirtualRulerActive) AppColors.WarningDark else AppColors.Surface)
+                        .border(1.dp, AppColors.Warning, RoundedCornerShape(6.dp))
                         .clickable { isVirtualRulerActive = !isVirtualRulerActive }
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                         .testTag("floorplan_2d_virtual_ruler_btn")
                 ) {
                     Text(
                         text = if (isVirtualRulerActive) "📐 المسطرة الذكية: نشطة" else "📐 المسطرة الافتراضية",
-                        color = if (isVirtualRulerActive) Color.White else Color(0xFFFDE68A),
+                        color = if (isVirtualRulerActive) Color.White else AppColors.WarningPale,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -1661,16 +1661,16 @@ fun Viewport2D(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
                         .background(
-                            if (isResizingFurniture) Color(0xEE451A03)
-                            else if (isDraggingFurniture) Color(0xEE064E3B)
-                            else Color(0xE60F172A)
+                            if (isResizingFurniture) AppColors.WarningDeepest.copy(alpha = 0.93f)
+                            else if (isDraggingFurniture) AppColors.SuccessDeep.copy(alpha = 0.93f)
+                            else AppColors.Background.copy(alpha = 0.9f)
                         )
                         .border(
                             width = 1.2.dp,
                             color = when {
-                                isResizingFurniture -> Color(0xFFF59E0B)
-                                isDraggingFurniture -> Color(0xFF10B981)
-                                else -> Color(0xFF38BDF8)
+                                isResizingFurniture -> AppColors.Warning
+                                isDraggingFurniture -> AppColors.Success
+                                else -> AppColors.Accent
                             },
                             shape = RoundedCornerShape(10.dp)
                         )
@@ -1686,9 +1686,9 @@ fun Viewport2D(
                             else -> "📏 أبعاد الخزانة:"
                         },
                         color = when {
-                            isResizingFurniture -> Color(0xFFFDE68A)
-                            isDraggingFurniture -> Color(0xFF6EE7B7)
-                            else -> Color(0xFF38BDF8)
+                            isResizingFurniture -> AppColors.WarningPale
+                            isDraggingFurniture -> AppColors.SuccessPale
+                            else -> AppColors.Accent
                         },
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
@@ -1718,8 +1718,8 @@ fun Viewport2D(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFF1E293B))
-                                .border(1.dp, Color(0x55F59E0B), RoundedCornerShape(6.dp))
+                                .background(AppColors.Surface)
+                                .border(1.dp, AppColors.Warning.copy(alpha = 0.33f), RoundedCornerShape(6.dp))
                                 .clickable {
                                     val oldPos = sel.position
                                     val oldRot = sel.rotationY
@@ -1734,7 +1734,7 @@ fun Viewport2D(
                         ) {
                             Text(
                                 text = btnLabel,
-                                color = Color(0xFFFBBF24),
+                                color = AppColors.WarningLight,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -1748,8 +1748,8 @@ fun Viewport2D(
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xEE7F1D1D))
-                        .border(1.5.dp, Color(0xFFEF4444), RoundedCornerShape(10.dp))
+                        .background(AppColors.ErrorDeepest.copy(alpha = 0.93f))
+                        .border(1.5.dp, AppColors.Error, RoundedCornerShape(10.dp))
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                         .testTag("collision_indicator_banner"),
                     verticalAlignment = Alignment.CenterVertically,
@@ -1759,11 +1759,11 @@ fun Viewport2D(
                         modifier = Modifier
                             .size(10.dp)
                             .clip(RoundedCornerShape(5.dp))
-                            .background(Color(0xFFEF4444))
+                            .background(AppColors.Error)
                     )
                     Text(
                         text = col.message.ifBlank { "⛔ مؤشر التصادم: تداخل هندسي أو انتهاك للخلوص الإرجونومي القياسي" },
-                        color = Color(0xFFFECACA),
+                        color = AppColors.ErrorSoft,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -1774,8 +1774,8 @@ fun Viewport2D(
             AnimatedVisibility(visible = showCommandHistoryPanel) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color(0xF20F172A),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x5538BDF8)),
+                    color = AppColors.Background.copy(alpha = 0.95f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Accent.copy(alpha = 0.33f)),
                     modifier = Modifier
                         .width(340.dp)
                         .heightIn(max = 260.dp)
@@ -1789,26 +1789,26 @@ fun Viewport2D(
                         ) {
                             Text(
                                 text = "سجل أوامر المخطط 2D (Undo: ${undoRedo.undoCount} | Redo: ${undoRedo.redoCount})",
-                                color = Color(0xFF38BDF8),
+                                color = AppColors.Accent,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = "إغلاق ✕",
-                                color = Color(0xFF94A3B8),
+                                color = AppColors.TextSecondary,
                                 fontSize = 10.sp,
                                 modifier = Modifier.clickable { showCommandHistoryPanel = false }
                             )
                         }
 
                         Spacer(modifier = Modifier.height(6.dp))
-                        HorizontalDivider(color = Color(0xFF1E293B))
+                        HorizontalDivider(color = AppColors.Surface)
                         Spacer(modifier = Modifier.height(6.dp))
 
                         if (undoRedo.undoStackEntries.isEmpty() && undoRedo.redoStackEntries.isEmpty()) {
                             Text(
                                 text = "لم يتم تسجيل تعديلات بعد. قم بوضع أو سحب الخزائن أو تعديل أبعاد الغرفة للتراجع/الإعادة.",
-                                color = Color(0xFF64748B),
+                                color = AppColors.TextSecondary,
                                 fontSize = 10.sp,
                                 modifier = Modifier.padding(vertical = 8.dp)
                             )
@@ -1821,7 +1821,7 @@ fun Viewport2D(
                                     item {
                                         Text(
                                             text = "الإعادات المتاحة (انقر للإعادة):",
-                                            color = Color(0xFFF59E0B),
+                                            color = AppColors.Warning,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.SemiBold
                                         )
@@ -1834,7 +1834,7 @@ fun Viewport2D(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .clip(RoundedCornerShape(6.dp))
-                                                .background(Color(0xFF1E293B).copy(alpha = 0.65f))
+                                                .background(AppColors.Surface.copy(alpha = 0.65f))
                                                 .clickable { onRedoToStep(entry.stepsFromCurrent) }
                                                 .padding(horizontal = 8.dp, vertical = 5.dp)
                                                 .testTag("history_redo_step_${entry.stepsFromCurrent}"),
@@ -1844,7 +1844,7 @@ fun Viewport2D(
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
                                                     text = "↪ ${entry.title}",
-                                                    color = Color(0xFFFDE68A),
+                                                    color = AppColors.WarningPale,
                                                     fontSize = 10.sp,
                                                     fontWeight = FontWeight.Bold,
                                                     maxLines = 1,
@@ -1852,15 +1852,15 @@ fun Viewport2D(
                                                 )
                                                 Text(
                                                     text = entry.description,
-                                                    color = Color(0xFF94A3B8),
-                                                    fontSize = 9.sp,
+                                                    color = AppColors.TextSecondary,
+                                                    fontSize = 11.sp,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis
                                                 )
                                             }
                                             Text(
                                                 text = "+${entry.stepsFromCurrent}",
-                                                color = Color(0xFFF59E0B),
+                                                color = AppColors.Warning,
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
@@ -1872,7 +1872,7 @@ fun Viewport2D(
                                     item {
                                         Text(
                                             text = "التراجعات المتاحة (انقر للتراجع حتى الخطوة):",
-                                            color = Color(0xFF34D399),
+                                            color = AppColors.SuccessLight,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.SemiBold
                                         )
@@ -1882,18 +1882,18 @@ fun Viewport2D(
                                         key = { "undo_${it.stepsFromCurrent}_${it.title}" }
                                     ) { entry ->
                                         val badgeColor = when (entry.category) {
-                                            CommandCategory.FURNITURE_PLACEMENT -> Color(0xFF34D399)
-                                            CommandCategory.FLOORPLAN_TRANSFORM -> Color(0xFF38BDF8)
-                                            CommandCategory.LAYOUT_MODIFICATION -> Color(0xFFA855F7)
-                                            CommandCategory.ELEMENT_DELETION -> Color(0xFFF87171)
-                                            CommandCategory.GROUPING -> Color(0xFFFBBF24)
-                                            CommandCategory.MATERIAL_FINISH -> Color(0xFF2DD4BF)
+                                            CommandCategory.FURNITURE_PLACEMENT -> AppColors.SuccessLight
+                                            CommandCategory.FLOORPLAN_TRANSFORM -> AppColors.Accent
+                                            CommandCategory.LAYOUT_MODIFICATION -> AppColors.PurpleBright
+                                            CommandCategory.ELEMENT_DELETION -> AppColors.ErrorLight
+                                            CommandCategory.GROUPING -> AppColors.WarningLight
+                                            CommandCategory.MATERIAL_FINISH -> AppColors.TealLight
                                         }
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .clip(RoundedCornerShape(6.dp))
-                                                .background(Color(0xFF1E293B))
+                                                .background(AppColors.Surface)
                                                 .clickable { onUndoToStep(entry.stepsFromCurrent) }
                                                 .padding(horizontal = 8.dp, vertical = 5.dp)
                                                 .testTag("history_undo_step_${entry.stepsFromCurrent}"),
@@ -1912,14 +1912,14 @@ fun Viewport2D(
                                                 Text(
                                                     text = entry.description,
                                                     color = badgeColor,
-                                                    fontSize = 9.sp,
+                                                    fontSize = 11.sp,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis
                                                 )
                                             }
                                             Text(
                                                 text = "-${entry.stepsFromCurrent}",
-                                                color = Color(0xFF38BDF8),
+                                                color = AppColors.Accent,
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.Bold
                                             )

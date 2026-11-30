@@ -337,9 +337,9 @@ fun AluminumMelamineCalculatorDialog(
                 .imePadding()
                 .testTag("aluminum_melamine_calculator_dialog"),
             shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF0F172A),
+            color = AppColors.Background,
             tonalElevation = 12.dp,
-            border = BorderStroke(1.dp, Color(0xFF334155))
+            border = BorderStroke(1.dp, AppColors.SurfaceVariant)
         ) {
             Column(
                 modifier = Modifier
@@ -364,7 +364,7 @@ fun AluminumMelamineCalculatorDialog(
                         Text(
                             text = "تحكم بالأبعاد القياسية للمواد الخام (القضبان والألواح) واحسب كشوفات القص والهدر بدقة هندسية",
                             fontSize = 11.sp,
-                            color = Color(0xFF94A3B8)
+                            color = AppColors.TextSecondary
                         )
                     }
                     Row(
@@ -378,7 +378,7 @@ fun AluminumMelamineCalculatorDialog(
                                 Icon(
                                     Icons.Default.Tune,
                                     contentDescription = null,
-                                    tint = if (isStandardMaterialControlExpanded) Color.White else Color(0xFFFBBF24),
+                                    tint = if (isStandardMaterialControlExpanded) Color.White else AppColors.WarningLight,
                                     modifier = Modifier.size(15.dp)
                                 )
                             },
@@ -390,13 +390,13 @@ fun AluminumMelamineCalculatorDialog(
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Color(0xFFD97706),
+                                selectedContainerColor = AppColors.WarningDark,
                                 selectedLabelColor = Color.White
                             ),
                             modifier = Modifier.testTag("toggle_standard_material_dims_btn")
                         )
                         IconButton(onClick = onDismiss) {
-                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = Color(0xFF94A3B8))
+                            Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = AppColors.TextSecondary)
                         }
                     }
                 }
@@ -415,7 +415,7 @@ fun AluminumMelamineCalculatorDialog(
                             onClick = { calcScopeMode = 0 },
                             label = { Text("حسب المقاسات التي أدخلها (خزانة مخصصة)", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Color(0xFF0284C7),
+                                selectedContainerColor = AppColors.AccentDark,
                                 selectedLabelColor = Color.White
                             ),
                             modifier = Modifier.testTag("calc_mode_custom_input")
@@ -425,7 +425,7 @@ fun AluminumMelamineCalculatorDialog(
                             onClick = { calcScopeMode = 1 },
                             label = { Text("حساب شامل للمطبخ 3D (${sceneCabinets.size} خزانة)", fontSize = 11.sp) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Color(0xFF10B981),
+                                selectedContainerColor = AppColors.Success,
                                 selectedLabelColor = Color.White
                             ),
                             modifier = Modifier.testTag("calc_mode_full_scene")
@@ -433,7 +433,7 @@ fun AluminumMelamineCalculatorDialog(
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("وحدة الإدخال:", color = Color(0xFF94A3B8), fontSize = 11.sp)
+                        Text("وحدة الإدخال:", color = AppColors.TextSecondary, fontSize = 11.sp)
                         FilterChip(
                             selected = useCentimeters,
                             onClick = { useCentimeters = true },
@@ -455,8 +455,8 @@ fun AluminumMelamineCalculatorDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFF1E293B), RoundedCornerShape(12.dp))
-                        .border(1.dp, Color(0xFF334155), RoundedCornerShape(12.dp))
+                        .background(AppColors.Surface, RoundedCornerShape(12.dp))
+                        .border(1.dp, AppColors.SurfaceVariant, RoundedCornerShape(12.dp))
                         .padding(10.dp),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
@@ -464,28 +464,28 @@ fun AluminumMelamineCalculatorDialog(
                         label = "قضبان الألمنيوم القياسية المطلوبة",
                         value = "${maxOf(aluSummary.requiredStandardBarsCount, packedBars.size)} قضيب (${String.format(Locale.US, "%.2f", standardBarLengthMm / 1000f)}م)",
                         subValue = "صافي: ${"%.2f".format(aluSummary.netLinearMeters)} م.ط | مع الهدر: ${"%.2f".format(aluSummary.grossLinearMetersWithWaste)} م.ط",
-                        color = Color(0xFF38BDF8)
+                        color = AppColors.Accent
                     )
                     CalcKpiItem(
                         label = "تفصيل القضبان (أفقي / عمودي)",
                         value = "أفقي: ${"%.2f".format(aluSummary.horizontalTotalMeters)} م | عمودي: ${"%.2f".format(aluSummary.verticalTotalMeters)} م",
                         subValue = "إجمالي القطع المقصوصة: ${aluSummary.cuts.sumOf { it.quantity }} قطعة (مقطع ${aluSectionMm.roundToInt()}مم)",
-                        color = Color(0xFFF59E0B)
+                        color = AppColors.Warning
                     )
                     CalcKpiItem(
                         label = "ألواح الميلامين القياسية المطلوبة",
                         value = "$estimatedMelamineSheets لوح (${(sheetLengthMm / 10f).roundToInt()}×${(sheetWidthMm / 10f).roundToInt()} سم × ${melamineThicknessMm.roundToInt()}مم)",
                         subValue = "مساحة اللوح: ${"%.2f".format(singleSheetAreaSqM)} م² | استغلال: ${"%.1f".format(averageSheetUtilizationPct)}% | شريط: ${"%.1f".format(totalEdgeBandingMeters)}م",
-                        color = Color(0xFF10B981)
+                        color = AppColors.Success
                     )
                 }
 
                 statusConfirmationBanner?.let { msg ->
                     Spacer(modifier = Modifier.height(4.dp))
                     Surface(
-                        color = Color(0xFF064E3B),
+                        color = AppColors.SuccessDeep,
                         shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, Color(0xFF10B981)),
+                        border = BorderStroke(1.dp, AppColors.Success),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -493,11 +493,11 @@ fun AluminumMelamineCalculatorDialog(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(msg, color = Color(0xFFA7F3D0), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(msg, color = AppColors.SuccessPalest, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Icon(
                                 Icons.Default.Close,
-                                contentDescription = null,
-                                tint = Color(0xFFA7F3D0),
+                                contentDescription = "إغلاق التنبيه",
+                                tint = AppColors.SuccessPalest,
                                 modifier = Modifier
                                     .size(15.dp)
                                     .clickable { statusConfirmationBanner = null }
@@ -525,9 +525,9 @@ fun AluminumMelamineCalculatorDialog(
                         // board looked hollow. The card now renders directly.
                         if (isStandardMaterialControlExpanded) {
                             Surface(
-                                color = Color(0xFF1E293B),
+                                color = AppColors.Surface,
                                 shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(1.5.dp, Color(0xFFF59E0B)),
+                                border = BorderStroke(1.5.dp, AppColors.Warning),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("standard_material_dimensions_control_card")
@@ -548,19 +548,19 @@ fun AluminumMelamineCalculatorDialog(
                                             Icon(
                                                 Icons.Default.Straighten,
                                                 contentDescription = null,
-                                                tint = Color(0xFFFBBF24),
+                                                tint = AppColors.WarningLight,
                                                 modifier = Modifier.size(18.dp)
                                             )
                                             Column {
                                                 Text(
                                                     text = "التحكم بالأبعاد القياسية للمواد الخام (قضبان الألمنيوم وألواح الميلامين)",
-                                                    color = Color(0xFFFBBF24),
+                                                    color = AppColors.WarningLight,
                                                     fontWeight = FontWeight.Bold,
                                                     fontSize = 13.sp
                                                 )
                                                 Text(
                                                     text = "حدد المقاسات القياسية المتوفرة في ورشتك أو المصنع ليتم تحديث عدد الألواح والقضبان ونسب الهدر تلقائياً",
-                                                    color = Color(0xFFCBD5E1),
+                                                    color = AppColors.TextSecondary,
                                                     fontSize = 10.sp
                                                 )
                                             }
@@ -583,7 +583,7 @@ fun AluminumMelamineCalculatorDialog(
                                                 }
                                                 statusConfirmationBanner = "تم اعتماد الأبعاد القياسية: لوح ميلامين ${(sheetLengthMm / 10f).roundToInt()}×${(sheetWidthMm / 10f).roundToInt()} سم (${melamineThicknessMm.roundToInt()}مم) | قضيب ألمنيوم ${String.format(Locale.US, "%.2f", standardBarLengthMm / 1000f)} متر"
                                             },
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD97706)),
+                                            colors = ButtonDefaults.buttonColors(containerColor = AppColors.WarningDark),
                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                             modifier = Modifier.testTag("apply_standard_material_dims_btn")
                                         ) {
@@ -593,12 +593,12 @@ fun AluminumMelamineCalculatorDialog(
                                         }
                                     }
 
-                                    HorizontalDivider(color = Color(0xFF334155))
+                                    HorizontalDivider(color = AppColors.SurfaceVariant)
 
                                     // Part 1: Melamine / MDF Standard Board Dimensions
                                     Text(
                                         text = "أولاً: الأبعاد القياسية لألواح الميلامين والـ MDF (الطول × العرض × السماكة):",
-                                        color = Color(0xFF34D399),
+                                        color = AppColors.SuccessLight,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 11.5.sp
                                     )
@@ -625,7 +625,7 @@ fun AluminumMelamineCalculatorDialog(
                                                 },
                                                 label = { Text(preset.titleAr, fontSize = 10.sp) },
                                                 colors = FilterChipDefaults.filterChipColors(
-                                                    selectedContainerColor = Color(0xFF059669),
+                                                    selectedContainerColor = AppColors.SuccessDark,
                                                     selectedLabelColor = Color.White
                                                 ),
                                                 modifier = Modifier.testTag("preset_sheet_size_${preset.id}")
@@ -646,7 +646,7 @@ fun AluminumMelamineCalculatorDialog(
                                                     sheetLengthMm = (parsed * unitMultiplier).coerceIn(600f, 5000f)
                                                 }
                                             },
-                                            label = { Text("طول اللوح القياسي ($unitLabel)", fontSize = 9.5.sp) },
+                                            label = { Text("طول اللوح القياسي ($unitLabel)", fontSize = 11.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             singleLine = true,
                                             modifier = Modifier
@@ -661,7 +661,7 @@ fun AluminumMelamineCalculatorDialog(
                                                     sheetWidthMm = (parsed * unitMultiplier).coerceIn(500f, 3500f)
                                                 }
                                             },
-                                            label = { Text("عرض اللوح القياسي ($unitLabel)", fontSize = 9.5.sp) },
+                                            label = { Text("عرض اللوح القياسي ($unitLabel)", fontSize = 11.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             singleLine = true,
                                             modifier = Modifier
@@ -676,7 +676,7 @@ fun AluminumMelamineCalculatorDialog(
                                                     melamineThicknessMm = parsed.coerceIn(8f, 36f)
                                                 }
                                             },
-                                            label = { Text("سمك الميلامين (مم)", fontSize = 9.5.sp) },
+                                            label = { Text("سمك الميلامين (مم)", fontSize = 11.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             singleLine = true,
                                             modifier = Modifier
@@ -686,7 +686,7 @@ fun AluminumMelamineCalculatorDialog(
                                         OutlinedTextField(
                                             value = sheetEdgeTrimText,
                                             onValueChange = { sheetEdgeTrimText = it },
-                                            label = { Text("تشذيب الحافة (مم)", fontSize = 9.5.sp) },
+                                            label = { Text("تشذيب الحافة (مم)", fontSize = 11.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             singleLine = true,
                                             modifier = Modifier
@@ -696,7 +696,7 @@ fun AluminumMelamineCalculatorDialog(
                                         OutlinedTextField(
                                             value = woodSawKerfText,
                                             onValueChange = { woodSawKerfText = it },
-                                            label = { Text("شفرة المنشار (مم)", fontSize = 9.5.sp) },
+                                            label = { Text("شفرة المنشار (مم)", fontSize = 11.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             singleLine = true,
                                             modifier = Modifier
@@ -715,7 +715,7 @@ fun AluminumMelamineCalculatorDialog(
                                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Text("سماكات الميلامين القياسية:", color = Color(0xFFCBD5E1), fontSize = 10.sp)
+                                            Text("سماكات الميلامين القياسية:", color = AppColors.TextSecondary, fontSize = 10.sp)
                                             listOf(16f, 18f, 22f, 25f).forEach { thick ->
                                                 FilterChip(
                                                     selected = abs(melamineThicknessMm - thick) < 0.2f,
@@ -723,7 +723,7 @@ fun AluminumMelamineCalculatorDialog(
                                                         melamineThicknessMm = thick
                                                         melamineThicknessInputText = thick.roundToInt().toString()
                                                     },
-                                                    label = { Text("${thick.roundToInt()} مم", fontSize = 9.5.sp) }
+                                                    label = { Text("${thick.roundToInt()} مم", fontSize = 11.sp) }
                                                 )
                                             }
                                         }
@@ -732,7 +732,7 @@ fun AluminumMelamineCalculatorDialog(
                                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Text("ظهر الخزانة:", color = Color(0xFFCBD5E1), fontSize = 10.sp)
+                                            Text("ظهر الخزانة:", color = AppColors.TextSecondary, fontSize = 10.sp)
                                             Switch(
                                                 checked = hasBackPanel,
                                                 onCheckedChange = { hasBackPanel = it },
@@ -743,19 +743,19 @@ fun AluminumMelamineCalculatorDialog(
                                                     FilterChip(
                                                         selected = abs(backPanelThicknessMm - bThick) < 0.2f,
                                                         onClick = { backPanelThicknessMm = bThick },
-                                                        label = { Text("ظهر ${bThick.roundToInt()}مم", fontSize = 9.sp) }
+                                                        label = { Text("ظهر ${bThick.roundToInt()}مم", fontSize = 11.sp) }
                                                     )
                                                 }
                                             }
                                         }
                                     }
 
-                                    HorizontalDivider(color = Color(0xFF334155))
+                                    HorizontalDivider(color = AppColors.SurfaceVariant)
 
                                     // Part 2: Standard Aluminum Profile Bar Stock Dimensions
                                     Text(
                                         text = "ثانياً: الأبعاد القياسية لقضبان وبروفايلات الألمنيوم (طول القضيب × المقطع × السماكة):",
-                                        color = Color(0xFF38BDF8),
+                                        color = AppColors.Accent,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 11.5.sp
                                     )
@@ -788,7 +788,7 @@ fun AluminumMelamineCalculatorDialog(
                                                         )
                                                     },
                                                     colors = FilterChipDefaults.filterChipColors(
-                                                        selectedContainerColor = Color(0xFF0284C7),
+                                                        selectedContainerColor = AppColors.AccentDark,
                                                         selectedLabelColor = Color.White
                                                     ),
                                                     modifier = Modifier.testTag("std_alu_bar_chip_${barLen.roundToInt()}")
@@ -806,7 +806,7 @@ fun AluminumMelamineCalculatorDialog(
                                                     standardBarLengthMm = (parsed * unitMultiplier).coerceIn(500f, 12000f)
                                                 }
                                             },
-                                            label = { Text("طول القضيب القياسي ($unitLabel)", fontSize = 9.5.sp) },
+                                            label = { Text("طول القضيب القياسي ($unitLabel)", fontSize = 11.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             singleLine = true,
                                             modifier = Modifier
@@ -823,7 +823,7 @@ fun AluminumMelamineCalculatorDialog(
                                         OutlinedTextField(
                                             value = aluminumSectionSizeText,
                                             onValueChange = { aluminumSectionSizeText = it },
-                                            label = { Text("مقطع القضيب (مم)", fontSize = 9.5.sp) },
+                                            label = { Text("مقطع القضيب (مم)", fontSize = 11.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                             singleLine = true,
                                             modifier = Modifier
@@ -833,7 +833,7 @@ fun AluminumMelamineCalculatorDialog(
                                         OutlinedTextField(
                                             value = aluminumThicknessText,
                                             onValueChange = { aluminumThicknessText = it },
-                                            label = { Text("سماكة الألمنيوم (مم)", fontSize = 9.5.sp) },
+                                            label = { Text("سماكة الألمنيوم (مم)", fontSize = 11.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             singleLine = true,
                                             modifier = Modifier
@@ -843,7 +843,7 @@ fun AluminumMelamineCalculatorDialog(
                                         OutlinedTextField(
                                             value = aluminumSawKerfText,
                                             onValueChange = { aluminumSawKerfText = it },
-                                            label = { Text("شفرة منشار الألمنيوم (مم)", fontSize = 9.5.sp) },
+                                            label = { Text("شفرة منشار الألمنيوم (مم)", fontSize = 11.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             singleLine = true,
                                             modifier = Modifier
@@ -853,7 +853,7 @@ fun AluminumMelamineCalculatorDialog(
                                         OutlinedTextField(
                                             value = aluminumBarEndTrimText,
                                             onValueChange = { aluminumBarEndTrimText = it },
-                                            label = { Text("تهذيب طرف القضيب (مم)", fontSize = 9.5.sp) },
+                                            label = { Text("تهذيب طرف القضيب (مم)", fontSize = 11.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                             singleLine = true,
                                             modifier = Modifier
@@ -863,7 +863,7 @@ fun AluminumMelamineCalculatorDialog(
                                         OutlinedTextField(
                                             value = aluminumWastePctText,
                                             onValueChange = { aluminumWastePctText = it },
-                                            label = { Text("هامش الهدر %", fontSize = 9.5.sp) },
+                                            label = { Text("هامش الهدر %", fontSize = 11.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                             singleLine = true,
                                             modifier = Modifier.weight(0.85f)
@@ -878,15 +878,15 @@ fun AluminumMelamineCalculatorDialog(
                     if (calcScopeMode == 0) {
                         item {
                             Surface(
-                                color = Color(0xFF1E293B),
+                                color = AppColors.Surface,
                                 shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, Color(0xFF0284C7)),
+                                border = BorderStroke(1.dp, AppColors.AccentDark),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
                                     Text(
                                         text = "1. أدخل مقاسات الخزانة / الوحدة المراد تفصيلها ($unitLabel):",
-                                        color = Color(0xFF38BDF8),
+                                        color = AppColors.Accent,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.sp
                                     )
@@ -1005,15 +1005,15 @@ fun AluminumMelamineCalculatorDialog(
                     // Section B: Aluminum Profile Structural System Selector
                     item {
                         Surface(
-                            color = Color(0xFF1E293B),
+                            color = AppColors.Surface,
                             shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, Color(0xFF334155)),
+                            border = BorderStroke(1.dp, AppColors.SurfaceVariant),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Text(
                                     text = "2. نظام تركيب بروفايلات الألمنيوم والخزائن:",
-                                    color = Color(0xFFF59E0B),
+                                    color = AppColors.Warning,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp
                                 )
@@ -1030,8 +1030,8 @@ fun AluminumMelamineCalculatorDialog(
                                             },
                                             label = { Text(sys.titleAr, fontSize = 10.sp) },
                                             colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = Color(0xFFF59E0B).copy(alpha = 0.25f),
-                                                selectedLabelColor = Color(0xFFFDE68A)
+                                                selectedContainerColor = AppColors.Warning.copy(alpha = 0.25f),
+                                                selectedLabelColor = AppColors.WarningPale
                                             )
                                         )
                                     }
@@ -1043,9 +1043,9 @@ fun AluminumMelamineCalculatorDialog(
                     // Section C: Detailed Aluminum Bars Cut-List & Bar Packing Breakdown
                     item {
                         Surface(
-                            color = Color(0xFF1E293B),
+                            color = AppColors.Surface,
                             shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, Color(0xFF38BDF8)),
+                            border = BorderStroke(1.dp, AppColors.Accent),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
@@ -1056,13 +1056,13 @@ fun AluminumMelamineCalculatorDialog(
                                 ) {
                                     Text(
                                         text = "3. كشف قص قضبان وبروفايلات الألمنيوم بالتفصيل:",
-                                        color = Color(0xFF38BDF8),
+                                        color = AppColors.Accent,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.sp
                                     )
                                     Text(
                                         text = "إجمالي القضبان القياسية: ${maxOf(aluSummary.requiredStandardBarsCount, packedBars.size)} قضيب × ${String.format(Locale.US, "%.2f", standardBarLengthMm / 1000f)}م (صافي القص ${(effectiveBarLengthMm / 10f).roundToInt()}سم)",
-                                        color = Color(0xFF34D399),
+                                        color = AppColors.SuccessLight,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 11.5.sp
                                     )
@@ -1075,18 +1075,18 @@ fun AluminumMelamineCalculatorDialog(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(vertical = 3.dp)
-                                            .background(Color(0xFF0F172A), RoundedCornerShape(8.dp))
+                                            .background(AppColors.Background, RoundedCornerShape(8.dp))
                                             .padding(horizontal = 10.dp, vertical = 6.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(cut.profileName, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                                            Text(cut.orientation.labelAr, color = Color(0xFF94A3B8), fontSize = 10.sp)
+                                            Text(cut.orientation.labelAr, color = AppColors.TextSecondary, fontSize = 10.sp)
                                         }
                                         Text(
                                             text = "العدد: ${cut.quantity} × الطول: ${cut.lengthMm.roundToInt()} مم (${(cut.lengthMm / 10f)} سم) = ${"%.2f".format(cut.totalLengthMeters)} م.ط",
-                                            color = Color(0xFF38BDF8),
+                                            color = AppColors.Accent,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold
                                         )
@@ -1097,7 +1097,7 @@ fun AluminumMelamineCalculatorDialog(
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(
                                         text = "توزيع القص على القضبان القياسية (${(standardBarLengthMm / 10f).roundToInt()} سم - منشار ${aluSawKerfMm}مم):",
-                                        color = Color(0xFFFDE68A),
+                                        color = AppColors.WarningPale,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -1107,7 +1107,7 @@ fun AluminumMelamineCalculatorDialog(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .padding(vertical = 4.dp)
-                                                .background(Color(0xFF0F172A), RoundedCornerShape(8.dp))
+                                                .background(AppColors.Background, RoundedCornerShape(8.dp))
                                                 .padding(8.dp)
                                         ) {
                                             Row(
@@ -1122,7 +1122,7 @@ fun AluminumMelamineCalculatorDialog(
                                                 )
                                                 Text(
                                                     text = "استغلال ${"%.1f".format(bar.utilizationPercentage)}% | هدر ${"%.1f".format(bar.wastePercentage)}%",
-                                                    color = Color(0xFF10B981),
+                                                    color = AppColors.Success,
                                                     fontSize = 10.sp,
                                                     fontWeight = FontWeight.Bold
                                                 )
@@ -1133,14 +1133,14 @@ fun AluminumMelamineCalculatorDialog(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .height(10.dp),
-                                                color = Color(0xFF38BDF8),
-                                                trackColor = Color(0xFF334155)
+                                                color = AppColors.Accent,
+                                                trackColor = AppColors.SurfaceVariant
                                             )
                                             Spacer(modifier = Modifier.height(3.dp))
                                             Text(
                                                 text = "القطع الفردية (${bar.cuts.size}): ${bar.cuts.joinToString(" ، ") { "${it.first} (${it.second.roundToInt()} مم)" }}",
-                                                color = Color(0xFF94A3B8),
-                                                fontSize = 9.sp
+                                                color = AppColors.TextSecondary,
+                                                fontSize = 11.sp
                                             )
                                         }
                                     }
@@ -1152,9 +1152,9 @@ fun AluminumMelamineCalculatorDialog(
                     // Section D: Detailed Melamine Panels Cut-List & Standard Sheet Nesting Breakdown
                     item {
                         Surface(
-                            color = Color(0xFF1E293B),
+                            color = AppColors.Surface,
                             shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, Color(0xFF10B981)),
+                            border = BorderStroke(1.dp, AppColors.Success),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
@@ -1165,13 +1165,13 @@ fun AluminumMelamineCalculatorDialog(
                                 ) {
                                     Text(
                                         text = "4. كشف تفصيل وقص ألواح الميلامين القياسية (${(sheetLengthMm / 10f).roundToInt()}×${(sheetWidthMm / 10f).roundToInt()} سم):",
-                                        color = Color(0xFF34D399),
+                                        color = AppColors.SuccessLight,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.sp
                                     )
                                     Text(
                                         text = "العرض الداخلي الصافي: ${customCabinet.internalWidthMm.roundToInt()} مم (${(customCabinet.internalWidthMm / 10f)} سم)",
-                                        color = Color(0xFFFDE68A),
+                                        color = AppColors.WarningPale,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -1183,7 +1183,7 @@ fun AluminumMelamineCalculatorDialog(
                                 if (packedMelamineSheets.isNotEmpty()) {
                                     Text(
                                         text = "توزيع الألواح القياسية (${packedMelamineSheets.size} لوح × ${(sheetLengthMm / 10f).roundToInt()}×${(sheetWidthMm / 10f).roundToInt()} سم | تشذيب ${sheetTrimMm.roundToInt()}مم | منشار ${woodSawKerfMm}مم):",
-                                        color = Color(0xFFFDE68A),
+                                        color = AppColors.WarningPale,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -1193,7 +1193,7 @@ fun AluminumMelamineCalculatorDialog(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .padding(vertical = 2.dp)
-                                                .background(Color(0xFF0F172A), RoundedCornerShape(8.dp))
+                                                .background(AppColors.Background, RoundedCornerShape(8.dp))
                                                 .padding(horizontal = 10.dp, vertical = 5.dp),
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically
@@ -1206,7 +1206,7 @@ fun AluminumMelamineCalculatorDialog(
                                             )
                                             Text(
                                                 text = "استغلال: ${"%.1f".format(sheet.utilizationPercentage)}% | هدر: ${"%.2f".format(sheet.wasteAreaSqM)} م² (${"%.1f".format(sheet.wastePercentage)}%)",
-                                                color = Color(0xFF34D399),
+                                                color = AppColors.SuccessLight,
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
@@ -1220,7 +1220,7 @@ fun AluminumMelamineCalculatorDialog(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(vertical = 3.dp)
-                                            .background(Color(0xFF0F172A), RoundedCornerShape(8.dp))
+                                            .background(AppColors.Background, RoundedCornerShape(8.dp))
                                             .padding(horizontal = 10.dp, vertical = 6.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
@@ -1235,14 +1235,14 @@ fun AluminumMelamineCalculatorDialog(
                                             if (part.formulaNoteAr.isNotBlank()) {
                                                 Text(
                                                     text = part.formulaNoteAr,
-                                                    color = Color(0xFF94A3B8),
+                                                    color = AppColors.TextSecondary,
                                                     fontSize = 10.sp
                                                 )
                                             }
                                         }
                                         Text(
                                             text = "العدد: ${part.quantity} × [${part.lengthMm.roundToInt()}×${part.widthMm.roundToInt()} مم | (${(part.lengthMm / 10f)}×${(part.widthMm / 10f)} سم)]",
-                                            color = Color(0xFF34D399),
+                                            color = AppColors.SuccessLight,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold
                                         )
@@ -1264,33 +1264,33 @@ fun AluminumMelamineCalculatorDialog(
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedButton(
                             onClick = onOpenAluminumBarNesting,
-                            border = BorderStroke(1.dp, Color(0xFF10B981)),
+                            border = BorderStroke(1.dp, AppColors.Success),
                             modifier = Modifier.testTag("open_alu_bar_nesting_from_calc_btn")
                         ) {
-                            Icon(Icons.Default.Straighten, contentDescription = null, tint = Color(0xFF10B981), modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Straighten, contentDescription = null, tint = AppColors.Success, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("تعشيق قضبان الألمنيوم (1D Nesting)", color = Color(0xFF10B981), fontSize = 11.sp)
+                            Text("تعشيق قضبان الألمنيوم (1D Nesting)", color = AppColors.Success, fontSize = 11.sp)
                         }
                         OutlinedButton(
                             onClick = onOpenFullNestingOptimizer,
-                            border = BorderStroke(1.dp, Color(0xFF38BDF8))
+                            border = BorderStroke(1.dp, AppColors.Accent)
                         ) {
-                            Icon(Icons.Default.ContentCut, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.ContentCut, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("مخطط تعشيق الألواح 2D", color = Color(0xFF38BDF8), fontSize = 11.sp)
+                            Text("مخطط تعشيق الألواح 2D", color = AppColors.Accent, fontSize = 11.sp)
                         }
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = onDismiss) {
-                            Text("إغلاق", color = Color(0xFF94A3B8))
+                            Text("إغلاق", color = AppColors.TextSecondary)
                         }
                         Button(
                             onClick = {
                                 onCreateOrUpdateCabinetIn3D(customCabinet)
                                 onDismiss()
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
+                            colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                             modifier = Modifier.testTag("apply_alu_calc_to_3d_btn")
                         ) {
                             Icon(Icons.Default.AddBox, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -1319,9 +1319,9 @@ private fun CalcKpiItem(
     color: Color
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, color = Color(0xFF94A3B8), fontSize = 10.sp)
+        Text(label, color = AppColors.TextSecondary, fontSize = 10.sp)
         Text(value, color = color, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        Text(subValue, color = Color(0xFFCBD5E1), fontSize = 9.sp)
+        Text(subValue, color = AppColors.TextSecondary, fontSize = 11.sp)
     }
 }
 
@@ -1334,15 +1334,15 @@ private fun StepperMini(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .background(Color(0xFF0F172A), RoundedCornerShape(8.dp))
+            .background(AppColors.Background, RoundedCornerShape(8.dp))
             .padding(horizontal = 6.dp, vertical = 2.dp)
     ) {
         Text("$label: $count", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
         Spacer(modifier = Modifier.width(4.dp))
         Icon(
             Icons.Default.Remove,
-            contentDescription = null,
-            tint = Color(0xFF94A3B8),
+            contentDescription = "تقليل العدد",
+            tint = AppColors.TextSecondary,
             modifier = Modifier
                 .size(16.dp)
                 .clickable { onChange(count - 1) }
@@ -1350,8 +1350,8 @@ private fun StepperMini(
         Spacer(modifier = Modifier.width(4.dp))
         Icon(
             Icons.Default.Add,
-            contentDescription = null,
-            tint = Color(0xFF38BDF8),
+            contentDescription = "زيادة العدد",
+            tint = AppColors.Accent,
             modifier = Modifier
                 .size(16.dp)
                 .clickable { onChange(count + 1) }
