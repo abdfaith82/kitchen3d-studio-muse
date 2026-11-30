@@ -7,7 +7,9 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * Slice 7 — strings migration pass 1.
+ * Slice 7 — strings migration pass 1 (Phase A).
+ * Slice 2 — strings migration pass 2 (Phase D): ExportStudioDialog
+ * (156 export_* keys) + AluminumMelamineCalculatorDialog (81 calc_* keys).
  *
  * Pure-JVM guard: every string key in the default (Arabic) strings.xml must
  * exist in values-en/strings.xml and vice versa (except app_name, which the
@@ -15,6 +17,15 @@ import javax.xml.parsers.DocumentBuilderFactory
  * positional placeholders (%1$s, %2$d, …) in both locales — otherwise a
  * stringResource(R.string.x, …) call crashes at runtime with
  * MissingFormatArgumentException / FormatFlagsConversionMismatchException.
+ *
+ * Pass 2 adds: every MIGRATED key (export_* / calc_*) must exist in all 8
+ * locale files (values + values-en/fr/es/pt/tr/de/it), with identical
+ * placeholders and no empty value. Phase A keys (main_*, materials_*,
+ * room_*, projects_*, options_*) are only required in ar + en — the other
+ * six locales fall back to the Arabic default for them until a later pass
+ * migrates them. The 36-key AppLocale.kt dictionary is NOT duplicated here:
+ * it stays the single source for the Global Studio dialog and is covered by
+ * GlobalRealismTest.
  */
 class StringsParityTest {
 
@@ -41,11 +52,24 @@ class StringsParityTest {
 
     private val formatArg = Regex("%(\\d+)\\$[0-9.]*[sdif]")
 
+    private val locales = listOf(
+        "values", "values-en", "values-fr", "values-es",
+        "values-pt", "values-tr", "values-de", "values-it"
+    )
+
+    private val migratedPrefixes = listOf("export_", "calc_")
+
+    private fun loadAllLocales(): Map<String, Map<String, String>> =
+        locales.associateWith { loadStrings(resFile("src/main/res/$it/strings.xml")) }
+
+    private fun migratedKeys(ar: Map<String, String>): Set<String> =
+        ar.keys.filter { key -> migratedPrefixes.any { key.startsWith(it) } }.toSet()
+
     @Test
     fun defaultAndEnglishKeysMatch() {
         val ar = loadStrings(resFile("src/main/res/values/strings.xml"))
         val en = loadStrings(resFile("src/main/res/values-en/strings.xml"))
-        assertTrue("expected the migrated string set to be substantial", ar.size >= 200)
+        assertTrue("expected the migrated string set to be substantial", ar.size >= 450)
         // app_name lives only in the default file; English inherits it.
         assertEquals(ar.keys - "app_name", en.keys)
     }
@@ -68,6 +92,46 @@ class StringsParityTest {
         val en = loadStrings(resFile("src/main/res/values-en/strings.xml"))
         (ar + en).forEach { (key, value) ->
             assertTrue("empty string for key '$key'", value.isNotBlank())
+        }
+    }
+
+    @Test
+    fun migratedKeysExistInAllLocales() {
+        val all = loadAllLocales()
+        val ar = all.getValue("values")
+        val migrated = migratedKeys(ar)
+        // 156 export_* + 81 calc_* keys.
+        assertEquals(237, migrated.size)
+        for ((locale, map) in all) {
+            val missing = migrated - map.keys
+            assertTrue("locale $locale is missing migrated keys: $missing", missing.isEmpty())
+        }
+    }
+
+    @Test
+    fun formatPlaceholdersMatchAcrossAllLocales() {
+        val all = loadAllLocales()
+        val ar = all.getValue("values")
+        for ((key, arValue) in ar) {
+            val arArgs = formatArg.findAll(arValue).map { it.groupValues[1] }.toSortedSet()
+            for ((locale, map) in all) {
+                val value = map[key] ?: continue
+                val args = formatArg.findAll(value).map { it.groupValues[1] }.toSortedSet()
+                assertEquals(
+                    "placeholder mismatch for key '$key' in $locale: ar=$arValue $locale=$value",
+                    arArgs, args
+                )
+            }
+        }
+    }
+
+    @Test
+    fun noEmptyStringsInAnyLocale() {
+        for (locale in locales) {
+            val map = loadStrings(resFile("src/main/res/$locale/strings.xml"))
+            map.forEach { (key, value) ->
+                assertTrue("empty string for key '$key' in $locale", value.isNotBlank())
+            }
         }
     }
 }

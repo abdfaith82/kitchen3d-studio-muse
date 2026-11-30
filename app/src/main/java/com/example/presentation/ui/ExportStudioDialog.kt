@@ -5,6 +5,7 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,6 +28,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -34,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import com.example.R
 import com.example.core.export.DxfExporter
 import com.example.core.export.ImageExporter
 import com.example.core.export.JsonProjectExporter
@@ -49,12 +52,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-enum class ExportTab(val title: String, val icon: ImageVector) {
-    PDF_BLUEPRINT("مخطط 2D و PDF", Icons.Default.PictureAsPdf),
-    DXF_CAD("هندسي DXF", Icons.Default.Architecture),
-    JSON_DATA("ملفات وعناصر JSON", Icons.Default.DataObject),
-    ROOM_PACKAGE("حزمة .room", Icons.Default.Inventory2),
-    JPG_SNAPSHOT("صورة للطباعة", Icons.Default.Image)
+enum class ExportTab(@StringRes val titleRes: Int, val icon: ImageVector) {
+    PDF_BLUEPRINT(R.string.export_tab_pdf_blueprint, Icons.Default.PictureAsPdf),
+    DXF_CAD(R.string.export_tab_dxf, Icons.Default.Architecture),
+    JSON_DATA(R.string.export_tab_json, Icons.Default.DataObject),
+    ROOM_PACKAGE(R.string.export_tab_room, Icons.Default.Inventory2),
+    JPG_SNAPSHOT(R.string.export_tab_jpg, Icons.Default.Image)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,14 +95,14 @@ fun ExportStudioDialog(
                     val bmp = BitmapFactory.decodeStream(stream)
                     if (bmp != null) {
                         viewModel.updateWorkshopBranding(workshopNameText, bmp)
-                        exportStatusMessage = "تمت إضافة شعار الورشة للمخطط التنفيذي بنجاح"
+                        exportStatusMessage = context.getString(R.string.export_logo_added)
                     } else {
                         // v1.12 (P1-11): a corrupt/unreadable image used to fail silently.
-                        exportStatusMessage = "تعذّر قراءة الصورة المختارة — جرّب صورة أخرى"
+                        exportStatusMessage = context.getString(R.string.export_logo_read_failed)
                     }
                 }
             } catch (_: Exception) {
-                exportStatusMessage = "تعذّر قراءة الصورة المختارة — جرّب صورة أخرى"
+                exportStatusMessage = context.getString(R.string.export_logo_read_failed)
             }
         }
     }
@@ -114,10 +117,10 @@ fun ExportStudioDialog(
                 val unpacked = RoomProjectPackager.importFromUri(context, uri)
                 viewModel.applyImportedProject(unpacked.project)
                 lastImportedManifest = unpacked.manifest
-                exportStatusMessage = "تم استيراد المشروع بنجاح: ${unpacked.project.name} (${unpacked.project.elements.size} وحدة)"
-                Toast.makeText(context, "تم استيراد وقراءة المشروع أوفلاين بنجاح!", Toast.LENGTH_SHORT).show()
+                exportStatusMessage = context.getString(R.string.export_room_imported_fmt, unpacked.project.name, unpacked.project.elements.size)
+                Toast.makeText(context, context.getString(R.string.export_room_imported_offline), Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                exportStatusMessage = exportFailureMessage("قراءة الحزمة", e)
+                exportStatusMessage = exportFailureMessage(context, context.getString(R.string.export_op_read_package), e)
                 Toast.makeText(context, exportStatusMessage, Toast.LENGTH_LONG).show()
             } finally {
                 isProcessing = false
@@ -134,12 +137,12 @@ fun ExportStudioDialog(
                 isProcessing = true
                 val jsonText = context.contentResolver.openInputStream(uri)?.use { stream ->
                     stream.readBytes().toString(StandardCharsets.UTF_8)
-                } ?: throw IllegalArgumentException("تعذر قراءة ملف JSON المحدد")
+                } ?: throw IllegalArgumentException(context.getString(R.string.export_json_read_failed))
                 val importedProject = viewModel.importProjectOrElementsFromJson(jsonText)
-                exportStatusMessage = "تم استيراد ملف وعناصر JSON بنجاح: ${importedProject.name} (${importedProject.elements.size} عنصر)"
-                Toast.makeText(context, "تم استيراد عناصر وبيانات JSON بنجاح!", Toast.LENGTH_SHORT).show()
+                exportStatusMessage = context.getString(R.string.export_json_imported_fmt, importedProject.name, importedProject.elements.size)
+                Toast.makeText(context, context.getString(R.string.export_json_imported_toast), Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                exportStatusMessage = exportFailureMessage("استيراد ملف JSON", e)
+                exportStatusMessage = exportFailureMessage(context, context.getString(R.string.export_op_import_json), e)
                 Toast.makeText(context, exportStatusMessage, Toast.LENGTH_LONG).show()
             } finally {
                 isProcessing = false
@@ -161,13 +164,13 @@ fun ExportStudioDialog(
             includeMepUtilitiesLayer = includeMepUtilitiesLayer,
             includeCabinetsLayer = includeCabinetsLayer,
             useCentimeters = useCentimeters,
-            workshopName = workshopNameText.ifBlank { "ورشة التصميم الهندسي للمطابخ الذكية" },
+            workshopName = workshopNameText.ifBlank { context.getString(R.string.export_default_workshop) },
             workshopLogoBitmap = state.workshopLogoBitmap
         )
     }
 
     DialogScaffold(
-        title = "6. نظام استخراج المخطط الهندسي والتنفيذي (2D Blueprint)",
+        title = stringResource(R.string.export_dialog_title),
         icon = Icons.Default.Share,
         onDismiss = onDismiss,
         testTag = "export_studio_dialog",
@@ -178,7 +181,7 @@ fun ExportStudioDialog(
                     .fillMaxSize()
                     .padding(20.dp)) {
             Text(
-                        text = "فصل طبقات المخطط بالسنتمتر (الإنشائي + الكهرباء والسباكة والغاز) • إضافة شعار ورشتك يدوياً",
+                        text = stringResource(R.string.export_dialog_subtitle),
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -192,9 +195,9 @@ fun ExportStudioDialog(
                                 try {
                                     val apkFile = ShareExportHelper.exportAndShareInstalledApk(context)
                                     val sizeMb = String.format(Locale.US, "%.1f", apkFile.length() / (1024f * 1024f))
-                                    exportStatusMessage = "تم استخراج ملف التطبيق Kitchen3DStudio_Release.apk ($sizeMb MB) وجاهز للحفظ والمشاركة"
+                                    exportStatusMessage = context.getString(R.string.export_apk_extracted_fmt, sizeMb)
                                 } catch (e: Exception) {
-                                    exportStatusMessage = exportFailureMessage("تصدير ملف APK", e)
+                                    exportStatusMessage = exportFailureMessage(context, context.getString(R.string.export_op_export_apk), e)
                                 }
                             },
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.SuccessLight),
@@ -204,7 +207,7 @@ fun ExportStudioDialog(
                         ) {
                             Icon(Icons.Default.Android, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("تصدير ملف APK", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.export_op_export_apk), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     Spacer(modifier = Modifier.height(10.dp))
@@ -223,7 +226,7 @@ fun ExportStudioDialog(
                             selected = selectedTab == tab,
                             onClick = { selectedTab = tab },
                             icon = { Icon(tab.icon, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                            text = { Text(tab.title, fontSize = 11.sp, fontWeight = if (selectedTab == tab) FontWeight.Bold else FontWeight.Normal) }
+                            text = { Text(stringResource(tab.titleRes), fontSize = 11.sp, fontWeight = if (selectedTab == tab) FontWeight.Bold else FontWeight.Normal) }
                         )
                     }
                 }
@@ -290,15 +293,15 @@ fun ExportStudioDialog(
                                             config = currentPdfConfig.copy(previewBitmap = rendered3DBitmap)
                                         )
 
-                                        exportStatusMessage = "تم توليد تقرير PDF الاحترافي الشامل (صور الرندر 3D + قائمة المواد BOM والإكسسوارات + المخطط الهندسي) (${pdfFile.length() / 1024} كيلوبايت)"
+                                        exportStatusMessage = context.getString(R.string.export_pdf_report_fmt, pdfFile.length() / 1024)
                                         ShareExportHelper.shareFile(
                                             context = context,
                                             file = pdfFile,
                                             mimeType = ShareExportHelper.MIME_PDF,
-                                            dialogTitle = "إرسال ومشاركة تقرير المشروع PDF عبر تطبيقات المراسلة"
+                                            dialogTitle = context.getString(R.string.export_share_pdf_title)
                                         )
                                     } catch (e: Exception) {
-                                        exportStatusMessage = exportFailureMessage("إنشاء ملف PDF", e)
+                                        exportStatusMessage = exportFailureMessage(context, context.getString(R.string.export_op_create_pdf), e)
                                         Toast.makeText(context, exportStatusMessage, Toast.LENGTH_LONG).show()
                                     } finally {
                                         isProcessing = false
@@ -316,15 +319,15 @@ fun ExportStudioDialog(
                                             bitmap = highResBmp,
                                             projectName = "${state.project.name}_2D_Blueprint"
                                         )
-                                        exportStatusMessage = "تم تصدير صورة المخطط التنفيذي عالية الجودة جاهزة للطباعة (${jpgFile.length() / 1024} كيلوبايت)"
+                                        exportStatusMessage = context.getString(R.string.export_jpg_exported_fmt, jpgFile.length() / 1024)
                                         ShareExportHelper.shareFile(
                                             context = context,
                                             file = jpgFile,
                                             mimeType = ShareExportHelper.MIME_JPEG,
-                                            dialogTitle = "مشاركة صورة المخطط التنفيذي للطباعة"
+                                            dialogTitle = context.getString(R.string.export_share_image_title)
                                         )
                                     } catch (e: Exception) {
-                                        exportStatusMessage = exportFailureMessage("تصدير صورة المخطط", e)
+                                        exportStatusMessage = exportFailureMessage(context, context.getString(R.string.export_op_export_image), e)
                                     } finally {
                                         isProcessing = false
                                     }
@@ -349,8 +352,8 @@ fun ExportStudioDialog(
                                             config = currentPdfConfig.copy(previewBitmap = rendered3DBitmap)
                                         )
                                         val r = state.project.room
-                                        val dimsText = "${(r.widthMm / 10f).toInt()}×${(r.depthMm / 10f).toInt()} سم (ارتفاع ${(r.heightMm / 10f).toInt()} سم)"
-                                        exportStatusMessage = "تم تجهيز المخطط للمشاركة عبر تطبيقات التواصل الاجتماعي (${pdfFile.length() / 1024} KB)"
+                                        val dimsText = context.getString(R.string.export_room_dims_text_fmt, (r.widthMm / 10f).toInt(), (r.depthMm / 10f).toInt(), (r.heightMm / 10f).toInt())
+                                        exportStatusMessage = context.getString(R.string.export_blueprint_social_fmt, pdfFile.length() / 1024)
                                         ShareExportHelper.shareBlueprintViaSocialOrMessaging(
                                             context = context,
                                             file = pdfFile,
@@ -361,7 +364,7 @@ fun ExportStudioDialog(
                                             roomDimensionsText = dimsText
                                         )
                                     } catch (e: Exception) {
-                                        exportStatusMessage = exportFailureMessage("مشاركة الملف", e)
+                                        exportStatusMessage = exportFailureMessage(context, context.getString(R.string.export_op_share_file), e)
                                     } finally {
                                         isProcessing = false
                                     }
@@ -386,8 +389,8 @@ fun ExportStudioDialog(
                                             config = currentPdfConfig.copy(previewBitmap = rendered3DBitmap)
                                         )
                                         val r = state.project.room
-                                        val dimsText = "${(r.widthMm / 10f).toInt()}×${(r.depthMm / 10f).toInt()} سم (ارتفاع ${(r.heightMm / 10f).toInt()} سم)"
-                                        exportStatusMessage = "تم تجهيز المخطط للإرسال عبر البريد الإلكتروني للورشة (${pdfFile.length() / 1024} KB)"
+                                        val dimsText = context.getString(R.string.export_room_dims_text_fmt, (r.widthMm / 10f).toInt(), (r.depthMm / 10f).toInt(), (r.heightMm / 10f).toInt())
+                                        exportStatusMessage = context.getString(R.string.export_blueprint_email_fmt, pdfFile.length() / 1024)
                                         ShareExportHelper.shareBlueprintViaEmail(
                                             context = context,
                                             file = pdfFile,
@@ -399,7 +402,7 @@ fun ExportStudioDialog(
                                             roomDimensionsText = dimsText
                                         )
                                     } catch (e: Exception) {
-                                        exportStatusMessage = exportFailureMessage("إعداد البريد", e)
+                                        exportStatusMessage = exportFailureMessage(context, context.getString(R.string.export_op_setup_email), e)
                                     } finally {
                                         isProcessing = false
                                     }
@@ -422,15 +425,15 @@ fun ExportStudioDialog(
 
                                         val result = viewModel.exportFloorPlanToDxfFile(dxfFile, dxfOptions)
 
-                                        exportStatusMessage = "تم تسلسل وتصدير مخطط 2D إلى ملف DXF بنجاح (${result.totalEntitiesCount} كيان هندسي • ${dxfFile.length() / 1024} كيلوبايت)"
+                                        exportStatusMessage = context.getString(R.string.export_dxf_exported_fmt, result.totalEntitiesCount, dxfFile.length() / 1024)
                                         ShareExportHelper.shareFile(
                                             context = context,
                                             file = dxfFile,
                                             mimeType = ShareExportHelper.MIME_DXF,
-                                            dialogTitle = "مشاركة ملف CAD DXF"
+                                            dialogTitle = context.getString(R.string.export_share_dxf_title)
                                         )
                                     } catch (e: Exception) {
-                                        exportStatusMessage = exportFailureMessage("إنشاء ملف DXF", e)
+                                        exportStatusMessage = exportFailureMessage(context, context.getString(R.string.export_op_create_dxf), e)
                                         Toast.makeText(context, exportStatusMessage, Toast.LENGTH_LONG).show()
                                     } finally {
                                         isProcessing = false
@@ -454,15 +457,15 @@ fun ExportStudioDialog(
 
                                         val result = viewModel.exportProjectAndElementsToJsonFile(jsonFile, jsonOptions)
 
-                                        exportStatusMessage = "تم استخراج وتصدير ملف JSON بنجاح (${result.exportedElementsCount} عنصر • ${String.format(Locale.US, "%.1f", jsonFile.length() / 1024f)} KB)"
+                                        exportStatusMessage = context.getString(R.string.export_json_exported_fmt, result.exportedElementsCount, jsonFile.length() / 1024f)
                                         ShareExportHelper.shareFile(
                                             context = context,
                                             file = jsonFile,
                                             mimeType = ShareExportHelper.MIME_JSON,
-                                            dialogTitle = "مشاركة ملف وعناصر المطبخ JSON"
+                                            dialogTitle = context.getString(R.string.export_share_json_title)
                                         )
                                     } catch (e: Exception) {
-                                        exportStatusMessage = exportFailureMessage("تصدير ملف JSON", e)
+                                        exportStatusMessage = exportFailureMessage(context, context.getString(R.string.export_op_export_json), e)
                                         Toast.makeText(context, exportStatusMessage, Toast.LENGTH_LONG).show()
                                     } finally {
                                         isProcessing = false
@@ -471,8 +474,8 @@ fun ExportStudioDialog(
                                 onCopyJsonToClipboard = { jsonString, label ->
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                     clipboard?.setPrimaryClip(ClipData.newPlainText(label, jsonString))
-                                    exportStatusMessage = "تم نسخ كود JSON ($label) إلى الحافظة بنجاح!"
-                                    Toast.makeText(context, "تم نسخ كود JSON إلى الحافظة", Toast.LENGTH_SHORT).show()
+                                    exportStatusMessage = context.getString(R.string.export_json_copied_fmt, label)
+                                    Toast.makeText(context, context.getString(R.string.export_json_copied_toast), Toast.LENGTH_SHORT).show()
                                 },
                                 onImportJsonFile = {
                                     jsonFilePickerLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
@@ -494,15 +497,15 @@ fun ExportStudioDialog(
                                             thumbnailBitmap = null,
                                             enableEncryption = true
                                         )
-                                        exportStatusMessage = "تم إنشاء حزمة .room بنجاح (${roomFile.length() / 1024} كيلوبايت)"
+                                        exportStatusMessage = context.getString(R.string.export_room_created_fmt, roomFile.length() / 1024)
                                         ShareExportHelper.shareFile(
                                             context = context,
                                             file = roomFile,
                                             mimeType = ShareExportHelper.MIME_ROOM,
-                                            dialogTitle = "مشاركة حزمة مشروع المطبخ .room"
+                                            dialogTitle = context.getString(R.string.export_share_room_title)
                                         )
                                     } catch (e: Exception) {
-                                        exportStatusMessage = exportFailureMessage("تصدير الحزمة", e)
+                                        exportStatusMessage = exportFailureMessage(context, context.getString(R.string.export_op_export_package), e)
                                         Toast.makeText(context, exportStatusMessage, Toast.LENGTH_LONG).show()
                                     } finally {
                                         isProcessing = false
@@ -530,15 +533,15 @@ fun ExportStudioDialog(
                                             bitmap = highResBmp,
                                             projectName = state.project.name
                                         )
-                                        exportStatusMessage = "تم حفظ صورة المخطط التنفيذي عالية الجودة للطباعة (${jpgFile.length() / 1024} كيلوبايت)"
+                                        exportStatusMessage = context.getString(R.string.export_jpg_saved_fmt, jpgFile.length() / 1024)
                                         ShareExportHelper.shareFile(
                                             context = context,
                                             file = jpgFile,
                                             mimeType = ShareExportHelper.MIME_JPEG,
-                                            dialogTitle = "مشاركة صورة المخطط التنفيذي JPG"
+                                            dialogTitle = context.getString(R.string.export_share_jpg_title)
                                         )
                                     } catch (e: Exception) {
-                                        exportStatusMessage = exportFailureMessage("تصدير الصورة", e)
+                                        exportStatusMessage = exportFailureMessage(context, context.getString(R.string.export_op_export_photo), e)
                                         Toast.makeText(context, exportStatusMessage, Toast.LENGTH_LONG).show()
                                     } finally {
                                         isProcessing = false
@@ -562,7 +565,7 @@ fun ExportStudioDialog(
                             strokeWidth = 2.dp
                         )
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text("جاري المعالجة والتوليد أوفلاين...", fontSize = 12.sp, color = AppColors.TextSecondary)
+                        Text(stringResource(R.string.export_processing), fontSize = 12.sp, color = AppColors.TextSecondary)
                     }
                 } else if (exportStatusMessage != null) {
                     Spacer(modifier = Modifier.height(8.dp))
@@ -631,7 +634,7 @@ private fun PdfBlueprintExportSection(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    "مشاركة المخططات مباشرة مع الورش أو الأصدقاء (تواصل اجتماعي / بريد إلكتروني):",
+                    stringResource(R.string.export_share_direct),
                     color = AppColors.WarningLight,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
@@ -639,7 +642,7 @@ private fun PdfBlueprintExportSection(
                 OutlinedTextField(
                     value = workshopEmail,
                     onValueChange = { workshopEmail = it },
-                    label = { Text("البريد الإلكتروني للورشة أو الصديق (اختياري للإرسال المباشر)", fontSize = 10.sp) },
+                    label = { Text(stringResource(R.string.export_workshop_email_label), fontSize = 10.sp) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("workshop_email_input")
                 )
@@ -656,7 +659,7 @@ private fun PdfBlueprintExportSection(
                     ) {
                         Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("مشاركة عبر التواصل / واتساب", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.export_share_social), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Button(
                         onClick = { onShareViaEmail(workshopEmail) },
@@ -667,7 +670,7 @@ private fun PdfBlueprintExportSection(
                     ) {
                         Icon(Icons.Default.Email, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("إرسال بالبريد الإلكتروني للورشة", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.export_send_email), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -682,7 +685,7 @@ private fun PdfBlueprintExportSection(
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(
-                    "إضافة شعار واسم ورشتك يدوياً على المخطط التنفيذي:",
+                    stringResource(R.string.export_branding_title),
                     color = AppColors.Accent,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
@@ -696,7 +699,7 @@ private fun PdfBlueprintExportSection(
                     OutlinedTextField(
                         value = workshopName,
                         onValueChange = onWorkshopNameChange,
-                        label = { Text("اسم الورشة / المعرض", fontSize = 10.sp) },
+                        label = { Text(stringResource(R.string.export_workshop_name_label), fontSize = 10.sp) },
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("workshop_name_input")
                     )
@@ -706,12 +709,12 @@ private fun PdfBlueprintExportSection(
                     ) {
                         Icon(Icons.Default.Upload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (workshopLogoBitmap == null) "رفع شعار الورشة" else "تغيير الشعار", fontSize = 11.sp)
+                        Text(if (workshopLogoBitmap == null) stringResource(R.string.export_upload_logo) else stringResource(R.string.export_change_logo), fontSize = 11.sp)
                     }
                     if (workshopLogoBitmap != null) {
                         Image(
                             bitmap = workshopLogoBitmap.asImageBitmap(),
-                            contentDescription = "شعار الورشة",
+                            contentDescription = stringResource(R.string.export_logo_desc),
                             modifier = Modifier
                                 .size(38.dp)
                                 .clip(RoundedCornerShape(6.dp))
@@ -736,7 +739,7 @@ private fun PdfBlueprintExportSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "فصل طبقات المخطط التنفيذي (Layer Separation):",
+                        stringResource(R.string.export_layers_title),
                         color = AppColors.SuccessLight,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
@@ -744,7 +747,7 @@ private fun PdfBlueprintExportSection(
                     FilterChip(
                         selected = useCentimeters,
                         onClick = { onToggleUseCentimeters(!useCentimeters) },
-                        label = { Text(if (useCentimeters) "الوحدة: سنتمتر (سم)" else "الوحدة: مليمتر (مم)", fontSize = 10.sp) }
+                        label = { Text(if (useCentimeters) stringResource(R.string.export_unit_cm) else stringResource(R.string.export_unit_mm), fontSize = 10.sp) }
                     )
                 }
                 Row(
@@ -754,19 +757,19 @@ private fun PdfBlueprintExportSection(
                     FilterChip(
                         selected = includeStructuralLayer,
                         onClick = { onToggleStructuralLayer(!includeStructuralLayer) },
-                        label = { Text("طبقة الغرفة والفتحات", fontSize = 10.sp) },
+                        label = { Text(stringResource(R.string.export_layer_room), fontSize = 10.sp) },
                         modifier = Modifier.testTag("layer_toggle_structural")
                     )
                     FilterChip(
                         selected = includeMepUtilitiesLayer,
                         onClick = { onToggleMepUtilitiesLayer(!includeMepUtilitiesLayer) },
-                        label = { Text("طبقة الخدمات (كهرباء/سباكة/غاز)", fontSize = 10.sp) },
+                        label = { Text(stringResource(R.string.export_layer_mep), fontSize = 10.sp) },
                         modifier = Modifier.testTag("layer_toggle_mep_utilities")
                     )
                     FilterChip(
                         selected = includeCabinetsLayer,
                         onClick = { onToggleCabinetsLayer(!includeCabinetsLayer) },
-                        label = { Text("طبقة الخزائن", fontSize = 10.sp) },
+                        label = { Text(stringResource(R.string.export_layer_cabinets), fontSize = 10.sp) },
                         modifier = Modifier.testTag("layer_toggle_cabinets")
                     )
                 }
@@ -775,24 +778,24 @@ private fun PdfBlueprintExportSection(
 
         // 3. Pages selection
         ExportCheckboxItem(
-            title = "صفحة 1: المخطط الهندسي والتنفيذي للموقع 2D (بالسنتمتر)",
-            desc = "يعزل طبقة الغرفة الإنشائية والفتحات وطبقة تمديدات الخدمات (الكهرباء والسباكة والغاز) بالسنتمتر ليعمل كدليل عمل للموقع",
+            title = stringResource(R.string.export_pdf_page1_title),
+            desc = stringResource(R.string.export_pdf_page1_desc),
             icon = Icons.Default.Architecture,
             checked = includeBlueprint,
             onCheckedChange = onToggleBlueprint
         )
 
         ExportCheckboxItem(
-            title = "صفحة 2: جدول حصر الكميات والمواد (BOM)",
-            desc = "تفصيل أبعاد وخامات كل خزانة، الأمتار الطولية، مسطح الرخام ومؤشرات تكلفة التصنيع",
+            title = stringResource(R.string.export_pdf_page2_title),
+            desc = stringResource(R.string.export_pdf_page2_desc),
             icon = Icons.Default.ReceiptLong,
             checked = includeBom,
             onCheckedChange = onToggleBom
         )
 
         ExportCheckboxItem(
-            title = "صفحة 3: قائمة القص والتعشيق الصناعي (CAM Cut List)",
-            desc = "جدول مقاسات جوانب وأرضيات وسخات الميلامين وبروفايلات الألمنيوم بالمتر الطولي",
+            title = stringResource(R.string.export_pdf_page3_title),
+            desc = stringResource(R.string.export_pdf_page3_desc),
             icon = Icons.Default.ContentCut,
             checked = includeCutList,
             onCheckedChange = onToggleCutList
@@ -814,7 +817,7 @@ private fun PdfBlueprintExportSection(
             ) {
                 Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("تصدير PDF تنفيذي", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text(stringResource(R.string.export_pdf_button), fontWeight = FontWeight.Bold, fontSize = 12.sp)
             }
 
             Button(
@@ -829,7 +832,7 @@ private fun PdfBlueprintExportSection(
             ) {
                 Icon(Icons.Default.Print, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("صورة عالية الجودة للطباعة", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text(stringResource(R.string.export_jpg_button), fontWeight = FontWeight.Bold, fontSize = 12.sp)
             }
         }
     }
@@ -898,13 +901,13 @@ private fun DxfCadExportSection(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "تصدير المخطط 2D + قوائم القص والتعشيق لماكينات CNC (DXF R12 / CAM)",
+                    text = stringResource(R.string.export_dxf_intro),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
                 Text(
-                    text = "متوافق مع AutoCAD, AlphaCAM, VCarve, Aspire, WoodWOP وماكينات CNC Router",
+                    text = stringResource(R.string.export_dxf_compat),
                     fontSize = 11.sp,
                     color = AppColors.TextSecondary
                 )
@@ -912,7 +915,7 @@ private fun DxfCadExportSection(
             FilterChip(
                 selected = useCentimeters,
                 onClick = { useCentimeters = !useCentimeters },
-                label = { Text(if (useCentimeters) "الوحدة: سم (INSUNITS=5)" else "الوحدة: مم (INSUNITS=4)", fontSize = 10.sp) },
+                label = { Text(if (useCentimeters) stringResource(R.string.export_dxf_unit_cm) else stringResource(R.string.export_dxf_unit_mm), fontSize = 10.sp) },
                 modifier = Modifier.testTag("dxf_unit_toggle_chip")
             )
         }
@@ -925,22 +928,22 @@ private fun DxfCadExportSection(
             FilterChip(
                 selected = includeWalls,
                 onClick = { includeWalls = !includeWalls },
-                label = { Text("الجدران (${dxfResult.exportedWallsCount})", fontSize = 10.sp) }
+                label = { Text(stringResource(R.string.export_dxf_walls_fmt, dxfResult.exportedWallsCount), fontSize = 10.sp) }
             )
             FilterChip(
                 selected = includeOpenings,
                 onClick = { includeOpenings = !includeOpenings },
-                label = { Text("الفتحات (${dxfResult.exportedOpeningsCount})", fontSize = 10.sp) }
+                label = { Text(stringResource(R.string.export_dxf_openings_fmt, dxfResult.exportedOpeningsCount), fontSize = 10.sp) }
             )
             FilterChip(
                 selected = includeCabinets,
                 onClick = { includeCabinets = !includeCabinets },
-                label = { Text("الخزائن (${dxfResult.exportedCabinetsCount})", fontSize = 10.sp) }
+                label = { Text(stringResource(R.string.export_dxf_cabinets_fmt, dxfResult.exportedCabinetsCount), fontSize = 10.sp) }
             )
             FilterChip(
                 selected = includeMepUtilities,
                 onClick = { includeMepUtilities = !includeMepUtilities },
-                label = { Text("الخدمات MEP (${dxfResult.exportedMepPointsCount})", fontSize = 10.sp) }
+                label = { Text(stringResource(R.string.export_dxf_mep_fmt, dxfResult.exportedMepPointsCount), fontSize = 10.sp) }
             )
         }
 
@@ -951,22 +954,22 @@ private fun DxfCadExportSection(
             FilterChip(
                 selected = includeAppliances,
                 onClick = { includeAppliances = !includeAppliances },
-                label = { Text("الأجهزة (${dxfResult.exportedAppliancesCount})", fontSize = 10.sp) }
+                label = { Text(stringResource(R.string.export_dxf_appliances_fmt, dxfResult.exportedAppliancesCount), fontSize = 10.sp) }
             )
             FilterChip(
                 selected = includeWorkTriangle,
                 onClick = { includeWorkTriangle = !includeWorkTriangle },
-                label = { Text("مثلث العمل والخلوص", fontSize = 10.sp) }
+                label = { Text(stringResource(R.string.export_dxf_work_triangle), fontSize = 10.sp) }
             )
             FilterChip(
                 selected = includeDimensions,
                 onClick = { includeDimensions = !includeDimensions },
-                label = { Text("الأبعاد (${dxfResult.exportedDimensionsCount})", fontSize = 10.sp) }
+                label = { Text(stringResource(R.string.export_dxf_dimensions_fmt, dxfResult.exportedDimensionsCount), fontSize = 10.sp) }
             )
             FilterChip(
                 selected = showRawDxfPreview,
                 onClick = { showRawDxfPreview = !showRawDxfPreview },
-                label = { Text(if (showRawDxfPreview) "إخفاء كود DXF" else "معاينة كود DXF", fontSize = 10.sp) },
+                label = { Text(if (showRawDxfPreview) stringResource(R.string.export_dxf_hide_code) else stringResource(R.string.export_dxf_preview_code), fontSize = 10.sp) },
                 modifier = Modifier.testTag("toggle_raw_dxf_preview_chip")
             )
         }
@@ -979,26 +982,26 @@ private fun DxfCadExportSection(
             FilterChip(
                 selected = includeCabinetCutList,
                 onClick = { includeCabinetCutList = !includeCabinetCutList },
-                label = { Text("قوائم قص الخزائن CNC (${dxfResult.exportedCncCutPartsCount} قطعة)", fontSize = 10.sp) },
+                label = { Text(stringResource(R.string.export_dxf_cut_lists_fmt, dxfResult.exportedCncCutPartsCount), fontSize = 10.sp) },
                 modifier = Modifier.testTag("dxf_toggle_cnc_cutlist_chip")
             )
             FilterChip(
                 selected = includeCncNestedSheets,
                 onClick = { includeCncNestedSheets = !includeCncNestedSheets },
                 enabled = includeCabinetCutList,
-                label = { Text("تعشيق الألواح (${dxfResult.exportedCncSheetsCount} لوح)", fontSize = 10.sp) }
+                label = { Text(stringResource(R.string.export_dxf_sheets_fmt, dxfResult.exportedCncSheetsCount), fontSize = 10.sp) }
             )
             FilterChip(
                 selected = includeRouterGroovesAndDrilling,
                 onClick = { includeRouterGroovesAndDrilling = !includeRouterGroovesAndDrilling },
                 enabled = includeCabinetCutList,
-                label = { Text("مجرى الريشة وثقوب 35مم", fontSize = 10.sp) }
+                label = { Text(stringResource(R.string.export_dxf_groove), fontSize = 10.sp) }
             )
             FilterChip(
                 selected = includeAluminumBarCutList,
                 onClick = { includeAluminumBarCutList = !includeAluminumBarCutList },
                 enabled = includeCabinetCutList,
-                label = { Text("قضبان الألمنيوم (${dxfResult.exportedAluminumBarsCount})", fontSize = 10.sp) }
+                label = { Text(stringResource(R.string.export_dxf_bars_fmt, dxfResult.exportedAluminumBarsCount), fontSize = 10.sp) }
             )
         }
 
@@ -1018,29 +1021,29 @@ private fun DxfCadExportSection(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "إجمالي الكيانات المسلسلة: ${dxfResult.totalEntitiesCount} كيان CAD/CNC",
+                        text = stringResource(R.string.export_dxf_total_fmt, dxfResult.totalEntitiesCount),
                         color = AppColors.SuccessLight,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "الحجم: ${String.format(Locale.US, "%.1f", dxfResult.fileSizeBytes / 1024f)} KB",
+                        text = stringResource(R.string.export_dxf_size_fmt, dxfResult.fileSizeBytes / 1024f),
                         color = AppColors.Accent,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
 
-                DxfLayerBadge(name = "WALLS", colorCode = 1, desc = "الجدران الإنشائية وزوايا الغرفة (${dxfResult.layerEntityCounts["WALLS"] ?: 0} كيان)")
-                DxfLayerBadge(name = "OPENINGS", colorCode = 2, desc = "الأبواب مع قوس الفتح ARC والنوافذ (${dxfResult.layerEntityCounts["OPENINGS"] ?: 0} كيان)")
-                DxfLayerBadge(name = "CABINETS_BASE", colorCode = 3, desc = "مساقط الخزائن السفلية والأحواض (${dxfResult.layerEntityCounts["CABINETS_BASE"] ?: 0} كيان)")
-                DxfLayerBadge(name = "CABINETS_WALL", colorCode = 4, desc = "الخزائن العلوية والتاج بخط متقطع DASHED (${dxfResult.layerEntityCounts["CABINETS_WALL"] ?: 0} كيان)")
-                DxfLayerBadge(name = "CNC_SHEET_BORDER", colorCode = 7, desc = "حدود ألواح الميلامين 2440×1220 مم وجدول القص (${dxfResult.layerEntityCounts["CNC_SHEET_BORDER"] ?: 0} كيان)")
-                DxfLayerBadge(name = "CNC_PANEL_CUT", colorCode = 3, desc = "مسارات قص قطع الخزائن والألمنيوم 1:1 (${dxfResult.layerEntityCounts["CNC_PANEL_CUT"] ?: 0} كيان)")
-                DxfLayerBadge(name = "CNC_ROUTER_GROOVE", colorCode = 1, desc = "مجرى تفريز الظهر (الريشة) وثقوب المفصلات (${dxfResult.layerEntityCounts["CNC_ROUTER_GROOVE"] ?: 0} كيان)")
-                DxfLayerBadge(name = "CNC_EDGE_BANDING", colorCode = 2, desc = "علامات شريط الحواف PVC/ABS (${dxfResult.layerEntityCounts["CNC_EDGE_BANDING"] ?: 0} كيان)")
-                DxfLayerBadge(name = "CNC_ALU_BARS", colorCode = 4, desc = "قضبان الألمنيوم القياسية ومخطط القص (${dxfResult.layerEntityCounts["CNC_ALU_BARS"] ?: 0} كيان)")
-                DxfLayerBadge(name = "CNC_PART_LABELS", colorCode = 2, desc = "تسميات القطع والمقاسات واتجاه العرق (${dxfResult.layerEntityCounts["CNC_PART_LABELS"] ?: 0} كيان)")
+                DxfLayerBadge(name = "WALLS", colorCode = 1, desc = stringResource(R.string.export_dxf_layer_walls_fmt, dxfResult.layerEntityCounts["WALLS"] ?: 0))
+                DxfLayerBadge(name = "OPENINGS", colorCode = 2, desc = stringResource(R.string.export_dxf_layer_openings_fmt, dxfResult.layerEntityCounts["OPENINGS"] ?: 0))
+                DxfLayerBadge(name = "CABINETS_BASE", colorCode = 3, desc = stringResource(R.string.export_dxf_layer_cabinets_base_fmt, dxfResult.layerEntityCounts["CABINETS_BASE"] ?: 0))
+                DxfLayerBadge(name = "CABINETS_WALL", colorCode = 4, desc = stringResource(R.string.export_dxf_layer_cabinets_wall_fmt, dxfResult.layerEntityCounts["CABINETS_WALL"] ?: 0))
+                DxfLayerBadge(name = "CNC_SHEET_BORDER", colorCode = 7, desc = stringResource(R.string.export_dxf_layer_sheet_fmt, dxfResult.layerEntityCounts["CNC_SHEET_BORDER"] ?: 0))
+                DxfLayerBadge(name = "CNC_PANEL_CUT", colorCode = 3, desc = stringResource(R.string.export_dxf_layer_cut_fmt, dxfResult.layerEntityCounts["CNC_PANEL_CUT"] ?: 0))
+                DxfLayerBadge(name = "CNC_ROUTER_GROOVE", colorCode = 1, desc = stringResource(R.string.export_dxf_layer_groove_fmt, dxfResult.layerEntityCounts["CNC_ROUTER_GROOVE"] ?: 0))
+                DxfLayerBadge(name = "CNC_EDGE_BANDING", colorCode = 2, desc = stringResource(R.string.export_dxf_layer_edge_fmt, dxfResult.layerEntityCounts["CNC_EDGE_BANDING"] ?: 0))
+                DxfLayerBadge(name = "CNC_ALU_BARS", colorCode = 4, desc = stringResource(R.string.export_dxf_layer_bars_fmt, dxfResult.layerEntityCounts["CNC_ALU_BARS"] ?: 0))
+                DxfLayerBadge(name = "CNC_PART_LABELS", colorCode = 2, desc = stringResource(R.string.export_dxf_layer_labels_fmt, dxfResult.layerEntityCounts["CNC_PART_LABELS"] ?: 0))
             }
         }
 
@@ -1075,7 +1078,7 @@ private fun DxfCadExportSection(
         ) {
             Icon(Icons.Default.Architecture, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text("تصدير المخطط 2D + قوائم القص CNC (DXF)", fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.export_dxf_button), fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -1093,13 +1096,13 @@ private fun RoomPackageSection(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
-            text = "حزمة المشروع الموحدة المشفرة (.room)",
+            text = stringResource(R.string.export_room_title),
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White
         )
         Text(
-            text = "تجميع ملف تعريف المخطط (JSON)، الخامات، الأبعاد، وتوزيع الخزائن وضغطها وتشفيرها في ملف واحد بامتداد .room لمشاركتها أوفلاين.",
+            text = stringResource(R.string.export_room_desc),
             fontSize = 12.sp,
             color = AppColors.TextSecondary,
             lineHeight = 18.sp
@@ -1111,10 +1114,10 @@ private fun RoomPackageSection(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("بيانات الحزمة الحالية:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                Text("المشروع: ${project.name}", fontSize = 11.sp, color = AppColors.Accent)
-                Text("عدد الخزائن والعناصر: ${project.elements.size} عنصر", fontSize = 11.sp, color = AppColors.TextSecondary)
-                Text("أبعاد الغرفة: ${(project.room.widthMm / 10f).toInt()} × ${(project.room.depthMm / 10f).toInt()} × ${(project.room.heightMm / 10f).toInt()} سم", fontSize = 11.sp, color = AppColors.TextSecondary)
+                Text(stringResource(R.string.export_room_current), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(stringResource(R.string.export_room_project_fmt, project.name), fontSize = 11.sp, color = AppColors.Accent)
+                Text(stringResource(R.string.export_room_elements_fmt, project.elements.size), fontSize = 11.sp, color = AppColors.TextSecondary)
+                Text(stringResource(R.string.export_room_dims_fmt, (project.room.widthMm / 10f).toInt(), (project.room.depthMm / 10f).toInt(), (project.room.heightMm / 10f).toInt()), fontSize = 11.sp, color = AppColors.TextSecondary)
             }
         }
 
@@ -1128,7 +1131,7 @@ private fun RoomPackageSection(
                     Icon(Icons.Default.CheckCircle, contentDescription = null, tint = AppColors.SuccessLight, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        "آخر استيراد ناجح: ${lastImportedManifest.projectName} (${lastImportedManifest.elementCount} خزانة)",
+                        stringResource(R.string.export_room_last_import_fmt, lastImportedManifest.projectName, lastImportedManifest.elementCount),
                         fontSize = 11.sp,
                         color = AppColors.SuccessPale
                     )
@@ -1151,7 +1154,7 @@ private fun RoomPackageSection(
             ) {
                 Icon(Icons.Default.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("استيراد حزمة .room", fontSize = 12.sp)
+                Text(stringResource(R.string.export_room_import_button), fontSize = 12.sp)
             }
 
             Button(
@@ -1166,7 +1169,7 @@ private fun RoomPackageSection(
             ) {
                 Icon(Icons.Default.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("تصدير الحزمة .room", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.export_room_export_button), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -1183,13 +1186,13 @@ private fun JpgSnapshotSection(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
-            text = "تصدير المخطط التنفيذي كصورة عالية الجودة جاهزة للطباعة (Print-Ready JPG)",
+            text = stringResource(R.string.export_jpg_title),
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White
         )
         Text(
-            text = "استخراج صورة هندسية عالية الدقة للمخطط التنفيذي بالسنتمتر مع طبقات الغرفة وتمديدات الخدمات (الكهرباء والسباكة والغاز) وشعار ورشتك جاهزة للطباعة الفورية.",
+            text = stringResource(R.string.export_jpg_desc),
             fontSize = 12.sp,
             color = AppColors.TextSecondary,
             lineHeight = 18.sp
@@ -1201,10 +1204,10 @@ private fun JpgSnapshotSection(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("مواصفات الصورة التنفيذية المصدرة:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                Text("• الصيغة: JPEG فائقة الوضوح للطباعة (Quality: 95%)", fontSize = 11.sp, color = AppColors.TextSecondary)
-                Text("• الدقة: A4 Print Resolution (1785 × 2526 px)", fontSize = 11.sp, color = AppColors.TextSecondary)
-                Text("• المحتوى: الطبقات المختارة بالسنتمتر + شعار واسم الورشة", fontSize = 11.sp, color = AppColors.TextSecondary)
+                Text(stringResource(R.string.export_jpg_specs_title), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(stringResource(R.string.export_jpg_spec_format), fontSize = 11.sp, color = AppColors.TextSecondary)
+                Text(stringResource(R.string.export_jpg_spec_res), fontSize = 11.sp, color = AppColors.TextSecondary)
+                Text(stringResource(R.string.export_jpg_spec_content), fontSize = 11.sp, color = AppColors.TextSecondary)
             }
         }
 
@@ -1222,7 +1225,7 @@ private fun JpgSnapshotSection(
         ) {
             Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text("حفظ صورة المخطط للطباعة ومشاركتها", fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.export_jpg_save_button), fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -1300,6 +1303,7 @@ private fun JsonDataExportSection(
     onCopyJsonToClipboard: (String, String) -> Unit,
     onImportJsonFile: () -> Unit
 ) {
+    val context = LocalContext.current
     var selectedMode by remember { mutableStateOf(JsonProjectExporter.JsonExportMode.FULL_PROJECT_AND_CAM) }
     var includeRoomAndMep by rememberSaveable { mutableStateOf(true) }
     var includeSceneElements by rememberSaveable { mutableStateOf(true) }
@@ -1357,13 +1361,13 @@ private fun JsonDataExportSection(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "استخراج وتصدير الملفات وعناصر المطبخ بصيغة JSON القياسية",
+                    text = stringResource(R.string.export_json_title),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
                 Text(
-                    text = "تصدير واستيراد هيكل المشروع، عناصر وخزائن التصميم 3D/2D، الكتالوج، وقوائم القص والتعشيق بصيغة JSON",
+                    text = stringResource(R.string.export_json_desc),
                     fontSize = 11.sp,
                     color = AppColors.TextSecondary
                 )
@@ -1372,13 +1376,13 @@ private fun JsonDataExportSection(
                 FilterChip(
                     selected = prettyPrint,
                     onClick = { prettyPrint = !prettyPrint },
-                    label = { Text(if (prettyPrint) "منسق (Pretty)" else "مضغوط (Minified)", fontSize = 10.sp) },
+                    label = { Text(if (prettyPrint) stringResource(R.string.export_json_pretty) else stringResource(R.string.export_json_minified), fontSize = 10.sp) },
                     modifier = Modifier.testTag("json_pretty_toggle_chip")
                 )
                 FilterChip(
                     selected = showRawJsonPreview,
                     onClick = { showRawJsonPreview = !showRawJsonPreview },
-                    label = { Text(if (showRawJsonPreview) "إخفاء المعاينة" else "معاينة JSON", fontSize = 10.sp) },
+                    label = { Text(if (showRawJsonPreview) stringResource(R.string.export_json_hide_preview) else stringResource(R.string.export_json_preview), fontSize = 10.sp) },
                     modifier = Modifier.testTag("toggle_raw_json_preview_chip")
                 )
             }
@@ -1396,7 +1400,7 @@ private fun JsonDataExportSection(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "اختر نمط استخراج ملف الـ JSON:",
+                    text = stringResource(R.string.export_json_style_label),
                     color = AppColors.Accent,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
@@ -1408,25 +1412,25 @@ private fun JsonDataExportSection(
                     FilterChip(
                         selected = selectedMode == JsonProjectExporter.JsonExportMode.FULL_PROJECT_AND_CAM,
                         onClick = { selectedMode = JsonProjectExporter.JsonExportMode.FULL_PROJECT_AND_CAM },
-                        label = { Text("المشروع والعناصر الكامل", fontSize = 10.sp) },
+                        label = { Text(stringResource(R.string.export_json_full), fontSize = 10.sp) },
                         modifier = Modifier.testTag("json_mode_full_project")
                     )
                     FilterChip(
                         selected = selectedMode == JsonProjectExporter.JsonExportMode.ELEMENTS_ONLY,
                         onClick = { selectedMode = JsonProjectExporter.JsonExportMode.ELEMENTS_ONLY },
-                        label = { Text("عناصر التصميم فقط (${project.elements.size})", fontSize = 10.sp) },
+                        label = { Text(stringResource(R.string.export_json_elements_only_fmt, project.elements.size), fontSize = 10.sp) },
                         modifier = Modifier.testTag("json_mode_elements_only")
                     )
                     FilterChip(
                         selected = selectedMode == JsonProjectExporter.JsonExportMode.CATALOG_AND_ELEMENTS,
                         onClick = { selectedMode = JsonProjectExporter.JsonExportMode.CATALOG_AND_ELEMENTS },
-                        label = { Text("كتالوج العناصر + التصميم", fontSize = 10.sp) },
+                        label = { Text(stringResource(R.string.export_json_catalog_design), fontSize = 10.sp) },
                         modifier = Modifier.testTag("json_mode_catalog_elements")
                     )
                     FilterChip(
                         selected = selectedMode == JsonProjectExporter.JsonExportMode.CUT_LIST_AND_NESTING,
                         onClick = { selectedMode = JsonProjectExporter.JsonExportMode.CUT_LIST_AND_NESTING },
-                        label = { Text("قوائم القص والتعشيق CAM", fontSize = 10.sp) },
+                        label = { Text(stringResource(R.string.export_json_cam_lists), fontSize = 10.sp) },
                         modifier = Modifier.testTag("json_mode_cam_cutlist")
                     )
                     FilterChip(
@@ -1453,23 +1457,23 @@ private fun JsonDataExportSection(
                 FilterChip(
                     selected = includeRoomAndMep,
                     onClick = { includeRoomAndMep = !includeRoomAndMep },
-                    label = { Text("الغرفة والخدمات MEP (${jsonResult.exportedWallsCount} جدران)", fontSize = 10.sp) }
+                    label = { Text(stringResource(R.string.export_json_room_mep_fmt, jsonResult.exportedWallsCount), fontSize = 10.sp) }
                 )
                 FilterChip(
                     selected = includeSceneElements,
                     onClick = { includeSceneElements = !includeSceneElements },
-                    label = { Text("عناصر المطبخ (${jsonResult.exportedElementsCount})", fontSize = 10.sp) }
+                    label = { Text(stringResource(R.string.export_json_elements_fmt, jsonResult.exportedElementsCount), fontSize = 10.sp) }
                 )
                 FilterChip(
                     selected = includeBoundingBoxes,
                     onClick = { includeBoundingBoxes = !includeBoundingBoxes },
                     enabled = includeSceneElements,
-                    label = { Text("إحداثيات AABB وأركان 2D", fontSize = 10.sp) }
+                    label = { Text(stringResource(R.string.export_json_aabb), fontSize = 10.sp) }
                 )
                 FilterChip(
                     selected = includeCatalogDefinitions,
                     onClick = { includeCatalogDefinitions = !includeCatalogDefinitions },
-                    label = { Text("تعريفات الكتالوج", fontSize = 10.sp) }
+                    label = { Text(stringResource(R.string.export_json_catalog_defs), fontSize = 10.sp) }
                 )
             }
 
@@ -1480,17 +1484,17 @@ private fun JsonDataExportSection(
                 FilterChip(
                     selected = includeParametricCutList,
                     onClick = { includeParametricCutList = !includeParametricCutList },
-                    label = { Text("تفصيل القطع (${jsonResult.exportedCutPartsCount} قطعة)", fontSize = 10.sp) }
+                    label = { Text(stringResource(R.string.export_json_cut_parts_fmt, jsonResult.exportedCutPartsCount), fontSize = 10.sp) }
                 )
                 FilterChip(
                     selected = includeAluminumAndSheetNesting,
                     onClick = { includeAluminumAndSheetNesting = !includeAluminumAndSheetNesting },
-                    label = { Text("تعشيق الألمنيوم والميلامين", fontSize = 10.sp) }
+                    label = { Text(stringResource(R.string.export_json_nesting), fontSize = 10.sp) }
                 )
                 FilterChip(
                     selected = includeBillOfMaterials,
                     onClick = { includeBillOfMaterials = !includeBillOfMaterials },
-                    label = { Text("جدول الكميات BOM", fontSize = 10.sp) }
+                    label = { Text(stringResource(R.string.export_json_bom), fontSize = 10.sp) }
                 )
             }
         }
@@ -1512,13 +1516,13 @@ private fun JsonDataExportSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "ملخص البيانات المسلسلة في JSON: ${jsonResult.exportedElementsCount} عنصر مطبخي",
+                        text = stringResource(R.string.export_json_summary_fmt, jsonResult.exportedElementsCount),
                         color = AppColors.SuccessLight,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "حجم الملف: ${String.format(Locale.US, "%.1f", jsonResult.fileSizeBytes / 1024f)} KB",
+                        text = stringResource(R.string.export_json_size_fmt, jsonResult.fileSizeBytes / 1024f),
                         color = AppColors.Accent,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
@@ -1528,34 +1532,34 @@ private fun JsonDataExportSection(
                 DxfLayerBadge(
                     name = "elements[]",
                     colorCode = 3,
-                    desc = "عناصر وخزائن المطبخ مع الإحداثيات (X,Y,Z)، المقاسات (مم/سم)، الخامات، والظهر (${jsonResult.exportedElementsCount} عنصر)"
+                    desc = stringResource(R.string.export_json_desc_elements_fmt, jsonResult.exportedElementsCount)
                 )
                 if (jsonResult.exportedWallsCount > 0) {
                     DxfLayerBadge(
                         name = "room.walls[]",
                         colorCode = 4,
-                        desc = "الجدران (${jsonResult.exportedWallsCount})، الفتحات (${jsonResult.exportedOpeningsCount})، ونقاط خدمات MEP (${jsonResult.exportedMepPointsCount})"
+                        desc = stringResource(R.string.export_json_desc_room_fmt, jsonResult.exportedWallsCount, jsonResult.exportedOpeningsCount, jsonResult.exportedMepPointsCount)
                     )
                 }
                 if (jsonResult.exportedCutPartsCount > 0) {
                     DxfLayerBadge(
                         name = "parametricCabinetCutLists[]",
                         colorCode = 2,
-                        desc = "تفصيل جوانب وأرضيات وسخات الميلامين وظهر الخزانة وبروفايلات الألمنيوم (${jsonResult.exportedCutPartsCount} قطعة)"
+                        desc = stringResource(R.string.export_json_desc_cut_fmt, jsonResult.exportedCutPartsCount)
                     )
                 }
                 if (jsonResult.exportedMelamineSheetsCount > 0 || jsonResult.exportedAluminumBarsCount > 0) {
                     DxfLayerBadge(
                         name = "camNesting{}",
                         colorCode = 6,
-                        desc = "ألواح الميلامين المعشقة (${jsonResult.exportedMelamineSheetsCount} لوح) وقضبان الألمنيوم القياسية (${jsonResult.exportedAluminumBarsCount} قضيب)"
+                        desc = stringResource(R.string.export_json_desc_nesting_fmt, jsonResult.exportedMelamineSheetsCount, jsonResult.exportedAluminumBarsCount)
                     )
                 }
                 if (jsonResult.exportedCatalogTypesCount > 0) {
                     DxfLayerBadge(
                         name = "catalogDefinitions[]",
                         colorCode = 1,
-                        desc = "مكتبة العناصر القياسية الكاملة مع الأبعاد الافتراضية (${jsonResult.exportedCatalogTypesCount} نوع)"
+                        desc = stringResource(R.string.export_json_desc_catalog_fmt, jsonResult.exportedCatalogTypesCount)
                     )
                 }
             }
@@ -1586,9 +1590,9 @@ private fun JsonDataExportSection(
                     ) {
                         Text(
                             text = if (isLiveJsonEditing) {
-                                "محرر كود JSON التفاعلي (عدّل القيم وطبّقها فوراً على المطبخ):"
+                                stringResource(R.string.export_json_live_title)
                             } else {
-                                "معاينة وتعديل هيكل البيانات (JSON Schema Preview & Editor):"
+                                stringResource(R.string.export_json_schema_title)
                             },
                             color = if (isLiveJsonEditing) AppColors.SuccessLight else AppColors.TextSecondary,
                             fontSize = 10.sp,
@@ -1605,7 +1609,7 @@ private fun JsonDataExportSection(
                                 },
                                 label = {
                                     Text(
-                                        if (isLiveJsonEditing) "وضع التعديل نشط ✎" else "تعديل JSON مباشرة ✎",
+                                        if (isLiveJsonEditing) stringResource(R.string.export_json_edit_active) else stringResource(R.string.export_json_edit_direct),
                                         fontSize = 10.sp
                                     )
                                 },
@@ -1625,7 +1629,7 @@ private fun JsonDataExportSection(
                             ) {
                                 Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("نسخ كود JSON", fontSize = 10.sp)
+                                Text(stringResource(R.string.export_json_copy), fontSize = 10.sp)
                             }
                         }
                     }
@@ -1640,7 +1644,7 @@ private fun JsonDataExportSection(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "اختر كائناً لتعديله بصيغة JSON:",
+                                text = stringResource(R.string.export_json_choose_object),
                                 color = AppColors.TextSecondary,
                                 fontSize = 10.sp
                             )
@@ -1652,9 +1656,9 @@ private fun JsonDataExportSection(
                                         prettyPrint = true
                                     )
                                     isLiveJsonEditing = true
-                                    liveEditFeedback = "تم تحميل مصفوفة جميع العناصر (${project.elements.size}) للتعديل"
+                                    liveEditFeedback = context.getString(R.string.export_json_live_loaded_all_fmt, project.elements.size)
                                 },
-                                label = { Text("كل العناصر (${project.elements.size})", fontSize = 10.sp, color = AppColors.Accent) }
+                                label = { Text(stringResource(R.string.export_json_all_elements_fmt, project.elements.size), fontSize = 10.sp, color = AppColors.Accent) }
                             )
                             project.elements.forEachIndexed { idx, elem ->
                                 AssistChip(
@@ -1665,7 +1669,7 @@ private fun JsonDataExportSection(
                                             prettyPrint = true
                                         )
                                         isLiveJsonEditing = true
-                                        liveEditFeedback = "تم تحويل الكائن '${elem.name}' إلى JSON للتعديل المباشر"
+                                        liveEditFeedback = context.getString(R.string.export_json_live_loaded_one_fmt, elem.name)
                                     },
                                     label = {
                                         Text(
@@ -1683,7 +1687,7 @@ private fun JsonDataExportSection(
                         OutlinedTextField(
                             value = editableJsonText,
                             onValueChange = { editableJsonText = it },
-                            label = { Text("حرّر كود JSON هنا ثم اضغط تطبيق التعديلات", fontSize = 10.sp) },
+                            label = { Text(stringResource(R.string.export_json_edit_hint), fontSize = 10.sp) },
                             textStyle = LocalTextStyle.current.copy(
                                 fontSize = 10.sp,
                                 lineHeight = 14.sp,
@@ -1701,7 +1705,7 @@ private fun JsonDataExportSection(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = liveEditFeedback ?: "يمكنك تعديل الأبعاد أو الإحداثيات أو الخامات وتطبيقها فوراً",
+                                text = liveEditFeedback ?: stringResource(R.string.export_json_edit_default),
                                 color = AppColors.SuccessLight,
                                 fontSize = 10.sp,
                                 modifier = Modifier.weight(1f)
@@ -1710,9 +1714,9 @@ private fun JsonDataExportSection(
                                 onClick = {
                                     try {
                                         val updatedProj = viewModel.importProjectOrElementsFromJson(editableJsonText)
-                                        liveEditFeedback = "تم تطبيق تعديلات JSON بنجاح على ${updatedProj.elements.size} عنصر في المطبخ!"
+                                        liveEditFeedback = context.getString(R.string.export_json_live_applied_fmt, updatedProj.elements.size)
                                     } catch (e: Exception) {
-                                        liveEditFeedback = "خطأ في صيغة JSON — راجع الأقواس والفواصل وحاول مجدداً."
+                                        liveEditFeedback = context.getString(R.string.export_json_live_error)
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
@@ -1723,7 +1727,7 @@ private fun JsonDataExportSection(
                             ) {
                                 Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("تطبيق التعديلات على التصميم", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.export_json_apply), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     } else {
@@ -1759,7 +1763,7 @@ private fun JsonDataExportSection(
             ) {
                 Icon(Icons.Default.DataObject, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("تصدير ملف JSON", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text(stringResource(R.string.export_op_export_json), fontWeight = FontWeight.Bold, fontSize = 12.sp)
             }
 
             Button(
@@ -1781,7 +1785,7 @@ private fun JsonDataExportSection(
             ) {
                 Icon(Icons.Default.ViewInAr, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("استخراج العناصر فقط JSON", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text(stringResource(R.string.export_json_elements_only_button), fontWeight = FontWeight.Bold, fontSize = 11.sp)
             }
 
             OutlinedButton(
@@ -1796,7 +1800,7 @@ private fun JsonDataExportSection(
             ) {
                 Icon(Icons.Default.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("استيراد JSON", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.export_json_import_button), fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -1807,7 +1811,7 @@ private fun JsonDataExportSection(
  * English exception text ("خطأ: JSONException ..."). The detail goes to
  * Logcat; the user sees a fixed Arabic message with a retry hint.
  */
-private fun exportFailureMessage(operation: String, e: Exception): String {
+private fun exportFailureMessage(context: Context, operation: String, e: Exception): String {
     android.util.Log.e("ExportStudio", "$operation failed", e)
-    return "تعذّر $operation — تحقق من مساحة التخزين وحاول مجدداً."
+    return context.getString(R.string.export_failure_fmt, operation)
 }
