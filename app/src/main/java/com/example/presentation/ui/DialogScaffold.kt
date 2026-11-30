@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,26 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-
-/**
- * Phase D Slice 1 — ONE cap for every floating panel (audit F8/F9).
- *
- * Fixed 340/390dp panels were wider than a 360dp phone, and the old tall
- * height caps (720/680/660dp, now gone after the Phase C consolidation)
- * assumed tall screens. Every floating panel now takes 92% of the
- * available width, capped at its own max, and no panel may exceed
- * [FloatingPanelMaxHeight]. Panels that already cap lower (e.g. the 2D
- * history panel at 260dp) keep their lower cap.
- */
-internal val FloatingPanelMaxWidth = 420.dp
-internal val FloatingPanelMaxHeight = 520.dp
-
-internal fun Modifier.responsivePanelWidth(maxWidth: Dp = FloatingPanelMaxWidth): Modifier =
-    fillMaxWidth(0.92f).widthIn(max = maxWidth)
 
 /**
  * Phase C Slice 3 — ONE shared dialog shell (audit F17).

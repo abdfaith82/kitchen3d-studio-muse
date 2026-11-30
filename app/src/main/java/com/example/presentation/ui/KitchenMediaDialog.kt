@@ -219,7 +219,7 @@ internal fun KitchenMediaDialogContent(
         webFileChooserCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
         webFileChooserCallback = null
     }
-    val tabs = listOf("صورة واقعية", "فيديو متحرك", "مواقع مجانية")
+    val tabs = listOf("🖼️ صورة واقعية", "🎬 فيديو متحرك", "🌐 مواقع مجانية")
 
     // --- Shared chain state: the prompt and the generated image ---
     var style by remember { mutableStateOf(KitchenAiStylePreference.ROYAL_OAK_AND_CHARCOAL) }
@@ -421,7 +421,7 @@ internal fun KitchenMediaDialogContent(
                             Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                if (promptCopied) "تم نسخ الوصف ✓ — الصقه في الموقع" else "نسخ وصف الصورة",
+                                if (promptCopied) "تم نسخ الوصف ✓ — الصقه في الموقع" else "📋 نسخ وصف الصورة",
                                 fontSize = 12.sp
                             )
                         }
@@ -545,7 +545,7 @@ internal fun KitchenMediaDialogContent(
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Text(
-                                            text = "صورة مرجعية من كاميرتك (اختياري)",
+                                            text = "📷 صورة مرجعية من كاميرتك (اختياري)",
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 12.sp,
                                             color = Color.White
@@ -706,7 +706,7 @@ internal fun KitchenMediaDialogContent(
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                     }
-                                    Text("توليد صورة واقعية (مجاني — بلا مفتاح)", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text("🎨 توليد صورة واقعية (مجاني — بلا مفتاح)", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 }
                             }
                             if (imageStatus != null) {
@@ -785,7 +785,7 @@ internal fun KitchenMediaDialogContent(
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Text(
-                                            text = if (hasMagicHourKey) "مفتاح Magic Hour محفوظ ✓" else "مفتاح Magic Hour المجاني (مطلوب للفيديو)",
+                                            text = if (hasMagicHourKey) "🔑 مفتاح Magic Hour محفوظ ✓" else "🔑 مفتاح Magic Hour المجاني (مطلوب للفيديو)",
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 12.sp,
                                             color = Color.White
@@ -847,9 +847,9 @@ internal fun KitchenMediaDialogContent(
                                 val videoSource = chooseVideoSourceFile(referenceFile, imageFile)
                                 Text(
                                     text = when {
-                                        referenceFile != null -> "مصدر الفيديو: صورتك من ${if (referenceSource == "camera") "الكاميرا" else "المعرض"} — ستتحرك كما هي."
-                                        videoSource != null -> "مصدر الفيديو: الصورة المولّدة."
-                                        else -> "لا يوجد مصدر بعد — صوّر مطبخك أو ولّد صورة من التبويب الأول."
+                                        referenceFile != null -> "🎬 مصدر الفيديو: صورتك من ${if (referenceSource == "camera") "الكاميرا" else "المعرض"} — ستتحرك كما هي."
+                                        videoSource != null -> "🎬 مصدر الفيديو: الصورة المولّدة."
+                                        else -> "🎬 لا يوجد مصدر بعد — صوّر مطبخك أو ولّد صورة من التبويب الأول."
                                     },
                                     color = AppColors.Warning,
                                     fontSize = 11.sp,
@@ -906,7 +906,7 @@ internal fun KitchenMediaDialogContent(
                                     }
                                     Icon(Icons.Default.Movie, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("تحويل الصورة إلى فيديو (5 ثوانٍ)", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text("🎬 تحويل الصورة إلى فيديو (5 ثوانٍ)", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 }
                             }
                             if (videoStatus != null) {

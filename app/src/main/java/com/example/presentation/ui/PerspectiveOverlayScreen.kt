@@ -494,20 +494,20 @@ internal fun PerspectiveOverlayDialogContent(
                         ) {
                             Icon(Icons.Default.QrCodeScanner, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("استيراد كائن عبر الكاميرا ➔ JSON احترافي", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text("استيراد كائن عبر الكاميرا ➔ JSON احترافي 📷", fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
 
                         FilterChip(
                             selected = showAllCameraDimensions,
                             onClick = { showAllCameraDimensions = !showAllCameraDimensions },
-                            label = { Text(if (showAllCameraDimensions) "الأبعاد الفورية: مفعلة" else "الأبعاد: المحدد", fontSize = 10.sp) },
+                            label = { Text(if (showAllCameraDimensions) "📏 الأبعاد الفورية: مفعلة" else "📏 الأبعاد: المحدد", fontSize = 10.sp) },
                             modifier = Modifier.testTag("camera_dimensions_toggle_chip")
                         )
 
                         FilterChip(
                             selected = isBackgroundCanvasLocked,
                             onClick = { isBackgroundCanvasLocked = !isBackgroundCanvasLocked },
-                            label = { Text(if (isBackgroundCanvasLocked) "الخلفية ثابتة" else "خلفية حرة", fontSize = 10.sp) },
+                            label = { Text(if (isBackgroundCanvasLocked) "الخلفية ثابتة 🔒" else "خلفية حرة", fontSize = 10.sp) },
                             modifier = Modifier.testTag("background_canvas_lock_chip")
                         )
 
@@ -1329,9 +1329,9 @@ internal fun PerspectiveOverlayDialogContent(
                                     ) {
                                         Text(
                                             text = if (targetElem != null) {
-                                                "تعديل الخامة بالواقع المعزز للوحدة: ${targetElem.name} (يحدّث JSON فوراً)"
+                                                "🎨 تعديل الخامة بالواقع المعزز للوحدة: ${targetElem.name} (يحدّث JSON فوراً)"
                                             } else {
-                                                "وجّه الكاميرا واضغط على أي خزانة لتغيير الخشب أو الرخام فوراً"
+                                                "🎨 وجّه الكاميرا واضغط على أي خزانة لتغيير الخشب أو الرخام فوراً"
                                             },
                                             color = AppColors.PurpleFaint,
                                             fontSize = 11.sp,
@@ -1487,7 +1487,7 @@ internal fun PerspectiveOverlayDialogContent(
                     AnimatedVisibility(visible = mode == OverlayMode.JSON_OBJECT_EDITOR) {
                         Surface(
                             modifier = Modifier
-                                .responsivePanelWidth(maxWidth = 390.dp)
+                                .width(390.dp)
                                 .fillMaxHeight()
                                 .testTag("camera_json_object_editor_panel"),
                             shape = RoundedCornerShape(14.dp),
