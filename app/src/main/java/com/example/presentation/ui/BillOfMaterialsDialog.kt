@@ -406,8 +406,7 @@ fun ProjectCostDistributionChartCard(
                             containerColor = AppColors.Surface,
                             labelColor = AppColors.TextSecondary
                         ),
-                        // Phase D Slice 1 (audit F14) — 48dp touch target.
-                        modifier = Modifier.height(48.dp)
+                        modifier = Modifier.height(28.dp)
                     )
                     FilterChip(
                         selected = selectedMode == 1,
@@ -419,8 +418,7 @@ fun ProjectCostDistributionChartCard(
                             containerColor = AppColors.Surface,
                             labelColor = AppColors.TextSecondary
                         ),
-                        // Phase D Slice 1 (audit F14) — 48dp touch target.
-                        modifier = Modifier.height(48.dp)
+                        modifier = Modifier.height(28.dp)
                     )
                 }
             }

@@ -65,7 +65,7 @@ enum class Viewport3DInteractionMode(val labelAr: String) {
     AUTO_SMART("تلقائي 3D"),
     MOVE_MODEL_XZ("تحريك النماذج ✥"),
     MOVE_ELEVATION_Y("الارتفاع Y ↕"),
-    CAMERA_ORBIT_ONLY("تدوير الكاميرا")
+    CAMERA_ORBIT_ONLY("تدوير الكاميرا 🎥")
 }
 
 private class Viewport3DHitTestCache {
@@ -122,9 +122,6 @@ fun Viewport3D(
     externalDragType: KitchenElementType? = null,
     externalDragRootOffset: Offset? = null,
     onExternalDragWorldUpdate: ((Float, Float) -> Unit)? = null,
-    // Phase D Slice 1 (audit F19) — the hide-all-panels switch in
-    // KitchenStudioScreen hides this panel along with the others.
-    panelsHidden: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val room = state.project.room
@@ -1444,7 +1441,7 @@ fun Viewport3D(
                                 .testTag("viewport_3d_open_filler_btn")
                         ) {
                             Text(
-                                text = "فيلر 1مم",
+                                text = "📏 فيلر 1مم",
                                 color = AppColors.WarningPale,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
@@ -1508,7 +1505,7 @@ fun Viewport3D(
                                 .testTag("viewport_3d_open_render_studio_btn")
                         ) {
                             Text(
-                                text = "رندر 4K/8K",
+                                text = "🎬 رندر 4K/8K",
                                 color = AppColors.PurpleBg,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
@@ -1535,10 +1532,10 @@ fun Viewport3D(
                 ) {
                     // Sunlight & Artificial Lighting Presets
                     val lightingPresets = listOf(
-                        Triple("صباح", 65f to 35f, 0.85f),
-                        Triple("ظهيرة", 15f to 75f, 1.0f),
-                        Triple("غروب", -55f to 22f, 1.18f),
-                        Triple("ليلي LED", 0f to 10f, 1.38f)
+                        Triple("☀️ صباح", 65f to 35f, 0.85f),
+                        Triple("🌞 ظهيرة", 15f to 75f, 1.0f),
+                        Triple("🌅 غروب", -55f to 22f, 1.18f),
+                        Triple("🌙 ليلي LED", 0f to 10f, 1.38f)
                     )
                     lightingPresets.forEach { (label, sunAngles, ledIntensity) ->
                         val isActiveLight = abs(state.sunAzimuthDeg - sunAngles.first) < 8f &&
@@ -1601,7 +1598,7 @@ fun Viewport3D(
                                 .testTag("toggle_vr_360_gyro_btn")
                         ) {
                             Text(
-                                text = if (state.isVrGyroModeEnabled) "VR 360° نشط" else "جولة VR 360°",
+                                text = if (state.isVrGyroModeEnabled) "🕶️ VR 360° نشط" else "🕶️ جولة VR 360°",
                                 color = if (state.isVrGyroModeEnabled) Color.White else AppColors.AccentSoft,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
@@ -1627,7 +1624,7 @@ fun Viewport3D(
                                 .testTag("toggle_vr_camera_sensor_btn")
                         ) {
                             Text(
-                                text = if (state.isVrCameraSensorEnabled) "ملاحة كاميرا VR نشطة" else "ملاحة VR بالكاميرا",
+                                text = if (state.isVrCameraSensorEnabled) "📷 ملاحة كاميرا VR نشطة" else "📷 ملاحة VR بالكاميرا",
                                 color = if (state.isVrCameraSensorEnabled) Color.White else AppColors.SuccessPale,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
@@ -1649,7 +1646,7 @@ fun Viewport3D(
                                     .testTag("toggle_vr_auto_walk_btn")
                             ) {
                                 Text(
-                                    text = if (state.isVrAutoWalkEnabled) "إيقاف المشي" else "مشي تلقائي",
+                                    text = if (state.isVrAutoWalkEnabled) "🚶 إيقاف المشي" else "🚶 مشي تلقائي",
                                     color = Color.White,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
@@ -1669,7 +1666,7 @@ fun Viewport3D(
                                     .testTag("toggle_vr_split_btn")
                             ) {
                                 Text(
-                                    text = "نظارة VR",
+                                    text = "🥽 نظارة VR",
                                     color = Color.White,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
@@ -1695,7 +1692,7 @@ fun Viewport3D(
                             .testTag("toggle_wall_floor_harmony_btn")
                     ) {
                         Text(
-                            text = "ألوان الحوائط والأرضيات",
+                            text = "🎨 ألوان الحوائط والأرضيات",
                             color = if (isWallFloorHarmonyOpen) Color.White else AppColors.WarningPale,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -1705,7 +1702,7 @@ fun Viewport3D(
             }
 
             // Interactive 3D Wall & Floor Visual Harmony Tool (أداة تغيير ألوان الحوائط والأرضيات في بيئة 3D لمعاينة التناسق البصري)
-            if (isWallFloorHarmonyOpen && !panelsHidden) {
+            if (isWallFloorHarmonyOpen) {
                 val wallCol = Color(room.wallFinish.colorHex)
                 val floorCol = Color(room.floorMaterial.colorHex)
                 val cabMat = elements.firstOrNull()?.material ?: MaterialFinish.NATURAL_OAK
@@ -1724,7 +1721,7 @@ fun Viewport3D(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(top = 154.dp, end = 10.dp)
-                        .responsivePanelWidth(maxWidth = 340.dp)
+                        .width(340.dp)
                         .testTag("viewport_3d_wall_floor_harmony_bar")
                 ) {
                     Column(
@@ -1738,7 +1735,7 @@ fun Viewport3D(
                         ) {
                             Column {
                                 Text(
-                                    text = "معاينة التناسق البصري للحوائط والأرضيات 3D",
+                                    text = "🎨 معاينة التناسق البصري للحوائط والأرضيات 3D",
                                     color = AppColors.Accent,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold

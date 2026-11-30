@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,21 +77,13 @@ fun KitchenStudioScreen(
         }
     }
     var showTemplatesDialog by remember { mutableStateOf(false) }
-    // Phase D Slice 1 (audit F12) — "More" actions sheet for the bottom bar.
-    var showMoreActionsSheet by rememberSaveable { mutableStateOf(false) }
-    // Phase D Slice 1 (audit F19) — ONE switch that hides/shows every
-    // floating panel at once (sidebar, top toolbar, camera panel, viewport
-    // panels). Saved across rotation so a hidden-panel state survives it.
-    var panelsHidden by rememberSaveable { mutableStateOf(false) }
-    // Phase D Slice 1 (audit F16) — element delete waits for confirmation.
-    var pendingDeleteSelected by remember { mutableStateOf(false) }
     // v1.14 — the template waiting for confirmation (id + title).
     var pendingTemplate by remember { mutableStateOf<Pair<String, String>?>(null) }
     // v1.16 — the smart layout waiting for confirmation (config + elements).
     var pendingSmartLayout by remember {
         mutableStateOf<Pair<com.example.core.geometry.SmartLayoutEngine.SmartLayoutConfig, List<KitchenElement>>?>(null)
     }
-    var exportStudioInitialTab by rememberSaveable(stateSaver = enumStateSaver(ExportTab.entries)) { mutableStateOf(ExportTab.PDF_BLUEPRINT) }
+    var exportStudioInitialTab by remember { mutableStateOf(ExportTab.PDF_BLUEPRINT) }
 
     // Phase C Slice 1 — single dispatcher for every top-bar action (see
     // TopBarActions.kt). Each branch performs exactly what the old
@@ -178,9 +169,6 @@ fun KitchenStudioScreen(
                     Column(
                         modifier = Modifier
                             .clickable { viewModel.openProjectsManager() }
-                            // Phase D Slice 1 (audit F14) — the title/cost badge
-                            // was ~30dp tall; 48dp minimum touch target.
-                            .heightIn(min = 48.dp)
                             .semantics { role = Role.Button }
                             .padding(vertical = 4.dp)
                             .testTag("top_bar_project_title_btn")
@@ -360,54 +348,134 @@ fun KitchenStudioScreen(
             )
         },
         bottomBar = {
-            // Phase D Slice 1 (audit F12) — NavigationBar of 5 + "More".
-            // The old bar was 18 actions in one horizontally scrolling row
-            // with no grouping: the user scrolled to find a feature by name.
-            // The 5 most-used actions sit in the bar (each a full-height
-            // NavigationBarItem, so F14 touch targets are met too); the
-            // other 13 live in the "More" sheet, grouped Design / Calculate /
-            // Files & Output. All 18 actions stay reachable, same testTags.
-            NavigationBar(
-                containerColor = AppColors.Background,
+            // Bottom Studio Bar
+            Surface(
+                color = AppColors.Background,
                 tonalElevation = 8.dp,
-                modifier = Modifier.testTag("bottom_nav_bar")
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.navigationBars)
             ) {
-                BottomNavAction(
-                    icon = Icons.Default.AddBox,
-                    label = stringResource(R.string.main_bottom_catalog),
-                    tag = "btn_open_catalog",
-                    onClick = { viewModel.openDialog(ActiveDialog.Catalog) }
-                )
-                BottomNavAction(
-                    icon = Icons.Default.CameraEnhance,
-                    label = stringResource(R.string.main_bottom_render),
-                    tag = "btn_open_render_4k",
-                    onClick = { viewModel.openDialog(ActiveDialog.RenderHub(RenderHubTab.RENDER_STUDIO)) }
-                )
-                BottomNavAction(
-                    icon = Icons.Default.Gesture,
-                    label = stringResource(R.string.main_bottom_sketch),
-                    tag = "btn_open_sketch",
-                    onClick = { viewModel.openDialog(ActiveDialog.SketchCanvas) }
-                )
-                BottomNavAction(
-                    icon = Icons.Default.AutoAwesome,
-                    label = stringResource(R.string.main_bottom_gemini),
-                    tag = "btn_open_gemini_ai_designer",
-                    onClick = { viewModel.openDialog(ActiveDialog.AiMediaHub(AiMediaHubTab.GEMINI)) }
-                )
-                BottomNavAction(
-                    icon = Icons.Default.FolderSpecial,
-                    label = stringResource(R.string.main_bottom_projects),
-                    tag = "btn_open_projects_manager",
-                    onClick = { viewModel.openProjectsManager() }
-                )
-                BottomNavAction(
-                    icon = Icons.Default.MoreHoriz,
-                    label = "المزيد",
-                    tag = "btn_open_more_actions",
-                    onClick = { showMoreActionsSheet = true }
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceAround,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    BottomStudioAction(
+                        icon = Icons.Default.AddBox,
+                        label = stringResource(R.string.main_bottom_catalog),
+                        tag = "btn_open_catalog",
+                        onClick = { viewModel.openDialog(ActiveDialog.Catalog) }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.PhotoCameraFront,
+                        label = stringResource(R.string.main_bottom_cabinet_360),
+                        tag = "btn_open_photo_cabinet_designer",
+                        onClick = { viewModel.openDialog(ActiveDialog.CabinetHub(CabinetHubTab.PHOTO)) }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.AutoAwesome,
+                        label = stringResource(R.string.main_bottom_gemini),
+                        tag = "btn_open_gemini_ai_designer",
+                        onClick = { viewModel.openDialog(ActiveDialog.AiMediaHub(AiMediaHubTab.GEMINI)) }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.Movie,
+                        label = stringResource(R.string.main_bottom_media),
+                        tag = "btn_open_kitchen_media",
+                        onClick = { viewModel.openDialog(ActiveDialog.AiMediaHub(AiMediaHubTab.MEDIA)) }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.Build,
+                        label = stringResource(R.string.main_bottom_accessories),
+                        tag = "btn_open_smart_accessories",
+                        onClick = { viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.ACCESSORIES)) }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.ViewColumn,
+                        label = stringResource(R.string.main_bottom_filler),
+                        tag = "btn_open_cabinet_filler",
+                        onClick = { viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.FILLER)) }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.Calculate,
+                        label = stringResource(R.string.main_bottom_aluminum),
+                        tag = "btn_open_alu_melamine_calc",
+                        onClick = { viewModel.openDialog(ActiveDialog.MaterialsHub(MaterialsHubTab.CALCULATOR)) }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.Straighten,
+                        label = stringResource(R.string.main_bottom_bar_nesting),
+                        tag = "btn_open_alu_bar_nesting",
+                        onClick = { viewModel.openDialog(ActiveDialog.MaterialsHub(MaterialsHubTab.BAR_NESTING)) }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.Gesture,
+                        label = stringResource(R.string.main_bottom_sketch),
+                        tag = "btn_open_sketch",
+                        onClick = { viewModel.openDialog(ActiveDialog.SketchCanvas) }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.CameraEnhance,
+                        label = stringResource(R.string.main_bottom_render),
+                        tag = "btn_open_render_4k",
+                        onClick = { viewModel.openDialog(ActiveDialog.RenderHub(RenderHubTab.RENDER_STUDIO)) }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.PhotoCamera,
+                        label = stringResource(R.string.main_bottom_camera),
+                        tag = "btn_open_ar_overlay",
+                        onClick = { viewModel.openDialog(ActiveDialog.ImportHub(ImportHubTab.PERSPECTIVE)) }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.Palette,
+                        label = stringResource(R.string.main_bottom_materials),
+                        tag = "btn_open_materials",
+                        onClick = { viewModel.openDialog(ActiveDialog.Materials) }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.FolderOpen,
+                        label = stringResource(R.string.main_bottom_import),
+                        tag = "btn_open_importer",
+                        onClick = { viewModel.openDialog(ActiveDialog.ImportHub(ImportHubTab.IMPORTER)) }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.MeetingRoom,
+                        label = stringResource(R.string.main_bottom_room),
+                        tag = "btn_open_room",
+                        onClick = { viewModel.openDialog(ActiveDialog.RoomSettings) }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.Layers,
+                        label = stringResource(R.string.main_bottom_layers),
+                        tag = "btn_open_layers",
+                        onClick = { viewModel.openDialog(ActiveDialog.Layers) }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.DataObject,
+                        label = stringResource(R.string.main_bottom_export_json),
+                        tag = "btn_open_json_export",
+                        onClick = {
+                            exportStudioInitialTab = ExportTab.JSON_DATA
+                            viewModel.openDialog(ActiveDialog.ExportStudio)
+                        }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.FolderSpecial,
+                        label = stringResource(R.string.main_bottom_projects),
+                        tag = "btn_open_projects_manager",
+                        onClick = { viewModel.openProjectsManager() }
+                    )
+                    BottomStudioAction(
+                        icon = Icons.Default.DashboardCustomize,
+                        label = stringResource(R.string.main_bottom_templates),
+                        tag = "btn_open_templates",
+                        onClick = { showTemplatesDialog = true }
+                    )
+                }
             }
         }
     ) { innerPadding ->
@@ -474,7 +542,6 @@ fun KitchenStudioScreen(
                         onChangeFloorMaterial = { mat -> viewModel.changeFloorMaterial(mat) },
                         onApplyCabinetFinishToAll = { mat -> viewModel.applyCabinetFinishToAllElements(mat) },
                         filamentLiveEnabled = state.isFilamentLiveEnabled,
-                        panelsHidden = panelsHidden,
                         onToggleFilamentLive = { viewModel.setFilamentLiveEnabled(!state.isFilamentLiveEnabled) },
                         externalDragType = draggingCatalogType,
                         externalDragRootOffset = dragFingerRootOffset,
@@ -518,12 +585,11 @@ fun KitchenStudioScreen(
                         onUndoToStep = { steps -> viewModel.undoSteps(steps) },
                         onRedoToStep = { steps -> viewModel.redoSteps(steps) },
                         onRotateSelected = { delta -> viewModel.rotateSelected(delta) },
-                        onDeleteSelected = { pendingDeleteSelected = true },
+                        onDeleteSelected = { viewModel.deleteSelectedElements() },
                         onDuplicateSelected = { viewModel.duplicateSelectedElements() },
                         onAlignSelectedToWall = { side -> viewModel.alignSelectedFlushToWall(side) },
                         onApplyRoomLayoutShape = { shape -> viewModel.applyRoomLayoutShape(shape) },
                         onExportFloorPlanDxf = { viewModel.openDialog(ActiveDialog.ExportStudio) },
-                        panelsHidden = panelsHidden,
                         onOpenFillerTool = { viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.FILLER)) },
                         externalDragType = draggingCatalogType,
                         externalDragRootOffset = dragFingerRootOffset,
@@ -586,7 +652,6 @@ fun KitchenStudioScreen(
                             onChangeFloorMaterial = { mat -> viewModel.changeFloorMaterial(mat) },
                             onApplyCabinetFinishToAll = { mat -> viewModel.applyCabinetFinishToAllElements(mat) },
                             filamentLiveEnabled = state.isFilamentLiveEnabled,
-                        panelsHidden = panelsHidden,
                             onToggleFilamentLive = { viewModel.setFilamentLiveEnabled(!state.isFilamentLiveEnabled) },
                             externalDragType = draggingCatalogType,
                             externalDragRootOffset = dragFingerRootOffset,
@@ -629,12 +694,11 @@ fun KitchenStudioScreen(
                             onUndoToStep = { steps -> viewModel.undoSteps(steps) },
                             onRedoToStep = { steps -> viewModel.redoSteps(steps) },
                             onRotateSelected = { delta -> viewModel.rotateSelected(delta) },
-                            onDeleteSelected = { pendingDeleteSelected = true },
+                            onDeleteSelected = { viewModel.deleteSelectedElements() },
                             onDuplicateSelected = { viewModel.duplicateSelectedElements() },
                             onAlignSelectedToWall = { side -> viewModel.alignSelectedFlushToWall(side) },
                             onApplyRoomLayoutShape = { shape -> viewModel.applyRoomLayoutShape(shape) },
                             onExportFloorPlanDxf = { viewModel.openDialog(ActiveDialog.ExportStudio) },
-                        panelsHidden = panelsHidden,
                             onOpenFillerTool = { viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.FILLER)) },
                             externalDragType = draggingCatalogType,
                             externalDragRootOffset = dragFingerRootOffset,
@@ -651,8 +715,7 @@ fun KitchenStudioScreen(
             // v2.0 Phase C Slice 5 (audit F15) — slide from the panel's own side:
             // +it in RTL (panel is on the right), -it in LTR (panel is on the left).
             AnimatedVisibility(
-                // Phase D Slice 1 (audit F19) — the hide-all switch hides it.
-                visible = state.isCollapsibleSidebarOpen && !panelsHidden,
+                visible = state.isCollapsibleSidebarOpen,
                 enter = slideInHorizontally(initialOffsetX = { sidebarSlideOffsetSign(layoutDirection) * it }),
                 exit = slideOutHorizontally(targetOffsetX = { sidebarSlideOffsetSign(layoutDirection) * it }),
                 modifier = Modifier
@@ -688,7 +751,7 @@ fun KitchenStudioScreen(
             }
 
             // Floating expand pill when sidebar is hidden (hidden in Clean Canvas mode)
-            if (!state.isCollapsibleSidebarOpen && !state.isCleanCanvasMode && !panelsHidden) {
+            if (!state.isCollapsibleSidebarOpen && !state.isCleanCanvasMode) {
                 Surface(
                     shape = RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp),
                     color = AppColors.Background.copy(alpha = 0.65f),
@@ -737,7 +800,6 @@ fun KitchenStudioScreen(
                     onSetSnapThreshold = { threshold -> viewModel.setSnapThreshold(threshold) },
                     onOpenDialog = { dialog -> viewModel.openDialog(dialog) },
                     onToggleCollapsePanels = { viewModel.toggleControlPanelsCollapsed() },
-                    panelsHidden = panelsHidden,
                     onStartExternalDrag = handleStartExternalDrag,
                     onUpdateExternalDrag = handleUpdateExternalDrag,
                     onEndExternalDrag = handleEndExternalDrag
@@ -823,7 +885,7 @@ fun KitchenStudioScreen(
             // v1.4 — Camera Control Panel (visible perspective control: orbit / tilt /
             // zoom / presets / reset / auto-rotate / realistic view). Top-start so it
             // never collides with the Viewport3D pills on the top-end side.
-            if ((state.viewMode == ViewMode.PERSPECTIVE_3D || state.viewMode == ViewMode.SPLIT_VIEW) && !panelsHidden) {
+            if (state.viewMode == ViewMode.PERSPECTIVE_3D || state.viewMode == ViewMode.SPLIT_VIEW) {
                 CameraControlPanel(
                     isAutoRotate = state.isCameraAutoRotate,
                     // v1.5 — panel buttons glide (320 ms ease) instead of
@@ -918,7 +980,7 @@ fun KitchenStudioScreen(
                             Icon(Icons.Default.ZoomIn, contentDescription = stringResource(R.string.main_zoom_in_desc), tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                         }
                         IconButton(
-                            onClick = { pendingDeleteSelected = true },
+                            onClick = { viewModel.deleteSelectedElements() },
                             modifier = Modifier.size(30.dp).testTag("delete_button")
                         ) {
                             Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_delete), tint = AppColors.Error, modifier = Modifier.size(16.dp))
@@ -1019,26 +1081,6 @@ fun KitchenStudioScreen(
                     }
                 }
             }
-
-            // Phase D Slice 1 (audit F19) — ONE floating button that hides /
-            // shows every floating panel at once (sidebar, top toolbar,
-            // camera panel, viewport history/harmony panels). The selection
-            // tool bar deliberately stays: it is the tool for the selected
-            // element, not a panel (v1.4 fix). The button itself never hides.
-            SmallFloatingActionButton(
-                onClick = { panelsHidden = !panelsHidden },
-                containerColor = if (panelsHidden) AppColors.AccentDark else AppColors.Surface,
-                contentColor = Color.White,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 8.dp, end = 8.dp)
-                    .testTag("toggle_hide_all_panels_btn")
-            ) {
-                Icon(
-                    if (panelsHidden) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                    contentDescription = if (panelsHidden) "إظهار اللوحات" else "إخفاء اللوحات"
-                )
-            }
         }
     }
 
@@ -1048,122 +1090,8 @@ fun KitchenStudioScreen(
         viewModel = viewModel,
         exportStudioInitialTab = exportStudioInitialTab,
         onExportStudioTabChange = { exportStudioInitialTab = it },
-        onPendingSmartLayout = { pendingSmartLayout = it },
-        onRequestDeleteSelected = { pendingDeleteSelected = true }
+        onPendingSmartLayout = { pendingSmartLayout = it }
     )
-
-    // Phase D Slice 1 (audit F12) — "More" sheet: the 13 bottom-bar actions
-    // not in the NavigationBar, grouped (Design / Calculate / Files &
-    // Output) so each feature is findable without horizontal scrolling.
-    // Every row dismisses the sheet first, then runs the same action the
-    // old bottom bar ran, with the same testTag.
-    if (showMoreActionsSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showMoreActionsSheet = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = AppColors.Background,
-            contentColor = Color.White
-        ) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
-                    .imePadding()
-            ) {
-                item {
-                    Text(
-                        text = "المزيد من الأدوات",
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        modifier = Modifier.padding(vertical = 8.dp)
-                    )
-                }
-                item { MoreSheetGroupHeader("تصميم") }
-                item {
-                    MoreSheetActionRow(Icons.Default.PhotoCameraFront, stringResource(R.string.main_bottom_cabinet_360), "btn_open_photo_cabinet_designer") {
-                        showMoreActionsSheet = false
-                        viewModel.openDialog(ActiveDialog.CabinetHub(CabinetHubTab.PHOTO))
-                    }
-                }
-                item {
-                    MoreSheetActionRow(Icons.Default.Movie, stringResource(R.string.main_bottom_media), "btn_open_kitchen_media") {
-                        showMoreActionsSheet = false
-                        viewModel.openDialog(ActiveDialog.AiMediaHub(AiMediaHubTab.MEDIA))
-                    }
-                }
-                item {
-                    MoreSheetActionRow(Icons.Default.Build, stringResource(R.string.main_bottom_accessories), "btn_open_smart_accessories") {
-                        showMoreActionsSheet = false
-                        viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.ACCESSORIES))
-                    }
-                }
-                item {
-                    MoreSheetActionRow(Icons.Default.ViewColumn, stringResource(R.string.main_bottom_filler), "btn_open_cabinet_filler") {
-                        showMoreActionsSheet = false
-                        viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.FILLER))
-                    }
-                }
-                item {
-                    MoreSheetActionRow(Icons.Default.PhotoCamera, stringResource(R.string.main_bottom_camera), "btn_open_ar_overlay") {
-                        showMoreActionsSheet = false
-                        viewModel.openDialog(ActiveDialog.ImportHub(ImportHubTab.PERSPECTIVE))
-                    }
-                }
-                item {
-                    MoreSheetActionRow(Icons.Default.Palette, stringResource(R.string.main_bottom_materials), "btn_open_materials") {
-                        showMoreActionsSheet = false
-                        viewModel.openDialog(ActiveDialog.Materials)
-                    }
-                }
-                item {
-                    MoreSheetActionRow(Icons.Default.MeetingRoom, stringResource(R.string.main_bottom_room), "btn_open_room") {
-                        showMoreActionsSheet = false
-                        viewModel.openDialog(ActiveDialog.RoomSettings)
-                    }
-                }
-                item {
-                    MoreSheetActionRow(Icons.Default.Layers, stringResource(R.string.main_bottom_layers), "btn_open_layers") {
-                        showMoreActionsSheet = false
-                        viewModel.openDialog(ActiveDialog.Layers)
-                    }
-                }
-                item { MoreSheetGroupHeader("حساب") }
-                item {
-                    MoreSheetActionRow(Icons.Default.Calculate, stringResource(R.string.main_bottom_aluminum), "btn_open_alu_melamine_calc") {
-                        showMoreActionsSheet = false
-                        viewModel.openDialog(ActiveDialog.MaterialsHub(MaterialsHubTab.CALCULATOR))
-                    }
-                }
-                item {
-                    MoreSheetActionRow(Icons.Default.Straighten, stringResource(R.string.main_bottom_bar_nesting), "btn_open_alu_bar_nesting") {
-                        showMoreActionsSheet = false
-                        viewModel.openDialog(ActiveDialog.MaterialsHub(MaterialsHubTab.BAR_NESTING))
-                    }
-                }
-                item { MoreSheetGroupHeader("ملفات وإخراج") }
-                item {
-                    MoreSheetActionRow(Icons.Default.FolderOpen, stringResource(R.string.main_bottom_import), "btn_open_importer") {
-                        showMoreActionsSheet = false
-                        viewModel.openDialog(ActiveDialog.ImportHub(ImportHubTab.IMPORTER))
-                    }
-                }
-                item {
-                    MoreSheetActionRow(Icons.Default.DataObject, stringResource(R.string.main_bottom_export_json), "btn_open_json_export") {
-                        showMoreActionsSheet = false
-                        exportStudioInitialTab = ExportTab.JSON_DATA
-                        viewModel.openDialog(ActiveDialog.ExportStudio)
-                    }
-                }
-                item {
-                    MoreSheetActionRow(Icons.Default.DashboardCustomize, stringResource(R.string.main_bottom_templates), "btn_open_templates") {
-                        showMoreActionsSheet = false
-                        showTemplatesDialog = true
-                    }
-                }
-            }
-        }
-    }
     // Slice 7 — template titles resolved once so the dialog and the
     // confirm dialog below share the same resource strings.
     val templateRoyalTitle = stringResource(R.string.main_template_royal_title)
@@ -1171,32 +1099,6 @@ fun KitchenStudioScreen(
     val templateIslandTitle = stringResource(R.string.main_template_island_title)
     val templateUTitle = stringResource(R.string.main_template_u_title)
     val templateLinearTitle = stringResource(R.string.main_template_linear_title)
-
-    // Phase D Slice 1 (audit F16) — element delete waits for confirmation.
-    // One dialog for every entry point (2D pill, bottom quick row, AR
-    // overlay): they all funnel through pendingDeleteSelected. The delete
-    // itself stays undoable (DeleteElementsCommand), and the dialog says so.
-    if (pendingDeleteSelected) {
-        AlertDialog(
-            onDismissRequest = { pendingDeleteSelected = false },
-            title = { Text("حذف العنصر المحدد؟", fontWeight = FontWeight.Bold) },
-            text = {
-                Text(
-                    "سيتم حذف العنصر المحدد من التصميم. " +
-                        "يمكنك التراجع عن الحذف فوراً من زر التراجع في الشريط العلوي."
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    pendingDeleteSelected = false
-                    viewModel.deleteSelectedElements()
-                }) { Text("حذف", color = AppColors.Error) }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingDeleteSelected = false }) { Text("إلغاء") }
-            }
-        )
-    }
 
     // Templates Dialog
     if (showTemplatesDialog) {
@@ -1582,66 +1484,25 @@ private fun CollapsibleSlimGlassSidebar(
     }
 }
 
-/**
- * Phase D Slice 1 (audit F12) — one bottom-bar destination. NavigationBarItem
- * is a RowScope extension, so this helper is RowScope-scoped too; it is only
- * called from inside the NavigationBar content lambda. Selected is always
- * false: these are actions that open dialogs, not navigation destinations.
- */
 @Composable
-private fun RowScope.BottomNavAction(
+private fun BottomStudioAction(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     tag: String,
     onClick: () -> Unit
 ) {
-    NavigationBarItem(
-        selected = false,
-        onClick = onClick,
-        icon = { Icon(icon, contentDescription = label, tint = AppColors.Accent) },
-        label = { Text(text = label, fontSize = 11.sp, color = AppColors.TextSecondary) },
-        colors = NavigationBarItemDefaults.colors(
-            unselectedIconColor = AppColors.Accent,
-            unselectedTextColor = AppColors.TextSecondary,
-            indicatorColor = AppColors.AccentDark.copy(alpha = 0.25f)
-        ),
-        modifier = Modifier.testTag(tag)
-    )
-}
-
-/** One row of the "More" actions sheet: full-width, 48dp touch target. */
-@Composable
-private fun MoreSheetActionRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    tag: String,
-    onClick: () -> Unit
-) {
-    Row(
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .fillMaxWidth()
             .clickable(onClick = onClick)
             .semantics { role = Role.Button }
-            .padding(horizontal = 8.dp, vertical = 12.dp)
-            .testTag(tag),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .testTag(tag)
     ) {
-        Icon(icon, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(22.dp))
-        Text(text = label, color = Color.White, fontSize = 14.sp)
+        Icon(icon, contentDescription = label, tint = AppColors.Accent, modifier = Modifier.size(22.dp))
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(text = label, color = AppColors.TextSecondary, fontSize = 11.sp)
     }
-}
-
-/** Group header inside the "More" actions sheet (Design / Calculate / Files). */
-@Composable
-private fun MoreSheetGroupHeader(text: String) {
-    Text(
-        text = text,
-        fontSize = 13.sp,
-        fontWeight = FontWeight.Bold,
-        color = AppColors.Accent,
-        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
-    )
 }
 
 @Composable

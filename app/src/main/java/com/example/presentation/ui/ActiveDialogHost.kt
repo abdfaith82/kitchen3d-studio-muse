@@ -43,11 +43,7 @@ fun ActiveDialogHost(
     viewModel: KitchenEditorViewModel,
     exportStudioInitialTab: ExportTab,
     onExportStudioTabChange: (ExportTab) -> Unit,
-    onPendingSmartLayout: (Pair<SmartLayoutEngine.SmartLayoutConfig, List<KitchenElement>>) -> Unit,
-    // Phase D Slice 1 (audit F16) — element delete goes through the
-    // KitchenStudioScreen confirmation dialog instead of deleting at once.
-    // Defaults to the direct delete so other callers (tests) keep working.
-    onRequestDeleteSelected: () -> Unit = { viewModel.deleteSelectedElements() }
+    onPendingSmartLayout: (Pair<SmartLayoutEngine.SmartLayoutConfig, List<KitchenElement>>) -> Unit
 ) {
     // Dialogs & Sheets
     when (state.activeDialog) {
@@ -318,7 +314,7 @@ fun ActiveDialogHost(
                         )
                     }
                 },
-                onDeleteSelected = onRequestDeleteSelected,
+                onDeleteSelected = { viewModel.deleteSelectedElements() },
                 onCycleSelectedMaterial = { viewModel.cycleSelectedElementMaterial() },
                 onApplyArMaterialSwap = { elementId, cabinetFinish, countertopFinish ->
                     viewModel.changeElementMaterialAndCountertop(

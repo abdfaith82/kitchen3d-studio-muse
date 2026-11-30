@@ -48,7 +48,7 @@ internal fun ParametricCabinetDialogContent(
     onApplyCabinet: (ParametricCabinet) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var selectedArchetype by rememberSaveable(stateSaver = enumStateSaver(CabinetStyleArchetype.entries)) { mutableStateOf(CabinetStyleArchetype.MODERN_SLAB) }
+    var selectedArchetype by remember { mutableStateOf(CabinetStyleArchetype.MODERN_SLAB) }
     val archetypePresets = remember(selectedArchetype) {
         CabinetAssetLibrary.getPresetsByArchetype(selectedArchetype)
     }
@@ -63,9 +63,9 @@ internal fun ParametricCabinetDialogContent(
     var shelvesCount by rememberSaveable { mutableIntStateOf(if (initialElement?.name?.contains("أدراج") == true) 0 else 1) }
     var drawersCount by rememberSaveable { mutableIntStateOf(if (initialElement?.name?.contains("أدراج") == true) 3 else 0) }
 
-    var doorStyle by rememberSaveable(stateSaver = enumStateSaver(DoorStyle.entries)) { mutableStateOf(DoorStyle.SLAB_MODERN) }
-    var handleStyle by rememberSaveable(stateSaver = enumStateSaver(HandleStyle.entries)) { mutableStateOf(HandleStyle.BAR_PULL) }
-    var facadeMaterial by rememberSaveable(stateSaver = materialFinishStateSaver) { mutableStateOf(initialElement?.material ?: MaterialFinish.NATURAL_OAK) }
+    var doorStyle by remember { mutableStateOf(DoorStyle.SLAB_MODERN) }
+    var handleStyle by remember { mutableStateOf(HandleStyle.BAR_PULL) }
+    var facadeMaterial by remember { mutableStateOf(initialElement?.material ?: MaterialFinish.NATURAL_OAK) }
     var includeCountertop by rememberSaveable { mutableStateOf((initialElement?.position?.y ?: 0f) < 200f && heightMm <= 950f) }
     var hasInternalLed by rememberSaveable { mutableStateOf(doorStyle == DoorStyle.ALUMINUM_GLASS) }
     var hasGlassMullions by rememberSaveable { mutableStateOf(false) }
