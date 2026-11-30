@@ -70,7 +70,8 @@ internal fun ParametricCabinetDialogContent(
     var hasInternalLed by rememberSaveable { mutableStateOf(doorStyle == DoorStyle.ALUMINUM_GLASS) }
     var hasGlassMullions by rememberSaveable { mutableStateOf(false) }
     var hasClassicCrown by rememberSaveable { mutableStateOf(false) }
-    var cabinetName by rememberSaveable { mutableStateOf(initialElement?.name ?: "خزانة مخصصة إجرائياً") }
+    val defaultCabinetName = stringResource(R.string.pcab_default_name)
+    var cabinetName by rememberSaveable { mutableStateOf(initialElement?.name ?: defaultCabinetName) }
 
     // Section 4: Interactive Cabinet Backing System (نعم يوجد ظهر / لا يوجد ظهر + تفريغ مجسم الـ 3D فوراً)
     var hasBackPanel by rememberSaveable { mutableStateOf(initialElement?.hasBackPanel ?: true) }
@@ -133,14 +134,14 @@ internal fun ParametricCabinetDialogContent(
                         color = AppColors.AccentDark.copy(alpha = 0.25f)
                     ) {
                         Text(
-                            text = "${generatedAssetMesh.subMeshCount} صندوق إجرائي | ${generatedAssetMesh.totalTriangleCount} مثلث",
+                            text = stringResource(R.string.pcab_mesh_fmt, generatedAssetMesh.subMeshCount, generatedAssetMesh.totalTriangleCount),
                             fontSize = 10.sp,
                             color = AppColors.Accent,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
                     Text(
-                        text = "توليد شبكات 3D إجرائية مع التحكم الفوري بالظهر (نعم/لا) وسخات الميلامين وبروفايلات الألمنيوم",
+                        text = stringResource(R.string.pcab_subtitle),
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -326,9 +327,9 @@ internal fun ParametricCabinetDialogContent(
                             )
                             Text(
                                 text = if (hasBackPanel)
-                                    "الظهر: موجود ($backPanelMaterialType | ريشة ${parsedGrooveInset.toInt()} مم)"
+                                    stringResource(R.string.pcab_back_present_fmt, backPanelMaterialType, parsedGrooveInset.toInt())
                                 else
-                                    "الظهر: لا يوجد ظهر (تم تفريغ مجسم الـ 3D وتصفير حساب الظهر فوراً)",
+                                    stringResource(R.string.pcab_back_absent),
                                 color = if (hasBackPanel) AppColors.SuccessLight else AppColors.Warning,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -364,14 +365,14 @@ internal fun ParametricCabinetDialogContent(
                                     ) {
                                         Column {
                                             Text(
-                                                "نظام التحكم بالظهر (Cabinet Backing Options)",
+                                                stringResource(R.string.pcab_backing_title),
                                                 color = Color.White,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
-                                                if (hasBackPanel) "نعم يوجد ظهر (حساب الظهر + مجرى الريشة مفعّل)"
-                                                else "لا يوجد ظهر (تفريغ الـ 3D وتصفير حسابات الظهر فوراً)",
+                                                if (hasBackPanel) stringResource(R.string.pcab_back_yes)
+                                                else stringResource(R.string.pcab_back_no),
                                                 color = if (hasBackPanel) AppColors.SuccessLight else AppColors.WarningLight,
                                                 fontSize = 10.sp
                                             )
@@ -392,14 +393,14 @@ internal fun ParametricCabinetDialogContent(
                                             OutlinedTextField(
                                                 value = backPanelMaterialType,
                                                 onValueChange = { backPanelMaterialType = it },
-                                                label = { Text("نوع خامة الظهر", fontSize = 10.sp) },
+                                                label = { Text(stringResource(R.string.pcab_back_material_label), fontSize = 10.sp) },
                                                 singleLine = true,
                                                 modifier = Modifier.weight(1f).testTag("back_material_type_input")
                                             )
                                             OutlinedTextField(
                                                 value = backGrooveInsetMmText,
                                                 onValueChange = { backGrooveInsetMmText = it },
-                                                label = { Text("تداخل المجرى / الريشة (مم)", fontSize = 10.sp) },
+                                                label = { Text(stringResource(R.string.pcab_groove_label), fontSize = 10.sp) },
                                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                                 singleLine = true,
                                                 modifier = Modifier.weight(1f).testTag("back_groove_inset_input")
@@ -419,7 +420,7 @@ internal fun ParametricCabinetDialogContent(
                             ) {
                                 Column(modifier = Modifier.padding(10.dp)) {
                                     Text(
-                                        "لوحة التحكم اليدوي بالخامات وسخات الميلامين (Manual Override):",
+                                        stringResource(R.string.pcab_manual_override_title),
                                         color = AppColors.Accent,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
@@ -432,7 +433,7 @@ internal fun ParametricCabinetDialogContent(
                                         OutlinedTextField(
                                             value = boardThicknessMmText,
                                             onValueChange = { boardThicknessMmText = it },
-                                            label = { Text("سُمك الميلامين (مم)", fontSize = 10.sp) },
+                                            label = { Text(stringResource(R.string.pcab_melamine_label), fontSize = 10.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             singleLine = true,
                                             modifier = Modifier.weight(1f).testTag("override_board_thickness_input")
@@ -440,7 +441,7 @@ internal fun ParametricCabinetDialogContent(
                                         OutlinedTextField(
                                             value = topStretcherWidthMmText,
                                             onValueChange = { topStretcherWidthMmText = it },
-                                            label = { Text("عرض السخات العلوية (مم)", fontSize = 10.sp) },
+                                            label = { Text(stringResource(R.string.pcab_stretcher_label), fontSize = 10.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             singleLine = true,
                                             modifier = Modifier.weight(1f).testTag("override_stretcher_width_input")
@@ -448,7 +449,7 @@ internal fun ParametricCabinetDialogContent(
                                         OutlinedTextField(
                                             value = aluminumProfileWidthMmText,
                                             onValueChange = { aluminumProfileWidthMmText = it },
-                                            label = { Text("بروفايل الألمنيوم (مم)", fontSize = 10.sp) },
+                                            label = { Text(stringResource(R.string.pcab_aluminum_label), fontSize = 10.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             singleLine = true,
                                             modifier = Modifier.weight(1f).testTag("override_aluminum_width_input")
@@ -460,24 +461,24 @@ internal fun ParametricCabinetDialogContent(
 
                         // 1. Dimensions
                         item {
-                            Text("أبعاد الصندوق المرن (Parametric Dimensions):", color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.pcab_dims_title), color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             ParametricSlider(
-                                label = if (unitSystem == MeasurementUnitSystem.IMPERIAL) "العرض (Width): ${MeasurementUnitSystem.formatLength(widthMm, unitSystem)}"
-                                else "العرض (Width): ${widthMm.toInt()} مم (${(widthMm / 10f).toInt()} سم)",
+                                label = if (unitSystem == MeasurementUnitSystem.IMPERIAL) stringResource(R.string.pcab_width_imp_fmt, MeasurementUnitSystem.formatLength(widthMm, unitSystem))
+                                else stringResource(R.string.pcab_width_metric_fmt, widthMm.toInt(), (widthMm / 10f).toInt()),
                                 value = widthMm,
                                 range = 300f..1600f,
                                 onValueChange = { widthMm = it }
                             )
                             ParametricSlider(
-                                label = if (unitSystem == MeasurementUnitSystem.IMPERIAL) "الارتفاع (Height): ${MeasurementUnitSystem.formatLength(heightMm, unitSystem)}"
-                                else "الارتفاع (Height): ${heightMm.toInt()} مم (${(heightMm / 10f).toInt()} سم)",
+                                label = if (unitSystem == MeasurementUnitSystem.IMPERIAL) stringResource(R.string.pcab_height_imp_fmt, MeasurementUnitSystem.formatLength(heightMm, unitSystem))
+                                else stringResource(R.string.pcab_height_metric_fmt, heightMm.toInt(), (heightMm / 10f).toInt()),
                                 value = heightMm,
                                 range = 450f..2450f,
                                 onValueChange = { heightMm = it }
                             )
                             ParametricSlider(
-                                label = if (unitSystem == MeasurementUnitSystem.IMPERIAL) "العمق (Depth): ${MeasurementUnitSystem.formatLength(depthMm, unitSystem)}"
-                                else "العمق (Depth): ${depthMm.toInt()} مم (${(depthMm / 10f).toInt()} سم)",
+                                label = if (unitSystem == MeasurementUnitSystem.IMPERIAL) stringResource(R.string.pcab_depth_imp_fmt, MeasurementUnitSystem.formatLength(depthMm, unitSystem))
+                                else stringResource(R.string.pcab_depth_metric_fmt, depthMm.toInt(), (depthMm / 10f).toInt()),
                                 value = depthMm,
                                 range = 300f..900f,
                                 onValueChange = { depthMm = it }
@@ -523,19 +524,19 @@ internal fun ParametricCabinetDialogContent(
                         // 2. Shelves, Drawers & Architectural Options
                         item {
                             HorizontalDivider(color = AppColors.SurfaceVariant)
-                            Text("التقسيمات والإضافات المعمارية:", color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.pcab_sections_title), color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("الأرفف الداخلية: $shelvesCount", color = Color.White, fontSize = 12.sp)
+                                Text(stringResource(R.string.pcab_shelves_fmt, shelvesCount), color = Color.White, fontSize = 12.sp)
                                 Row {
                                     IconButton(onClick = { if (shelvesCount > 0) shelvesCount-- }, modifier = Modifier.size(28.dp)) {
-                                        Icon(Icons.Default.Remove, contentDescription = "تقليل عدد الأرفف", tint = Color.White)
+                                        Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.pcab_shelves_dec), tint = Color.White)
                                     }
                                     IconButton(onClick = { if (shelvesCount < 6) shelvesCount++ }, modifier = Modifier.size(28.dp)) {
-                                        Icon(Icons.Default.Add, contentDescription = "زيادة عدد الأرفف", tint = Color.White)
+                                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.pcab_shelves_inc), tint = Color.White)
                                     }
                                 }
                             }
@@ -544,13 +545,13 @@ internal fun ParametricCabinetDialogContent(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("الأدراج (Drawers Stack): $drawersCount", color = Color.White, fontSize = 12.sp)
+                                Text(stringResource(R.string.pcab_drawers_fmt, drawersCount), color = Color.White, fontSize = 12.sp)
                                 Row {
                                     IconButton(onClick = { if (drawersCount > 0) drawersCount-- }, modifier = Modifier.size(28.dp)) {
-                                        Icon(Icons.Default.Remove, contentDescription = "تقليل عدد الأدراج", tint = Color.White)
+                                        Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.pcab_drawers_dec), tint = Color.White)
                                     }
                                     IconButton(onClick = { if (drawersCount < 5) drawersCount++ }, modifier = Modifier.size(28.dp)) {
-                                        Icon(Icons.Default.Add, contentDescription = "زيادة عدد الأدراج", tint = Color.White)
+                                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.pcab_drawers_inc), tint = Color.White)
                                     }
                                 }
                             }
@@ -562,17 +563,17 @@ internal fun ParametricCabinetDialogContent(
                                 FilterChip(
                                     selected = includeCountertop,
                                     onClick = { includeCountertop = !includeCountertop },
-                                    label = { Text("رخامة بارزة", fontSize = 10.sp) }
+                                    label = { Text(stringResource(R.string.pcab_countertop_chip), fontSize = 10.sp) }
                                 )
                                 FilterChip(
                                     selected = hasInternalLed,
                                     onClick = { hasInternalLed = !hasInternalLed },
-                                    label = { Text("شريط LED 3000K", fontSize = 10.sp) }
+                                    label = { Text(stringResource(R.string.pcab_led_chip), fontSize = 10.sp) }
                                 )
                                 FilterChip(
                                     selected = hasClassicCrown,
                                     onClick = { hasClassicCrown = !hasClassicCrown },
-                                    label = { Text("تاج كلاسيك", fontSize = 10.sp) }
+                                    label = { Text(stringResource(R.string.pcab_crown_chip), fontSize = 10.sp) }
                                 )
                             }
                         }
@@ -580,7 +581,7 @@ internal fun ParametricCabinetDialogContent(
                         // 3. Door Profile Styles
                         item {
                             HorizontalDivider(color = AppColors.SurfaceVariant)
-                            Text("موديل ونوع الباب (Door Profile):", color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.pcab_door_title), color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
                                 items(DoorStyle.values()) { style ->
                                     FilterChip(
@@ -599,7 +600,7 @@ internal fun ParametricCabinetDialogContent(
                         // 4. Handle Styles
                         item {
                             HorizontalDivider(color = AppColors.SurfaceVariant)
-                            Text("شكل المقابض (Handle Style):", color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.pcab_handle_title), color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
                                 items(HandleStyle.values()) { style ->
                                     FilterChip(
@@ -626,7 +627,7 @@ internal fun ParametricCabinetDialogContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("إلغاء", color = AppColors.TextSecondary)
+                        Text(stringResource(R.string.common_cancel), color = AppColors.TextSecondary)
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
@@ -639,7 +640,7 @@ internal fun ParametricCabinetDialogContent(
                     ) {
                         Icon(Icons.Default.Check, contentDescription = null)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("تطبيق وتحديث الخزانة (Apply Model)")
+                        Text(stringResource(R.string.pcab_apply))
                     }
                 }
             }

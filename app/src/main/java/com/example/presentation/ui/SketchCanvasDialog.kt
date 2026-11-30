@@ -39,12 +39,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.example.R
 import com.example.core.math.Vector3
 import com.example.core.sketch.CalibrationMarker
 import com.example.core.sketch.DrawnStroke
@@ -59,7 +61,7 @@ import kotlin.math.*
  * Phase C Slice 2 — pure decision for the sketch discard confirm.
  * The confirm only appears when there is actually something to lose:
  * unapplied strokes. An empty sketch closes silently, and a sketch that
- * was already applied through the "اعتماد السكتش" button never reaches
+ * was already applied through the "apply sketch" button never reaches
  * this check (the apply path clears it deliberately).
  */
 internal fun sketchNeedsDiscardConfirm(strokes: List<DrawnStroke>): Boolean =
@@ -88,7 +90,7 @@ fun SketchCanvasDialog(
     // v1.19 — the live 3D preview now defaults OFF: it used to default ON,
     // so the 180dp preview strip was always reserved and the v1.14 fix
     // (free the space when the toggle is off) never showed any change.
-    // The board now fills the dialog on open; the "معاينة 3D حي" chip
+    // The board now fills the dialog on open; the "live 3D preview" chip
     // turns the preview back on whenever it is wanted.
     var showLive3DSplitPreview by rememberSaveable { mutableStateOf(false) }
 
@@ -146,7 +148,7 @@ fun SketchCanvasDialog(
 
     // Phase C Slice 2 — plain close no longer wipes the drawing: strokes stay
     // in the ViewModel mirror and are re-shown when the dialog reopens. Only
-    // the explicit "اعتماد السكتش" apply path clears them (they are now in
+    // the explicit "apply sketch" path clears them (they are now in
     // the scene). A plain close with unapplied strokes asks first.
     fun requestCloseSketch() {
         if (sketchNeedsDiscardConfirm(strokes)) {
@@ -180,10 +182,10 @@ fun SketchCanvasDialog(
                     backgroundBitmap = bmp
                 } else {
                     // v1.12 (P1-11) — a corrupt/unreadable pick used to fail silently.
-                    Toast.makeText(context, "تعذّر قراءة الصورة المختارة — جرّب صورة أخرى", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.sketch_img_read_failed), Toast.LENGTH_SHORT).show()
                 }
             } catch (_: Exception) {
-                Toast.makeText(context, "تعذّر قراءة الصورة المختارة — جرّب صورة أخرى", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.sketch_img_read_failed), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -218,7 +220,7 @@ fun SketchCanvasDialog(
     }
 
     DialogScaffold(
-        title = "الرسم اليدوي الهندسي الذكي وتحويله الفوري إلى 3D",
+        title = stringResource(R.string.sketch_title),
         icon = Icons.Default.Brush,
         onDismiss = ::requestCloseSketch,
         testTag = "sketch_canvas_dialog",
@@ -229,7 +231,7 @@ fun SketchCanvasDialog(
                     .fillMaxSize()
                     .padding(10.dp)) {
             Text(
-                        text = "ارسم الجدران والخزائن باليد — الخطوط تلتصق ببعضها مغناطيسياً وتتحول إلى ثلاثي الأبعاد بمجرد رسمها",
+                        text = stringResource(R.string.sketch_intro),
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -247,7 +249,7 @@ fun SketchCanvasDialog(
                         FilterChip(
                             selected = isMagneticAutoSnapEnabled,
                             onClick = { isMagneticAutoSnapEnabled = !isMagneticAutoSnapEnabled },
-                            label = { Text("لاصق تلقائي للخطوط 🧲", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
+                            label = { Text(stringResource(R.string.sketch_chip_snap), fontSize = 11.sp, fontWeight = FontWeight.Bold) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = AppColors.Success.copy(alpha = 0.25f),
                                 selectedLabelColor = AppColors.SuccessLight
@@ -259,7 +261,7 @@ fun SketchCanvasDialog(
                         FilterChip(
                             selected = isInstant3DConversionEnabled,
                             onClick = { isInstant3DConversionEnabled = !isInstant3DConversionEnabled },
-                            label = { Text("تحويل 3D بمجرد الرسم ⚡", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
+                            label = { Text(stringResource(R.string.sketch_chip_instant), fontSize = 11.sp, fontWeight = FontWeight.Bold) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = AppColors.AccentDark.copy(alpha = 0.3f),
                                 selectedLabelColor = AppColors.Accent
@@ -271,7 +273,7 @@ fun SketchCanvasDialog(
                         FilterChip(
                             selected = showLive3DSplitPreview,
                             onClick = { showLive3DSplitPreview = !showLive3DSplitPreview },
-                            label = { Text("معاينة 3D حية أثناء الرسم", fontSize = 11.sp) },
+                            label = { Text(stringResource(R.string.sketch_chip_live), fontSize = 11.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = AppColors.PurpleBright.copy(alpha = 0.28f),
                                 selectedLabelColor = AppColors.PurpleFaint
@@ -283,7 +285,7 @@ fun SketchCanvasDialog(
                         FilterChip(
                             selected = isFreehandMultiCornerEnabled,
                             onClick = { isFreehandMultiCornerEnabled = !isFreehandMultiCornerEnabled },
-                            label = { Text("رسم حر متعدد الزوايا (L/U)", fontSize = 11.sp) }
+                            label = { Text(stringResource(R.string.sketch_chip_freehand), fontSize = 11.sp) }
                         )
                     }
                     item {
@@ -292,7 +294,7 @@ fun SketchCanvasDialog(
                             onClick = {
                                 autoPopulateKitchenUnits = !autoPopulateKitchenUnits
                             },
-                            label = { Text("فرش خزائن تلقائي", fontSize = 11.sp) }
+                            label = { Text(stringResource(R.string.sketch_chip_autofill), fontSize = 11.sp) }
                         )
                     }
                 }
@@ -341,7 +343,7 @@ fun SketchCanvasDialog(
                             colors = IconButtonDefaults.filledIconButtonColors(containerColor = AppColors.Success),
                             modifier = Modifier.size(34.dp).testTag("camera_sketch_btn")
                         ) {
-                            Icon(Icons.Default.PhotoCamera, contentDescription = "تصوير بالكاميرا", modifier = Modifier.size(17.dp))
+                            Icon(Icons.Default.PhotoCamera, contentDescription = stringResource(R.string.sketch_desc_camera), modifier = Modifier.size(17.dp))
                         }
 
                         // Import blueprint background from gallery
@@ -353,7 +355,7 @@ fun SketchCanvasDialog(
                             },
                             modifier = Modifier.size(34.dp).testTag("import_blueprint_btn")
                         ) {
-                            Icon(Icons.Default.AddPhotoAlternate, contentDescription = "استيراد صورة مخطط", modifier = Modifier.size(17.dp))
+                            Icon(Icons.Default.AddPhotoAlternate, contentDescription = stringResource(R.string.sketch_desc_import), modifier = Modifier.size(17.dp))
                         }
 
                         // Calibration ruler toggle
@@ -362,7 +364,7 @@ fun SketchCanvasDialog(
                             onCheckedChange = { isCalibrating = it },
                             modifier = Modifier.size(34.dp).testTag("toggle_calibration_btn")
                         ) {
-                            Icon(Icons.Default.Straighten, contentDescription = "معايرة المقياس", modifier = Modifier.size(17.dp))
+                            Icon(Icons.Default.Straighten, contentDescription = stringResource(R.string.sketch_desc_calibrate), modifier = Modifier.size(17.dp))
                         }
 
                         // Undo stroke
@@ -376,7 +378,7 @@ fun SketchCanvasDialog(
                             enabled = strokes.isNotEmpty(),
                             modifier = Modifier.size(34.dp)
                         ) {
-                            Icon(Icons.Default.Undo, contentDescription = "تراجع", tint = if (strokes.isNotEmpty()) Color.White else Color.Gray)
+                            Icon(Icons.Default.Undo, contentDescription = stringResource(R.string.sketch_desc_undo), tint = if (strokes.isNotEmpty()) Color.White else Color.Gray)
                         }
 
                         // Clear
@@ -389,7 +391,7 @@ fun SketchCanvasDialog(
                             },
                             modifier = Modifier.size(34.dp)
                         ) {
-                            Icon(Icons.Default.Delete, contentDescription = "مسح", tint = AppColors.Error)
+                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.sketch_desc_clear), tint = AppColors.Error)
                         }
                     }
                 }
@@ -412,7 +414,7 @@ fun SketchCanvasDialog(
                         ) {
                             Icon(Icons.Default.Edit, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                             Text(
-                                text = "تعديل طول ${selectedStroke.type.shortTitle} المحدد (سم):",
+                                text = stringResource(R.string.sketch_edit_length_fmt, selectedStroke.type.shortTitle),
                                 color = Color.White,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
@@ -440,10 +442,10 @@ fun SketchCanvasDialog(
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                 modifier = Modifier.height(34.dp)
                             ) {
-                                Text("تطبيق المقاس", fontSize = 11.sp)
+                                Text(stringResource(R.string.sketch_apply_size), fontSize = 11.sp)
                             }
                             TextButton(onClick = { selectedStrokeId = null }) {
-                                Text("إغلاق", fontSize = 10.sp, color = AppColors.TextSecondary)
+                                Text(stringResource(R.string.sketch_close), fontSize = 10.sp, color = AppColors.TextSecondary)
                             }
                         }
                     }
@@ -692,7 +694,7 @@ fun SketchCanvasDialog(
                                     val mid = Offset((s.x + e.x) * 0.5f, (s.y + e.y) * 0.5f)
                                     val lengthMm = stroke.customLengthMmOverride ?: (stroke.lengthPx * scale)
                                     val lengthCm = (lengthMm / 10f).roundToInt()
-                                    val label = "${stroke.type.shortTitle}: $lengthCm سم"
+                                    val label = context.getString(R.string.sketch_seg_label_fmt, stroke.type.shortTitle, lengthCm)
                                     val labelSide = if (strokeIndex % 2 == 0) -1f else 1f
                                     val labelCx = mid.x + nx * 30f * labelSide
                                     val labelCy = mid.y + ny * 30f * labelSide
@@ -783,8 +785,8 @@ fun SketchCanvasDialog(
                                 val liveCm = (liveDistMm / 10f).roundToInt()
                                 val mid = Offset((snapRes.start.x + snapRes.end.x) * 0.5f, (snapRes.start.y + snapRes.end.y) * 0.5f)
                                 // v1.4: same pill treatment as the segment labels.
-                                val liveLabel = "📏 $liveCm سم (${snapRes.angleDegrees.roundToInt()}°)" +
-                                    if (snapRes.snappedEndTarget != null) " [التصاق مغناطيسي ✓]" else ""
+                                val liveLabel = context.getString(R.string.sketch_live_fmt, liveCm, snapRes.angleDegrees.roundToInt()) +
+                                    if (snapRes.snappedEndTarget != null) context.getString(R.string.sketch_live_snap) else ""
                                 val liveW = subPaint.measureText(liveLabel)
                                 val liveRect = android.graphics.RectF(
                                     mid.x - liveW / 2f - 10f, mid.y - 42f,
@@ -817,7 +819,7 @@ fun SketchCanvasDialog(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("قوالب رسم فورية:", color = AppColors.TextSecondary, fontSize = 10.sp)
+                            Text(stringResource(R.string.sketch_templates), color = AppColors.TextSecondary, fontSize = 10.sp)
                             AssistChip(
                                 onClick = {
                                     val w = max(400f, canvasSize.x)
@@ -836,7 +838,7 @@ fun SketchCanvasDialog(
                                     )
                                     strokes = presetStrokes
                                 },
-                                label = { Text("غرفة كاملة + مطبخ 3D", fontSize = 10.sp, color = AppColors.Accent) }
+                                label = { Text(stringResource(R.string.sketch_template_full), fontSize = 10.sp, color = AppColors.Accent) }
                             )
                             AssistChip(
                                 onClick = {
@@ -853,7 +855,7 @@ fun SketchCanvasDialog(
                                     )
                                     strokes = presetStrokes
                                 },
-                                label = { Text("سكتش مطبخ L-Shape", fontSize = 10.sp, color = AppColors.SuccessLight) }
+                                label = { Text(stringResource(R.string.sketch_template_l), fontSize = 10.sp, color = AppColors.SuccessLight) }
                             )
                         }
                     }
@@ -879,13 +881,13 @@ fun SketchCanvasDialog(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "المجسم الثلاثي الأبعاد الفوري (3D Live)",
+                                        text = stringResource(R.string.sketch_live3d_title),
                                         color = AppColors.Accent,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 12.sp
                                     )
                                     Text(
-                                        text = "${(liveConversionResult.room.widthMm / 10f).toInt()}×${(liveConversionResult.room.depthMm / 10f).toInt()} سم",
+                                        text = stringResource(R.string.sketch_live3d_dims_fmt, (liveConversionResult.room.widthMm / 10f).toInt(), (liveConversionResult.room.depthMm / 10f).toInt()),
                                         color = AppColors.SuccessLight,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
@@ -980,8 +982,8 @@ fun SketchCanvasDialog(
 
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "الجدران المرسومة: ${liveConversionResult.wallSegmentsCount} | الوحدات 3D: ${liveConversionResult.generatedElements.size}" +
-                                            if (liveConversionResult.isClosedLoop) " | [مخطط مغلق محكم ✓]" else "",
+                                    text = stringResource(R.string.sketch_summary_fmt, liveConversionResult.wallSegmentsCount, liveConversionResult.generatedElements.size) +
+                                            if (liveConversionResult.isClosedLoop) stringResource(R.string.sketch_closed_suffix) else "",
                                     color = AppColors.TextSecondary,
                                     fontSize = 10.sp
                                 )
@@ -1055,7 +1057,7 @@ fun SketchCanvasDialog(
                     Icon(Icons.Default.ViewInAr, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "اعتماد السكتش والانتقال للتصميم الثلاثي الأبعاد (${(liveConversionResult.room.widthMm / 10f).toInt()}×${(liveConversionResult.room.depthMm / 10f).toInt()} سم)",
+                        text = stringResource(R.string.sketch_apply_fmt, (liveConversionResult.room.widthMm / 10f).toInt(), (liveConversionResult.room.depthMm / 10f).toInt()),
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -1067,19 +1069,19 @@ fun SketchCanvasDialog(
                 if (showDiscardSketchConfirm) {
                     AlertDialog(
                         onDismissRequest = { showDiscardSketchConfirm = false },
-                        title = { Text("تجاهل الرسم؟", fontWeight = FontWeight.Bold) },
-                        text = { Text("لديك رسم غير مطبق سيتم تجاهله. يمكنك الاحتفاظ به والعودة إليه لاحقاً.") },
+                        title = { Text(stringResource(R.string.sketch_discard_title), fontWeight = FontWeight.Bold) },
+                        text = { Text(stringResource(R.string.sketch_discard_text)) },
                         confirmButton = {
                             TextButton(onClick = {
                                 showDiscardSketchConfirm = false
                                 discardSketchAndClose()
                             }) {
-                                Text("تجاهل الرسم", color = AppColors.Error)
+                                Text(stringResource(R.string.sketch_discard_confirm), color = AppColors.Error)
                             }
                         },
                         dismissButton = {
                             TextButton(onClick = { showDiscardSketchConfirm = false }) {
-                                Text("الاحتفاظ بالرسم")
+                                Text(stringResource(R.string.sketch_discard_keep))
                             }
                         }
                     )

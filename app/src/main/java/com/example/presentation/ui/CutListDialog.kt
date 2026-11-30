@@ -32,9 +32,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.cam.ParametricCabinet
 import com.example.core.export.CsvExportHelper
 import kotlinx.coroutines.launch
@@ -72,7 +74,7 @@ internal fun CutListDialogContent(
 
     fun buildCsv(): String {
         val rows = mutableListOf<List<String>>()
-        rows.add(listOf("الخزانة", "القطعة", "الفئة", "العرض (مم)", "الطول (مم)", "السماكة (مم)", "الكمية", "شريط الحافة (م)"))
+        rows.add(listOf(context.getString(R.string.cut_csv_cabinet), context.getString(R.string.cut_csv_part), context.getString(R.string.cut_csv_category), context.getString(R.string.cut_csv_width), context.getString(R.string.cut_csv_length), context.getString(R.string.cut_csv_thickness), context.getString(R.string.cut_csv_qty), context.getString(R.string.cut_csv_edge)))
         for ((cabinet, parts) in partsByCabinet) {
             for (part in parts) {
                 rows.add(
@@ -86,17 +88,17 @@ internal fun CutListDialogContent(
             }
         }
         rows.add(emptyList())
-        rows.add(listOf("الخزانة", "الإكسسوار", "الكمية"))
+        rows.add(listOf(context.getString(R.string.cut_csv_cabinet), context.getString(R.string.cut_csv_accessory), context.getString(R.string.cut_csv_qty)))
         for ((cabinet, hardware) in hardwareByCabinet) {
             for ((name, qty) in hardware) {
                 rows.add(listOf(cabinet.name, name, qty.toString()))
             }
         }
         rows.add(emptyList())
-        rows.add(listOf("الإجمالي", "عدد الألواح", totalPanels.toString()))
-        rows.add(listOf("الإجمالي", "المساحة (م²)", "%.2f".format(totalAreaSqM)))
-        rows.add(listOf("الإجمالي", "شريط الحافة (م)", "%.2f".format(totalEdgeM)))
-        rows.add(listOf("الإجمالي", "ألواح 2440×1220 تقديرية", estimatedSheets.toString()))
+        rows.add(listOf(context.getString(R.string.cut_total), context.getString(R.string.cut_csv_total_panels), totalPanels.toString()))
+        rows.add(listOf(context.getString(R.string.cut_total), context.getString(R.string.cut_csv_total_area), "%.2f".format(totalAreaSqM)))
+        rows.add(listOf(context.getString(R.string.cut_total), context.getString(R.string.cut_csv_edge), "%.2f".format(totalEdgeM)))
+        rows.add(listOf(context.getString(R.string.cut_total), context.getString(R.string.cut_csv_total_sheets), estimatedSheets.toString()))
         return CsvExportHelper.buildCsv(rows)
     }
 
@@ -111,13 +113,13 @@ internal fun CutListDialogContent(
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark)) {
                     Column(modifier = Modifier.padding(14.dp)) {
-                        Text("الإجمالي", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(stringResource(R.string.cut_total), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text("• ${cabinets.size} خزانة — $totalPanels لوحاً", color = AppColors.TextSecondary, fontSize = 12.sp)
-                        Text("• المساحة الإجمالية: ${"%.2f".format(totalAreaSqM)} م² (≈ $estimatedSheets لوح 2440×1220)", color = AppColors.TextSecondary, fontSize = 12.sp)
-                        Text("• شريط الحافة الإجمالي: ${"%.1f".format(totalEdgeM)} م", color = AppColors.TextSecondary, fontSize = 12.sp)
+                        Text(stringResource(R.string.cut_total_panels_fmt, cabinets.size, totalPanels), color = AppColors.TextSecondary, fontSize = 12.sp)
+                        Text(stringResource(R.string.cut_total_area_fmt, "%.2f".format(totalAreaSqM), estimatedSheets), color = AppColors.TextSecondary, fontSize = 12.sp)
+                        Text(stringResource(R.string.cut_total_edge_fmt, "%.1f".format(totalEdgeM)), color = AppColors.TextSecondary, fontSize = 12.sp)
                         Text(
-                            "الأبعاد محسوبة من محرك الخزائن البارامترية (خصم سمك اللوح والظهر)؛ عدد الألواح تقديري قبل التعشيق.",
+                            stringResource(R.string.cut_note),
                             color = AppColors.TextSecondary, fontSize = 11.sp
                         )
                     }
@@ -126,7 +128,7 @@ internal fun CutListDialogContent(
 
             if (cabinets.isEmpty()) {
                 item {
-                    Text("لا خزائن في المشهد — أضف خزائن أولاً.", color = AppColors.TextSecondary, fontSize = 13.sp)
+                    Text(stringResource(R.string.cut_empty), color = AppColors.TextSecondary, fontSize = 13.sp)
                 }
             }
 
@@ -136,7 +138,7 @@ internal fun CutListDialogContent(
                 Card(colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark)) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            "${cabinet.name} — ${cabinet.widthMm.toInt()}×${cabinet.heightMm.toInt()}×${cabinet.depthMm.toInt()} مم",
+                            stringResource(R.string.cut_cabinet_dims_fmt, cabinet.name, cabinet.widthMm.toInt(), cabinet.heightMm.toInt(), cabinet.depthMm.toInt()),
                             color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -151,7 +153,7 @@ internal fun CutListDialogContent(
                                     modifier = Modifier.weight(1f)
                                 )
                                 Text(
-                                    "${part.widthMm.toInt()}×${part.lengthMm.toInt()}×${part.thicknessMm.toInt()} مم  ×${part.quantity}  • حافة ${"%.1f".format(part.edgeBandingMeters)} م",
+                                    stringResource(R.string.cut_part_dims_fmt, part.widthMm.toInt(), part.lengthMm.toInt(), part.thicknessMm.toInt(), part.quantity, "%.1f".format(part.edgeBandingMeters)),
                                     color = AppColors.TextSecondary, fontSize = 12.sp
                                 )
                             }
@@ -185,7 +187,7 @@ internal fun CutListDialogContent(
                     ) {
                         Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("حفظ CSV", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(stringResource(R.string.cut_save_csv), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                     OutlinedButton(
                         onClick = {
@@ -200,7 +202,7 @@ internal fun CutListDialogContent(
                     ) {
                         Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("مشاركة CSV", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(stringResource(R.string.cut_share_csv), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
                 csvStatus?.let {
