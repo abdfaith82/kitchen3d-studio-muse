@@ -118,6 +118,53 @@ internal fun PerspectiveOverlayDialogContent(
 ) {
     val context = LocalContext.current
     var roomPhotoBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var overlayCanvasSize by remember { mutableStateOf(Size.Zero) }
+    // Phase E step 6 sub-slice 2 — per-frame allocations hoisted out of
+    // the Canvas draw scope: these objects are created once here and
+    // reused every frame instead of being allocated on every draw pass.
+    // Backdrop gradients depend only on the canvas height (fractions of
+    // it); overlayCanvasSize is filled by the Canvas onGloballyPositioned.
+    val overlayWallBrush = remember(overlayCanvasSize) {
+        Brush.verticalGradient(
+            colors = listOf(Color(0xFFD6D1C7), Color(0xFFC2BBB0)),
+            startY = 0f,
+            endY = if (overlayCanvasSize.height > 0f) overlayCanvasSize.height * 0.56f else 1000f
+        )
+    }
+    val overlayFloorBrush = remember(overlayCanvasSize) {
+        Brush.verticalGradient(
+            colors = listOf(Color(0xFFACA395), Color(0xFF8A8072)),
+            startY = if (overlayCanvasSize.height > 0f) overlayCanvasSize.height * 0.56f else 560f,
+            endY = if (overlayCanvasSize.height > 0f) overlayCanvasSize.height else 1000f
+        )
+    }
+    val dimLabelPaint = remember {
+        android.graphics.Paint().apply {
+            color = android.graphics.Color.WHITE
+            textSize = 18f
+            isAntiAlias = true
+            textAlign = android.graphics.Paint.Align.CENTER
+            isFakeBoldText = true
+        }
+    }
+    val dimPillBgPaint = remember {
+        android.graphics.Paint().apply {
+            color = android.graphics.Color.argb(225, 15, 23, 42)
+            style = android.graphics.Paint.Style.FILL
+            isAntiAlias = true
+        }
+    }
+    val dimPillBorderPaint = remember {
+        android.graphics.Paint().apply {
+            color = android.graphics.Color.argb(245, 16, 185, 129)
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = 2f
+            isAntiAlias = true
+        }
+    }
+    // One scratch Path, reset() before each rebuild; quadPath is drawn
+    // immediately after it is built, so sequential reuse is safe.
+    val scratchPath = remember { Path() }
     var liveCameraPreviewRef by remember { mutableStateOf<PreviewView?>(null) }
     var isLiveCameraStreamActive by remember { mutableStateOf(true) }
     var hasCameraPermission by remember {
@@ -839,6 +886,7 @@ internal fun PerspectiveOverlayDialogContent(
                                 .onGloballyPositioned { coords ->
                                     val cw = coords.size.width.toFloat()
                                     val ch = coords.size.height.toFloat()
+                                    overlayCanvasSize = Size(cw, ch)
                                     if (!quadPinsInitialized && cw > 120f && ch > 120f) {
                                         quadPinsInitialized = true
                                         quadPins = FloorCalibrationQuad(
@@ -866,20 +914,12 @@ internal fun PerspectiveOverlayDialogContent(
                                 } ?: run {
                                     // Studio Architectural Room Wall + Floor Backdrop
                                     drawRect(
-                                        brush = Brush.verticalGradient(
-                                            colors = listOf(Color(0xFFD6D1C7), Color(0xFFC2BBB0)),
-                                            startY = 0f,
-                                            endY = canvasH * 0.56f
-                                        ),
+                                        brush = overlayWallBrush,
                                         topLeft = Offset.Zero,
                                         size = Size(canvasW, canvasH * 0.56f)
                                     )
                                     drawRect(
-                                        brush = Brush.verticalGradient(
-                                            colors = listOf(Color(0xFFACA395), Color(0xFF8A8072)),
-                                            startY = canvasH * 0.56f,
-                                            endY = canvasH
-                                        ),
+                                        brush = overlayFloorBrush,
                                         topLeft = Offset(0f, canvasH * 0.56f),
                                         size = Size(canvasW, canvasH * 0.44f)
                                     )
@@ -969,7 +1009,8 @@ internal fun PerspectiveOverlayDialogContent(
                                 }
 
                                 if (mode == OverlayMode.CALIBRATE_PERSPECTIVE) {
-                                    val quadPath = Path().apply {
+                                    val quadPath = scratchPath.apply {
+                                        reset()
                                         moveTo(quadPins.frontLeft.x, quadPins.frontLeft.y)
                                         lineTo(quadPins.frontRight.x, quadPins.frontRight.y)
                                         lineTo(quadPins.backRight.x, quadPins.backRight.y)
@@ -1006,24 +1047,7 @@ internal fun PerspectiveOverlayDialogContent(
                                 z = 0.36f
                             ).normalized()
 
-                            val dimLabelPaint = android.graphics.Paint().apply {
-                                color = android.graphics.Color.WHITE
-                                textSize = 18f
-                                isAntiAlias = true
-                                textAlign = android.graphics.Paint.Align.CENTER
-                                isFakeBoldText = true
-                            }
-                            val dimPillBgPaint = android.graphics.Paint().apply {
-                                color = android.graphics.Color.argb(225, 15, 23, 42)
-                                style = android.graphics.Paint.Style.FILL
-                                isAntiAlias = true
-                            }
-                            val dimPillBorderPaint = android.graphics.Paint().apply {
-                                color = android.graphics.Color.argb(245, 16, 185, 129)
-                                style = android.graphics.Paint.Style.STROKE
-                                strokeWidth = 2f
-                                isAntiAlias = true
-                            }
+                            // (Paints hoisted to remember at the top of this composable.)
 
                             sortedElements.forEach { (elem, _) ->
                                 val isSelected = elem.id in state.selectedElementIds

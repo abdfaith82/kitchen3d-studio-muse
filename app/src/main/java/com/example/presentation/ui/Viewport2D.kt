@@ -90,6 +90,58 @@ fun Viewport2D(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    // Phase E step 6 sub-slice 2 — per-frame allocations hoisted out of
+    // the Canvas draw scope: these objects are created once here and
+    // reused every frame instead of being allocated on every draw pass.
+    val dimTextPaint = remember {
+        Paint().apply {
+            color = android.graphics.Color.WHITE
+            textSize = 28f
+            textAlign = Paint.Align.CENTER
+            isAntiAlias = true
+        }
+    }
+    val elemLabelPaint = remember {
+        Paint().apply {
+            textAlign = Paint.Align.CENTER
+            isAntiAlias = true
+        }
+    }
+    val clearanceLabelPaint = remember {
+        Paint().apply {
+            textSize = 21f
+            textAlign = Paint.Align.CENTER
+            isAntiAlias = true
+            isFakeBoldText = true
+        }
+    }
+    val triLabelPaint = remember {
+        Paint().apply {
+            textSize = 22f
+            textAlign = Paint.Align.CENTER
+            isAntiAlias = true
+            isFakeBoldText = true
+        }
+    }
+    val dimensionPillPaint = remember {
+        Paint().apply {
+            textAlign = Paint.Align.CENTER
+            isAntiAlias = true
+            isFakeBoldText = true
+        }
+    }
+    val pinLabelPaint = remember {
+        Paint().apply {
+            color = android.graphics.Color.BLACK
+            textSize = 16f
+            textAlign = Paint.Align.CENTER
+            isAntiAlias = true
+            isFakeBoldText = true
+        }
+    }
+    // One scratch Path, reset() before each rebuild; elemPath is drawn
+    // immediately after it is built, so sequential reuse is safe.
+    val scratchPath = remember { Path() }
     val room = state.project.room
     val elements = state.project.elements.filter { it.isVisible && it.layer !in state.hiddenLayers }
     val selectedIds = state.selectedElementIds
@@ -621,12 +673,7 @@ fun Viewport2D(
             drawLine(dimColor, Offset(floorTopLeft.x, dimNorthY - 8f), Offset(floorTopLeft.x, dimNorthY + 8f), strokeWidth = 1.5f)
             drawLine(dimColor, Offset(floorBottomRight.x, dimNorthY - 8f), Offset(floorBottomRight.x, dimNorthY + 8f), strokeWidth = 1.5f)
 
-            val textPaint = Paint().apply {
-                color = android.graphics.Color.WHITE
-                textSize = 28f
-                textAlign = Paint.Align.CENTER
-                isAntiAlias = true
-            }
+            val textPaint = dimTextPaint
             drawContext.canvas.nativeCanvas.drawText(
                 "${MeasurementUnitSystem.formatLength(room.widthMm, state.unitSystem)} (${room.layoutShape.titleAr})",
                 (floorTopLeft.x + floorBottomRight.x) * 0.5f,
@@ -674,7 +721,8 @@ fun Viewport2D(
                 val corners = elem.getFloorCorners()
                 val screenCorners = corners.map { worldMmToScreen(it.x, it.z) }
 
-                val elemPath = Path().apply {
+                val elemPath = scratchPath.apply {
+                    reset()
                     moveTo(screenCorners[0].x, screenCorners[0].y)
                     for (i in 1 until screenCorners.size) {
                         lineTo(screenCorners[i].x, screenCorners[i].y)
@@ -747,16 +795,14 @@ fun Viewport2D(
                 if (isSelected || isDirectlyColliding || showAllCabinetDimensions2D) {
                     val centerPt = worldMmToScreen(elem.position.x, elem.position.z)
 
-                    val labelPaint = Paint().apply {
-                        color = when {
+                    val labelPaint = elemLabelPaint.also {
+                        it.color = when {
                             isDirectlyColliding -> android.graphics.Color.rgb(254, 202, 202)
                             isSelected -> android.graphics.Color.rgb(165, 243, 252)
                             else -> android.graphics.Color.rgb(226, 232, 240)
                         }
-                        textSize = if (isSelected || isDirectlyColliding) 22f else 17f
-                        textAlign = Paint.Align.CENTER
-                        isAntiAlias = true
-                        isFakeBoldText = isSelected || isDirectlyColliding
+                        it.textSize = if (isSelected || isDirectlyColliding) 22f else 17f
+                        it.isFakeBoldText = isSelected || isDirectlyColliding
                     }
 
                     val labelText = when {
@@ -831,16 +877,12 @@ fun Viewport2D(
 
                         if (zone.isInsufficient) {
                             val midPt = Offset((startPt.x + endPt.x) * 0.5f, (startPt.y + endPt.y) * 0.5f)
-                            val clearancePaint = Paint().apply {
-                                color = if (zone.isCriticalSwingBlocked) {
+                            val clearancePaint = clearanceLabelPaint.also {
+                                it.color = if (zone.isCriticalSwingBlocked) {
                                     android.graphics.Color.rgb(248, 113, 113)
                                 } else {
                                     android.graphics.Color.rgb(251, 191, 36)
                                 }
-                                textSize = 21f
-                                textAlign = Paint.Align.CENTER
-                                isAntiAlias = true
-                                isFakeBoldText = true
                             }
                             drawContext.canvas.nativeCanvas.drawText(
                                 context.getString(R.string.vp2_door_clearance_fmt, MeasurementUnitSystem.formatLength(zone.availableClearanceMm, state.unitSystem)),
@@ -889,16 +931,12 @@ fun Viewport2D(
                     drawCircle(color = sinkStoveColor, radius = 6.5f, center = stovePt)
 
                     val midSinkStove = Offset((sinkPt.x + stovePt.x) * 0.5f, (sinkPt.y + stovePt.y) * 0.5f)
-                    val triPaint = Paint().apply {
-                        color = if (tri.isSinkStoveOptimal) {
+                    val triPaint = triLabelPaint.also {
+                        it.color = if (tri.isSinkStoveOptimal) {
                             android.graphics.Color.rgb(52, 211, 153)
                         } else {
                             android.graphics.Color.rgb(248, 113, 113)
                         }
-                        textSize = 22f
-                        textAlign = Paint.Align.CENTER
-                        isAntiAlias = true
-                        isFakeBoldText = true
                     }
                     val statusMark = if (tri.isSinkStoveOptimal) "✓" else "⚠"
                     drawContext.canvas.nativeCanvas.drawText(
@@ -940,12 +978,9 @@ fun Viewport2D(
                 textColorInt: Int = android.graphics.Color.WHITE,
                 textSizePx: Float = 20f
             ) {
-                val pillPaint = Paint().apply {
-                    color = textColorInt
-                    textSize = textSizePx
-                    textAlign = Paint.Align.CENTER
-                    isAntiAlias = true
-                    isFakeBoldText = true
+                val pillPaint = dimensionPillPaint.also {
+                    it.color = textColorInt
+                    it.textSize = textSizePx
                 }
                 val textWidth = pillPaint.measureText(text)
                 val padH = 14f
@@ -1290,13 +1325,7 @@ fun Viewport2D(
                 drawCircle(color = AppColors.Background, radius = 14f, center = pB)
                 drawCircle(color = AppColors.Success, radius = 11f, center = pB)
 
-                val pinPaint = Paint().apply {
-                    color = android.graphics.Color.BLACK
-                    textSize = 16f
-                    textAlign = Paint.Align.CENTER
-                    isAntiAlias = true
-                    isFakeBoldText = true
-                }
+                val pinPaint = pinLabelPaint
                 drawContext.canvas.nativeCanvas.drawText("A", pA.x, pA.y + 5f, pinPaint)
                 drawContext.canvas.nativeCanvas.drawText("B", pB.x, pB.y + 5f, pinPaint)
 

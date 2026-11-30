@@ -167,6 +167,56 @@ fun Viewport3D(
     var activeDraggedGizmoAxis by remember { mutableStateOf<Char?>(null) }
     var viewportOriginInRoot by remember { mutableStateOf(Offset.Zero) }
     var viewportSizePx by remember { mutableStateOf(Offset(1080f, 1920f)) }
+    // Phase E step 6 sub-slice 2 — per-frame allocations hoisted out of
+    // the Canvas draw scope: these objects are created once here and
+    // reused every frame instead of being allocated on every draw pass.
+    val gizmoLabelPaint = remember {
+        android.graphics.Paint().apply {
+            color = android.graphics.Color.WHITE
+            textSize = 22f
+            isFakeBoldText = true
+            isAntiAlias = true
+        }
+    }
+    val gizmoBadgePaint = remember {
+        android.graphics.Paint().apply {
+            color = android.graphics.Color.WHITE
+            textSize = 18f
+            isFakeBoldText = true
+            isAntiAlias = true
+            textAlign = android.graphics.Paint.Align.CENTER
+        }
+    }
+    // Collision-tinted: the fill/stroke colours are set at each use site.
+    val gizmoBadgeBgPaint = remember {
+        android.graphics.Paint().apply {
+            style = android.graphics.Paint.Style.FILL
+            isAntiAlias = true
+        }
+    }
+    val gizmoBadgeStrokePaint = remember {
+        android.graphics.Paint().apply {
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = 2f
+            isAntiAlias = true
+        }
+    }
+    // One scratch Path, reset() before each rebuild; every path below is
+    // drawn immediately after it is built, so sequential reuse is safe.
+    val scratchPath = remember { Path() }
+    // Backdrop gradient depends only on the viewport height, which
+    // viewportSizePx already tracks (updated on layout, line ~309).
+    val backdropBrush = remember(viewportSizePx) {
+        androidx.compose.ui.graphics.Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFF0B1325),
+                Color(0xFF14213D),
+                Color(0xFF090F1E)
+            ),
+            startY = 0f,
+            endY = viewportSizePx.y
+        )
+    }
 
     // Direct 3D Element Dragging & Drop Placement State (uses cumulative smoothed delta from dragStartPos3D)
     var isDraggingElement3D by remember { mutableStateOf(false) }
@@ -612,15 +662,7 @@ fun Viewport3D(
 
             // Studio Architectural Backdrop Gradient (prevents flat void appearance)
             drawRect(
-                brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF0B1325),
-                        Color(0xFF14213D),
-                        Color(0xFF090F1E)
-                    ),
-                    startY = 0f,
-                    endY = canvasH
-                )
+                brush = backdropBrush
             )
 
             val cameraEye: Vector3
@@ -758,7 +800,8 @@ fun Viewport3D(
                             listOf(c0, c1, c2, c3), cameraSpaceProjector
                         )
                         if (zonePts != null) {
-                            val zonePath = Path().apply {
+                            val zonePath = scratchPath.apply {
+                                reset()
                                 moveTo(zonePts[0].x, zonePts[0].y)
                                 for (i in 1 until zonePts.size) lineTo(zonePts[i].x, zonePts[i].y)
                                 close()
@@ -852,7 +895,8 @@ fun Viewport3D(
                     )
 
                     if (wallPts != null) {
-                        val wallPath = Path().apply {
+                        val wallPath = scratchPath.apply {
+                            reset()
                             moveTo(wallPts[0].x, wallPts[0].y)
                             for (i in 1 until wallPts.size) lineTo(wallPts[i].x, wallPts[i].y)
                             close()
@@ -915,7 +959,8 @@ fun Viewport3D(
                     )
 
                     if (framePts != null) {
-                        val framePath = Path().apply {
+                        val framePath = scratchPath.apply {
+                            reset()
                             moveTo(framePts[0].x, framePts[0].y)
                             for (i in 1 until framePts.size) lineTo(framePts[i].x, framePts[i].y)
                             close()
@@ -976,7 +1021,8 @@ fun Viewport3D(
                 val ghostStroke = if (isGhostColliding) AppColors.Error else AppColors.Success
 
                 if (b0 != null && b1 != null && b2 != null && b3 != null) {
-                    val ghostFloorPath = Path().apply {
+                    val ghostFloorPath = scratchPath.apply {
+                        reset()
                         moveTo(b0.x, b0.y)
                         lineTo(b1.x, b1.y)
                         lineTo(b2.x, b2.y)
@@ -993,7 +1039,8 @@ fun Viewport3D(
 
                 // Draw 3D volumetric cabinet prism so user sees the exact 3D cabinet height & shape while dragging
                 if (b0 != null && b1 != null && b2 != null && b3 != null && t0 != null && t1 != null && t2 != null && t3 != null) {
-                    val topPath = Path().apply {
+                    val topPath = scratchPath.apply {
+                        reset()
                         moveTo(t0.x, t0.y)
                         lineTo(t1.x, t1.y)
                         lineTo(t2.x, t2.y)
@@ -1107,12 +1154,7 @@ fun Viewport3D(
                     hitCache.gizmoAxisYEndScreen = pY
                     hitCache.gizmoAxisZEndScreen = pZ
 
-                    val labelPaint = android.graphics.Paint().apply {
-                        color = android.graphics.Color.WHITE
-                        textSize = 22f
-                        isFakeBoldText = true
-                        isAntiAlias = true
-                    }
+                    val labelPaint = gizmoLabelPaint
 
                     if (pO != null && pX != null) {
                         drawLine(AppColors.Error, pO, pX, strokeWidth = 5f)
@@ -1142,25 +1184,14 @@ fun Viewport3D(
                             depthMm = elem.dimensions.z,
                             unitSystem = state.unitSystem
                         )
-                        val badgePaint = android.graphics.Paint().apply {
-                            color = android.graphics.Color.WHITE
-                            textSize = 18f
-                            isFakeBoldText = true
-                            isAntiAlias = true
-                            textAlign = android.graphics.Paint.Align.CENTER
-                        }
-                        val bgPaint = android.graphics.Paint().apply {
-                            color = if (isElemColliding) android.graphics.Color.argb(220, 127, 29, 29)
+                        val badgePaint = gizmoBadgePaint
+                        val bgPaint = gizmoBadgeBgPaint.also {
+                            it.color = if (isElemColliding) android.graphics.Color.argb(220, 127, 29, 29)
                             else android.graphics.Color.argb(215, 15, 23, 42)
-                            style = android.graphics.Paint.Style.FILL
-                            isAntiAlias = true
                         }
-                        val strokePaint = android.graphics.Paint().apply {
-                            color = if (isElemColliding) android.graphics.Color.argb(255, 239, 68, 68)
+                        val strokePaint = gizmoBadgeStrokePaint.also {
+                            it.color = if (isElemColliding) android.graphics.Color.argb(255, 239, 68, 68)
                             else android.graphics.Color.argb(235, 56, 189, 248)
-                            style = android.graphics.Paint.Style.STROKE
-                            strokeWidth = 2f
-                            isAntiAlias = true
                         }
                         val tw = badgePaint.measureText(badgeText)
                         val bx = anchorPt.x.coerceIn(tw * 0.5f + 16f, canvasW - tw * 0.5f - 16f)

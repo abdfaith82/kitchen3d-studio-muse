@@ -106,6 +106,48 @@ fun SketchCanvasDialog(
     // Optional background imported or camera-captured blueprint bitmap
     var backgroundBitmap by remember { mutableStateOf(viewModel.sketchBackgroundBitmap.value) }
     var canvasSize by remember { mutableStateOf(Offset(800f, 600f)) }
+    // Phase E step 6 sub-slice 2 — per-frame allocations hoisted out of
+    // the Canvas draw scope: these objects are created once here and
+    // reused every frame instead of being allocated on every draw pass.
+    val sketchDimPaint = remember {
+        Paint().apply {
+            color = android.graphics.Color.WHITE
+            textSize = 24f
+            isFakeBoldText = true
+            isAntiAlias = true
+            textAlign = android.graphics.Paint.Align.CENTER
+        }
+    }
+    val sketchSubPaint = remember {
+        Paint().apply {
+            color = android.graphics.Color.parseColor("#34D399")
+            textSize = 20f
+            isFakeBoldText = true
+            isAntiAlias = true
+            textAlign = android.graphics.Paint.Align.CENTER
+        }
+    }
+    val sketchLabelBgPaint = remember {
+        Paint().apply {
+            color = android.graphics.Color.argb(215, 15, 23, 42)
+            style = android.graphics.Paint.Style.FILL
+            isAntiAlias = true
+        }
+    }
+    // Selection-tinted: the colour is set at each use site.
+    val sketchLabelBorderPaint = remember {
+        Paint().apply {
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = 2f
+            isAntiAlias = true
+        }
+    }
+    // Two scratch Paths, reset() before each rebuild. frontFace and
+    // topFace are BOTH live at once (frontFace is stroked after topFace
+    // is built), so they need separate scratch objects; every other
+    // path here is drawn immediately after it is built.
+    val scratchPath = remember { Path() }
+    val scratchPath2 = remember { Path() }
 
     // Live 3D conversion result updated immediately whenever strokes change
     val liveConversionResult = remember(
@@ -606,20 +648,8 @@ fun SketchCanvasDialog(
                                 gy += majorStep
                             }
 
-                            val dimPaint = Paint().apply {
-                                color = android.graphics.Color.WHITE
-                                textSize = 24f
-                                isFakeBoldText = true
-                                isAntiAlias = true
-                                textAlign = android.graphics.Paint.Align.CENTER
-                            }
-                            val subPaint = Paint().apply {
-                                color = android.graphics.Color.parseColor("#34D399")
-                                textSize = 20f
-                                isFakeBoldText = true
-                                isAntiAlias = true
-                                textAlign = android.graphics.Paint.Align.CENTER
-                            }
+                            val dimPaint = sketchDimPaint
+                            val subPaint = sketchSubPaint
 
                             // 3. Draw Completed Architectural Strokes (Double-line walls with hatching, cabinets with depth, live dimensions)
                             strokes.forEachIndexed { strokeIndex, stroke ->
@@ -649,7 +679,8 @@ fun SketchCanvasDialog(
                                         val p2 = Offset(e.x + nx * halfThick, e.y + ny * halfThick)
                                         val p3 = Offset(e.x - nx * halfThick, e.y - ny * halfThick)
                                         val p4 = Offset(s.x - nx * halfThick, s.y - ny * halfThick)
-                                        val wallPoly = Path().apply {
+                                        val wallPoly = scratchPath.apply {
+                                            reset()
                                             moveTo(p1.x, p1.y); lineTo(p2.x, p2.y); lineTo(p3.x, p3.y); lineTo(p4.x, p4.y); close()
                                         }
                                         drawPath(wallPoly, color = strokeColor.copy(alpha = 0.38f))
@@ -665,7 +696,8 @@ fun SketchCanvasDialog(
                                         val p2 = e
                                         val p3 = Offset(e.x + nx * cabDepthPx, e.y + ny * cabDepthPx)
                                         val p4 = Offset(s.x + nx * cabDepthPx, s.y + ny * cabDepthPx)
-                                        val cabPoly = Path().apply {
+                                        val cabPoly = scratchPath.apply {
+                                            reset()
                                             moveTo(p1.x, p1.y); lineTo(p2.x, p2.y); lineTo(p3.x, p3.y); lineTo(p4.x, p4.y); close()
                                         }
                                         drawPath(cabPoly, color = strokeColor.copy(alpha = 0.30f))
@@ -705,17 +737,10 @@ fun SketchCanvasDialog(
                                         labelCx - labelW / 2f - 10f, labelCy - 22f,
                                         labelCx + labelW / 2f + 10f, labelCy + 8f
                                     )
-                                    val labelBg = Paint().apply {
-                                        color = android.graphics.Color.argb(215, 15, 23, 42)
-                                        style = android.graphics.Paint.Style.FILL
-                                        isAntiAlias = true
-                                    }
-                                    val labelBorder = Paint().apply {
-                                        color = if (isSelected) android.graphics.Color.argb(255, 52, 211, 153)
+                                    val labelBg = sketchLabelBgPaint
+                                    val labelBorder = sketchLabelBorderPaint.also {
+                                        it.color = if (isSelected) android.graphics.Color.argb(255, 52, 211, 153)
                                         else android.graphics.Color.argb(200, 56, 189, 248)
-                                        style = android.graphics.Paint.Style.STROKE
-                                        strokeWidth = 2f
-                                        isAntiAlias = true
                                     }
                                     drawContext.canvas.nativeCanvas.drawRoundRect(labelRect, 9f, 9f, labelBg)
                                     drawContext.canvas.nativeCanvas.drawRoundRect(labelRect, 9f, 9f, labelBorder)
@@ -729,7 +754,8 @@ fun SketchCanvasDialog(
                                 val cur = currentStrokePoints.last()
 
                                 // Also show raw freehand trace faintly
-                                val freehandPath = Path().apply {
+                                val freehandPath = scratchPath.apply {
+                                    reset()
                                     moveTo(s.x, s.y)
                                     currentStrokePoints.drop(1).forEach { pt -> lineTo(pt.x, pt.y) }
                                 }
@@ -793,11 +819,7 @@ fun SketchCanvasDialog(
                                     mid.x - liveW / 2f - 10f, mid.y - 42f,
                                     mid.x + liveW / 2f + 10f, mid.y - 12f
                                 )
-                                drawContext.canvas.nativeCanvas.drawRoundRect(liveRect, 9f, 9f, Paint().apply {
-                                    color = android.graphics.Color.argb(215, 15, 23, 42)
-                                    style = android.graphics.Paint.Style.FILL
-                                    isAntiAlias = true
-                                })
+                                drawContext.canvas.nativeCanvas.drawRoundRect(liveRect, 9f, 9f, sketchLabelBgPaint)
                                 drawContext.canvas.nativeCanvas.drawText(liveLabel, mid.x, mid.y - 20f, subPaint)
                             }
 
@@ -928,7 +950,8 @@ fun SketchCanvasDialog(
                                         val f1 = toIso(Vector3(rm.widthMm, 0f, 0f))
                                         val f2 = toIso(Vector3(rm.widthMm, 0f, rm.depthMm))
                                         val f3 = toIso(Vector3(0f, 0f, rm.depthMm))
-                                        val floorPath = Path().apply {
+                                        val floorPath = scratchPath.apply {
+                                            reset()
                                             moveTo(f0.x, f0.y); lineTo(f1.x, f1.y); lineTo(f2.x, f2.y); lineTo(f3.x, f3.y); close()
                                         }
                                         drawPath(floorPath, color = AppColors.Surface)
@@ -947,7 +970,8 @@ fun SketchCanvasDialog(
                                             val p1 = toIso(b1)
                                             val p2 = toIso(b1.copy(y = h))
                                             val p3 = toIso(b0.copy(y = h))
-                                            val wPath = Path().apply {
+                                            val wPath = scratchPath.apply {
+                                                reset()
                                                 moveTo(p0.x, p0.y); lineTo(p1.x, p1.y); lineTo(p2.x, p2.y); lineTo(p3.x, p3.y); close()
                                             }
                                             drawPath(wPath, color = AppColors.AccentDark.copy(alpha = 0.28f))
@@ -967,10 +991,12 @@ fun SketchCanvasDialog(
                                             val bot2 = toIso(Vector3(c.x + hx, c.y, c.z + hz))
                                             val bot3 = toIso(Vector3(c.x - hx, c.y, c.z + hz))
 
-                                            val frontFace = Path().apply {
+                                            val frontFace = scratchPath.apply {
+                                                reset()
                                                 moveTo(bot3.x, bot3.y); lineTo(bot2.x, bot2.y); lineTo(top2.x, top2.y); lineTo(top3.x, top3.y); close()
                                             }
-                                            val topFace = Path().apply {
+                                            val topFace = scratchPath2.apply {
+                                                reset()
                                                 moveTo(top0.x, top0.y); lineTo(top1.x, top1.y); lineTo(top2.x, top2.y); lineTo(top3.x, top3.y); close()
                                             }
                                             val col = Color(el.material.colorHex)
