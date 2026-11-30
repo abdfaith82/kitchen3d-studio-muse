@@ -300,7 +300,7 @@ internal fun NestingOptimizerDialogContent(
                                                         backGrooveInsetText = p.backGrooveInsetMm.toInt().toString()
                                                         onApplyManualOverride(p)
                                                     },
-                                                    label = { Text(p.name, fontSize = 11.sp) },
+                                                    label = { Text(if (p.nameRes != 0) context.getString(p.nameRes) else p.name, fontSize = 11.sp) },
                                                     colors = FilterChipDefaults.filterChipColors(
                                                         selectedContainerColor = AppColors.AccentDark,
                                                         selectedLabelColor = Color.White

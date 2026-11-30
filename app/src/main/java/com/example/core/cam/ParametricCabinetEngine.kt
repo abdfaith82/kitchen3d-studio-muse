@@ -1,46 +1,62 @@
 package com.example.core.cam
 
+import androidx.annotation.StringRes
+import com.example.R
 import com.example.domain.model.MaterialFinish
 import kotlin.math.ceil
 
-enum class DoorStyle(val title: String, val description: String) {
-    SLAB_MODERN("مودرن ناعم (Slab Modern)", "درفة مسطحة ملساء بحواف مستقيمة"),
-    SHAKER_BEVEL("شيكر شطف (Shaker Beveled)", "إطار 45° غائر كلاسيكي معاصر"),
-    CLASSIC_RAISED("كلاسيك إطار بارز (Classic Raised)", "بانيل بارز بحليات وتجاويف كلاسيكية"),
-    ALUMINUM_GLASS("إطار ألمنيوم وزجاج (Aluminum Frame)", "بروفيل ألمنيوم نحيف مع واجهة زجاجية"),
-    FLUTED_REEDED("مضلع رائع (Fluted / Ribbed)", "أخاديد خشبية رأسية حديثة وعصرية")
+/**
+ * Optional locale-aware resolver helper (Phase E Batch 12): resolves a
+ * string resource when a resolver is supplied, else formats the Arabic
+ * fallback literal (pure-Kotlin callers such as the exporters and
+ * NestingEngine pass no resolver and keep the Arabic data values).
+ */
+private fun pcabFmt(
+    resolve: ((Int, Array<out Any>) -> String)?,
+    @StringRes resId: Int,
+    fallback: String,
+    vararg args: Any
+): String =
+    resolve?.invoke(resId, args) ?: String.format(java.util.Locale.US, fallback, *args)
+
+enum class DoorStyle(val title: String, val titleRes: Int, val description: String, val descriptionRes: Int) {
+    SLAB_MODERN("مودرن ناعم (Slab Modern)", R.string.pcab_door_slab, "درفة مسطحة ملساء بحواف مستقيمة", R.string.pcab_door_slab_desc),
+    SHAKER_BEVEL("شيكر شطف (Shaker Beveled)", R.string.pcab_door_shaker, "إطار 45° غائر كلاسيكي معاصر", R.string.pcab_door_shaker_desc),
+    CLASSIC_RAISED("كلاسيك إطار بارز (Classic Raised)", R.string.pcab_door_classic, "بانيل بارز بحليات وتجاويف كلاسيكية", R.string.pcab_door_classic_desc),
+    ALUMINUM_GLASS("إطار ألمنيوم وزجاج (Aluminum Frame)", R.string.pcab_door_alu, "بروفيل ألمنيوم نحيف مع واجهة زجاجية", R.string.pcab_door_alu_desc),
+    FLUTED_REEDED("مضلع رائع (Fluted / Ribbed)", R.string.pcab_door_fluted, "أخاديد خشبية رأسية حديثة وعصرية", R.string.pcab_door_fluted_desc)
 }
 
-enum class HandleStyle(val title: String) {
-    BAR_PULL("مقبض طولي ستانلس (Bar Pull)"),
-    J_PULL_GOLA("مجرى ألمنيوم غولا (Gola / J-Pull)"),
-    EDGE_FINGER_PULL("مقبض حافة علوية (Edge Grip)"),
-    MINIMAL_KNOB("زرار دائري مودرن (Knob)"),
-    PUSH_TO_OPEN("نظام لمس بدون مقابض (Push to Open)")
+enum class HandleStyle(val title: String, val titleRes: Int) {
+    BAR_PULL("مقبض طولي ستانلس (Bar Pull)", R.string.pcab_handle_bar),
+    J_PULL_GOLA("مجرى ألمنيوم غولا (Gola / J-Pull)", R.string.pcab_handle_gola),
+    EDGE_FINGER_PULL("مقبض حافة علوية (Edge Grip)", R.string.pcab_handle_edge),
+    MINIMAL_KNOB("زرار دائري مودرن (Knob)", R.string.pcab_handle_knob),
+    PUSH_TO_OPEN("نظام لمس بدون مقابض (Push to Open)", R.string.pcab_handle_push)
 }
 
-enum class PanelMaterial(val displayName: String, val thicknessMm: Float, val costPerSheet: Float) {
-    MDF_18MM("MDF ميلامين 18 مم (جسم الخزانة)", 18f, 45.0f),
-    MDF_16MM("MDF ميلامين 16 مم (أوروبي)", 16f, 41.0f),
-    MDF_8MM("MDF ميلامين 8 مم (ظهر الخزانة)", 8f, 25.0f),
-    MDF_6MM("MDF ميلامين 6 مم (ظهر مجرى)", 6f, 21.0f),
-    CHIPBOARD_18MM("شيب بورد مقاوم للرطوبة 18 مم", 18f, 38.0f),
-    PLYWOOD_18MM("خشب كونتر / بليود 18 مم", 18f, 65.0f),
-    ALUMINUM_CLAD_4MM("كلادينج ألمنيوم 4 مم (ظهر مقاوم للماء)", 4f, 52.0f)
+enum class PanelMaterial(val displayName: String, val displayNameRes: Int, val thicknessMm: Float, val costPerSheet: Float) {
+    MDF_18MM("MDF ميلامين 18 مم (جسم الخزانة)", R.string.pcab_mat_mdf18, 18f, 45.0f),
+    MDF_16MM("MDF ميلامين 16 مم (أوروبي)", R.string.pcab_mat_mdf16, 16f, 41.0f),
+    MDF_8MM("MDF ميلامين 8 مم (ظهر الخزانة)", R.string.pcab_mat_mdf8, 8f, 25.0f),
+    MDF_6MM("MDF ميلامين 6 مم (ظهر مجرى)", R.string.pcab_mat_mdf6, 6f, 21.0f),
+    CHIPBOARD_18MM("شيب بورد مقاوم للرطوبة 18 مم", R.string.pcab_mat_chip, 18f, 38.0f),
+    PLYWOOD_18MM("خشب كونتر / بليود 18 مم", R.string.pcab_mat_ply, 18f, 65.0f),
+    ALUMINUM_CLAD_4MM("كلادينج ألمنيوم 4 مم (ظهر مقاوم للماء)", R.string.pcab_mat_clad, 4f, 52.0f)
 }
 
 /**
  * Semantic category of each cut part for Section 4 detailed breakdown:
  * Melamine Sides, Melamine Bottoms & Shelves, Melamine Top Stretchers, Back Panel, Facade, or Plinth.
  */
-enum class CutPartCategory(val titleAr: String) {
-    MELAMINE_SIDE("جوانب الميلامين (الجنب الأيمن والأيسر)"),
-    MELAMINE_BOTTOM_AND_SHELF("أرضيات الميلامين والرفوف الداخلية"),
-    MELAMINE_TOP_STRETCHER("سخات الميلامين العلوية الرابطة (Top Stretchers)"),
-    CABINET_BACK_PANEL("ظهر الخزانة (Cabinet Backing)"),
-    DRAWER_BOX("صناديق الأدراج الداخلية"),
-    FACADE_DOOR("الواجهات والضلف الخارجية"),
-    TOE_KICK("الوزرة الأرضية (Toe-Kick)");
+enum class CutPartCategory(val titleAr: String, val titleRes: Int) {
+    MELAMINE_SIDE("جوانب الميلامين (الجنب الأيمن والأيسر)", R.string.pcab_cat_side),
+    MELAMINE_BOTTOM_AND_SHELF("أرضيات الميلامين والرفوف الداخلية", R.string.pcab_cat_bottom),
+    MELAMINE_TOP_STRETCHER("سخات الميلامين العلوية الرابطة (Top Stretchers)", R.string.pcab_cat_stretcher),
+    CABINET_BACK_PANEL("ظهر الخزانة (Cabinet Backing)", R.string.pcab_cat_back),
+    DRAWER_BOX("صناديق الأدراج الداخلية", R.string.pcab_cat_drawer),
+    FACADE_DOOR("الواجهات والضلف الخارجية", R.string.pcab_cat_facade),
+    TOE_KICK("الوزرة الأرضية (Toe-Kick)", R.string.pcab_cat_toe);
 
     val arabicTitle: String get() = titleAr
 }
@@ -52,6 +68,7 @@ enum class CutPartCategory(val titleAr: String) {
 data class CustomMaterialOverridePreset(
     val id: String,
     val nameAr: String,
+    val nameRes: Int = 0,
     val melamineThicknessMm: Float = 18f,
     val aluminumProfileThicknessMm: Float = 1.8f,
     val aluminumProfileSectionSizeMm: Float = 45f,
@@ -73,6 +90,7 @@ data class CustomMaterialOverridePreset(
             CustomMaterialOverridePreset(
                 id = "preset_std_18",
                 nameAr = "قياسي ميلامين 18مم + ألمنيوم 45مم (بظهر 8مم)",
+                nameRes = R.string.pcab_preset_std,
                 melamineThicknessMm = 18f,
                 aluminumProfileThicknessMm = 1.8f,
                 aluminumProfileSectionSizeMm = 45f,
@@ -87,6 +105,7 @@ data class CustomMaterialOverridePreset(
             CustomMaterialOverridePreset(
                 id = "preset_euro_16",
                 nameAr = "أوروبي ميلامين 16مم + سخات 80مم (بظهر 6مم ريشة 8مم)",
+                nameRes = R.string.pcab_preset_euro,
                 melamineThicknessMm = 16f,
                 aluminumProfileThicknessMm = 1.6f,
                 aluminumProfileSectionSizeMm = 40f,
@@ -101,6 +120,7 @@ data class CustomMaterialOverridePreset(
             CustomMaterialOverridePreset(
                 id = "preset_sink_backless",
                 nameAr = "وحدة مجلى/خدمات بدون ظهر (تفريغ 3D + كلادينج)",
+                nameRes = R.string.pcab_preset_sink,
                 melamineThicknessMm = 18f,
                 aluminumProfileThicknessMm = 2.0f,
                 aluminumProfileSectionSizeMm = 50f,
@@ -141,9 +161,9 @@ data class CutPart(
 /**
  * Orientation of an aluminum extrusion profile bar on the cabinet structure.
  */
-enum class AluminumBarOrientation(val labelAr: String) {
-    HORIZONTAL("قضيب أفقي (Horizontal)"),
-    VERTICAL("قضيب عمودي (Vertical)")
+enum class AluminumBarOrientation(val labelAr: String, val labelRes: Int) {
+    HORIZONTAL("قضيب أفقي (Horizontal)", R.string.pcab_orient_h),
+    VERTICAL("قضيب عمودي (Vertical)", R.string.pcab_orient_v)
 }
 
 /**
@@ -256,14 +276,16 @@ data class ParametricCabinet(
      * 4. ظهر الخزانة (Interactive Back Panel — zeroed out immediately when hasBackPanel == false)
      * 5. الأدراج والواجهات والوزرة
      */
-    fun generateCarcassCutParts(): List<CutPart> {
+    fun generateCarcassCutParts(
+        resolve: ((Int, Array<out Any>) -> String)? = null
+    ): List<CutPart> {
         val parts = mutableListOf<CutPart>()
         val carcassH = carcassHeightMm
 
         // 1. جوانب الميلامين (Left & Right Side Gables): Net Depth × Carcass Height
         parts.add(
             CutPart(
-                partName = "جنب خزانة ميلامين (الأيمن والأيسر)",
+                partName = pcabFmt(resolve, R.string.pcab_part_side, "جنب خزانة ميلامين (الأيمن والأيسر)"),
                 widthMm = depthMm,
                 lengthMm = carcassH,
                 thicknessMm = panelThicknessMm,
@@ -271,14 +293,14 @@ data class ParametricCabinet(
                 material = carcassMaterial,
                 edgeBandingSides = 1,
                 category = CutPartCategory.MELAMINE_SIDE,
-                formulaNoteAr = "العمق الصافي (${depthMm.toInt()} مم) × ارتفاع الجنب (${carcassH.toInt()} مم)"
+                formulaNoteAr = pcabFmt(resolve, R.string.pcab_formula_side_fmt, "العمق الصافي (%1${'$'}d مم) × ارتفاع الجنب (%2${'$'}d مم)", depthMm.toInt(), carcassH.toInt())
             )
         )
 
         // 2. أرضيات الميلامين (Bottom Deck): Net Internal Width (after manual thickness deduction) × Depth
         parts.add(
             CutPart(
-                partName = "أرضية ميلامين (قاعدة الخزانة الصافية)",
+                partName = pcabFmt(resolve, R.string.pcab_part_bottom, "أرضية ميلامين (قاعدة الخزانة الصافية)"),
                 widthMm = internalWidthMm,
                 lengthMm = depthMm,
                 thicknessMm = panelThicknessMm,
@@ -286,7 +308,7 @@ data class ParametricCabinet(
                 material = carcassMaterial,
                 edgeBandingSides = 1,
                 category = CutPartCategory.MELAMINE_BOTTOM_AND_SHELF,
-                formulaNoteAr = "العرض الداخلي (${widthMm.toInt()} - خصم ${effectiveWidthDeductionMm.toInt()} = ${internalWidthMm.toInt()} مم) × العمق (${depthMm.toInt()} مم)"
+                formulaNoteAr = pcabFmt(resolve, R.string.pcab_formula_bottom_fmt, "العرض الداخلي (%1${'$'}d - خصم %2${'$'}d = %3${'$'}d مم) × العمق (%4${'$'}d مم)", widthMm.toInt(), effectiveWidthDeductionMm.toInt(), internalWidthMm.toInt(), depthMm.toInt())
             )
         )
 
@@ -294,7 +316,7 @@ data class ParametricCabinet(
         if (topStretcherCount > 0 && topStretcherWidthMm > 0f) {
             parts.add(
                 CutPart(
-                    partName = "سخات ميلامين علوية رابطة (Top Stretchers)",
+                    partName = pcabFmt(resolve, R.string.pcab_part_stretcher, "سخات ميلامين علوية رابطة (Top Stretchers)"),
                     widthMm = topStretcherWidthMm,
                     lengthMm = internalWidthMm,
                     thicknessMm = panelThicknessMm,
@@ -302,7 +324,7 @@ data class ParametricCabinet(
                     material = carcassMaterial,
                     edgeBandingSides = 1,
                     category = CutPartCategory.MELAMINE_TOP_STRETCHER,
-                    formulaNoteAr = "عرض السخة (${topStretcherWidthMm.toInt()} مم) × العرض الداخلي الصافي (${internalWidthMm.toInt()} مم) × عدد $topStretcherCount"
+                    formulaNoteAr = pcabFmt(resolve, R.string.pcab_formula_stretcher_fmt, "عرض السخة (%1${'$'}d مم) × العرض الداخلي الصافي (%2${'$'}d مم) × عدد %3${'$'}d", topStretcherWidthMm.toInt(), internalWidthMm.toInt(), topStretcherCount)
                 )
             )
         }
@@ -318,7 +340,7 @@ data class ParametricCabinet(
             }
             parts.add(
                 CutPart(
-                    partName = "ظهر الخزانة ($backPanelMaterialName - ريشة ${backGrooveInsetMm.toInt()}مم)",
+                    partName = pcabFmt(resolve, R.string.pcab_part_back_fmt, "ظهر الخزانة (%1${'$'}s - ريشة %2${'$'}dمم)", backPanelMaterialName, backGrooveInsetMm.toInt()),
                     widthMm = netBackPanelWidthMm,
                     lengthMm = netBackPanelHeightMm,
                     thicknessMm = backPanelThicknessMm,
@@ -326,7 +348,7 @@ data class ParametricCabinet(
                     material = backMat,
                     edgeBandingSides = 0,
                     category = CutPartCategory.CABINET_BACK_PANEL,
-                    formulaNoteAr = "الداخلي + (2 × تداخل الريشة ${backGrooveInsetMm.toInt()} مم) = ${netBackPanelWidthMm.toInt()} × ${netBackPanelHeightMm.toInt()} مم"
+                    formulaNoteAr = pcabFmt(resolve, R.string.pcab_formula_back_fmt, "الداخلي + (2 × تداخل الريشة %1${'$'}d مم) = %2${'$'}d × %3${'$'}d مم", backGrooveInsetMm.toInt(), netBackPanelWidthMm.toInt(), netBackPanelHeightMm.toInt())
                 )
             )
         }
@@ -338,7 +360,7 @@ data class ParametricCabinet(
             val netShelfDepth = (internalDepthMm - 10f).coerceAtLeast(60f)
             parts.add(
                 CutPart(
-                    partName = "رف داخلي ميلامين صافي",
+                    partName = pcabFmt(resolve, R.string.pcab_part_shelf, "رف داخلي ميلامين صافي"),
                     widthMm = netShelfWidth,
                     lengthMm = netShelfDepth,
                     thicknessMm = panelThicknessMm,
@@ -346,7 +368,7 @@ data class ParametricCabinet(
                     material = carcassMaterial,
                     edgeBandingSides = 1,
                     category = CutPartCategory.MELAMINE_BOTTOM_AND_SHELF,
-                    formulaNoteAr = "العرض الداخلي الصافي (${netShelfWidth.toInt()} مم) × العمق الداخلي (${netShelfDepth.toInt()} مم)"
+                    formulaNoteAr = pcabFmt(resolve, R.string.pcab_formula_shelf_fmt, "العرض الداخلي الصافي (%1${'$'}d مم) × العمق الداخلي (%2${'$'}d مم)", netShelfWidth.toInt(), netShelfDepth.toInt())
                 )
             )
         }
@@ -360,7 +382,7 @@ data class ParametricCabinet(
 
             parts.add(
                 CutPart(
-                    partName = "جنب درج داخلي",
+                    partName = pcabFmt(resolve, R.string.pcab_part_drawer_side, "جنب درج داخلي"),
                     widthMm = drawerDepth,
                     lengthMm = drawerHeight,
                     thicknessMm = panelThicknessMm,
@@ -373,7 +395,7 @@ data class ParametricCabinet(
 
             parts.add(
                 CutPart(
-                    partName = "ظهر ومقدمة صندوق الدرج",
+                    partName = pcabFmt(resolve, R.string.pcab_part_drawer_back, "ظهر ومقدمة صندوق الدرج"),
                     widthMm = (drawerWidth - (panelThicknessMm * 2f)).coerceAtLeast(80f),
                     lengthMm = drawerHeight,
                     thicknessMm = panelThicknessMm,
@@ -386,7 +408,7 @@ data class ParametricCabinet(
 
             parts.add(
                 CutPart(
-                    partName = "قاع الدرج (MDF 8 مم)",
+                    partName = pcabFmt(resolve, R.string.pcab_part_drawer_bottom, "قاع الدرج (MDF 8 مم)"),
                     widthMm = drawerWidth - 5f,
                     lengthMm = drawerDepth - 5f,
                     thicknessMm = 8f,
@@ -406,7 +428,7 @@ data class ParametricCabinet(
             val drawerFrontH = (facadeH / numberOfDrawers) - doorRevealGap
             parts.add(
                 CutPart(
-                    partName = "وجه درج خارجي (Facade)",
+                    partName = pcabFmt(resolve, R.string.pcab_part_drawer_front, "وجه درج خارجي (Facade)"),
                     widthMm = widthMm - (doorRevealGap * 2f),
                     lengthMm = drawerFrontH,
                     thicknessMm = panelThicknessMm,
@@ -421,7 +443,7 @@ data class ParametricCabinet(
                 val halfWidth = (widthMm * 0.5f) - doorRevealGap
                 parts.add(
                     CutPart(
-                        partName = "درفة باب خارجية (مزدوج)",
+                        partName = pcabFmt(resolve, R.string.pcab_part_door_double, "درفة باب خارجية (مزدوج)"),
                         widthMm = halfWidth,
                         lengthMm = facadeH,
                         thicknessMm = panelThicknessMm,
@@ -434,7 +456,7 @@ data class ParametricCabinet(
             } else {
                 parts.add(
                     CutPart(
-                        partName = "درفة باب خارجية (مفرد)",
+                        partName = pcabFmt(resolve, R.string.pcab_part_door_single, "درفة باب خارجية (مفرد)"),
                         widthMm = widthMm - (doorRevealGap * 2f),
                         lengthMm = facadeH,
                         thicknessMm = panelThicknessMm,
@@ -451,7 +473,7 @@ data class ParametricCabinet(
         if (toeKickHeightMm > 0f) {
             parts.add(
                 CutPart(
-                    partName = "وزرة أرضية (Toe Kick Plinth)",
+                    partName = pcabFmt(resolve, R.string.pcab_part_toe, "وزرة أرضية (Toe Kick Plinth)"),
                     widthMm = widthMm,
                     lengthMm = toeKickHeightMm,
                     thicknessMm = panelThicknessMm,
@@ -471,7 +493,9 @@ data class ParametricCabinet(
      * Treats dimensions as linear bars cut geometrically, calculating horizontal and vertical
      * bars for each cabinet (structural frame rails, Gola handle profiles, and glass door frames).
      */
-    fun generateAluminumCuts(): List<AluminumProfileCut> {
+    fun generateAluminumCuts(
+        resolve: ((Int, Array<out Any>) -> String)? = null
+    ): List<AluminumProfileCut> {
         val cuts = mutableListOf<AluminumProfileCut>()
         val carcassH = carcassHeightMm
 
@@ -480,7 +504,7 @@ data class ParametricCabinet(
             // 4 Vertical Corner Posts (قوائم عمودية)
             cuts.add(
                 AluminumProfileCut(
-                    profileName = "قائم ألمنيوم عمودي هيكل (${aluminumProfileSectionSizeMm.toInt()}مم × ${aluminumProfileThicknessMm}مم)",
+                    profileName = pcabFmt(resolve, R.string.pcab_prof_post_fmt, "قائم ألمنيوم عمودي هيكل (%1${'$'}dمم × %2${'$'}sمم)", aluminumProfileSectionSizeMm.toInt(), aluminumProfileThicknessMm),
                     lengthMm = carcassH,
                     quantity = 4,
                     profileTypeCode = "ALU_POST_V",
@@ -492,7 +516,7 @@ data class ParametricCabinet(
             // 4 Horizontal Front/Back Crossbars (عوارض أفقية عرضية)
             cuts.add(
                 AluminumProfileCut(
-                    profileName = "عارضة ألمنيوم أفقية أمامية/خلفية (${aluminumProfileSectionSizeMm.toInt()}مم)",
+                    profileName = pcabFmt(resolve, R.string.pcab_prof_cross_fmt, "عارضة ألمنيوم أفقية أمامية/خلفية (%1${'$'}dمم)", aluminumProfileSectionSizeMm.toInt()),
                     lengthMm = widthMm,
                     quantity = 4,
                     profileTypeCode = "ALU_CROSS_H",
@@ -504,7 +528,7 @@ data class ParametricCabinet(
             // 4 Horizontal Depth Side Bars (عوارض أفقية جانبية للعمق)
             cuts.add(
                 AluminumProfileCut(
-                    profileName = "عارضة ألمنيوم أفقية للعمق (${aluminumProfileSectionSizeMm.toInt()}مم)",
+                    profileName = pcabFmt(resolve, R.string.pcab_prof_depth_fmt, "عارضة ألمنيوم أفقية للعمق (%1${'$'}dمم)", aluminumProfileSectionSizeMm.toInt()),
                     lengthMm = depthMm,
                     quantity = 4,
                     profileTypeCode = "ALU_DEPTH_H",
@@ -519,7 +543,7 @@ data class ParametricCabinet(
         if (handleStyle == HandleStyle.J_PULL_GOLA) {
             cuts.add(
                 AluminumProfileCut(
-                    profileName = "بروفيل ألمنيوم غولا علوي أفقي (Gola L-Profile)",
+                    profileName = pcabFmt(resolve, R.string.pcab_prof_gola_l, "بروفيل ألمنيوم غولا علوي أفقي (Gola L-Profile)"),
                     lengthMm = widthMm,
                     quantity = 1,
                     profileTypeCode = "GOLA_L",
@@ -531,7 +555,7 @@ data class ParametricCabinet(
             if (numberOfDrawers > 1) {
                 cuts.add(
                     AluminumProfileCut(
-                        profileName = "بروفيل ألمنيوم غولا وسطي أفقي (Gola C-Profile)",
+                        profileName = pcabFmt(resolve, R.string.pcab_prof_gola_c, "بروفيل ألمنيوم غولا وسطي أفقي (Gola C-Profile)"),
                         lengthMm = widthMm,
                         quantity = numberOfDrawers - 1,
                         profileTypeCode = "GOLA_C",
@@ -551,7 +575,7 @@ data class ParametricCabinet(
 
             cuts.add(
                 AluminumProfileCut(
-                    profileName = "بروفيل إطار زجاج عمودي (Vertical Glass Frame)",
+                    profileName = pcabFmt(resolve, R.string.pcab_prof_glass_v, "بروفيل إطار زجاج عمودي (Vertical Glass Frame)"),
                     lengthMm = doorH,
                     quantity = count * 2,
                     profileTypeCode = "GLASS_FRAME_V",
@@ -562,7 +586,7 @@ data class ParametricCabinet(
             )
             cuts.add(
                 AluminumProfileCut(
-                    profileName = "بروفيل إطار زجاج أفقي (Horizontal Glass Frame)",
+                    profileName = pcabFmt(resolve, R.string.pcab_prof_glass_h, "بروفيل إطار زجاج أفقي (Horizontal Glass Frame)"),
                     lengthMm = doorW,
                     quantity = count * 2,
                     profileTypeCode = "GLASS_FRAME_H",
@@ -579,27 +603,33 @@ data class ParametricCabinet(
     /**
      * Computes the complete Aluminum Profile summary for this cabinet (or across multiple cabinets via companion).
      */
-    fun calculateAluminumSummary(standardBarLengthMeters: Float = 6.0f): AluminumCalculationSummary {
+    fun calculateAluminumSummary(
+        standardBarLengthMeters: Float = 6.0f,
+        resolve: ((Int, Array<out Any>) -> String)? = null
+    ): AluminumCalculationSummary {
         return calculateAluminumSummaryForCabinets(
             cabinets = listOf(this),
             wastePercentageOverride = aluminumWastePercentage,
-            standardBarLengthMeters = standardBarLengthMeters
+            standardBarLengthMeters = standardBarLengthMeters,
+            resolve = resolve
         )
     }
 
     /**
      * Hardware inventory calculation (Hinges, drawer slides, shelf pins, handles).
      */
-    fun calculateHardwareRequirements(): Map<String, Int> {
+    fun calculateHardwareRequirements(
+        resolve: ((Int, Array<out Any>) -> String)? = null
+    ): Map<String, Int> {
         val hardware = mutableMapOf<String, Int>()
 
         if (numberOfDrawers > 0) {
-            hardware["أطقم مجاري أدراج تلسكوبية Soft-Close (${(depthMm - 50f).toInt()} مم)"] = numberOfDrawers
+            hardware[pcabFmt(resolve, R.string.pcab_hw_slides_fmt, "أطقم مجاري أدراج تلسكوبية Soft-Close (%1${'$'}d مم)", (depthMm - 50f).toInt())] = numberOfDrawers
             if (handleStyle != HandleStyle.J_PULL_GOLA && handleStyle != HandleStyle.PUSH_TO_OPEN) {
-                hardware["مقابض أدراج"] = numberOfDrawers
+                hardware[pcabFmt(resolve, R.string.pcab_hw_drawer_handles, "مقابض أدراج")] = numberOfDrawers
             }
             if (handleStyle == HandleStyle.PUSH_TO_OPEN) {
-                hardware["مكبس فتح باللمس (Push Latch)"] = numberOfDrawers
+                hardware[pcabFmt(resolve, R.string.pcab_hw_push, "مكبس فتح باللمس (Push Latch)")] = numberOfDrawers
             }
         } else {
             val doorCount = if (widthMm > 650f) 2 else 1
@@ -610,22 +640,22 @@ data class ParametricCabinet(
                 carcassH <= 2000f -> 4
                 else -> 5
             }
-            hardware["مفصلات هيدروليك Soft-Close 110°"] = doorCount * hingesPerDoor
+            hardware[pcabFmt(resolve, R.string.pcab_hw_hinges, "مفصلات هيدروليك Soft-Close 110°")] = doorCount * hingesPerDoor
 
             if (handleStyle != HandleStyle.J_PULL_GOLA && handleStyle != HandleStyle.PUSH_TO_OPEN) {
-                hardware["مقابض أبواب"] = doorCount
+                hardware[pcabFmt(resolve, R.string.pcab_hw_door_handles, "مقابض أبواب")] = doorCount
             }
             if (handleStyle == HandleStyle.PUSH_TO_OPEN) {
-                hardware["مكبس فتح باللمس (Push Latch)"] = doorCount
+                hardware[pcabFmt(resolve, R.string.pcab_hw_push, "مكبس فتح باللمس (Push Latch)")] = doorCount
             }
 
             if (numberOfShelves > 0) {
-                hardware["حوامل أرفف نيكل (Shelf Support Pins)"] = numberOfShelves * 4
+                hardware[pcabFmt(resolve, R.string.pcab_hw_pins, "حوامل أرفف نيكل (Shelf Support Pins)")] = numberOfShelves * 4
             }
         }
 
         if (toeKickHeightMm > 0f) {
-            hardware["أرجل بلاستيك إيطالي قابلة للتعديل ${toeKickHeightMm.toInt()} مم"] = 4
+            hardware[pcabFmt(resolve, R.string.pcab_hw_legs_fmt, "أرجل بلاستيك إيطالي قابلة للتعديل %1${'$'}d مم", toeKickHeightMm.toInt())] = 4
         }
 
         return hardware
@@ -635,9 +665,10 @@ data class ParametricCabinet(
         fun calculateAluminumSummaryForCabinets(
             cabinets: List<ParametricCabinet>,
             wastePercentageOverride: Float? = null,
-            standardBarLengthMeters: Float = 6.0f
+            standardBarLengthMeters: Float = 6.0f,
+            resolve: ((Int, Array<out Any>) -> String)? = null
         ): AluminumCalculationSummary {
-            val allCuts = cabinets.flatMap { it.generateAluminumCuts() }
+            val allCuts = cabinets.flatMap { it.generateAluminumCuts(resolve) }
             val horizMeters = allCuts
                 .filter { it.orientation == AluminumBarOrientation.HORIZONTAL }
                 .sumOf { it.totalLengthMeters.toDouble() }
@@ -674,7 +705,8 @@ data class StandardMelamineSheetSize(
     val id: String,
     val titleAr: String,
     val lengthMm: Float,
-    val widthMm: Float
+    val widthMm: Float,
+    val titleRes: Int = 0
 ) {
     val areaSqM: Float get() = (lengthMm * widthMm) / 1_000_000f
 
@@ -683,30 +715,35 @@ data class StandardMelamineSheetSize(
             StandardMelamineSheetSize(
                 id = "std_244_122",
                 titleAr = "قياسي عالمي 244×122 سم (2440×1220 مم)",
+                titleRes = R.string.pcab_sheet_std,
                 lengthMm = 2440f,
                 widthMm = 1220f
             ),
             StandardMelamineSheetSize(
                 id = "jumbo_280_207",
                 titleAr = "جامبو أوروبي 280×207 سم (2800×2070 مم)",
+                titleRes = R.string.pcab_sheet_jumbo,
                 lengthMm = 2800f,
                 widthMm = 2070f
             ),
             StandardMelamineSheetSize(
                 id = "long_305_122",
                 titleAr = "لوح طويل 305×122 سم (3050×1220 مم)",
+                titleRes = R.string.pcab_sheet_long,
                 lengthMm = 3050f,
                 widthMm = 1220f
             ),
             StandardMelamineSheetSize(
                 id = "wide_244_183",
                 titleAr = "لوح عريض 244×183 سم (2440×1830 مم)",
+                titleRes = R.string.pcab_sheet_wide,
                 lengthMm = 2440f,
                 widthMm = 1830f
             ),
             StandardMelamineSheetSize(
                 id = "med_210_170",
                 titleAr = "لوح متوسط 210×170 سم (2100×1700 مم)",
+                titleRes = R.string.pcab_sheet_mid,
                 lengthMm = 2100f,
                 widthMm = 1700f
             )

@@ -61,10 +61,10 @@ internal fun CutListDialogContent(
     var csvStatus by remember { mutableStateOf<String?>(null) }
 
     val partsByCabinet = remember(cabinets) {
-        cabinets.associateWith { it.generateCarcassCutParts() }
+        cabinets.associateWith { it.generateCarcassCutParts(resolve = { res, args -> context.getString(res, *args) }) }
     }
     val hardwareByCabinet = remember(cabinets) {
-        cabinets.associateWith { it.calculateHardwareRequirements() }
+        cabinets.associateWith { it.calculateHardwareRequirements(resolve = { res, args -> context.getString(res, *args) }) }
     }
     val totalPanels = partsByCabinet.values.sumOf { parts -> parts.sumOf { it.quantity } }
     val totalAreaSqM = partsByCabinet.values.sumOf { parts -> parts.sumOf { it.areaSqM.toDouble() } }.toFloat()
@@ -79,7 +79,7 @@ internal fun CutListDialogContent(
             for (part in parts) {
                 rows.add(
                     listOf(
-                        cabinet.name, part.partName, part.category.titleAr,
+                        cabinet.name, part.partName, context.getString(part.category.titleRes),
                         "%.0f".format(part.widthMm), "%.0f".format(part.lengthMm),
                         "%.0f".format(part.thicknessMm), part.quantity.toString(),
                         "%.2f".format(part.edgeBandingMeters)

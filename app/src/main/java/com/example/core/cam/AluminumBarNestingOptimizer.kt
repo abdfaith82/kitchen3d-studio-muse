@@ -1,5 +1,7 @@
 package com.example.core.cam
 
+import androidx.annotation.StringRes
+import com.example.R
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -9,19 +11,27 @@ import kotlin.math.roundToInt
  */
 enum class AluminumNestingStrategy(
     val titleAr: String,
-    val subtitleAr: String
+    val titleRes: Int,
+    val subtitleAr: String,
+    val subtitleRes: Int
 ) {
     BEST_FIT_DECREASING(
         titleAr = "أفضل تطابق تنازلي (Best-Fit Decreasing - BFD)",
-        subtitleAr = "يرتب القطع تنازلياً ويضع كل قطعة في القضيب الذي يترك أقل فضلة متبقية لتقليل الهدر لأقصى درجة"
+        titleRes = R.string.nest_strat_bfd,
+        subtitleAr = "يرتب القطع تنازلياً ويضع كل قطعة في القضيب الذي يترك أقل فضلة متبقية لتقليل الهدر لأقصى درجة",
+        subtitleRes = R.string.nest_strat_bfd_sub
     ),
     FIRST_FIT_DECREASING(
         titleAr = "أول تطابق تنازلي (First-Fit Decreasing - FFD)",
-        subtitleAr = "يرتب القطع تنازلياً ويضع كل قطعة في أول قضيب متاح يتسع لها لسرعة التجهيز في الورشة"
+        titleRes = R.string.nest_strat_ffd,
+        subtitleAr = "يرتب القطع تنازلياً ويضع كل قطعة في أول قضيب متاح يتسع لها لسرعة التجهيز في الورشة",
+        subtitleRes = R.string.nest_strat_ffd_sub
     ),
     MULTI_STOCK_OPTIMAL(
         titleAr = "التعشيق الذكي متعدد الأطوال (Multi-Bar Stock Optimizer)",
-        subtitleAr = "يختار تلقائياً طول القضيب القياسي الأنسب من الأطوال المتوفرة لديك لتحقيق أقل نسبة هدر"
+        titleRes = R.string.nest_strat_multi,
+        subtitleAr = "يختار تلقائياً طول القضيب القياسي الأنسب من الأطوال المتوفرة لديك لتحقيق أقل نسبة هدر",
+        subtitleRes = R.string.nest_strat_multi_sub
     )
 }
 
@@ -181,6 +191,19 @@ data class AluminumNestingResult(
  */
 object AluminumBarNestingOptimizer {
 
+    /**
+     * Optional locale-aware resolver helper (Phase E Batch 12): resolves a
+     * string resource when a resolver is supplied, else formats the Arabic
+     * fallback literal (the dialog passes a resolver; exporters pass none).
+     */
+    private fun nestFmt(
+        resolve: ((Int, Array<out Any>) -> String)?,
+        @StringRes resId: Int,
+        fallback: String,
+        vararg args: Any
+    ): String =
+        resolve?.invoke(resId, args) ?: String.format(java.util.Locale.US, fallback, *args)
+
     val STANDARD_PRESET_BAR_LENGTHS_MM = listOf(6000f, 5800f, 6500f, 4500f, 3000f)
 
     fun profileCategoryTitleAr(profileTypeCode: String): String = when (profileTypeCode) {
@@ -195,14 +218,51 @@ object AluminumBarNestingOptimizer {
         else -> "قطاعات وبروفايلات ألمنيوم هيكلية ($profileTypeCode)"
     }
 
+    /** Resource id for [profileCategoryTitleAr] (Phase E Batch 12). */
+    fun profileCategoryTitleRes(profileTypeCode: String): Int = when (profileTypeCode) {
+        "ALU_POST_V" -> R.string.nest_cat_post
+        "ALU_CROSS_H" -> R.string.nest_cat_cross
+        "ALU_DEPTH_H" -> R.string.nest_cat_depth
+        "GOLA_L" -> R.string.nest_cat_gola_l
+        "GOLA_C" -> R.string.nest_cat_gola_c
+        "GLASS_FRAME_V", "GLASS_FRAME_H" -> R.string.nest_cat_glass
+        "PLINTH_ALU" -> R.string.nest_cat_plinth
+        "CUSTOM_PROFILE" -> R.string.nest_cat_custom
+        else -> R.string.nest_cat_other_fmt
+    }
+
+    /**
+     * Locale-aware category title: resolves [profileCategoryTitleRes] when a
+     * resolver is supplied, else the Arabic [profileCategoryTitleAr] (export
+     * data keeps the Arabic value). The combined "ALL_PROFILES" group and
+     * unknown codes resolve through their own fmt keys.
+     */
+    fun profileCategoryTitle(
+        profileTypeCode: String,
+        resolve: ((Int, Array<out Any>) -> String)? = null
+    ): String {
+        if (profileTypeCode == "ALL_PROFILES") {
+            return nestFmt(resolve, R.string.nest_cat_combined, "كافة قطاعات الألمنيوم المدمجة (Combined Profiles)")
+        }
+        val resId = profileCategoryTitleRes(profileTypeCode)
+        return if (resId == R.string.nest_cat_other_fmt) {
+            nestFmt(resolve, resId, "قطاعات وبروفايلات ألمنيوم هيكلية (%1${'$'}s)", profileTypeCode)
+        } else {
+            resolve?.invoke(resId, emptyArray<Any>()) ?: profileCategoryTitleAr(profileTypeCode)
+        }
+    }
+
     /**
      * Extracts all required aluminum profile cuts from a list of [ParametricCabinet] instances,
      * preserving the source cabinet name for every cut piece.
      */
-    fun extractCabinetryCutInputs(cabinets: List<ParametricCabinet>): List<CabinetryAluminumCutInput> {
+    fun extractCabinetryCutInputs(
+        cabinets: List<ParametricCabinet>,
+        resolve: ((Int, Array<out Any>) -> String)? = null
+    ): List<CabinetryAluminumCutInput> {
         val inputs = mutableListOf<CabinetryAluminumCutInput>()
         cabinets.forEachIndexed { cabIdx, cabinet ->
-            val rawCuts = cabinet.generateAluminumCuts()
+            val rawCuts = cabinet.generateAluminumCuts(resolve)
             rawCuts.forEachIndexed { cutIdx, cut ->
                 if (cut.quantity > 0 && cut.lengthMm > 0f) {
                     inputs.add(
@@ -231,7 +291,8 @@ object AluminumBarNestingOptimizer {
      */
     fun optimizeCutList(
         cutInputs: List<CabinetryAluminumCutInput>,
-        config: AluminumNestingConfig = AluminumNestingConfig()
+        config: AluminumNestingConfig = AluminumNestingConfig(),
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ): AluminumNestingResult {
         val kerfMm = config.sawKerfMm.coerceIn(0f, 25f)
         val endTrimMm = config.endTrimMm.coerceIn(0f, 150f)
@@ -279,7 +340,11 @@ object AluminumBarNestingOptimizer {
                         expandedItems.add(
                             AtomicCutItem(
                                 sourceId = "${input.id}_seg$partIdx",
-                                profileName = "${input.profileName} (جزء $partIdx)",
+                                profileName = nestFmt(
+                                    resolve, R.string.nest_split_part_fmt,
+                                    "%1${'$'}s (جزء %2${'$'}d)",
+                                    input.profileName, partIdx
+                                ),
                                 cabinetName = input.cabinetName,
                                 profileTypeCode = input.profileTypeCode,
                                 orientation = input.orientation,
@@ -290,7 +355,11 @@ object AluminumBarNestingOptimizer {
                         partIdx++
                     }
                     oversizedNotes.add(
-                        "تم تقسيم القطعة الطويلة (${rawLength.roundToInt()} مم - ${input.cabinetName}) تلقائياً لتجاوزها الطول الصافي للقضيب القياسي (${maxUsableSingleBarMm.roundToInt()} مم)."
+                        nestFmt(
+                            resolve, R.string.nest_oversized_fmt,
+                            "تم تقسيم القطعة الطويلة (%1${'$'}d مم - %2${'$'}s) تلقائياً لتجاوزها الطول الصافي للقضيب القياسي (%3${'$'}d مم).",
+                            rawLength.roundToInt(), input.cabinetName, maxUsableSingleBarMm.roundToInt()
+                        )
                     )
                 }
             }
@@ -383,11 +452,7 @@ object AluminumBarNestingOptimizer {
             // Sort descending by cut length (core requirement of FFD / BFD 1D Bin Packing)
             val sortedCuts = groupCuts.sortedByDescending { it.lengthMm }
             val groupOpenBars = mutableListOf<MutableOpenBar>()
-            val categoryLabel = if (groupKey == "ALL_PROFILES") {
-                "كافة قطاعات الألمنيوم المدمجة (Combined Profiles)"
-            } else {
-                profileCategoryTitleAr(groupKey)
-            }
+            val categoryLabel = profileCategoryTitle(groupKey, resolve)
 
             sortedCuts.forEachIndexed { idx, cutItem ->
                 val targetBar: MutableOpenBar? = when (config.strategy) {
@@ -619,37 +684,62 @@ object AluminumBarNestingOptimizer {
     /**
      * Generates a formatted workshop cut-list report suitable for clipboard copy, WhatsApp/Email sharing, or CNC operator printouts.
      */
-    fun generateWorkshopCutListReport(result: AluminumNestingResult): String {
+    fun generateWorkshopCutListReport(
+        result: AluminumNestingResult,
+        resolve: ((Int, Array<out Any>) -> String)? = null
+    ): String {
         val sb = StringBuilder()
         sb.appendLine("====================================================")
-        sb.appendLine("كشف القص والتعشيق الهندسي لبروفايلات الألمنيوم (1D Nesting)")
+        sb.appendLine(nestFmt(resolve, R.string.nest_rep_title, "كشف القص والتعشيق الهندسي لبروفايلات الألمنيوم (1D Nesting)"))
         sb.appendLine("====================================================")
-        sb.appendLine("خوارزمية التعشيق: ${result.config.strategy.titleAr}")
-        val barLengthsStr = result.config.sanitizedBarLengthsMm.joinToString(" / ") { "${it.roundToInt()} مم (${String.format(Locale.US, "%.2f", it / 1000f)} م)" }
-        sb.appendLine("أطوال القضبان القياسية المعتمدة: $barLengthsStr")
-        sb.appendLine("سُمك شفرة المنشار (Kerf): ${String.format(Locale.US, "%.1f", result.config.sawKerfMm)} مم | تهذيب الأطراف: ${result.config.endTrimMm.roundToInt()} مم")
+        sb.appendLine(
+            nestFmt(
+                resolve, R.string.nest_rep_strategy_fmt,
+                "خوارزمية التعشيق: %1${'$'}s",
+                resolve?.invoke(result.config.strategy.titleRes, emptyArray<Any>()) ?: result.config.strategy.titleAr
+            )
+        )
+        val barLengthsStr = result.config.sanitizedBarLengthsMm.joinToString(" / ") {
+            nestFmt(
+                resolve, R.string.nest_rep_barlen_fmt,
+                "%1${'$'}d مم (%2${'$'}s م)",
+                it.roundToInt(), String.format(Locale.US, "%.2f", it / 1000f)
+            )
+        }
+        sb.appendLine(nestFmt(resolve, R.string.nest_rep_barlengths_fmt, "أطوال القضبان القياسية المعتمدة: %1${'$'}s", barLengthsStr))
+        sb.appendLine(nestFmt(resolve, R.string.nest_rep_kerf_fmt, "سُمك شفرة المنشار (Kerf): %1${'$'}s مم | تهذيب الأطراف: %2${'$'}d مم", String.format(Locale.US, "%.1f", result.config.sawKerfMm), result.config.endTrimMm.roundToInt()))
         sb.appendLine("----------------------------------------------------")
-        sb.appendLine("إجمالي القضبان القياسية المطلوبة: ${result.totalBarsCount} قضيب")
-        sb.appendLine("إجمالي عدد القطع المقصوصة: ${result.totalIndividualCutPiecesCount} قطعة")
-        sb.appendLine("إجمالي الطول الخام للقضبان: ${String.format(Locale.US, "%.2f", result.totalStockMeters)} م.ط (${result.totalStockLengthMm.roundToInt()} مم)")
-        sb.appendLine("إجمالي الطول الصافي للقطع: ${String.format(Locale.US, "%.2f", result.totalNetCutMeters)} م.ط (${result.totalNetCutLengthMm.roundToInt()} مم)")
-        sb.appendLine("نسبة الاستغلال الكلية (Yield): ${String.format(Locale.US, "%.1f", result.overallUtilizationPercentage)}%")
-        sb.appendLine("نسبة الهدر الكلية (Waste): ${String.format(Locale.US, "%.1f", result.overallWastePercentage)}% (${result.totalWasteLengthMm.roundToInt()} مم)")
-        sb.appendLine("  - فضلات متبقية (Offcuts): ${result.totalRemnantOffcutMm.roundToInt()} مم")
-        sb.appendLine("  - فاقد المنشار والتهذيب (Kerf + Trim): ${(result.totalKerfLossMm + result.totalEndTrimLossMm).roundToInt()} مم")
+        sb.appendLine(nestFmt(resolve, R.string.nest_rep_bars_fmt, "إجمالي القضبان القياسية المطلوبة: %1${'$'}d قضيب", result.totalBarsCount))
+        sb.appendLine(nestFmt(resolve, R.string.nest_rep_pieces_fmt, "إجمالي عدد القطع المقصوصة: %1${'$'}d قطعة", result.totalIndividualCutPiecesCount))
+        sb.appendLine(nestFmt(resolve, R.string.nest_rep_stock_fmt, "إجمالي الطول الخام للقضبان: %1${'$'}s م.ط (%2${'$'}d مم)", String.format(Locale.US, "%.2f", result.totalStockMeters), result.totalStockLengthMm.roundToInt()))
+        sb.appendLine(nestFmt(resolve, R.string.nest_rep_net_fmt, "إجمالي الطول الصافي للقطع: %1${'$'}s م.ط (%2${'$'}d مم)", String.format(Locale.US, "%.2f", result.totalNetCutMeters), result.totalNetCutLengthMm.roundToInt()))
+        sb.appendLine(nestFmt(resolve, R.string.nest_rep_yield_fmt, "نسبة الاستغلال الكلية (Yield): %1${'$'}s%%", String.format(Locale.US, "%.1f", result.overallUtilizationPercentage)))
+        sb.appendLine(nestFmt(resolve, R.string.nest_rep_waste_fmt, "نسبة الهدر الكلية (Waste): %1${'$'}s%% (%2${'$'}d مم)", String.format(Locale.US, "%.1f", result.overallWastePercentage), result.totalWasteLengthMm.roundToInt()))
+        sb.appendLine(nestFmt(resolve, R.string.nest_rep_offcuts_fmt, "  - فضلات متبقية (Offcuts): %1${'$'}d مم", result.totalRemnantOffcutMm.roundToInt()))
+        sb.appendLine(nestFmt(resolve, R.string.nest_rep_kerftrim_fmt, "  - فاقد المنشار والتهذيب (Kerf + Trim): %1${'$'}d مم", (result.totalKerfLossMm + result.totalEndTrimLossMm).roundToInt()))
         sb.appendLine("----------------------------------------------------")
 
         result.bars.forEach { bar ->
             sb.appendLine(
-                "قضيب #${bar.barIndex} [طول ${bar.stockLengthMm.roundToInt()} مم] - ${bar.profileCategoryLabel} | " +
-                    "استغلال: ${String.format(Locale.US, "%.1f", bar.utilizationPercentage)}% | " +
-                    "هدر: ${String.format(Locale.US, "%.1f", bar.wastePercentage)}% (فضلة: ${bar.remnantOffcutMm.roundToInt()} مم)"
+                nestFmt(
+                    resolve, R.string.nest_rep_bar_fmt,
+                    "قضيب #%1${'$'}d [طول %2${'$'}d مم] - %3${'$'}s | استغلال: %4${'$'}s%% | هدر: %5${'$'}s%% (فضلة: %6${'$'}d مم)",
+                    bar.barIndex, bar.stockLengthMm.roundToInt(), bar.profileCategoryLabel,
+                    String.format(Locale.US, "%.1f", bar.utilizationPercentage),
+                    String.format(Locale.US, "%.1f", bar.wastePercentage),
+                    bar.remnantOffcutMm.roundToInt()
+                )
             )
             bar.cutPieces.forEach { piece ->
                 sb.appendLine(
-                    "   • قطعة #${piece.pieceNumberOnBar}: ${piece.lengthMm.roundToInt()} مم (${String.format(Locale.US, "%.1f", piece.lengthCm)} سم) " +
-                        "| [${piece.startOffsetMm.roundToInt()} ← ${piece.endOffsetMm.roundToInt()} مم] " +
-                        "| ${piece.cabinetName} - ${piece.profileName}"
+                    nestFmt(
+                        resolve, R.string.nest_rep_piece_fmt,
+                        "   • قطعة #%1${'$'}d: %2${'$'}d مم (%3${'$'}s سم) | [%4${'$'}d ← %5${'$'}d مم] | %6${'$'}s - %7${'$'}s",
+                        piece.pieceNumberOnBar, piece.lengthMm.roundToInt(),
+                        String.format(Locale.US, "%.1f", piece.lengthCm),
+                        piece.startOffsetMm.roundToInt(), piece.endOffsetMm.roundToInt(),
+                        piece.cabinetName, piece.profileName
+                    )
                 )
             }
             sb.appendLine()

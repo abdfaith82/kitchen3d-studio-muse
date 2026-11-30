@@ -120,7 +120,8 @@ class StringsParityTest {
         // keys (Phase E Batch 9: BillOfMaterialsDialog, ErgonomicValidationDialog, Viewport3D) + 27 gem_* + 23 we_* + 23 cat_* + 16 sl_* + 18 cam_* + 16 til_* + 15 asv_* + 11 matctl_* + 13 lay_*
         // keys (Phase E Batch 10: GeminiKitchenDesignDialog, WaterElectricDialog, CatalogBottomSheet, SmartLayoutDialog, CameraControlPanel, SmartTilingDialog, AutoSaveStatusDialog, MaterialsController, LayersPanelDialog)
         // keys (Phase E Batch 11: KitchenElementType 78 + MaterialFinish 48 + ErgonomicValidationEngine 51 + GlobalKitchenStyle 41 + CinematicRealismEngine 41 + InternalAccessory 33 + RealisticMaterialLibrary 30 + ReferenceKitchenPreset 25).
-        assertEquals(1624, migrated.size)
+        // keys (Phase E Batch 12: ParametricCabinetEngine 70 + AutomaticFillerEngine 38 + AluminumBarNestingOptimizer 33 + CabinetAssetLibrary 19).
+        assertEquals(1784, migrated.size)
         for ((locale, map) in all) {
             val missing = migrated - map.keys
             assertTrue("locale $locale is missing migrated keys: $missing", missing.isEmpty())

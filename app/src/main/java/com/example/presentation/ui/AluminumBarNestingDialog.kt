@@ -112,7 +112,7 @@ internal fun AluminumBarNestingDialogContent(
     // Combine cabinetry profile cuts from 3D scene + user custom cuts
     val sceneCutInputs = remember(sceneCabinets, includeSceneCabinets) {
         if (includeSceneCabinets) {
-            AluminumBarNestingOptimizer.extractCabinetryCutInputs(sceneCabinets)
+            AluminumBarNestingOptimizer.extractCabinetryCutInputs(sceneCabinets, resolve = { res, args -> context.getString(res, *args) })
         } else {
             emptyList()
         }
@@ -143,7 +143,8 @@ internal fun AluminumBarNestingDialogContent(
     val nestingResult = remember(allCutInputs, nestingConfig) {
         AluminumBarNestingOptimizer.optimizeCutList(
             cutInputs = allCutInputs,
-            config = nestingConfig
+            config = nestingConfig,
+            resolve = { res, args -> context.getString(res, *args) }
         )
     }
 
@@ -352,7 +353,7 @@ internal fun AluminumBarNestingDialogContent(
                                     FilterChip(
                                         selected = selectedStrategy == strategy,
                                         onClick = { selectedStrategy = strategy },
-                                        label = { Text(strategy.titleAr, fontSize = 10.sp) },
+                                        label = { Text(stringResource(strategy.titleRes), fontSize = 10.sp) },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = AppColors.Success.copy(alpha = 0.28f),
                                             selectedLabelColor = AppColors.SuccessPale
@@ -660,7 +661,7 @@ internal fun AluminumBarNestingDialogContent(
                                                     fontWeight = FontWeight.SemiBold
                                                 )
                                                 Text(
-                                                    text = "${AluminumBarNestingOptimizer.profileCategoryTitleAr(item.profileTypeCode)} | ${item.orientation.labelAr}",
+                                                    text = "${stringResource(AluminumBarNestingOptimizer.profileCategoryTitleRes(item.profileTypeCode))} | ${stringResource(item.orientation.labelRes)}",
                                                     color = AppColors.TextSecondary,
                                                     fontSize = 10.sp
                                                 )
@@ -824,7 +825,7 @@ internal fun AluminumBarNestingDialogContent(
                 ) {
                     OutlinedButton(
                         onClick = {
-                            val reportText = AluminumBarNestingOptimizer.generateWorkshopCutListReport(nestingResult)
+                            val reportText = AluminumBarNestingOptimizer.generateWorkshopCutListReport(nestingResult, resolve = { res, args -> context.getString(res, *args) })
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                             clipboard?.setPrimaryClip(ClipData.newPlainText("Aluminum Nesting Cut List", reportText))
                             copiedReportBanner = context.getString(R.string.nest_copied_fmt, nestingResult.totalBarsCount, nestingResult.totalIndividualCutPiecesCount)

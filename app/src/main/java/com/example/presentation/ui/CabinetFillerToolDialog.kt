@@ -57,6 +57,7 @@ internal fun CabinetFillerToolDialogContent(
     onRemoveWallFillers: (WallSide) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
     val room = state.project.room
 
     var selectedWall by remember { mutableStateOf(state.selectedWallSide) }
@@ -119,7 +120,8 @@ internal fun CabinetFillerToolDialogContent(
         AutomaticFillerEngine.computeFillerLayout(
             elements = state.project.elements,
             room = room,
-            config = currentConfig
+            config = currentConfig,
+            resolve = { res, args -> context.getString(res, *args) }
         )
     }
 
@@ -384,7 +386,7 @@ internal fun CabinetFillerToolDialogContent(
                                     FilterChip(
                                         selected = isSel,
                                         onClick = { selectedTier = tier },
-                                        label = { Text(tier.titleAr, fontSize = 11.sp) },
+                                        label = { Text(stringResource(tier.titleRes), fontSize = 11.sp) },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = AppColors.Teal,
                                             selectedLabelColor = Color.White
@@ -422,13 +424,13 @@ internal fun CabinetFillerToolDialogContent(
                                         )
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = strategy.titleAr,
+                                                text = stringResource(strategy.titleRes),
                                                 color = Color.White,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
-                                                text = strategy.descriptionAr,
+                                                text = stringResource(strategy.descriptionRes),
                                                 color = AppColors.TextSecondary,
                                                 fontSize = 10.sp
                                             )

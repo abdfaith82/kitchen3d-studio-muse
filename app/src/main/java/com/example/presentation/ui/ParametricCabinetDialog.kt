@@ -178,17 +178,18 @@ internal fun ParametricCabinetDialogContent(
                         .padding(vertical = 4.dp)
                 ) {
                     items(archetypePresets, key = { it.id }) { preset ->
+                        val presetTitle = stringResource(preset.titleRes)
                         Surface(
                             shape = RoundedCornerShape(10.dp),
                             color = AppColors.Surface,
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp,
-                                if (cabinetName == preset.titleAr) AppColors.Accent else AppColors.SurfaceVariant
+                                if (cabinetName == presetTitle) AppColors.Accent else AppColors.SurfaceVariant
                             ),
                             modifier = Modifier
                                 .clickable {
                                     val def = preset.defaultCabinet
-                                    cabinetName = preset.titleAr
+                                    cabinetName = presetTitle
                                     widthMm = def.widthMm
                                     heightMm = def.heightMm
                                     depthMm = def.depthMm
@@ -206,7 +207,7 @@ internal fun ParametricCabinetDialogContent(
                                 .testTag("preset_${preset.id}")
                         ) {
                             Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
-                                Text(preset.titleAr, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text(presetTitle, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                 Text(
                                     MeasurementUnitSystem.formatDimensions(
                                         preset.defaultCabinet.widthMm,
@@ -587,7 +588,7 @@ internal fun ParametricCabinetDialogContent(
                                     FilterChip(
                                         selected = doorStyle == style,
                                         onClick = { doorStyle = style },
-                                        label = { Text(style.title.take(15), fontSize = 10.sp) },
+                                        label = { Text(stringResource(style.titleRes).take(15), fontSize = 10.sp) },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = AppColors.AccentDark,
                                             selectedLabelColor = Color.White
@@ -606,7 +607,7 @@ internal fun ParametricCabinetDialogContent(
                                     FilterChip(
                                         selected = handleStyle == style,
                                         onClick = { handleStyle = style },
-                                        label = { Text(style.title.take(15), fontSize = 10.sp) },
+                                        label = { Text(stringResource(style.titleRes).take(15), fontSize = 10.sp) },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = AppColors.AccentDark,
                                             selectedLabelColor = Color.White

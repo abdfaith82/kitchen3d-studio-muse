@@ -140,6 +140,7 @@ data class ParametricCabinetAssetMesh(
 data class CabinetLibraryPreset(
     val id: String,
     val titleAr: String,
+    val titleRes: Int,
     val titleEn: String,
     val archetype: CabinetStyleArchetype,
     val defaultCabinet: ParametricCabinet,
@@ -181,6 +182,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "modern_base_gola_60",
             titleAr = "خزانة سفلية مودرن غولا (60 سم)",
+            titleRes = R.string.asset_modern_gola_60,
             titleEn = "Modern Gola Base 60cm",
             archetype = CabinetStyleArchetype.MODERN_SLAB,
             defaultCabinet = ParametricCabinet(
@@ -201,6 +203,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "modern_base_double_90",
             titleAr = "خزانة سفلية مودرن درفتين (90 سم)",
+            titleRes = R.string.asset_modern_double_90,
             titleEn = "Modern Double-Door Base 90cm",
             archetype = CabinetStyleArchetype.MODERN_SLAB,
             defaultCabinet = ParametricCabinet(
@@ -221,6 +224,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "modern_drawers_3_60",
             titleAr = "وحدة 3 أدراج سحب مودرن (60 سم)",
+            titleRes = R.string.asset_modern_drawers3_60,
             titleEn = "Modern 3-Drawer Stack 60cm",
             archetype = CabinetStyleArchetype.MODERN_SLAB,
             defaultCabinet = ParametricCabinet(
@@ -241,6 +245,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "modern_drawers_4_60",
             titleAr = "وحدة 4 أدراج للملاعق والتخزين (60 سم)",
+            titleRes = R.string.asset_modern_drawers4_60,
             titleEn = "Modern 4-Drawer Cutlery Unit 60cm",
             archetype = CabinetStyleArchetype.MODERN_SLAB,
             defaultCabinet = ParametricCabinet(
@@ -261,6 +266,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "modern_fluted_island_120",
             titleAr = "وحدة جزيرة مضلعة حديثة (Fluted 120 سم)",
+            titleRes = R.string.asset_modern_island_120,
             titleEn = "Modern Fluted Island Base 120cm",
             archetype = CabinetStyleArchetype.MODERN_SLAB,
             defaultCabinet = ParametricCabinet(
@@ -281,6 +287,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "modern_wall_aventos_90",
             titleAr = "خزانة علوية قلاب Aventos مع LED (90 سم)",
+            titleRes = R.string.asset_modern_aventos_90,
             titleEn = "Modern Lift-Up Wall Unit 90cm",
             archetype = CabinetStyleArchetype.MODERN_SLAB,
             defaultCabinet = ParametricCabinet(
@@ -303,6 +310,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "modern_bridge_crown_120",
             titleAr = "خزانة تاج علوية عميقة للسقف (120 سم)",
+            titleRes = R.string.asset_modern_bridge_120,
             titleEn = "Modern Deep Top Bridge 120cm",
             archetype = CabinetStyleArchetype.MODERN_SLAB,
             defaultCabinet = ParametricCabinet(
@@ -324,6 +332,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "modern_tall_pantry_60",
             titleAr = "دولاب مؤونة عمودي مودرن (60 سم)",
+            titleRes = R.string.asset_modern_pantry_60,
             titleEn = "Modern Tall Pantry 60cm",
             archetype = CabinetStyleArchetype.MODERN_SLAB,
             defaultCabinet = ParametricCabinet(
@@ -349,6 +358,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "classic_shaker_base_60",
             titleAr = "خزانة سفلية شيكر كلاسيك (60 سم)",
+            titleRes = R.string.asset_classic_base_60,
             titleEn = "Classic Shaker Base 60cm",
             archetype = CabinetStyleArchetype.CLASSIC_SHAKER,
             defaultCabinet = ParametricCabinet(
@@ -369,6 +379,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "classic_shaker_double_90",
             titleAr = "خزانة سفلية شيكر درفتين (90 سم)",
+            titleRes = R.string.asset_classic_double_90,
             titleEn = "Classic Shaker Double Base 90cm",
             archetype = CabinetStyleArchetype.CLASSIC_SHAKER,
             defaultCabinet = ParametricCabinet(
@@ -389,6 +400,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "classic_raised_drawers_80",
             titleAr = "وحدة أدراج كلاسيك بانيل بارز (80 سم)",
+            titleRes = R.string.asset_classic_drawers_80,
             titleEn = "Classic Raised-Panel 3-Drawers 80cm",
             archetype = CabinetStyleArchetype.CLASSIC_SHAKER,
             defaultCabinet = ParametricCabinet(
@@ -409,6 +421,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "classic_wall_crown_90",
             titleAr = "خزانة علوية كلاسيك بكورنيشة تاج (90 سم)",
+            titleRes = R.string.asset_classic_wall_90,
             titleEn = "Classic Crown Wall Cabinet 90cm",
             archetype = CabinetStyleArchetype.CLASSIC_SHAKER,
             defaultCabinet = ParametricCabinet(
@@ -431,6 +444,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "classic_tall_larder_60",
             titleAr = "دولاب مؤونة كلاسيك بتاج علوي (60 سم)",
+            titleRes = R.string.asset_classic_pantry_60,
             titleEn = "Classic Tall Larder with Crown 60cm",
             archetype = CabinetStyleArchetype.CLASSIC_SHAKER,
             defaultCabinet = ParametricCabinet(
@@ -457,6 +471,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "glass_wall_alu_80",
             titleAr = "خزانة علوية زجاج بإطار ألومنيوم أسود و LED (80 سم)",
+            titleRes = R.string.asset_glass_wall_80,
             titleEn = "Black-Framed Glass Wall Cabinet 80cm",
             archetype = CabinetStyleArchetype.GLASS_VITRINE,
             defaultCabinet = ParametricCabinet(
@@ -479,6 +494,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "glass_wall_mullion_90",
             titleAr = "خزانة علوية زجاج مقسم كلاسيك (Mullion 90 سم)",
+            titleRes = R.string.asset_glass_mullion_90,
             titleEn = "French Mullion Glass Wall Cabinet 90cm",
             archetype = CabinetStyleArchetype.GLASS_VITRINE,
             defaultCabinet = ParametricCabinet(
@@ -502,6 +518,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "glass_bridge_led_90",
             titleAr = "خزانة تاج علوية زجاجية مضاءة LED (90 سم)",
+            titleRes = R.string.asset_glass_bridge_90,
             titleEn = "Illuminated Glass Bridge Cabinet 90cm",
             archetype = CabinetStyleArchetype.GLASS_VITRINE,
             defaultCabinet = ParametricCabinet(
@@ -524,6 +541,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "glass_tall_vitrine_60",
             titleAr = "فيترينة عرض طولية زجاج أسود وشريط LED (60 سم)",
+            titleRes = R.string.asset_glass_vitrine_60,
             titleEn = "Tall Smoked Glass Vitrine with LED 60cm",
             archetype = CabinetStyleArchetype.GLASS_VITRINE,
             defaultCabinet = ParametricCabinet(
@@ -546,6 +564,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "glass_tall_double_vitrine_90",
             titleAr = "فيترينة عرض مزدوجة زجاج فحمي وإضاءة LED (90 سم)",
+            titleRes = R.string.asset_glass_vitrine_90,
             titleEn = "Double-Door Tall Glass Vitrine with LED 90cm",
             archetype = CabinetStyleArchetype.GLASS_VITRINE,
             defaultCabinet = ParametricCabinet(
@@ -568,6 +587,7 @@ object CabinetAssetLibrary {
         CabinetLibraryPreset(
             id = "glass_appliance_garage_60",
             titleAr = "ركن قهوة وجراج أجهزة بواجهة زجاج و LED (60 سم)",
+            titleRes = R.string.asset_coffee_60,
             titleEn = "Glass-Front Coffee & Appliance Garage 60cm",
             archetype = CabinetStyleArchetype.GLASS_VITRINE,
             defaultCabinet = ParametricCabinet(

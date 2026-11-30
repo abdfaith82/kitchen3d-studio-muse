@@ -283,7 +283,8 @@ internal fun AluminumMelamineCalculatorDialogContent(
         ParametricCabinet.calculateAluminumSummaryForCabinets(
             cabinets = targetCabinetsList,
             wastePercentageOverride = aluWastePct,
-            standardBarLengthMeters = standardBarLengthMm / 1000f
+            standardBarLengthMeters = standardBarLengthMm / 1000f,
+            resolve = { res, args -> context.getString(res, *args) }
         )
     }
 
@@ -296,7 +297,7 @@ internal fun AluminumMelamineCalculatorDialogContent(
     }
 
     val melamineParts = remember(targetCabinetsList) {
-        targetCabinetsList.flatMap { it.generateCarcassCutParts() }
+        targetCabinetsList.flatMap { it.generateCarcassCutParts(resolve = { res, args -> context.getString(res, *args) }) }
     }
 
     // Real-time 2D Guillotine Sheet Nesting using the controlled Standard Melamine Sheet Dimensions
@@ -591,7 +592,7 @@ internal fun AluminumMelamineCalculatorDialogContent(
                                                         preset.widthMm.roundToInt().toString()
                                                     }
                                                 },
-                                                label = { Text(preset.titleAr, fontSize = 10.sp) },
+                                                label = { Text(if (preset.titleRes != 0) stringResource(preset.titleRes) else preset.titleAr, fontSize = 10.sp) },
                                                 colors = FilterChipDefaults.filterChipColors(
                                                     selectedContainerColor = AppColors.SuccessDark,
                                                     selectedLabelColor = Color.White
@@ -1050,7 +1051,7 @@ internal fun AluminumMelamineCalculatorDialogContent(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(cut.profileName, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                                            Text(cut.orientation.labelAr, color = AppColors.TextSecondary, fontSize = 10.sp)
+                                            Text(stringResource(cut.orientation.labelRes), color = AppColors.TextSecondary, fontSize = 10.sp)
                                         }
                                         Text(
                                             text = stringResource(R.string.calc_cut_item_fmt, cut.quantity, cut.lengthMm.roundToInt(), cut.lengthMm / 10f, cut.totalLengthMeters),
@@ -1167,7 +1168,7 @@ internal fun AluminumMelamineCalculatorDialogContent(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                text = stringResource(R.string.calc_sheet_fmt, sheet.sheetIndex, sheet.material.displayName, sheet.placements.size),
+                                                text = stringResource(R.string.calc_sheet_fmt, sheet.sheetIndex, if (sheet.material.displayNameRes != 0) stringResource(sheet.material.displayNameRes) else sheet.material.displayName, sheet.placements.size),
                                                 color = Color.White,
                                                 fontSize = 10.5.sp,
                                                 fontWeight = FontWeight.SemiBold
@@ -1195,7 +1196,7 @@ internal fun AluminumMelamineCalculatorDialogContent(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = "${part.partName} (${part.category.titleAr})",
+                                                text = "${part.partName} (${context.getString(part.category.titleRes)})",
                                                 color = Color.White,
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.SemiBold

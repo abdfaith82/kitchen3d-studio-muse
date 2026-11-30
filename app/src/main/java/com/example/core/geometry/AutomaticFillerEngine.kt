@@ -1,5 +1,7 @@
 package com.example.core.geometry
 
+import androidx.annotation.StringRes
+import com.example.R
 import com.example.core.math.MathUtils
 import com.example.core.math.Vector3
 import com.example.domain.model.ElementCategory
@@ -23,33 +25,56 @@ import kotlin.math.roundToInt
  */
 object AutomaticFillerEngine {
 
-    enum class FillerTargetTier(val titleAr: String, val subtitleAr: String) {
-        BASE_ROW("الخزائن السفلية (Base)", "ملء فراغات الصف السفلي والأبراج"),
-        UPPER_WALL_ROW("الخزائن العلوية (Wall)", "ملء فراغات الصف العلوي الجداري"),
-        TOP_BRIDGE_ROW("خزائن التاج (Bridge)", "ملء فراغات خزائن التاج العلوية"),
-        ALL_TIERS("جميع المستويات (سفلي + علوي)", "ملء الفراغات تلقائياً لكل صفوف الجدار")
+    /**
+     * Optional locale-aware resolver helper (Phase E Batch 12): resolves a
+     * string resource when a resolver is supplied, else formats the Arabic
+     * fallback literal (the dialog passes a resolver).
+     */
+    private fun fillFmt(
+        resolve: ((Int, Array<out Any>) -> String)?,
+        @StringRes resId: Int,
+        fallback: String,
+        vararg args: Any
+    ): String =
+        resolve?.invoke(resId, args) ?: String.format(java.util.Locale.US, fallback, *args)
+
+    enum class FillerTargetTier(val titleAr: String, val titleRes: Int, val subtitleAr: String, val subtitleRes: Int) {
+        BASE_ROW("الخزائن السفلية (Base)", R.string.fill_tier_base, "ملء فراغات الصف السفلي والأبراج", R.string.fill_tier_base_sub),
+        UPPER_WALL_ROW("الخزائن العلوية (Wall)", R.string.fill_tier_upper, "ملء فراغات الصف العلوي الجداري", R.string.fill_tier_upper_sub),
+        TOP_BRIDGE_ROW("خزائن التاج (Bridge)", R.string.fill_tier_bridge, "ملء فراغات خزائن التاج العلوية", R.string.fill_tier_bridge_sub),
+        ALL_TIERS("جميع المستويات (سفلي + علوي)", R.string.fill_tier_all, "ملء الفراغات تلقائياً لكل صفوف الجدار", R.string.fill_tier_all_sub)
     }
 
-    enum class FillerDistributionStrategy(val titleAr: String, val descriptionAr: String) {
+    enum class FillerDistributionStrategy(val titleAr: String, val titleRes: Int, val descriptionAr: String, val descriptionRes: Int) {
         SYMMETRIC_BOTH_ENDS(
             "فيلر متماثل بالطرفين (يمين + يسار)",
-            "توسيط الخزائن متلاصقة (0 مم) ووضع شريحتي فيلر متساويتين في بداية ونهاية الجدار بدقة 1 مم"
+            R.string.fill_strat_sym,
+            "توسيط الخزائن متلاصقة (0 مم) ووضع شريحتي فيلر متساويتين في بداية ونهاية الجدار بدقة 1 مم",
+            R.string.fill_strat_sym_desc
         ),
         LEFT_START_WALL_END(
             "شريحة فيلر في بداية الجدار (اليسار/الشمال)",
-            "رصّ الخزائن حتى نهاية الجدار ووضع كامل المساحة المتبقية كشريحة فيلر في البداية"
+            R.string.fill_strat_left,
+            "رصّ الخزائن حتى نهاية الجدار ووضع كامل المساحة المتبقية كشريحة فيلر في البداية",
+            R.string.fill_strat_left_desc
         ),
         RIGHT_END_WALL_END(
             "شريحة فيلر في نهاية الجدار (اليمين/الجنوب)",
-            "رصّ الخزائن من نقطة الصفر (0 مم) ووضع كامل المساحة المتبقية كشريحة فيلر في النهاية"
+            R.string.fill_strat_right,
+            "رصّ الخزائن من نقطة الصفر (0 مم) ووضع كامل المساحة المتبقية كشريحة فيلر في النهاية",
+            R.string.fill_strat_right_desc
         ),
         FILL_INTERNAL_GAPS(
             "سد الفراغات الحالية في أماكنها",
-            "الحفاظ على أماكن الخزائن الحالية وسد أي فراغ بينها أو عند أطراف الجدار بشرائح فيلر مفصلة"
+            R.string.fill_strat_internal,
+            "الحفاظ على أماكن الخزائن الحالية وسد أي فراغ بينها أو عند أطراف الجدار بشرائح فيلر مفصلة",
+            R.string.fill_strat_internal_desc
         ),
         EVEN_SPACERS_BETWEEN_CABINETS(
             "فواصل متساوية بين الخزائن (Spacers)",
-            "توزيع المسافة المتبقية كفواصل متساوية بين الخزائن والأطراف بدقة 1 مم"
+            R.string.fill_strat_spacers,
+            "توزيع المسافة المتبقية كفواصل متساوية بين الخزائن والأطراف بدقة 1 مم",
+            R.string.fill_strat_spacers_desc
         )
     }
 
@@ -165,7 +190,8 @@ object AutomaticFillerEngine {
     fun computeFillerLayout(
         elements: List<KitchenElement>,
         room: RoomStructure,
-        config: FillerRequestConfig
+        config: FillerRequestConfig,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ): FillerLayoutResult {
         val targetWallLengthMm = MathUtils.roundToMillimeter(config.userWallLengthMm.coerceIn(400f, 15000f))
         val minStripMm = MathUtils.roundToMillimeter(config.minFillerWidthMm.coerceIn(1f, 300f))
@@ -211,7 +237,8 @@ object AutomaticFillerEngine {
                 targetWallLengthMm = targetWallLengthMm,
                 minStripMm = minStripMm,
                 maxSingleStripMm = maxSingleStripMm,
-                config = config
+                config = config,
+                resolve = resolve
             )
 
             // Update repositioned cabinets in workingElements
@@ -235,11 +262,11 @@ object AutomaticFillerEngine {
         val totalGapFilled = allAddedFillers.sumOf { it.dimensions.x.toDouble() }.toFloat()
 
         val summaryAr = if (allAddedFillers.isNotEmpty()) {
-            val widthsText = allAddedFillers.joinToString(" + ") { "${it.dimensions.x.roundToInt()} مم" }
-            "✅ تم توليد ${allAddedFillers.size} شريحة فيلر/فاصل ($widthsText) لتغطية طول الجدار (${targetWallLengthMm.roundToInt()} مم) بدقة 1 مم"
+            val widthsText = allAddedFillers.joinToString(" + ") { fillFmt(resolve, R.string.fill_width_mm_fmt, "%1${'$'}d مم", it.dimensions.x.roundToInt()) }
+            fillFmt(resolve, R.string.fill_summary_generated_fmt, "✅ تم توليد %1${'$'}d شريحة فيلر/فاصل (%2${'$'}s) لتغطية طول الجدار (%3${'$'}d مم) بدقة 1 مم", allAddedFillers.size, widthsText, targetWallLengthMm.roundToInt())
         } else {
             val primaryAnalysis = tierAnalyses.firstOrNull()
-            primaryAnalysis?.statusMessageAr ?: "لا توجد فراغات متبقية تتطلب شرائح فيلر على هذا الجدار"
+            primaryAnalysis?.statusMessageAr ?: fillFmt(resolve, R.string.fill_no_gaps, "لا توجد فراغات متبقية تتطلب شرائح فيلر على هذا الجدار")
         }
 
         return FillerLayoutResult(
@@ -274,7 +301,8 @@ object AutomaticFillerEngine {
         targetWallLengthMm: Float,
         minStripMm: Float,
         maxSingleStripMm: Float,
-        config: FillerRequestConfig
+        config: FillerRequestConfig,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ): SingleTierComputation {
         val isHorizontalWall = config.wallSide == WallSide.NORTH || config.wallSide == WallSide.SOUTH
         val wallAlignedRotation = when (config.wallSide) {
@@ -416,7 +444,7 @@ object AutomaticFillerEngine {
                 }.roundTo1mm()
 
                 val stripIndexLabel = if (stripWidths.size > 1) " #${idx + 1}" else ""
-                val fillerName = "$labelPrefix (${stripW.roundToInt()} مم)$stripIndexLabel"
+                val fillerName = fillFmt(resolve, R.string.fill_name_fmt, "%1${'$'}s (%2${'$'}d مم)%3${'$'}s", labelPrefix, stripW.roundToInt(), stripIndexLabel)
                 val fillerElem = KitchenElement(
                     id = "filler_${UUID.randomUUID().toString().take(8)}",
                     name = fillerName,
@@ -437,7 +465,7 @@ object AutomaticFillerEngine {
                 previewSegments.add(
                     WallSegmentPreviewItem(
                         id = fillerElem.id,
-                        label = "فيلر ${stripW.roundToInt()}مم",
+                        label = fillFmt(resolve, R.string.fill_strip_label_fmt, "فيلر %1${'$'}dمم", stripW.roundToInt()),
                         startOffsetMm = cursorMm,
                         endOffsetMm = MathUtils.roundToMillimeter(cursorMm + stripW),
                         widthMm = stripW,
@@ -461,7 +489,7 @@ object AutomaticFillerEngine {
                 previewSegments.add(
                     WallSegmentPreviewItem(
                         id = span.element.id,
-                        label = "${span.element.name} (${span.spanWidthMm.roundToInt()}مم)",
+                        label = fillFmt(resolve, R.string.fill_span_label_fmt, "%1${'$'}s (%2${'$'}dمم)", span.element.name, span.spanWidthMm.roundToInt()),
                         startOffsetMm = span.startMm,
                         endOffsetMm = span.endMm,
                         widthMm = span.spanWidthMm,
@@ -488,14 +516,14 @@ object AutomaticFillerEngine {
                     generatedFillerWidthsMm = emptyList(),
                     segments = previewSegments.sortedBy { it.startOffsetMm },
                     isOverfilled = true,
-                    statusMessageAr = "⚠️ مجموع عرض الخزائن (${totalCabinetsWidthMm.roundToInt()} مم) يتجاوز طول الجدار المحدد (${targetWallLengthMm.roundToInt()} مم) بمقدار $overMm مم"
+                    statusMessageAr = fillFmt(resolve, R.string.fill_overfilled_fmt, "⚠️ مجموع عرض الخزائن (%1${'$'}d مم) يتجاوز طول الجدار المحدد (%2${'$'}d مم) بمقدار %3${'$'}d مم", totalCabinetsWidthMm.roundToInt(), targetWallLengthMm.roundToInt(), overMm)
                 )
             )
         }
 
         if (sortedSpans.isEmpty()) {
             // No cabinets on this wall/tier yet: generate a single or modular filler only if user wants to see the wall span
-            val msg = "لا توجد خزائن حالية في «${tier.titleAr}» على ${config.wallSide.title}"
+            val msg = fillFmt(resolve, R.string.fill_no_cabinets_fmt, "لا توجد خزائن حالية في «%1${'$'}s» على %2${'$'}s", resolve?.invoke(tier.titleRes, emptyArray<Any>()) ?: tier.titleAr, config.wallSide.title)
             return SingleTierComputation(
                 repositionedCabinets = emptyList(),
                 generatedFillers = emptyList(),
@@ -523,7 +551,7 @@ object AutomaticFillerEngine {
 
                 var cursorMm = 0f
                 if (leftGapMm >= minStripMm) {
-                    addFillerSpan(0f, leftGapMm, "شريحة فيلر يمين/بداية")
+                    addFillerSpan(0f, leftGapMm, fillFmt(resolve, R.string.fill_span_right_start, "شريحة فيلر يمين/بداية"))
                     cursorMm = leftGapMm
                 } else {
                     cursorMm = 0f
@@ -535,7 +563,7 @@ object AutomaticFillerEngine {
                     previewSegments.add(
                         WallSegmentPreviewItem(
                             id = placed.id,
-                            label = "${placed.name} (${span.spanWidthMm.roundToInt()}مم)",
+                            label = fillFmt(resolve, R.string.fill_span_label_fmt, "%1${'$'}s (%2${'$'}dمم)", placed.name, span.spanWidthMm.roundToInt()),
                             startOffsetMm = cursorMm,
                             endOffsetMm = cursorMm + span.spanWidthMm,
                             widthMm = span.spanWidthMm,
@@ -551,16 +579,16 @@ object AutomaticFillerEngine {
 
                 val remainingEndMm = MathUtils.roundToMillimeter(targetWallLengthMm - cursorMm)
                 if (remainingEndMm >= minStripMm) {
-                    addFillerSpan(cursorMm, remainingEndMm, "شريحة فيلر يسار/نهاية")
+                    addFillerSpan(cursorMm, remainingEndMm, fillFmt(resolve, R.string.fill_span_left_end, "شريحة فيلر يسار/نهاية"))
                 } else if (rightGapMm >= minStripMm) {
-                    addFillerSpan(cursorMm, rightGapMm, "شريحة فيلر يسار/نهاية")
+                    addFillerSpan(cursorMm, rightGapMm, fillFmt(resolve, R.string.fill_span_left_end, "شريحة فيلر يسار/نهاية"))
                 }
             }
 
             FillerDistributionStrategy.LEFT_START_WALL_END -> {
                 var cursorMm = 0f
                 if (rawRemainingGapMm >= minStripMm) {
-                    addFillerSpan(0f, rawRemainingGapMm, "شريحة فيلر بداية الجدار")
+                    addFillerSpan(0f, rawRemainingGapMm, fillFmt(resolve, R.string.fill_span_start, "شريحة فيلر بداية الجدار"))
                     cursorMm = rawRemainingGapMm
                 }
                 sortedSpans.forEach { span ->
@@ -569,7 +597,7 @@ object AutomaticFillerEngine {
                     previewSegments.add(
                         WallSegmentPreviewItem(
                             id = placed.id,
-                            label = "${placed.name} (${span.spanWidthMm.roundToInt()}مم)",
+                            label = fillFmt(resolve, R.string.fill_span_label_fmt, "%1${'$'}s (%2${'$'}dمم)", placed.name, span.spanWidthMm.roundToInt()),
                             startOffsetMm = cursorMm,
                             endOffsetMm = cursorMm + span.spanWidthMm,
                             widthMm = span.spanWidthMm,
@@ -592,7 +620,7 @@ object AutomaticFillerEngine {
                     previewSegments.add(
                         WallSegmentPreviewItem(
                             id = placed.id,
-                            label = "${placed.name} (${span.spanWidthMm.roundToInt()}مم)",
+                            label = fillFmt(resolve, R.string.fill_span_label_fmt, "%1${'$'}s (%2${'$'}dمم)", placed.name, span.spanWidthMm.roundToInt()),
                             startOffsetMm = cursorMm,
                             endOffsetMm = cursorMm + span.spanWidthMm,
                             widthMm = span.spanWidthMm,
@@ -607,7 +635,7 @@ object AutomaticFillerEngine {
                 }
                 val endGapMm = MathUtils.roundToMillimeter(targetWallLengthMm - cursorMm)
                 if (endGapMm >= minStripMm) {
-                    addFillerSpan(cursorMm, endGapMm, "شريحة فيلر نهاية الجدار")
+                    addFillerSpan(cursorMm, endGapMm, fillFmt(resolve, R.string.fill_span_end, "شريحة فيلر نهاية الجدار"))
                 }
             }
 
@@ -617,7 +645,7 @@ object AutomaticFillerEngine {
                     val clampedStart = max(cursorMm, span.startMm.coerceAtLeast(0f))
                     val gapBefore = MathUtils.roundToMillimeter(clampedStart - cursorMm)
                     if (gapBefore >= minStripMm) {
-                        val label = if (idx == 0) "شريحة فيلر طرفية" else "فاصل فيلر داخلي"
+                        val label = if (idx == 0) fillFmt(resolve, R.string.fill_span_edge, "شريحة فيلر طرفية") else fillFmt(resolve, R.string.fill_span_inner, "فاصل فيلر داخلي")
                         addFillerSpan(cursorMm, gapBefore, label)
                         cursorMm = MathUtils.roundToMillimeter(cursorMm + gapBefore)
                     } else if (gapBefore > 0f) {
@@ -630,7 +658,7 @@ object AutomaticFillerEngine {
                     previewSegments.add(
                         WallSegmentPreviewItem(
                             id = placed.id,
-                            label = "${placed.name} (${span.spanWidthMm.roundToInt()}مم)",
+                            label = fillFmt(resolve, R.string.fill_span_label_fmt, "%1${'$'}s (%2${'$'}dمم)", placed.name, span.spanWidthMm.roundToInt()),
                             startOffsetMm = cursorMm,
                             endOffsetMm = cursorMm + span.spanWidthMm,
                             widthMm = span.spanWidthMm,
@@ -646,7 +674,7 @@ object AutomaticFillerEngine {
 
                 val trailingGap = MathUtils.roundToMillimeter(targetWallLengthMm - cursorMm)
                 if (trailingGap >= minStripMm) {
-                    addFillerSpan(cursorMm, trailingGap, "شريحة فيلر نهاية الجدار")
+                    addFillerSpan(cursorMm, trailingGap, fillFmt(resolve, R.string.fill_span_end, "شريحة فيلر نهاية الجدار"))
                 }
             }
 
@@ -666,9 +694,9 @@ object AutomaticFillerEngine {
 
                     if (slotWidthMm >= minStripMm) {
                         val label = when (slotIndex) {
-                            0 -> "فاصل طرفي أول"
-                            slotsCount - 1 -> "فاصل طرفي أخير"
-                            else -> "فاصل بيني #$slotIndex"
+                            0 -> fillFmt(resolve, R.string.fill_slot_first, "فاصل طرفي أول")
+                            slotsCount - 1 -> fillFmt(resolve, R.string.fill_slot_last, "فاصل طرفي أخير")
+                            else -> fillFmt(resolve, R.string.fill_slot_mid_fmt, "فاصل بيني #%1${'$'}d", slotIndex)
                         }
                         addFillerSpan(cursorMm, slotWidthMm, label)
                         cursorMm = MathUtils.roundToMillimeter(cursorMm + slotWidthMm)
@@ -681,7 +709,7 @@ object AutomaticFillerEngine {
                         previewSegments.add(
                             WallSegmentPreviewItem(
                                 id = placed.id,
-                                label = "${placed.name} (${span.spanWidthMm.roundToInt()}مم)",
+                                label = fillFmt(resolve, R.string.fill_span_label_fmt, "%1${'$'}s (%2${'$'}dمم)", placed.name, span.spanWidthMm.roundToInt()),
                                 startOffsetMm = cursorMm,
                                 endOffsetMm = cursorMm + span.spanWidthMm,
                                 widthMm = span.spanWidthMm,
@@ -701,14 +729,14 @@ object AutomaticFillerEngine {
         val generatedWidths = generatedFillers.map { it.dimensions.x }
         val statusMsg = when {
             generatedFillers.isNotEmpty() -> {
-                val stripsDesc = generatedWidths.joinToString(" + ") { "${it.roundToInt()} مم" }
-                "تم توليد ${generatedFillers.size} شريحة فيلر ($stripsDesc) لسد فراغ ${rawRemainingGapMm.roundToInt()} مم بدقة 1 مم"
+                val stripsDesc = generatedWidths.joinToString(" + ") { fillFmt(resolve, R.string.fill_width_mm_fmt, "%1${'$'}d مم", it.roundToInt()) }
+                fillFmt(resolve, R.string.fill_status_generated_fmt, "تم توليد %1${'$'}d شريحة فيلر (%2${'$'}s) لسد فراغ %3${'$'}d مم بدقة 1 مم", generatedFillers.size, stripsDesc, rawRemainingGapMm.roundToInt())
             }
             rawRemainingGapMm == 0f -> {
-                "الخزائن تغطي طول الجدار بالكامل (${targetWallLengthMm.roundToInt()} مم) بدون أي فراغ متبقٍ (0 مم)"
+                fillFmt(resolve, R.string.fill_status_full_fmt, "الخزائن تغطي طول الجدار بالكامل (%1${'$'}d مم) بدون أي فراغ متبقٍ (0 مم)", targetWallLengthMm.roundToInt())
             }
             else -> {
-                "الفراغ المتبقي (${rawRemainingGapMm.roundToInt()} مم) أقل من الحد الأدنى لعرض الفيلر (${minStripMm.roundToInt()} مم)"
+                fillFmt(resolve, R.string.fill_status_small_fmt, "الفراغ المتبقي (%1${'$'}d مم) أقل من الحد الأدنى لعرض الفيلر (%2${'$'}d مم)", rawRemainingGapMm.roundToInt(), minStripMm.roundToInt())
             }
         }
 
