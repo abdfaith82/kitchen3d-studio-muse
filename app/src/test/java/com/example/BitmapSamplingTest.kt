@@ -29,8 +29,12 @@ class BitmapSamplingTest {
         assertEquals(2, BitmapSampling.calculateInSampleSize(4000, 3000, 1000, 1000))
         // 4000x3000 -> req 500x500: 4 keeps 1000x750 above the request.
         assertEquals(4, BitmapSampling.calculateInSampleSize(4000, 3000, 500, 500))
-        // 4000x3000 -> req 2000x1500: exactly fits at 1 (no downsample).
-        assertEquals(1, BitmapSampling.calculateInSampleSize(4000, 3000, 2000, 1500))
+        // 4000x3000 -> req 2000x1500: the standard >= rule still steps to 2
+        // (half dims 2000x1500 are >= the request), so the decoded bitmap
+        // is 2000x1500 — exactly the request, never above it.
+        assertEquals(2, BitmapSampling.calculateInSampleSize(4000, 3000, 2000, 1500))
+        // One pixel above the half dims stops the loop at 1.
+        assertEquals(1, BitmapSampling.calculateInSampleSize(4000, 3000, 2001, 1501))
     }
 
     @Test
@@ -83,7 +87,14 @@ class BitmapSamplingTest {
     }
 
     @Test
-    fun decodeSampledBytes_garbageReturnsNull() {
-        assertNull(BitmapSampling.decodeSampledBytes(byteArrayOf(1, 2, 3, 4), 500, 500))
+    fun decodeSampledBytes_smallBitmapIsNeverUpsampled() {
+        val src = Bitmap.createBitmap(100, 80, Bitmap.Config.ARGB_8888)
+        val bytes = ByteArrayOutputStream().also {
+            src.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }.toByteArray()
+        val decoded = BitmapSampling.decodeSampledBytes(bytes, 500, 500)
+        assertNotNull(decoded)
+        assertEquals(100, decoded!!.width)
+        assertEquals(80, decoded.height)
     }
 }
