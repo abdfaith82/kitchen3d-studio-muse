@@ -109,7 +109,7 @@
     <string name="export_jpg_title">Esporta il piano esecutivo come immagine in alta qualità pronta per la stampa (Print-Ready JPG)</string>
     <string name="export_jpg_desc">Estrae un\'immagine tecnica ad alta risoluzione del piano esecutivo in centimetri con i livelli della stanza e gli impianti (elettricità, idraulica e gas) e il logo della tua officina, pronta per la stampa immediata.</string>
     <string name="export_jpg_specs_title">Specifiche dell\'immagine esecutiva esportata:</string>
-    <string name="export_jpg_spec_format">• Formato: JPEG ultranitido per la stampa (Quality: 95%%)</string>
+    <string name="export_jpg_spec_format">• Formato: JPEG ultranitido per la stampa (Quality: %1$d%%)</string>
     <string name="export_jpg_spec_res">• Risoluzione: A4 Print Resolution (1785 × 2526 px)</string>
     <string name="export_jpg_spec_content">• Contenuto: livelli selezionati in centimetri + logo e nome dell\'officina</string>
     <string name="export_jpg_save_button">Salva e condividi l\'immagine della pianta da stampare</string>
@@ -201,7 +201,7 @@
     <string name="calc_alu_thickness">Spessore dell\'alluminio (mm)</string>
     <string name="calc_alu_kerf">Lama per alluminio (mm)</string>
     <string name="calc_bar_end_trim">Rifilo dell\'estremità della barra (mm)</string>
-    <string name="calc_waste_margin">Margine di scarto %%</string>
+    <string name="calc_waste_margin">Margine di scarto %1$s</string>
     <string name="calc_dims_step">1. Inserisci le misure del mobile / modulo da dettagliare (%1$s):</string>
     <string name="calc_width_fmt">Larghezza (%1$s)</string>
     <string name="calc_height_fmt">Altezza (%1$s)</string>

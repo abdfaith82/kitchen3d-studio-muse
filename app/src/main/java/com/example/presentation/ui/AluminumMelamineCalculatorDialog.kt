@@ -831,7 +831,7 @@ internal fun AluminumMelamineCalculatorDialogContent(
                                         OutlinedTextField(
                                             value = aluminumWastePctText,
                                             onValueChange = { aluminumWastePctText = it },
-                                            label = { Text(stringResource(R.string.calc_waste_margin), fontSize = 11.sp) },
+                                            label = { Text(stringResource(R.string.calc_waste_margin, "%"), fontSize = 11.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                             singleLine = true,
                                             modifier = Modifier.weight(0.85f)

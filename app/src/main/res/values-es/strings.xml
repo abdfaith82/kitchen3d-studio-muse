@@ -109,7 +109,7 @@
     <string name="export_jpg_title">Exportar el plano ejecutivo como imagen de alta calidad lista para imprimir (Print-Ready JPG)</string>
     <string name="export_jpg_desc">Extrae una imagen técnica de alta resolución del plano ejecutivo en centímetros con las capas de la habitación y las instalaciones (electricidad, fontanería y gas) y el logotipo de tu taller, lista para imprimir.</string>
     <string name="export_jpg_specs_title">Especificaciones de la imagen ejecutiva exportada:</string>
-    <string name="export_jpg_spec_format">• Formato: JPEG ultranítido para imprimir (Quality: 95%%)</string>
+    <string name="export_jpg_spec_format">• Formato: JPEG ultranítido para imprimir (Quality: %1$d%%)</string>
     <string name="export_jpg_spec_res">• Resolución: A4 Print Resolution (1785 × 2526 px)</string>
     <string name="export_jpg_spec_content">• Contenido: capas seleccionadas en centímetros + logotipo y nombre del taller</string>
     <string name="export_jpg_save_button">Guardar y compartir la imagen del plano para imprimir</string>
@@ -201,7 +201,7 @@
     <string name="calc_alu_thickness">Grosor de aluminio (mm)</string>
     <string name="calc_alu_kerf">Hoja de sierra de aluminio (mm)</string>
     <string name="calc_bar_end_trim">Refrentado del extremo de la barra (mm)</string>
-    <string name="calc_waste_margin">Margen de desperdicio %%</string>
+    <string name="calc_waste_margin">Margen de desperdicio %1$s</string>
     <string name="calc_dims_step">1. Introduce las medidas del mueble / unidad a detallar (%1$s):</string>
     <string name="calc_width_fmt">Ancho (%1$s)</string>
     <string name="calc_height_fmt">Alto (%1$s)</string>

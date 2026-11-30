@@ -109,7 +109,7 @@
     <string name="export_jpg_title">Ausführungsplan als hochwertiges, druckfertiges Bild exportieren (Print-Ready JPG)</string>
     <string name="export_jpg_desc">Extrahiert ein hochauflösendes technisches Bild des Ausführungsplans in Zentimetern mit Raumebenen und Versorgungsleitungen (Strom, Sanitär und Gas) sowie Ihrem Werkstattlogo, sofort druckfertig.</string>
     <string name="export_jpg_specs_title">Spezifikationen des exportierten Ausführungsbildes:</string>
-    <string name="export_jpg_spec_format">• Format: ultrascharfes JPEG zum Drucken (Quality: 95%%)</string>
+    <string name="export_jpg_spec_format">• Format: ultrascharfes JPEG zum Drucken (Quality: %1$d%%)</string>
     <string name="export_jpg_spec_res">• Auflösung: A4 Print Resolution (1785 × 2526 px)</string>
     <string name="export_jpg_spec_content">• Inhalt: ausgewählte Ebenen in Zentimetern + Werkstattlogo und -name</string>
     <string name="export_jpg_save_button">Bild des Druckplans speichern und teilen</string>
@@ -201,7 +201,7 @@
     <string name="calc_alu_thickness">Aluminiumdicke (mm)</string>
     <string name="calc_alu_kerf">Aluminium-Sägeblatt (mm)</string>
     <string name="calc_bar_end_trim">Stabenden-Beschnitt (mm)</string>
-    <string name="calc_waste_margin">Verschnittmarge %%</string>
+    <string name="calc_waste_margin">Verschnittmarge %1$s</string>
     <string name="calc_dims_step">1. Geben Sie die Maße des zu detaillierenden Schranks / Moduls ein (%1$s):</string>
     <string name="calc_width_fmt">Breite (%1$s)</string>
     <string name="calc_height_fmt">Höhe (%1$s)</string>

@@ -1205,7 +1205,7 @@ private fun JpgSnapshotSection(
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.export_jpg_specs_title), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                Text(stringResource(R.string.export_jpg_spec_format), fontSize = 11.sp, color = AppColors.TextSecondary)
+                Text(stringResource(R.string.export_jpg_spec_format, 95), fontSize = 11.sp, color = AppColors.TextSecondary)
                 Text(stringResource(R.string.export_jpg_spec_res), fontSize = 11.sp, color = AppColors.TextSecondary)
                 Text(stringResource(R.string.export_jpg_spec_content), fontSize = 11.sp, color = AppColors.TextSecondary)
             }

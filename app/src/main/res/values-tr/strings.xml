@@ -109,7 +109,7 @@
     <string name="export_jpg_title">Uygulama planını baskıya hazır yüksek kaliteli görsel olarak dışa aktar (Print-Ready JPG)</string>
     <string name="export_jpg_desc">Uygulama planının santimetre cinsinden yüksek çözünürlüklü teknik görselini, oda katmanları ve tesisat (elektrik, su ve gaz) ile atölye logonuzla birlikte çıkarır, anında baskıya hazırdır.</string>
     <string name="export_jpg_specs_title">Dışa aktarılan uygulama görselinin özellikleri:</string>
-    <string name="export_jpg_spec_format">• Biçim: Baskı için ultra net JPEG (Quality: 95%%)</string>
+    <string name="export_jpg_spec_format">• Biçim: Baskı için ultra net JPEG (Quality: %1$d%%)</string>
     <string name="export_jpg_spec_res">• Çözünürlük: A4 Print Resolution (1785 × 2526 px)</string>
     <string name="export_jpg_spec_content">• İçerik: Santimetre cinsinden seçilen katmanlar + atölye logosu ve adı</string>
     <string name="export_jpg_save_button">Baskı planı görselini kaydet ve paylaş</string>
@@ -201,7 +201,7 @@
     <string name="calc_alu_thickness">Alüminyum kalınlığı (mm)</string>
     <string name="calc_alu_kerf">Alüminyum testere bıçağı (mm)</string>
     <string name="calc_bar_end_trim">Çubuk ucu tıraşlama (mm)</string>
-    <string name="calc_waste_margin">Fire payı %%</string>
+    <string name="calc_waste_margin">Fire payı %1$s</string>
     <string name="calc_dims_step">1. Detaylandırılacak dolap / ünite ölçülerini girin (%1$s):</string>
     <string name="calc_width_fmt">Genişlik (%1$s)</string>
     <string name="calc_height_fmt">Yükseklik (%1$s)</string>

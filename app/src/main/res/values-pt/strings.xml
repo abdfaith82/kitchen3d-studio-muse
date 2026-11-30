@@ -109,7 +109,7 @@
     <string name="export_jpg_title">Exportar a planta executiva como imagem de alta qualidade pronta para impressão (Print-Ready JPG)</string>
     <string name="export_jpg_desc">Extrai uma imagem técnica de alta resolução da planta executiva em centímetros com as camadas do cômodo e as instalações (eletricidade, encanamento e gás) e o logotipo da sua oficina, pronta para imprimir.</string>
     <string name="export_jpg_specs_title">Especificações da imagem executiva exportada:</string>
-    <string name="export_jpg_spec_format">• Formato: JPEG ultranítido para impressão (Quality: 95%%)</string>
+    <string name="export_jpg_spec_format">• Formato: JPEG ultranítido para impressão (Quality: %1$d%%)</string>
     <string name="export_jpg_spec_res">• Resolução: A4 Print Resolution (1785 × 2526 px)</string>
     <string name="export_jpg_spec_content">• Conteúdo: camadas selecionadas em centímetros + logotipo e nome da oficina</string>
     <string name="export_jpg_save_button">Salvar e compartilhar a imagem da planta para impressão</string>
@@ -201,7 +201,7 @@
     <string name="calc_alu_thickness">Espessura do alumínio (mm)</string>
     <string name="calc_alu_kerf">Lâmina de serra de alumínio (mm)</string>
     <string name="calc_bar_end_trim">Refile da extremidade da barra (mm)</string>
-    <string name="calc_waste_margin">Margem de desperdício %%</string>
+    <string name="calc_waste_margin">Margem de desperdício %1$s</string>
     <string name="calc_dims_step">1. Insira as medidas do móvel / unidade a detalhar (%1$s):</string>
     <string name="calc_width_fmt">Largura (%1$s)</string>
     <string name="calc_height_fmt">Altura (%1$s)</string>
