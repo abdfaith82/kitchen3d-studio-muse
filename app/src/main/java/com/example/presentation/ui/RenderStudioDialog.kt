@@ -35,11 +35,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.R
 import com.example.core.filament.*
 import com.example.core.filament.spike.FilamentSpikeConfig
 import com.example.core.filament.spike.FilamentSpikeScreen
@@ -58,16 +60,16 @@ import java.time.LocalDate
 import kotlin.math.*
 
 private enum class CinematicCameraShot(
-    val titleAr: String,
+    val titleRes: Int,
     val yaw: Float,
     val pitch: Float,
     val distanceFactor: Float,
     val fovDeg: Float
 ) {
-    HERO_EYE_LEVEL("لقطة سينمائية بمستوى العين 24mm", 32f, 18f, 1.28f, 44f),
-    WIDE_ARCHITECTURAL("بانوراما معمارية واسعة", 42f, 28f, 1.42f, 50f),
-    ISLAND_FOCUS("تركيز الجزيرة والرخام", 18f, 22f, 1.08f, 40f),
-    CORNER_DRAMATIC("زاوية درامية متماثلة", -36f, 20f, 1.25f, 45f)
+    HERO_EYE_LEVEL(R.string.render_shot_hero, 32f, 18f, 1.28f, 44f),
+    WIDE_ARCHITECTURAL(R.string.render_shot_wide, 42f, 28f, 1.42f, 50f),
+    ISLAND_FOCUS(R.string.render_shot_island, 18f, 22f, 1.08f, 40f),
+    CORNER_DRAMATIC(R.string.render_shot_corner, -36f, 20f, 1.25f, 45f)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -84,11 +86,11 @@ internal fun RenderStudioDialogContent(
     // Phase B Slice 1 — Filament feasibility spike entry point.
     var showFilamentSpike by remember { mutableStateOf(false) }
     val tabTitles = listOf(
-        "استوديو الرندر السينمائي 4K",
-        "الإضاءة والبيئة",
-        "الكاميرا والعدسة",
-        "خامات PBR",
-        "محرك ArchViz JSON"
+        R.string.render_tab_studio,
+        R.string.render_tab_lighting,
+        R.string.render_tab_camera,
+        R.string.render_tab_materials,
+        R.string.render_tab_archviz
     )
 
     val deviceSpec = remember { DeviceProfiler.profile(context) }
@@ -384,13 +386,13 @@ internal fun RenderStudioDialogContent(
                                         }
                                         Column {
                                             Text(
-                                                "استوديو الرندر المعماري — تتبّع أشعة CPU بدقة 4K / 8K",
+                                                stringResource(R.string.render_header_title),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color.White
                                             )
                                             Text(
-                                                "حفاظ صارم على الأبعاد • خامات PBR واقعية • إضاءة محيطة وظلال شمس ناعمة وإكسسوارات رخامة",
+                                                stringResource(R.string.render_header_subtitle),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = AppColors.TextSecondary,
                                                 fontSize = 11.sp
@@ -474,7 +476,7 @@ internal fun RenderStudioDialogContent(
                                         modifier = Modifier.testTag("render_studio_tab_$index"),
                                         text = {
                                             Text(
-                                                title,
+                                                stringResource(title),
                                                 fontSize = 12.sp,
                                                 color = if (selectedTab == index) AppColors.WarningLight else AppColors.TextSecondary,
                                                 fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal
@@ -621,7 +623,7 @@ internal fun RenderStudioDialogContent(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "جاري إخراج الصورة السينمائية (${effectiveSize.first}×${effectiveSize.second})...",
+                                    text = stringResource(R.string.render_rendering_fmt, effectiveSize.first, effectiveSize.second),
                                     color = AppColors.WarningLight,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp
@@ -645,7 +647,7 @@ internal fun RenderStudioDialogContent(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = renderProgress?.stageDescription ?: "جاري تهيئة تتبع الأشعة الفيزيائي...",
+                                text = renderProgress?.stageDescription ?: stringResource(R.string.render_init_raytrace),
                                 color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
@@ -659,7 +661,7 @@ internal fun RenderStudioDialogContent(
                             ) {
                                 Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("إلغاء الرندر", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text(stringResource(R.string.render_cancel), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             }
                         } else {
                             // v1.12 (P1-12) — the old single row squeezed the render
@@ -717,7 +719,7 @@ internal fun RenderStudioDialogContent(
                                                 .testTag("toggle_render_aa")
                                         ) {
                                             Text(
-                                                text = if (enableAntiAliasing) "تنعيم الحواف ✓" else "تنعيم الحواف",
+                                                text = if (enableAntiAliasing) stringResource(R.string.render_aa_on) else stringResource(R.string.render_aa_off),
                                                 color = if (enableAntiAliasing) Color.White else AppColors.TextSecondary,
                                                 fontSize = 11.sp,
                                                 fontWeight = if (enableAntiAliasing) FontWeight.Bold else FontWeight.Medium,
@@ -743,7 +745,7 @@ internal fun RenderStudioDialogContent(
                                     Icon(Icons.Default.CameraEnhance, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = "إخراج صورة سينمائية (${effectiveSize.first}×${effectiveSize.second})",
+                                        text = stringResource(R.string.render_start_fmt, effectiveSize.first, effectiveSize.second),
                                         fontWeight = FontWeight.ExtraBold,
                                         fontSize = 13.sp
                                     )
@@ -765,7 +767,7 @@ internal fun RenderStudioDialogContent(
                                     Icon(Icons.Default.Language, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = if (isRenderingPanorama) "جاري إخراج البانوراما 360° (${renderProgress?.percent ?: 0}%)..." else "بانوراما 360° (من منتصف المطبخ)",
+                                        text = if (isRenderingPanorama) stringResource(R.string.render_pano_rendering_fmt, renderProgress?.percent ?: 0) else stringResource(R.string.render_pano_idle),
                                         fontWeight = FontWeight.ExtraBold,
                                         fontSize = 13.sp
                                     )
@@ -773,7 +775,7 @@ internal fun RenderStudioDialogContent(
                                 // v1.12 (P1-2) — say plainly when 8K falls back to a smaller size.
                                 if (is8kFallback) {
                                     Text(
-                                        text = "ذاكرة هذا الجهاز لا تسمح برندر 8K كامل — سيُخرج بدقة ${effectiveSize.first}×${effectiveSize.second}.",
+                                        text = stringResource(R.string.render_8k_fallback_fmt, effectiveSize.first, effectiveSize.second),
                                         color = AppColors.TextSecondary,
                                         fontSize = 11.sp
                                     )
@@ -884,9 +886,9 @@ private fun Cinematic4KStudioMainScreen(
                             )
                             Text(
                                 text = if (showRenderedOutputView && lastResult != null) {
-                                    "الصورة السينمائية المخرجة (${lastResult.width}×${lastResult.height} • ${lastResult.durationMs / 1000f} ث)"
+                                    stringResource(R.string.render_result_fmt, lastResult.width, lastResult.height, lastResult.durationMs / 1000f)
                                 } else {
-                                    "معاينة الكادر السينمائي الحية (اسحب لتدوير زاوية اللقطة)"
+                                    stringResource(R.string.render_live_preview_hint)
                                 },
                                 color = Color.White,
                                 fontSize = 12.sp,
@@ -902,7 +904,7 @@ private fun Cinematic4KStudioMainScreen(
                                     modifier = Modifier.clickable { onToggleOutputView(false) }
                                 ) {
                                     Text(
-                                        text = "الكادر الحي",
+                                        text = stringResource(R.string.render_live_frame),
                                         color = Color.White,
                                         fontSize = 10.sp,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -914,7 +916,7 @@ private fun Cinematic4KStudioMainScreen(
                                     modifier = Modifier.clickable { onToggleOutputView(true) }
                                 ) {
                                     Text(
-                                        text = "نتيجة الرندر",
+                                        text = stringResource(R.string.render_result),
                                         color = Color.White,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
@@ -943,7 +945,7 @@ private fun Cinematic4KStudioMainScreen(
                                 modifier = Modifier.clickable { onToggleFalseColor() }
                             ) {
                                 Text(
-                                    text = if (showFalseColor) "خريطة السطوع ✓" else "خريطة السطوع",
+                                    text = if (showFalseColor) stringResource(R.string.render_falsecolor_on) else stringResource(R.string.render_falsecolor_off),
                                     color = Color.White,
                                     fontSize = 10.sp,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -954,7 +956,7 @@ private fun Cinematic4KStudioMainScreen(
 
                     if (showFalseColor && lastResult != null) {
                         Text(
-                            text = "خريطة سطوع نسبي (ألوان زائفة): أزرق = أخفت • أخضر = متوسط • أحمر = أسطع — توزيع نسبي وليست قياس لوكس",
+                            text = stringResource(R.string.render_falsecolor_hint),
                             color = AppColors.TextSecondary,
                             fontSize = 11.sp,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
@@ -998,7 +1000,7 @@ private fun Cinematic4KStudioMainScreen(
                                 ) {
                                     Image(
                                         bitmap = (displayBitmap ?: lastResult.bitmap).asImageBitmap(),
-                                        contentDescription = "الصورة السينمائية المخرجة",
+                                        contentDescription = stringResource(R.string.render_output_image_desc),
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize()
                                     )
@@ -1013,7 +1015,7 @@ private fun Cinematic4KStudioMainScreen(
                                 ) {
                                     Surface(shape = RoundedCornerShape(6.dp), color = AppColors.Purple.copy(alpha = 0.8f)) {
                                         Text(
-                                            "بعد: رندر واقعي PBR (${(splitComparisonRatio * 100).roundToInt()}%)",
+                                            stringResource(R.string.render_after_fmt, (splitComparisonRatio * 100).roundToInt()),
                                             color = Color.White,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
@@ -1022,7 +1024,7 @@ private fun Cinematic4KStudioMainScreen(
                                     }
                                     Surface(shape = RoundedCornerShape(6.dp), color = AppColors.Background.copy(alpha = 0.8f)) {
                                         Text(
-                                            "قبل: النموذج الهندسي 3D CAD",
+                                            stringResource(R.string.render_before),
                                             color = AppColors.Accent,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
@@ -1043,7 +1045,7 @@ private fun Cinematic4KStudioMainScreen(
                             } else {
                                 Image(
                                     bitmap = (displayBitmap ?: lastResult.bitmap).asImageBitmap(),
-                                    contentDescription = "الصورة السينمائية 4K المخرجة",
+                                    contentDescription = stringResource(R.string.render_output_4k_desc),
                                     contentScale = ContentScale.Fit,
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -1063,7 +1065,7 @@ private fun Cinematic4KStudioMainScreen(
                                     .testTag("toggle_before_after_split_btn")
                             ) {
                                 Text(
-                                    text = if (isBeforeAfterSplitMode) "↔ مقارنة قبل/بعد (نشط)" else "↔ مقارنة قبل/بعد مع CAD",
+                                    text = if (isBeforeAfterSplitMode) stringResource(R.string.render_compare_on) else stringResource(R.string.render_compare_off),
                                     color = Color.White,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
@@ -1124,7 +1126,7 @@ private fun Cinematic4KStudioMainScreen(
                                 ) {
                                     Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(15.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("حفظ الصورة 4K في المعرض", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.render_save_gallery), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -1146,7 +1148,7 @@ private fun Cinematic4KStudioMainScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "1. أنماط الإضاءة والإخراج السينمائي (Cinematic Mood Presets)",
+                            text = stringResource(R.string.render_section_moods),
                             color = AppColors.WarningLight,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
@@ -1199,7 +1201,7 @@ private fun Cinematic4KStudioMainScreen(
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(
-                        text = "2. زوايا الكاميرا السينمائية (Architectural Camera Angles)",
+                        text = stringResource(R.string.render_section_shots),
                         color = AppColors.Accent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
@@ -1211,7 +1213,7 @@ private fun Cinematic4KStudioMainScreen(
                             FilterChip(
                                 selected = isSelected,
                                 onClick = { onSelectCameraShot(shot) },
-                                label = { Text(shot.titleAr, fontSize = 11.sp) },
+                                label = { Text(stringResource(shot.titleRes), fontSize = 11.sp) },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Default.Videocam,
@@ -1234,7 +1236,7 @@ private fun Cinematic4KStudioMainScreen(
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(
-                        text = "3. المؤثرات السينمائية ومعالجة الألوان (Post-Processing & ACES Grading)",
+                        text = stringResource(R.string.render_section_post),
                         color = AppColors.SuccessLight,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
@@ -1245,7 +1247,7 @@ private fun Cinematic4KStudioMainScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("توهج الإضاءة والانعكاسات (HDR Specular Bloom)", color = AppColors.TextBright, fontSize = 11.sp)
+                        Text(stringResource(R.string.render_bloom), color = AppColors.TextBright, fontSize = 11.sp)
                         Text("${(bloomIntensity * 100).roundToInt()}%", color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Slider(
@@ -1258,7 +1260,7 @@ private fun Cinematic4KStudioMainScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("تظليل أطراف العدسة السينمائية (Optical Vignette)", color = AppColors.TextBright, fontSize = 11.sp)
+                        Text(stringResource(R.string.render_vignette), color = AppColors.TextBright, fontSize = 11.sp)
                         Text("${(vignetteStrength * 100).roundToInt()}%", color = AppColors.Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Slider(
@@ -1271,7 +1273,7 @@ private fun Cinematic4KStudioMainScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("الدفء اللوني الذهبي (Golden Warmth Grading)", color = AppColors.TextBright, fontSize = 11.sp)
+                        Text(stringResource(R.string.render_warmth), color = AppColors.TextBright, fontSize = 11.sp)
                         Text("${(warmthShift * 100).roundToInt()}%", color = AppColors.Warning, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Slider(
@@ -1284,7 +1286,7 @@ private fun Cinematic4KStudioMainScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("التباين السينمائي (Filmic S-Curve Contrast)", color = AppColors.TextBright, fontSize = 11.sp)
+                        Text(stringResource(R.string.render_contrast), color = AppColors.TextBright, fontSize = 11.sp)
                         Text("${String.format("%.2f", contrastBoost)}x", color = AppColors.SuccessLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Slider(
@@ -1304,13 +1306,13 @@ private fun Cinematic4KStudioMainScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "إكسسوارات الرخامة الواقعية (Countertop Staging Props)",
+                                stringResource(R.string.render_staging_title),
                                 color = AppColors.WarningPale,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                "إضافة غلاية مينيماليست، نبتة داخلية، وبرطمانات زجاجية مع الحفاظ الصارم على أبعاد الخزائن",
+                                stringResource(R.string.render_staging_subtitle),
                                 color = AppColors.TextSecondary,
                                 fontSize = 10.sp
                             )
@@ -1604,12 +1606,12 @@ private suspend fun saveRenderBitmapToGallery(
                 contentValues.put(MediaStore.Images.Media.IS_PENDING, 0)
                 resolver.update(uri, contentValues, null, null)
             }
-            "تم الحفظ في المعرض ✓ ($fileName)"
+            context.getString(R.string.render_saved_gallery_fmt, fileName)
         } else {
-            "تم الحفظ في ذاكرة التطبيق ✓"
+            context.getString(R.string.render_saved_memory)
         }
     } catch (e: Exception) {
-        "تم الحفظ محلياً ✓"
+        context.getString(R.string.render_saved_local)
     }
 }
 
@@ -1669,7 +1671,7 @@ private fun LightingTabContent(
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        "1. الإضاءة المحيطية (HDRI / IBL Environment)",
+                        stringResource(R.string.render_lighting_ambient),
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                         style = MaterialTheme.typography.titleSmall
@@ -1701,7 +1703,7 @@ private fun LightingTabContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "وقت اليوم — الشمس حسب الساعة",
+                            stringResource(R.string.render_daylight_title),
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
                             style = MaterialTheme.typography.titleSmall
@@ -1719,7 +1721,7 @@ private fun LightingTabContent(
                         timeZoneOffsetHours
                     )
                     Text(
-                        "الساعة ${DaylightSimulation.hourLabel(daylightHour)} — ${daylight.labelAr} • ارتفاع ${daylight.elevationDegrees.roundToInt()}° • ${daylight.colorTemperatureKelvin.roundToInt()}K • شروق ${DaylightSimulation.hourLabel(daylight.sunriseHour)} • غروب ${DaylightSimulation.hourLabel(daylight.sunsetHour)}",
+                        stringResource(R.string.render_daylight_info_fmt, DaylightSimulation.hourLabel(daylightHour), daylight.labelAr, daylight.elevationDegrees.roundToInt(), daylight.colorTemperatureKelvin.roundToInt(), DaylightSimulation.hourLabel(daylight.sunriseHour), DaylightSimulation.hourLabel(daylight.sunsetHour)),
                         color = AppColors.TextSecondary,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -1741,7 +1743,7 @@ private fun LightingTabContent(
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        "منزلق الساعة يضبط السمت والارتفاع وحرارة اللون وشدة الشمس معاً؛ الليل يشغّل شرائط LED تلقائياً.",
+                        stringResource(R.string.render_daylight_hint),
                         color = AppColors.TextSecondary,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -1760,7 +1762,7 @@ private fun LightingTabContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "2. إضاءة الشمس المباشرة (Directional Sun)",
+                            stringResource(R.string.render_sun_direct),
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
                             style = MaterialTheme.typography.titleSmall
@@ -1769,14 +1771,14 @@ private fun LightingTabContent(
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("زاوية السمت (Azimuth): ${sunAzimuth.roundToInt()}°", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.render_azimuth_fmt, sunAzimuth.roundToInt()), color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                     Slider(
                         value = sunAzimuth,
                         onValueChange = onSunAzimuthChange,
                         valueRange = 0f..360f
                     )
 
-                    Text("ارتفاع الشمس (Elevation): ${sunElevation.roundToInt()}°", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.render_elevation_fmt, sunElevation.roundToInt()), color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                     Slider(
                         value = sunElevation,
                         onValueChange = onSunElevationChange,
@@ -1787,7 +1789,7 @@ private fun LightingTabContent(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("حرارة اللون: ${sunKelvin.roundToInt()} K", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.render_kelvin_fmt, sunKelvin.roundToInt()), color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                         val sunColorRgb = ColorTemperatureConverter.kelvinToRgb(sunKelvin)
                         Box(
                             modifier = Modifier
@@ -1817,13 +1819,13 @@ private fun LightingTabContent(
                     ) {
                         Column {
                             Text(
-                                "3. إضاءة الـ LED تحت الخزائن والفيترينات (3000K LEDs)",
+                                stringResource(R.string.render_led_title),
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,
                                 style = MaterialTheme.typography.titleSmall
                             )
                             Text(
-                                "توليد إجرائي تلقائي لإضاءة أسطح العمل والرخام",
+                                stringResource(R.string.render_led_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = AppColors.TextSecondary
                             )
@@ -1844,7 +1846,7 @@ private fun LightingTabContent(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("حرارة إضاءة الـ LED: ${ledKelvin.roundToInt()} K", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
+                                Text(stringResource(R.string.render_led_kelvin_fmt, ledKelvin.roundToInt()), color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                                 val ledColorRgb = ColorTemperatureConverter.kelvinToRgb(ledKelvin)
                                 Box(
                                     modifier = Modifier
@@ -1859,7 +1861,7 @@ private fun LightingTabContent(
                                 valueRange = 2500f..6500f
                             )
 
-                            Text("شدة الإضاءة: ${ledLumens.roundToInt()} Lumens/m", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.render_led_lumens_fmt, ledLumens.roundToInt()), color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                             Slider(
                                 value = ledLumens,
                                 onValueChange = onLedLumensChange,
@@ -1892,7 +1894,7 @@ private fun MaterialsAndDeviceTabContent(
                         Icon(Icons.Default.Memory, contentDescription = null, tint = AppColors.Accent)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            "مواصفات الجهاز (Device Profiling)",
+                            stringResource(R.string.render_device_specs),
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
                             style = MaterialTheme.typography.titleSmall
@@ -1920,7 +1922,7 @@ private fun MaterialsAndDeviceTabContent(
 
         item {
             Text(
-                "مكتبة خامات الـ PBR الفيزيائية المتطورة:",
+                stringResource(R.string.render_pbr_library),
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
                 style = MaterialTheme.typography.titleSmall
@@ -1989,28 +1991,28 @@ private fun CameraExposureTabContent(
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
                 Text(
-                    "إعدادات الكاميرا والتعريض الفيزيائي",
+                    stringResource(R.string.render_camera_settings),
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
                     style = MaterialTheme.typography.titleSmall
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
-                Text("فتحة العدسة: f/${String.format("%.1f", aperture)}", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.render_aperture_fmt, aperture), color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                 Slider(
                     value = aperture,
                     onValueChange = onApertureChange,
                     valueRange = 1.4f..16.0f
                 )
 
-                Text("سرعة الغالق: 1/${shutterFrac.roundToInt()} ثانية", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.render_shutter_fmt, shutterFrac.roundToInt()), color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                 Slider(
                     value = shutterFrac,
                     onValueChange = onShutterChange,
                     valueRange = 10f..500f
                 )
 
-                Text("حساسية الضوء (ISO): ${iso.roundToInt()}", color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.render_iso_fmt, iso.roundToInt()), color = AppColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
                 Slider(
                     value = iso,
                     onValueChange = onIsoChange,
@@ -2024,7 +2026,7 @@ private fun CameraExposureTabContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("قيمة التعريض المحسوبة (EV100):", fontSize = 12.sp, color = AppColors.TextSecondary)
+                        Text(stringResource(R.string.render_ev_label), fontSize = 12.sp, color = AppColors.TextSecondary)
                         Text(
                             String.format("%.2f EV", tempExposure.ev100),
                             fontWeight = FontWeight.Bold,
@@ -2033,7 +2035,7 @@ private fun CameraExposureTabContent(
                         )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("منحنى ACES Filmic", fontSize = 12.sp, color = Color.White)
+                        Text(stringResource(R.string.render_aces_curve), fontSize = 12.sp, color = Color.White)
                         Spacer(modifier = Modifier.width(6.dp))
                         Switch(checked = useAces, onCheckedChange = onUseAcesChange)
                     }
@@ -2101,13 +2103,13 @@ private fun ArchVizJsonPipelineTabContent(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "محرك التصور المعماري الواقعي (ArchViz Image-to-Realism Pipeline)",
+                                stringResource(R.string.render_archviz_title),
                                 fontWeight = FontWeight.ExtraBold,
                                 color = AppColors.PurpleBg,
                                 fontSize = 14.sp
                             )
                             Text(
-                                "الخطوات الهندسية الـ 4: القفل الهيكلي (Structural Lock) • إكساء PBR • فيزياء الإضاءة • محاكاة عدسة DSLR",
+                                stringResource(R.string.render_archviz_steps),
                                 color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
@@ -2119,7 +2121,7 @@ private fun ArchVizJsonPipelineTabContent(
                         ) {
                             Icon(Icons.Default.CameraEnhance, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("رندر 4K/8K الآن", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.render_now), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
 
@@ -2129,7 +2131,7 @@ private fun ArchVizJsonPipelineTabContent(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("العدسة المعمارية (Tilt-Shift):", color = AppColors.TextSecondary, fontSize = 11.sp)
+                        Text(stringResource(R.string.render_tiltshift), color = AppColors.TextSecondary, fontSize = 11.sp)
                         listOf(24, 35).forEach { mm ->
                             val isSel = focalLengthMm == mm
                             Surface(
@@ -2206,7 +2208,7 @@ private fun ArchVizJsonPipelineTabContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "مخرجات JSON للتصدير إلى أدوات خارجية (برومبت متوافق مع ControlNet / V-Ray / UE5)",
+                            stringResource(R.string.render_json_export),
                             color = AppColors.Accent,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
@@ -2219,13 +2221,13 @@ private fun ArchVizJsonPipelineTabContent(
                                 onClick = {
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
                                     clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("ArchViz_JSON", jsonString))
-                                    copyFeedback = "تم نسخ JSON ✓"
+                                    copyFeedback = context.getString(R.string.render_copied_json)
                                 },
                                 modifier = Modifier.testTag("copy_archviz_json_btn")
                             ) {
                                 Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp), tint = AppColors.Accent)
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("نسخ JSON", color = AppColors.Accent, fontSize = 11.sp)
+                                Text(stringResource(R.string.render_copy_json), color = AppColors.Accent, fontSize = 11.sp)
                             }
                         }
                     }
