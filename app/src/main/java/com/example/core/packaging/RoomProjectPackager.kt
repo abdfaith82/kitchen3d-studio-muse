@@ -2,9 +2,9 @@ package com.example.core.packaging
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import com.example.core.math.Vector3
+import com.example.core.media.BitmapSampling
 import com.example.domain.model.KitchenElement
 import com.example.domain.model.KitchenElementType
 import com.example.domain.model.KitchenGroup
@@ -210,7 +210,7 @@ object RoomProjectPackager {
                         }
                         "thumbnail.jpg" -> {
                             val imgBytes = zis.readBytes()
-                            thumbnailBitmap = BitmapFactory.decodeByteArray(imgBytes, 0, imgBytes.size)
+                            thumbnailBitmap = BitmapSampling.decodeSampledBytes(imgBytes, 512, 512)
                         }
                     }
                     zis.closeEntry()

@@ -6,7 +6,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.RectF
 import android.net.Uri
 import android.view.ViewGroup
@@ -59,6 +58,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.R
+import com.example.core.media.BitmapSampling
 import com.example.core.export.JsonProjectExporter
 import com.example.core.export.ShareExportHelper
 import com.example.core.math.Vector3
@@ -237,7 +237,7 @@ internal fun PerspectiveOverlayDialogContent(
         contract = ActivityResultContracts.TakePicturePreview()
     ) { bitmap: Bitmap? ->
         if (bitmap != null) {
-            roomPhotoBitmap = bitmap
+            roomPhotoBitmap = BitmapSampling.recycleReplaced(roomPhotoBitmap, bitmap)
             isLiveCameraStreamActive = false
             inpaintRegions.clear()
         }
@@ -268,7 +268,7 @@ internal fun PerspectiveOverlayDialogContent(
         uri?.let {
             try {
                 context.contentResolver.openInputStream(it)?.use { stream ->
-                    roomPhotoBitmap = BitmapFactory.decodeStream(stream)
+                    roomPhotoBitmap = BitmapSampling.recycleReplaced(roomPhotoBitmap, BitmapSampling.decodeSampledStream(stream, 2048, 2048))
                     isLiveCameraStreamActive = false
                     inpaintRegions.clear()
                 }

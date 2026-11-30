@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.R
+import com.example.core.media.BitmapSampling
 import com.example.core.filament.*
 import com.example.core.filament.spike.FilamentSpikeConfig
 import com.example.core.filament.spike.FilamentSpikeScreen
@@ -176,11 +177,22 @@ internal fun RenderStudioDialogContent(
     var daylightHour by rememberSaveable { mutableFloatStateOf(12f) }
     var showFalseColor by rememberSaveable { mutableStateOf(false) }
     var falseColorBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    // Phase E step 6 sub-slice 1: the dialog used to hold up to 3 big
+    // bitmaps (4K render + panorama + false-colour) and never recycle
+    // any of them. Recycle all three when the dialog leaves composition.
+    DisposableEffect(Unit) {
+        onDispose {
+            BitmapSampling.recycleIfLive(lastRenderResult?.bitmap)
+            BitmapSampling.recycleIfLive(panoramaBitmap)
+            BitmapSampling.recycleIfLive(falseColorBitmap)
+        }
+    }
     LaunchedEffect(showFalseColor, lastRenderResult) {
         if (showFalseColor && lastRenderResult != null) {
-            falseColorBitmap = withContext(Dispatchers.Default) {
+            val freshFalseColor = withContext(Dispatchers.Default) {
                 FalseColorBrightnessMap.applyToBitmap(lastRenderResult!!.bitmap)
             }
+            falseColorBitmap = BitmapSampling.recycleReplaced(falseColorBitmap, freshFalseColor)
         }
     }
 
@@ -283,6 +295,7 @@ internal fun RenderStudioDialogContent(
                     renderProgress = prog
                 }
             )
+            BitmapSampling.recycleIfLive(lastRenderResult?.bitmap)
             lastRenderResult = res
             showRenderedOutputView = true
             } finally {
@@ -357,7 +370,7 @@ internal fun RenderStudioDialogContent(
                         renderProgress = prog
                     }
                 )
-                panoramaBitmap = res.bitmap
+                panoramaBitmap = BitmapSampling.recycleReplaced(panoramaBitmap, res.bitmap)
             } finally {
                 isRenderingPanorama = false
             }

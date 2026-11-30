@@ -6,7 +6,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
@@ -57,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.R
 import com.example.core.ai.KitchenAiStylePreference
+import com.example.core.media.BitmapSampling
 import com.example.core.media.KitchenVisualPrompt
 import com.example.core.media.MagicHourClient
 import com.example.core.media.MagicHourKeyStore
@@ -162,6 +162,7 @@ internal fun KitchenMediaDialogContent(
     // can upload it as the video's first frame.
     var referenceFile by remember { mutableStateOf<File?>(null) }
     var referenceBitmap by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    var referenceAndroidBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var referenceSource by remember { mutableStateOf<String?>(null) } // "camera" | "gallery"
     var cameraStatus by remember { mutableStateOf<String?>(null) }
     var hasCameraPermission by rememberSaveable {
@@ -176,6 +177,7 @@ internal fun KitchenMediaDialogContent(
         )
         if (file != null) {
             referenceFile = file
+            referenceAndroidBitmap = BitmapSampling.recycleReplaced(referenceAndroidBitmap, bmp)
             referenceBitmap = bmp.asImageBitmap()
             referenceSource = source
             cameraStatus = if (source == "camera") {
@@ -196,7 +198,7 @@ internal fun KitchenMediaDialogContent(
         uri?.let {
             try {
                 context.contentResolver.openInputStream(it)?.use { stream ->
-                    BitmapFactory.decodeStream(stream)?.let { bmp ->
+                    BitmapSampling.decodeSampledStream(stream, 2048, 2048)?.let { bmp ->
                         usePhotoBitmap(bmp, "gallery")
                     }
                 }
@@ -237,6 +239,7 @@ internal fun KitchenMediaDialogContent(
 
     var imageFile by remember { mutableStateOf<File?>(null) }
     var imageBitmap by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    var imageAndroidBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var imageLoading by remember { mutableStateOf(false) }
     var imageStatus by remember { mutableStateOf<String?>(null) }
     var imageSaved by remember { mutableStateOf(false) }
@@ -257,7 +260,9 @@ internal fun KitchenMediaDialogContent(
             result.onSuccess { file ->
                 imageFile = file
                 imageSaved = false
-                imageBitmap = BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
+                val decodedImage = BitmapSampling.decodeSampledFile(file.absolutePath, 1024, 576)
+                imageAndroidBitmap = BitmapSampling.recycleReplaced(imageAndroidBitmap, decodedImage)
+                imageBitmap = decodedImage?.asImageBitmap()
                 imageStatus = context.getString(R.string.media_image_done)
             }.onFailure { err ->
                 imageStatus = context.getString(R.string.media_image_failed_fmt, err.message ?: context.getString(R.string.media_error_network))
@@ -622,6 +627,8 @@ internal fun KitchenMediaDialogContent(
                                                 IconButton(
                                                     onClick = {
                                                         referenceFile = null
+                                                        BitmapSampling.recycleIfLive(referenceAndroidBitmap)
+                                                        referenceAndroidBitmap = null
                                                         referenceBitmap = null
                                                         referenceSource = null
                                                         cameraStatus = null

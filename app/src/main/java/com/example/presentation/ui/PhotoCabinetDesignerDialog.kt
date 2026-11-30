@@ -1,7 +1,6 @@
 package com.example.presentation.ui
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -41,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.core.media.BitmapSampling
 import com.example.core.math.Vector3
 import com.example.domain.model.ElementCategory
 import com.example.domain.model.FinishCategory
@@ -141,9 +141,9 @@ internal fun PhotoCabinetDesignerDialogContent(
         uri?.let {
             try {
                 context.contentResolver.openInputStream(it)?.use { stream ->
-                    val bmp = BitmapFactory.decodeStream(stream)
+                    val bmp = BitmapSampling.decodeSampledStream(stream, 1024, 1024)
                     if (bmp != null) {
-                        frontPhotoBitmap = bmp
+                        frontPhotoBitmap = BitmapSampling.recycleReplaced(frontPhotoBitmap, bmp)
                         frontPhotoUriStr = it.toString()
                         frontMaterial = extractMaterialFromBitmap(bmp, context.getString(R.string.photocab_material_front), true)
                     } else {
@@ -162,7 +162,7 @@ internal fun PhotoCabinetDesignerDialogContent(
         contract = ActivityResultContracts.TakePicturePreview()
     ) { bmp: Bitmap? ->
         if (bmp != null) {
-            frontPhotoBitmap = bmp
+            frontPhotoBitmap = BitmapSampling.recycleReplaced(frontPhotoBitmap, bmp)
             frontPhotoUriStr = "camera://front_${System.currentTimeMillis()}"
             frontMaterial = extractMaterialFromBitmap(bmp, context.getString(R.string.photocab_material_front_camera), true)
         }
@@ -175,9 +175,9 @@ internal fun PhotoCabinetDesignerDialogContent(
         uri?.let {
             try {
                 context.contentResolver.openInputStream(it)?.use { stream ->
-                    val bmp = BitmapFactory.decodeStream(stream)
+                    val bmp = BitmapSampling.decodeSampledStream(stream, 1024, 1024)
                     if (bmp != null) {
-                        sidePhotoBitmap = bmp
+                        sidePhotoBitmap = BitmapSampling.recycleReplaced(sidePhotoBitmap, bmp)
                         sidePhotoUriStr = it.toString()
                         sideMaterial = extractMaterialFromBitmap(bmp, context.getString(R.string.photocab_material_side_full), false)
                     } else {
@@ -196,7 +196,7 @@ internal fun PhotoCabinetDesignerDialogContent(
         contract = ActivityResultContracts.TakePicturePreview()
     ) { bmp: Bitmap? ->
         if (bmp != null) {
-            sidePhotoBitmap = bmp
+            sidePhotoBitmap = BitmapSampling.recycleReplaced(sidePhotoBitmap, bmp)
             sidePhotoUriStr = "camera://side_${System.currentTimeMillis()}"
             sideMaterial = extractMaterialFromBitmap(bmp, context.getString(R.string.photocab_material_side_camera), false)
         }

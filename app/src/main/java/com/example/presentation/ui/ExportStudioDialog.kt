@@ -1,6 +1,5 @@
 package com.example.presentation.ui
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -37,6 +36,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import com.example.R
+import com.example.core.media.BitmapSampling
 import com.example.core.export.DxfExporter
 import com.example.core.export.ImageExporter
 import com.example.core.export.JsonProjectExporter
@@ -92,7 +92,7 @@ fun ExportStudioDialog(
         uri?.let {
             try {
                 context.contentResolver.openInputStream(it)?.use { stream ->
-                    val bmp = BitmapFactory.decodeStream(stream)
+                    val bmp = BitmapSampling.decodeSampledStream(stream, 1024, 1024)
                     if (bmp != null) {
                         viewModel.updateWorkshopBranding(workshopNameText, bmp)
                         exportStatusMessage = context.getString(R.string.export_logo_added)

@@ -22,6 +22,7 @@ import com.example.core.cam.StandardMelamineSheetSize
 import com.example.core.command.*
 import com.example.core.geometry.*
 import com.example.core.math.MathUtils
+import com.example.core.media.BitmapSampling
 import com.example.core.math.Vector3
 import com.example.data.repository.KitchenProjectRepositoryImpl
 import com.example.domain.model.*
@@ -186,12 +187,16 @@ class GlobalSettingsController(
     }
 
     fun updateWorkshopBranding(name: String, logoBitmap: android.graphics.Bitmap?) {
+        // Phase E step 6 sub-slice 1: recycle the logo being replaced so a
+        // new pick does not leave the old bitmap on the heap.
+        val oldLogo = holder.stateFlow.value.workshopLogoBitmap
         holder.stateFlow.update {
             it.copy(
                 workshopName = name.ifBlank { "ورشة التصميم الهندسي للمطابخ الذكية" },
                 workshopLogoBitmap = logoBitmap
             )
         }
+        if (oldLogo !== logoBitmap) BitmapSampling.recycleIfLive(oldLogo)
     }
 
     fun updateStandardAluminumBarLength(lengthMm: Float) {

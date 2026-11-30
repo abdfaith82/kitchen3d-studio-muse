@@ -6,7 +6,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.view.ViewGroup
@@ -59,6 +58,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.core.export.JsonProjectExporter
 import com.example.R
+import com.example.core.media.BitmapSampling
 import com.example.core.export.ShareExportHelper
 import com.example.core.importer.*
 import com.example.core.math.Vector3
@@ -150,7 +150,7 @@ internal fun ModelImporterDialogContent(
         isLoading = true
         try {
             if (bmp != null) {
-                capturedCameraBitmap = bmp
+                capturedCameraBitmap = BitmapSampling.recycleReplaced(capturedCameraBitmap, bmp)
             }
             val analysis = CameraObjectScanner.analyzeCapturedBitmap(
                 bitmap = bmp ?: capturedCameraBitmap,
@@ -220,7 +220,7 @@ internal fun ModelImporterDialogContent(
         uri?.let {
             try {
                 context.contentResolver.openInputStream(it)?.use { stream ->
-                    val decoded = BitmapFactory.decodeStream(stream)
+                    val decoded = BitmapSampling.decodeSampledStream(stream, 2048, 2048)
                     if (decoded != null) {
                         isLiveScannerActive = false
                         applyCameraBitmapImport(decoded, "GalleryImport_${System.currentTimeMillis()}.jpg")

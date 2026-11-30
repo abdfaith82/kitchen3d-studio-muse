@@ -3,7 +3,6 @@ package com.example.presentation.ui
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -40,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.R
+import com.example.core.media.BitmapSampling
 import com.example.domain.model.FinishCategory
 import com.example.domain.model.MaterialFinish
 
@@ -120,7 +120,7 @@ fun MaterialPickerSheet(
     }
 
     val handleCapturedBitmap: (Bitmap) -> Unit = { bmp ->
-        capturedTextureBitmap = bmp
+        capturedTextureBitmap = BitmapSampling.recycleReplaced(capturedTextureBitmap, bmp)
         val hex = extractDominantColorHex(bmp)
         val newMat = MaterialFinish(
             id = "cam_mat_${System.currentTimeMillis()}",
@@ -156,7 +156,7 @@ fun MaterialPickerSheet(
         uri?.let {
             try {
                 context.contentResolver.openInputStream(it)?.use { stream ->
-                    BitmapFactory.decodeStream(stream)?.let { bmp ->
+                    BitmapSampling.decodeSampledStream(stream, 1024, 1024)?.let { bmp ->
                         handleCapturedBitmap(bmp)
                     }
                 }

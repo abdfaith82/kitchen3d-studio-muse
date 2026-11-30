@@ -3,7 +3,6 @@ package com.example.presentation.ui
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.widget.Toast
 import android.graphics.Paint
 import android.net.Uri
@@ -47,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.R
+import com.example.core.media.BitmapSampling
 import com.example.core.math.Vector3
 import com.example.core.sketch.CalibrationMarker
 import com.example.core.sketch.DrawnStroke
@@ -176,10 +176,10 @@ fun SketchCanvasDialog(
         uri?.let {
             try {
                 val bmp = context.contentResolver.openInputStream(it)?.use { stream ->
-                    BitmapFactory.decodeStream(stream)
+                    BitmapSampling.decodeSampledStream(stream, 2048, 2048)
                 }
                 if (bmp != null) {
-                    backgroundBitmap = bmp
+                    backgroundBitmap = BitmapSampling.recycleReplaced(backgroundBitmap, bmp)
                 } else {
                     // v1.12 (P1-11) — a corrupt/unreadable pick used to fail silently.
                     Toast.makeText(context, context.getString(R.string.sketch_img_read_failed), Toast.LENGTH_SHORT).show()
@@ -195,7 +195,7 @@ fun SketchCanvasDialog(
         contract = ActivityResultContracts.TakePicturePreview()
     ) { bmp: Bitmap? ->
         if (bmp != null) {
-            backgroundBitmap = bmp
+            backgroundBitmap = BitmapSampling.recycleReplaced(backgroundBitmap, bmp)
         }
     }
 
@@ -387,6 +387,7 @@ fun SketchCanvasDialog(
                                 strokes = emptyList()
                                 selectedStrokeId = null
                                 calibrationMarker = null
+                                BitmapSampling.recycleIfLive(backgroundBitmap)
                                 backgroundBitmap = null
                             },
                             modifier = Modifier.size(34.dp)
