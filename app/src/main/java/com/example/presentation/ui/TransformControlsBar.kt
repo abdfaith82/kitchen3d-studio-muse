@@ -18,9 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.domain.model.WallSide
 import com.example.presentation.viewmodel.GizmoMode
 import com.example.presentation.viewmodel.KitchenEditorUiState
@@ -81,7 +83,7 @@ fun TransformControlsBar(
                             fontSize = 12.sp
                         )
                         Text(
-                            text = "${(selected.dimensions.x / 10f).toInt()}×${(selected.dimensions.y / 10f).toInt()}×${(selected.dimensions.z / 10f).toInt()} سم | (${selected.position.x.roundToInt()}, ${selected.position.z.roundToInt()} مم)",
+                            text = stringResource(R.string.tcb_dims_fmt, (selected.dimensions.x / 10f).toInt(), (selected.dimensions.y / 10f).toInt(), (selected.dimensions.z / 10f).toInt(), selected.position.x.roundToInt(), selected.position.z.roundToInt()),
                             color = AppColors.Accent,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold
@@ -102,25 +104,25 @@ fun TransformControlsBar(
                         onClick = { onMove(-activeStepMm, 0f, 0f) },
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("quick_nudge_x_neg")
                     ) {
-                        Icon(Icons.Default.KeyboardArrowLeft, contentDescription = "يسار X-", tint = AppColors.Accent, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.KeyboardArrowLeft, contentDescription = stringResource(R.string.tcb_desc_left), tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                     }
                     IconButton(
                         onClick = { onMove(activeStepMm, 0f, 0f) },
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("quick_nudge_x_pos")
                     ) {
-                        Icon(Icons.Default.KeyboardArrowRight, contentDescription = "يمين X+", tint = AppColors.Accent, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.KeyboardArrowRight, contentDescription = stringResource(R.string.tcb_desc_right), tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                     }
                     IconButton(
                         onClick = { onMove(0f, 0f, -activeStepMm) },
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("quick_nudge_z_neg")
                     ) {
-                        Icon(Icons.Default.KeyboardArrowUp, contentDescription = "عمق للداخل Z-", tint = AppColors.SuccessLight, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.KeyboardArrowUp, contentDescription = stringResource(R.string.tcb_desc_in), tint = AppColors.SuccessLight, modifier = Modifier.size(16.dp))
                     }
                     IconButton(
                         onClick = { onMove(0f, 0f, activeStepMm) },
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("quick_nudge_z_pos")
                     ) {
-                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "عمق للخارج Z+", tint = AppColors.SuccessLight, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(R.string.tcb_desc_out), tint = AppColors.SuccessLight, modifier = Modifier.size(16.dp))
                     }
                 }
 
@@ -136,7 +138,7 @@ fun TransformControlsBar(
                 ) {
                     Icon(Icons.Default.ViewColumn, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(3.dp))
-                    Text("فيلر تلقائي 1مم", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.tcb_auto_filler), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
 
                 // Quick Aluminum & Melamine Calc Button for Selected Cabinet
@@ -151,7 +153,7 @@ fun TransformControlsBar(
                 ) {
                     Icon(Icons.Default.Calculate, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(3.dp))
-                    Text("حساب ألمنيوم وميلامين", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.tcb_calc_alu), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
 
                 // Quick Material / Camera Texture Button
@@ -166,7 +168,7 @@ fun TransformControlsBar(
                 ) {
                     Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(3.dp))
-                    Text("الخامة/الكاميرا", fontSize = 10.sp)
+                    Text(stringResource(R.string.tcb_material_camera), fontSize = 10.sp)
                 }
 
                 // Quick Rotate 90°
@@ -177,7 +179,7 @@ fun TransformControlsBar(
                 ) {
                     Icon(Icons.Default.RotateRight, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(3.dp))
-                    Text("تدوير 90°", fontSize = 10.sp)
+                    Text(stringResource(R.string.tcb_rotate), fontSize = 10.sp)
                 }
 
                 // v1.4 — Scale selected element: enlarge / shrink / reset (was missing entirely)
@@ -194,7 +196,7 @@ fun TransformControlsBar(
                         enabled = com.example.core.interaction.ElementScalePolicy.canScaleDown(selected.dimensions),
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("scale_down_button")
                     ) {
-                        Icon(Icons.Default.ZoomOut, contentDescription = "تصغير العنصر 10%", tint = AppColors.Accent, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.ZoomOut, contentDescription = stringResource(R.string.tcb_desc_zoom_out), tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                     }
                     Text(
                         text = "${com.example.core.interaction.ElementScalePolicy.scalePercent(selected.dimensions, selected.type.defaultDimensions)}%",
@@ -207,13 +209,13 @@ fun TransformControlsBar(
                         enabled = com.example.core.interaction.ElementScalePolicy.canScaleUp(selected.dimensions),
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("scale_up_button")
                     ) {
-                        Icon(Icons.Default.ZoomIn, contentDescription = "تكبير العنصر 10%", tint = AppColors.Accent, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.ZoomIn, contentDescription = stringResource(R.string.tcb_desc_zoom_in), tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                     }
                     IconButton(
                         onClick = onResetScale,
                         modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("scale_reset_button")
                     ) {
-                        Icon(Icons.Default.AspectRatio, contentDescription = "إعادة الحجم الأصلي", tint = AppColors.Warning, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.AspectRatio, contentDescription = stringResource(R.string.tcb_desc_reset_size), tint = AppColors.Warning, modifier = Modifier.size(16.dp))
                     }
                 }
 
@@ -223,7 +225,7 @@ fun TransformControlsBar(
                     onClick = onToggleSnap,
                     label = {
                         Text(
-                            text = if (state.isSmartSnappingEnabled) "لاصق 1 مم" else "حر",
+                            text = if (state.isSmartSnappingEnabled) stringResource(R.string.tcb_snap_on) else stringResource(R.string.tcb_snap_off),
                             fontSize = 10.sp
                         )
                     },
@@ -257,12 +259,12 @@ fun TransformControlsBar(
                     ) {
                         Icon(
                             if (state.isTransformBarExpanded) Icons.Default.ExpandMore else Icons.Default.ExpandLess,
-                            contentDescription = "تفاصيل التحريك",
+                            contentDescription = stringResource(R.string.tcb_move_details),
                             tint = AppColors.Accent,
                             modifier = Modifier.size(15.dp)
                         )
                         Text(
-                            text = if (state.isTransformBarExpanded) "طي" else "تحريك دقيق X/Y/Z",
+                            text = if (state.isTransformBarExpanded) stringResource(R.string.tcb_collapse) else stringResource(R.string.tcb_fine_move),
                             color = AppColors.Accent,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
@@ -283,19 +285,19 @@ fun TransformControlsBar(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        MetricItem(label = "X (أفقي)", value = "${selected.position.x.toInt()} مم")
-                        MetricItem(label = "Y (ارتفاع)", value = "${selected.position.y.toInt()} مم")
-                        MetricItem(label = "Z (عمق)", value = "${selected.position.z.toInt()} مم")
-                        MetricItem(label = "زاوية", value = "${selected.rotationY.toInt()}°")
-                        MetricItem(label = "العرض", value = "${selected.dimensions.x.toInt()} مم")
+                        MetricItem(label = stringResource(R.string.tcb_metric_x), value = stringResource(R.string.fill_mm_fmt, selected.position.x.toInt()))
+                        MetricItem(label = stringResource(R.string.tcb_metric_y), value = stringResource(R.string.fill_mm_fmt, selected.position.y.toInt()))
+                        MetricItem(label = stringResource(R.string.tcb_metric_z), value = stringResource(R.string.fill_mm_fmt, selected.position.z.toInt()))
+                        MetricItem(label = stringResource(R.string.tcb_metric_angle), value = stringResource(R.string.tcb_deg_fmt, selected.rotationY.toInt()))
+                        MetricItem(label = stringResource(R.string.tcb_metric_width), value = stringResource(R.string.fill_mm_fmt, selected.dimensions.x.toInt()))
 
                         // Step selector chips (1mm, 10mm, 50mm, 100mm)
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
-                            Text("الخطوة:", color = AppColors.TextSecondary, fontSize = 11.sp)
-                            listOf(1f to "1مم", 10f to "1سم", 50f to "5سم", 100f to "10سم").forEach { (stepVal, stepLbl) ->
+                            Text(stringResource(R.string.tcb_step_label), color = AppColors.TextSecondary, fontSize = 11.sp)
+                            listOf(1f to R.string.tcb_step_1mm, 10f to R.string.tcb_step_1cm, 50f to R.string.tcb_step_5cm, 100f to R.string.tcb_step_10cm).forEach { (stepVal, stepLbl) ->
                                 val isStepSelected = activeStepMm == stepVal
                                 Surface(
                                     shape = RoundedCornerShape(5.dp),
@@ -305,7 +307,7 @@ fun TransformControlsBar(
                                         .clickable { activeStepMm = stepVal }
                                 ) {
                                     Text(
-                                        text = stepLbl,
+                                        text = stringResource(stepLbl),
                                         color = if (isStepSelected) Color.White else AppColors.TextSecondary,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
@@ -330,7 +332,7 @@ fun TransformControlsBar(
                             horizontalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = "محور X (يمين/يسار):",
+                                text = stringResource(R.string.tcb_axis_x),
                                 color = AppColors.Accent,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
@@ -381,7 +383,7 @@ fun TransformControlsBar(
                             horizontalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = "محور Z (عمق):",
+                                text = stringResource(R.string.tcb_axis_z),
                                 color = AppColors.SuccessLight,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
@@ -438,7 +440,7 @@ fun TransformControlsBar(
                             horizontalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = "محور Y (ارتفاع):",
+                                text = stringResource(R.string.tcb_axis_y),
                                 color = AppColors.WarningLight,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
@@ -487,11 +489,11 @@ fun TransformControlsBar(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text("محاذاة للجدار:", color = AppColors.TextSecondary, fontSize = 10.sp)
-                            WallAlignmentChip(title = "شمالي", onClick = { onAlignWall(WallSide.NORTH) })
-                            WallAlignmentChip(title = "جنوبي", onClick = { onAlignWall(WallSide.SOUTH) })
-                            WallAlignmentChip(title = "غربي", onClick = { onAlignWall(WallSide.WEST) })
-                            WallAlignmentChip(title = "شرقي", onClick = { onAlignWall(WallSide.EAST) })
+                            Text(stringResource(R.string.tcb_align_wall), color = AppColors.TextSecondary, fontSize = 10.sp)
+                            WallAlignmentChip(title = stringResource(R.string.tcb_align_north), onClick = { onAlignWall(WallSide.NORTH) })
+                            WallAlignmentChip(title = stringResource(R.string.tcb_align_south), onClick = { onAlignWall(WallSide.SOUTH) })
+                            WallAlignmentChip(title = stringResource(R.string.tcb_align_west), onClick = { onAlignWall(WallSide.WEST) })
+                            WallAlignmentChip(title = stringResource(R.string.tcb_align_east), onClick = { onAlignWall(WallSide.EAST) })
                         }
                     }
                 }

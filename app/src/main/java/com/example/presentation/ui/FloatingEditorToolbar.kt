@@ -28,6 +28,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.domain.model.ElementCategory
 import com.example.domain.model.KitchenElementType
 import com.example.domain.model.OpeningType
@@ -113,12 +115,12 @@ fun FloatingEditorToolbar(
                     ) {
                         Icon(
                             Icons.Default.ExpandMore,
-                            contentDescription = "إظهار لوحات التحكم",
+                            contentDescription = stringResource(R.string.fet_show_panels),
                             tint = AppColors.Accent,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "أدوات التصميم السريع",
+                            text = stringResource(R.string.fet_quick_tools),
                             color = Color.White,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -127,7 +129,7 @@ fun FloatingEditorToolbar(
 
                     // Compact Mode Toggles (preserved testTags for Robolectric/unit tests)
                     CompactPillToggle(
-                        label = "الجدران",
+                        label = stringResource(R.string.fet_walls),
                         icon = Icons.Default.BorderOuter,
                         isSelected = state.isWallCreationMode,
                         activeColor = AppColors.AccentDark,
@@ -136,7 +138,7 @@ fun FloatingEditorToolbar(
                     )
 
                     CompactPillToggle(
-                        label = "الأثاث",
+                        label = stringResource(R.string.fet_furniture),
                         icon = Icons.Default.Kitchen,
                         isSelected = state.isFurniturePlacementMode,
                         activeColor = AppColors.Warning,
@@ -145,7 +147,7 @@ fun FloatingEditorToolbar(
                     )
 
                     CompactPillToggle(
-                        label = if (state.isSmartSnappingEnabled) "لاصق ${state.snapThresholdMm.toInt()}مم" else "لاصق OFF",
+                        label = if (state.isSmartSnappingEnabled) stringResource(R.string.fet_snap_on_fmt, state.snapThresholdMm.toInt()) else stringResource(R.string.fet_snap_off),
                         icon = Icons.Default.Straighten,
                         isSelected = state.isSmartSnappingEnabled,
                         activeColor = AppColors.Success,
@@ -175,7 +177,7 @@ fun FloatingEditorToolbar(
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
-                                text = "فيلر الجدار 1مم",
+                                text = stringResource(R.string.fet_wall_filler),
                                 color = Color(0xFFCCFBF1),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
@@ -205,7 +207,7 @@ fun FloatingEditorToolbar(
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
-                                text = "حساب الألمنيوم والميلامين",
+                                text = stringResource(R.string.fet_calc_alu),
                                 color = AppColors.AccentFaint,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
@@ -250,7 +252,7 @@ fun FloatingEditorToolbar(
                 )
             }
         } else {
-            // Expanded Primary Floating Toggle Bar with explicit "إخفاء اللوحة ▴" button
+            // Expanded Primary Floating Toggle Bar with explicit "hide panel" button
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = AppColors.Background.copy(alpha = 0.94f),
@@ -282,12 +284,12 @@ fun FloatingEditorToolbar(
                         ) {
                             Icon(
                                 Icons.Default.ExpandLess,
-                                contentDescription = "طي لوحة التحكم",
+                                contentDescription = stringResource(R.string.fet_collapse),
                                 tint = AppColors.Accent,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = "إخفاء اللوحة",
+                                text = stringResource(R.string.fet_hide_panel),
                                 color = AppColors.Accent,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
@@ -298,7 +300,7 @@ fun FloatingEditorToolbar(
                     // 1. Wall Creation Toggle Button
                     ModeTogglePill(
                         title = "Wall Creation",
-                        subtitle = "إنشاء الجدران",
+                        subtitle = stringResource(R.string.fet_sub_walls),
                         icon = Icons.Default.BorderOuter,
                         isSelected = state.isWallCreationMode,
                         activeColor = AppColors.AccentDark,
@@ -310,7 +312,7 @@ fun FloatingEditorToolbar(
                     // 2. Furniture Placement Toggle Button
                     ModeTogglePill(
                         title = "Furniture Placement",
-                        subtitle = "وضع الأثاث",
+                        subtitle = stringResource(R.string.fet_sub_furniture),
                         icon = Icons.Default.Kitchen,
                         isSelected = state.isFurniturePlacementMode,
                         activeColor = AppColors.Warning,
@@ -322,7 +324,7 @@ fun FloatingEditorToolbar(
                     // 3. Dimension Snapping Toggle Button
                     ModeTogglePill(
                         title = "Dimension Snapping",
-                        subtitle = "التقاط الأبعاد",
+                        subtitle = stringResource(R.string.fet_sub_measure),
                         icon = Icons.Default.Straighten,
                         isSelected = state.isSmartSnappingEnabled,
                         activeColor = AppColors.Success,
@@ -334,7 +336,7 @@ fun FloatingEditorToolbar(
                     // 4. Automatic 1mm Cabinet Filler & Spacer Tool Pill
                     ModeTogglePill(
                         title = "Auto Filler 1mm",
-                        subtitle = "فيلر وفواصل الجدار",
+                        subtitle = stringResource(R.string.fet_sub_filler),
                         icon = Icons.Default.ViewColumn,
                         // Slice 4 — the filler is now a tab of the Accessories hub:
                         // highlight only when the hub is open on the filler tab.
@@ -577,7 +579,7 @@ private fun WallCreationSubPanel(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = "أدوات الجدران (${room.widthMm.toInt()}×${room.depthMm.toInt()} مم)",
+                        text = stringResource(R.string.fet_wall_tools_fmt, room.widthMm.toInt(), room.depthMm.toInt()),
                         color = Color.White,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
@@ -598,7 +600,7 @@ private fun WallCreationSubPanel(
                     ) {
                         Icon(Icons.Default.Gesture, contentDescription = null, modifier = Modifier.size(13.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("رسم سكتش", fontSize = 10.sp)
+                        Text(stringResource(R.string.fet_sketch), fontSize = 10.sp)
                     }
 
                     FilledTonalButton(
@@ -614,14 +616,14 @@ private fun WallCreationSubPanel(
                     ) {
                         Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(13.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("إعدادات", fontSize = 10.sp)
+                        Text(stringResource(R.string.fet_settings), fontSize = 10.sp)
                     }
 
                     IconButton(
                         onClick = onCloseSubPanel,
                         modifier = Modifier.size(24.dp)
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "إخفاء", tint = AppColors.TextSecondary, modifier = Modifier.size(15.dp))
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.fet_hide), tint = AppColors.TextSecondary, modifier = Modifier.size(15.dp))
                     }
                 }
             }
@@ -656,7 +658,7 @@ private fun WallCreationSubPanel(
                             room.heightMm
                         )
                     },
-                    label = { Text("+200 عرض", fontSize = 10.sp, color = AppColors.Accent) }
+                    label = { Text(stringResource(R.string.fet_w_plus), fontSize = 10.sp, color = AppColors.Accent) }
                 )
                 AssistChip(
                     onClick = {
@@ -666,7 +668,7 @@ private fun WallCreationSubPanel(
                             room.heightMm
                         )
                     },
-                    label = { Text("-200 عرض", fontSize = 10.sp, color = AppColors.TextSecondary) }
+                    label = { Text(stringResource(R.string.fet_w_minus), fontSize = 10.sp, color = AppColors.TextSecondary) }
                 )
                 AssistChip(
                     onClick = {
@@ -676,17 +678,17 @@ private fun WallCreationSubPanel(
                             room.heightMm
                         )
                     },
-                    label = { Text("+200 عمق", fontSize = 10.sp, color = AppColors.Accent) }
+                    label = { Text(stringResource(R.string.fet_d_plus), fontSize = 10.sp, color = AppColors.Accent) }
                 )
 
                 if (selectedWall != null) {
                     AssistChip(
                         onClick = { onQuickAddOpening(selectedWall.id, OpeningType.WINDOW) },
-                        label = { Text("+ نافذة", fontSize = 10.sp, color = AppColors.SuccessLight) }
+                        label = { Text(stringResource(R.string.fet_window), fontSize = 10.sp, color = AppColors.SuccessLight) }
                     )
                     AssistChip(
                         onClick = { onQuickAddOpening(selectedWall.id, OpeningType.DOOR) },
-                        label = { Text("+ باب", fontSize = 10.sp, color = AppColors.Warning) }
+                        label = { Text(stringResource(R.string.fet_door), fontSize = 10.sp, color = AppColors.Warning) }
                     )
                 }
 
@@ -699,7 +701,7 @@ private fun WallCreationSubPanel(
                         }
                         onUpdateWallThickness(nextThick)
                     },
-                    label = { Text("سماكة: ${room.wallThicknessMm.toInt()} مم", fontSize = 10.sp, color = Color.White) }
+                    label = { Text(stringResource(R.string.fet_thickness_fmt, room.wallThicknessMm.toInt()), fontSize = 10.sp, color = Color.White) }
                 )
             }
         }
@@ -724,15 +726,15 @@ private fun FurniturePlacementSubPanel(
         else allElements.filter { it.category == selectedCategoryFilter }
     }
 
-    val categoryTabs: List<Pair<ElementCategory?, String>> = remember {
+    val categoryTabs: List<Pair<ElementCategory?, Int>> = remember {
         listOf(
-            null to "الكل",
-            ElementCategory.BASE_CABINET to "سفلية",
-            ElementCategory.WALL_CABINET to "علوية",
-            ElementCategory.TALL_UNIT to "أبراج",
-            ElementCategory.APPLIANCE to "أجهزة",
-            ElementCategory.ISLAND_AND_SURFACE to "جزر",
-            ElementCategory.BRIDGE_CABINET to "جسر"
+            null to R.string.fet_cat_all,
+            ElementCategory.BASE_CABINET to R.string.fet_cat_base,
+            ElementCategory.WALL_CABINET to R.string.fet_cat_wall,
+            ElementCategory.TALL_UNIT to R.string.fet_cat_tall,
+            ElementCategory.APPLIANCE to R.string.fet_cat_appliance,
+            ElementCategory.ISLAND_AND_SURFACE to R.string.fet_cat_island,
+            ElementCategory.BRIDGE_CABINET to R.string.fet_cat_bridge
         )
     }
 
@@ -765,7 +767,7 @@ private fun FurniturePlacementSubPanel(
                         modifier = Modifier.size(15.dp)
                     )
                     Text(
-                        text = "اسحب العنصر وضعه في مكانه بالمخطط",
+                        text = stringResource(R.string.fet_drag_hint),
                         color = Color.White,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
@@ -786,7 +788,7 @@ private fun FurniturePlacementSubPanel(
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(13.dp))
                         Spacer(modifier = Modifier.width(3.dp))
-                        Text("إدراج الآن", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.fet_insert_now), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
 
                     OutlinedButton(
@@ -797,14 +799,14 @@ private fun FurniturePlacementSubPanel(
                             .testTag("full_catalog_btn"),
                         border = BorderStroke(1.dp, AppColors.Disabled)
                     ) {
-                        Text("الكتالوج الكامل", fontSize = 10.sp, color = AppColors.TextSecondary)
+                        Text(stringResource(R.string.fet_full_catalog), fontSize = 10.sp, color = AppColors.TextSecondary)
                     }
 
                     IconButton(
                         onClick = onCloseSubPanel,
                         modifier = Modifier.size(24.dp)
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "إخفاء", tint = AppColors.TextSecondary, modifier = Modifier.size(15.dp))
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.fet_hide), tint = AppColors.TextSecondary, modifier = Modifier.size(15.dp))
                     }
                 }
             }
@@ -828,7 +830,7 @@ private fun FurniturePlacementSubPanel(
                             .clickable { selectedCategoryFilter = cat }
                     ) {
                         Text(
-                            text = label,
+                            text = stringResource(label),
                             color = if (isSelectedCat) Color.White else AppColors.TextSecondary,
                             fontSize = 10.sp,
                             fontWeight = if (isSelectedCat) FontWeight.Bold else FontWeight.Medium,
@@ -914,13 +916,13 @@ private fun FurniturePlacementSubPanel(
                                     lineHeight = 12.sp
                                 )
                                 Text(
-                                    text = "${(itemType.defaultDimensions.x / 10f).toInt()}×${(itemType.defaultDimensions.z / 10f).toInt()} سم",
+                                    text = stringResource(R.string.fet_dims_fmt, (itemType.defaultDimensions.x / 10f).toInt(), (itemType.defaultDimensions.z / 10f).toInt()),
                                     color = AppColors.Accent,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = "اسحب للمخطط ✥",
+                                    text = stringResource(R.string.fet_drag_plan),
                                     color = AppColors.Warning,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
@@ -961,7 +963,7 @@ private fun DimensionSnappingSubPanel(
                 modifier = Modifier.size(14.dp)
             )
             Text(
-                text = "حساسية الالتقاط المغناطيسي:",
+                text = stringResource(R.string.fet_snap_sensitivity),
                 color = AppColors.TextSecondary,
                 fontSize = 10.sp
             )

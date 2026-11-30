@@ -64,7 +64,7 @@ class StringsParityTest {
         "values-zh", "values-ja", "values-ko"
     )
 
-    private val migratedPrefixes = listOf("export_", "calc_", "persp_", "nest_", "media_", "asset_", "render_", "nestopt_", "modelimp_", "photocab_", "cinepro_", "vp2_")
+    private val migratedPrefixes = listOf("export_", "calc_", "persp_", "nest_", "media_", "asset_", "render_", "nestopt_", "modelimp_", "photocab_", "cinepro_", "vp2_", "tcb_", "fet_", "fill_")
 
     private fun loadAllLocales(): Map<String, Map<String, String>> =
         locales.associateWith { loadStrings(resFile("src/main/res/$it/strings.xml")) }
@@ -114,8 +114,9 @@ class StringsParityTest {
         // keys (Phase E Batch 3: ModelImporterDialog) + 48 photocab_*
         // keys (Phase E Batch 4: PhotoCabinetDesignerDialog) + 47 cinepro_*
         // keys (Phase E Batch 5: CinematicProDialog) + 59 vp2_*
-        // keys (Phase E Batch 6: Viewport2D).
-        assertEquals(835, migrated.size)
+        // keys (Phase E Batch 6: Viewport2D) + 36 tcb_* + 37 fet_* + 32 fill_*
+        // keys (Phase E Batch 7: TransformControlsBar, FloatingEditorToolbar, CabinetFillerToolDialog).
+        assertEquals(940, migrated.size)
         for ((locale, map) in all) {
             val missing = migrated - map.keys
             assertTrue("locale $locale is missing migrated keys: $missing", missing.isEmpty())

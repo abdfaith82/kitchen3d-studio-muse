@@ -26,12 +26,15 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.example.R
 import com.example.core.geometry.AutomaticFillerEngine
 import com.example.core.geometry.AutomaticFillerEngine.FillerDistributionStrategy
 import com.example.core.geometry.AutomaticFillerEngine.FillerRequestConfig
@@ -126,7 +129,7 @@ internal fun CabinetFillerToolDialogContent(
                     .fillMaxSize()
                     .padding(16.dp)) {
             Text(
-                        text = "ملء الفراغات المتبقية لطول الجدار المحدد بشرائح فيلر أو فواصل مخصصة بدقة 1 مليمتر",
+                        text = stringResource(R.string.fill_intro),
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -155,13 +158,13 @@ internal fun CabinetFillerToolDialogContent(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "📐 معاينة توزيع الخزائن وشرائح الفيلر على ${selectedWall.title}",
+                                    text = stringResource(R.string.fill_preview_fmt, selectedWall.title),
                                     color = AppColors.Accent,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "الطول المحدد: ${parsedWallLengthMm.roundToInt()} مم (${String.format(java.util.Locale.US, "%.1f", parsedWallLengthMm / 10f)} سم)",
+                                    text = stringResource(R.string.fill_length_fmt, parsedWallLengthMm.roundToInt(), parsedWallLengthMm / 10f),
                                     color = AppColors.WarningLight,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
@@ -196,23 +199,23 @@ internal fun CabinetFillerToolDialogContent(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     FillerMetricBadge(
-                                        label = "طول الجدار المحدد",
-                                        value = "${primaryAnalysis.userWallLengthMm.roundToInt()} مم",
+                                        label = stringResource(R.string.fill_label_wall_len),
+                                        value = stringResource(R.string.fill_mm_fmt, primaryAnalysis.userWallLengthMm.roundToInt()),
                                         valueColor = Color.White
                                     )
                                     FillerMetricBadge(
-                                        label = "إجمالي الخزائن (${primaryAnalysis.cabinetCount})",
-                                        value = "${primaryAnalysis.totalCabinetsWidthMm.roundToInt()} مم",
+                                        label = stringResource(R.string.fill_label_total_fmt, primaryAnalysis.cabinetCount),
+                                        value = stringResource(R.string.fill_mm_fmt, primaryAnalysis.totalCabinetsWidthMm.roundToInt()),
                                         valueColor = AppColors.Accent
                                     )
                                     FillerMetricBadge(
-                                        label = "الفراغ المتبقي",
-                                        value = "${primaryAnalysis.remainingGapMm.roundToInt()} مم",
+                                        label = stringResource(R.string.fill_label_gap),
+                                        value = stringResource(R.string.fill_mm_fmt, primaryAnalysis.remainingGapMm.roundToInt()),
                                         valueColor = if (primaryAnalysis.isOverfilled) AppColors.Error else AppColors.WarningLight
                                     )
                                     FillerMetricBadge(
-                                        label = "شرائح الفيلر المولدة",
-                                        value = "${livePreviewResult.addedFillers.size} (${livePreviewResult.totalGapFilledMm.roundToInt()} مم)",
+                                        label = stringResource(R.string.fill_label_strips),
+                                        value = stringResource(R.string.fill_strips_fmt, livePreviewResult.addedFillers.size, livePreviewResult.totalGapFilledMm.roundToInt()),
                                         valueColor = AppColors.SuccessLight
                                     )
                                 }
@@ -241,7 +244,7 @@ internal fun CabinetFillerToolDialogContent(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "1. اختيار الجدار وتحديد طول الجدار المطلوب (بالمليمتر 1mm):",
+                                text = stringResource(R.string.fill_step1),
                                 color = Color.White,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
@@ -292,7 +295,7 @@ internal fun CabinetFillerToolDialogContent(
                                 OutlinedTextField(
                                     value = wallLengthTextMm,
                                     onValueChange = { wallLengthTextMm = it.filter { ch -> ch.isDigit() || ch == '.' } },
-                                    label = { Text("طول الجدار المحدد (مم)", fontSize = 11.sp) },
+                                    label = { Text(stringResource(R.string.fill_field_wall_len), fontSize = 11.sp) },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     colors = OutlinedTextFieldDefaults.colors(
@@ -309,22 +312,22 @@ internal fun CabinetFillerToolDialogContent(
                                 // Quick 1mm / 10mm / 50mm step adjustments
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        SmallWallLenStepButton("-10 مم") {
+                                        SmallWallLenStepButton(stringResource(R.string.fill_step_m10)) {
                                             wallLengthTextMm = (parsedWallLengthMm - 10f).coerceAtLeast(400f).roundToInt().toString()
                                         }
-                                        SmallWallLenStepButton("-1 مم") {
+                                        SmallWallLenStepButton(stringResource(R.string.fill_step_m1)) {
                                             wallLengthTextMm = (parsedWallLengthMm - 1f).coerceAtLeast(400f).roundToInt().toString()
                                         }
-                                        SmallWallLenStepButton("+1 مم") {
+                                        SmallWallLenStepButton(stringResource(R.string.fill_step_p1)) {
                                             wallLengthTextMm = (parsedWallLengthMm + 1f).coerceAtMost(15000f).roundToInt().toString()
                                         }
-                                        SmallWallLenStepButton("+10 مم") {
+                                        SmallWallLenStepButton(stringResource(R.string.fill_step_p10)) {
                                             wallLengthTextMm = (parsedWallLengthMm + 10f).coerceAtMost(15000f).roundToInt().toString()
                                         }
                                     }
                                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                         listOf(2400, 3000, 3600, 4000, 4500).forEach { presetMm ->
-                                            SmallWallLenStepButton("${presetMm / 10}سم") {
+                                            SmallWallLenStepButton(stringResource(R.string.fill_preset_fmt, presetMm / 10)) {
                                                 wallLengthTextMm = presetMm.toString()
                                             }
                                         }
@@ -338,7 +341,7 @@ internal fun CabinetFillerToolDialogContent(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "تحديث طول جدار الغرفة أيضاً ليطابق الطول المدخل (${parsedWallLengthMm.roundToInt()} مم):",
+                                    text = stringResource(R.string.fill_update_wall_fmt, parsedWallLengthMm.roundToInt()),
                                     color = AppColors.TextSecondary,
                                     fontSize = 11.sp
                                 )
@@ -363,7 +366,7 @@ internal fun CabinetFillerToolDialogContent(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "2. مستوى الخزائن وطريقة توزيع الفيلر / الفواصل:",
+                                text = stringResource(R.string.fill_step2),
                                 color = Color.White,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
@@ -448,7 +451,7 @@ internal fun CabinetFillerToolDialogContent(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "3. تخصيص أبعاد وخصائص شرائح الفيلر (Customizable Strip Specs):",
+                                text = stringResource(R.string.fill_step3),
                                 color = Color.White,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
@@ -461,7 +464,7 @@ internal fun CabinetFillerToolDialogContent(
                                 OutlinedTextField(
                                     value = minFillerWidthTextMm,
                                     onValueChange = { minFillerWidthTextMm = it.filter { ch -> ch.isDigit() || ch == '.' } },
-                                    label = { Text("أقل عرض للفيلر (مم)", fontSize = 10.sp) },
+                                    label = { Text(stringResource(R.string.fill_min_width), fontSize = 10.sp) },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     colors = OutlinedTextFieldDefaults.colors(
@@ -476,7 +479,7 @@ internal fun CabinetFillerToolDialogContent(
                                 OutlinedTextField(
                                     value = maxSingleStripTextMm,
                                     onValueChange = { maxSingleStripTextMm = it.filter { ch -> ch.isDigit() || ch == '.' } },
-                                    label = { Text("أقصى عرض للشريحة (مم)", fontSize = 10.sp) },
+                                    label = { Text(stringResource(R.string.fill_max_width), fontSize = 10.sp) },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     colors = OutlinedTextFieldDefaults.colors(
@@ -495,7 +498,7 @@ internal fun CabinetFillerToolDialogContent(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "تقسيم الفراغات العريضة تلقائياً إلى عدة شرائح فيلر:",
+                                    text = stringResource(R.string.fill_split_wide),
                                     color = AppColors.TextSecondary,
                                     fontSize = 11.sp
                                 )
@@ -513,9 +516,9 @@ internal fun CabinetFillerToolDialogContent(
                             ) {
                                 Text(
                                     text = if (flushWithCabinetFront) {
-                                        "بروز الفيلر: مساوٍ لواجهة الدرف (Flush Front)"
+                                        stringResource(R.string.fill_flush)
                                     } else {
-                                        "بروز الفيلر: غاطس مع البودي بمقدار ${recessOffsetMm.roundToInt()} مم (Recessed)"
+                                        stringResource(R.string.fill_recessed_fmt, recessOffsetMm.roundToInt())
                                     },
                                     color = AppColors.TextSecondary,
                                     fontSize = 11.sp
@@ -533,7 +536,7 @@ internal fun CabinetFillerToolDialogContent(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "تمديد سطح الرخام (Countertop) فوق شرائح الفيلر السفلية:",
+                                    text = stringResource(R.string.fill_countertop),
                                     color = AppColors.TextSecondary,
                                     fontSize = 11.sp
                                 )
@@ -546,7 +549,7 @@ internal fun CabinetFillerToolDialogContent(
 
                             // Material finish selector
                             Text(
-                                text = "لون وخامة شرائح الفيلر:",
+                                text = stringResource(R.string.fill_color),
                                 color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
@@ -559,7 +562,7 @@ internal fun CabinetFillerToolDialogContent(
                                 FilterChip(
                                     selected = selectedCustomMaterial == null,
                                     onClick = { selectedCustomMaterial = null },
-                                    label = { Text("مطابق للخزائن تلقائياً", fontSize = 10.sp) }
+                                    label = { Text(stringResource(R.string.fill_match_auto), fontSize = 10.sp) }
                                 )
                                 listOf(
                                     MaterialFinish.WHITE_HIGH_GLOSS,
@@ -596,13 +599,13 @@ internal fun CabinetFillerToolDialogContent(
                     ) {
                         Icon(Icons.Default.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("إزالة الفيلر من الجدار", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.fill_remove), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
 
                     Spacer(modifier = Modifier.weight(1f))
 
                     TextButton(onClick = onDismiss) {
-                        Text("إلغاء", color = AppColors.TextSecondary)
+                        Text(stringResource(R.string.common_cancel), color = AppColors.TextSecondary)
                     }
 
                     Button(
@@ -619,7 +622,7 @@ internal fun CabinetFillerToolDialogContent(
                     ) {
                         Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("تطبيق الفيلر التلقائي (1 مم)", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.fill_apply), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -661,6 +664,7 @@ private fun WallFillerCadPreviewCanvas(
     userWallLengthMm: Float,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -693,13 +697,13 @@ private fun WallFillerCadPreviewCanvas(
             strokeWidth = 2f
         )
         drawContext.canvas.nativeCanvas.drawText(
-            "0 مم",
+            context.getString(R.string.fill_mm_fmt, 0),
             padH + 18f,
             15f,
             smallPaint
         )
         drawContext.canvas.nativeCanvas.drawText(
-            "${userWallLengthMm.roundToInt()} مم",
+            context.getString(R.string.fill_mm_fmt, userWallLengthMm.roundToInt()),
             padH + drawWidth - 28f,
             15f,
             smallPaint
@@ -738,10 +742,10 @@ private fun WallFillerCadPreviewCanvas(
             )
 
             val centerX = x0 + segW * 0.5f
-            val widthLabel = "${seg.widthMm.roundToInt()} مم"
+            val widthLabel = context.getString(R.string.fill_mm_fmt, seg.widthMm.roundToInt())
             if (segW >= 34f) {
                 drawContext.canvas.nativeCanvas.drawText(
-                    if (seg.isFillerStrip) "فيلر" else "خزانة",
+                    if (seg.isFillerStrip) context.getString(R.string.fill_strip) else context.getString(R.string.fill_cabinet),
                     centerX,
                     barTop + barHeight * 0.42f,
                     textPaint
@@ -761,7 +765,7 @@ private fun WallFillerCadPreviewCanvas(
                     strokeWidth = 2f
                 )
                 drawContext.canvas.nativeCanvas.drawText(
-                    "فيلر $widthLabel",
+                    context.getString(R.string.fill_narrow_fmt, widthLabel),
                     centerX.coerceIn(padH + 35f, padH + drawWidth - 35f),
                     barTop + barHeight + 28f,
                     smallPaint.apply { color = android.graphics.Color.parseColor("#FBBF24") }
