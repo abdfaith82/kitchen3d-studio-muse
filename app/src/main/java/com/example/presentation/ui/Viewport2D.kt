@@ -33,11 +33,14 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.command.CommandCategory
 import com.example.core.math.Vector3
 import com.example.core.units.MeasurementUnitSystem
@@ -45,13 +48,13 @@ import com.example.domain.model.*
 import com.example.presentation.viewmodel.KitchenEditorUiState
 import kotlin.math.*
 
-enum class ResizeHandle2D(val labelAr: String) {
-    NONE(""),
-    EAST_WIDTH("تغيير العرض (شرق)"),
-    WEST_WIDTH("تغيير العرض (غرب)"),
-    SOUTH_DEPTH("تغيير العمق (جنوب)"),
-    NORTH_DEPTH("تغيير العمق (شمال)"),
-    CORNER_SE("تغيير العرض والعمق (زاوية)")
+enum class ResizeHandle2D(val labelRes: Int) {
+    NONE(0),
+    EAST_WIDTH(R.string.vp2_handle_east),
+    WEST_WIDTH(R.string.vp2_handle_west),
+    SOUTH_DEPTH(R.string.vp2_handle_south),
+    NORTH_DEPTH(R.string.vp2_handle_north),
+    CORNER_SE(R.string.vp2_handle_corner)
 }
 
 /**
@@ -86,6 +89,7 @@ fun Viewport2D(
     onExternalDragWorldUpdate: ((Float, Float) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val room = state.project.room
     val elements = state.project.elements.filter { it.isVisible && it.layer !in state.hiddenLayers }
     val selectedIds = state.selectedElementIds
@@ -757,9 +761,9 @@ fun Viewport2D(
 
                     val labelText = when {
                         isDirectlyColliding ->
-                            "⛔ تصادم / انتهاك خلوص (${elem.dimensions.x.roundToInt()}×${elem.dimensions.z.roundToInt()} مم)"
+                            context.getString(R.string.vp2_collision_fmt, elem.dimensions.x.roundToInt(), elem.dimensions.z.roundToInt())
                         isSelected ->
-                            "${elem.name} (${elem.dimensions.x.roundToInt()}×${elem.dimensions.z.roundToInt()} مم)"
+                            context.getString(R.string.vp2_selected_dims_fmt, elem.name, elem.dimensions.x.roundToInt(), elem.dimensions.z.roundToInt())
                         else ->
                             "${elem.dimensions.x.roundToInt()}×${elem.dimensions.z.roundToInt()}"
                     }
@@ -839,7 +843,7 @@ fun Viewport2D(
                                 isFakeBoldText = true
                             }
                             drawContext.canvas.nativeCanvas.drawText(
-                                "⚠ خلوص فتح الباب ${MeasurementUnitSystem.formatLength(zone.availableClearanceMm, state.unitSystem)}",
+                                context.getString(R.string.vp2_door_clearance_fmt, MeasurementUnitSystem.formatLength(zone.availableClearanceMm, state.unitSystem)),
                                 midPt.x,
                                 midPt.y - 6f,
                                 clearancePaint
@@ -898,7 +902,7 @@ fun Viewport2D(
                     }
                     val statusMark = if (tri.isSinkStoveOptimal) "✓" else "⚠"
                     drawContext.canvas.nativeCanvas.drawText(
-                        "الحوض↔الموقد: ${(tri.sinkToStoveCenterMm / 10f).toInt()} سم $statusMark",
+                        context.getString(R.string.vp2_sink_stove_fmt, (tri.sinkToStoveCenterMm / 10f).toInt(), statusMark),
                         midSinkStove.x,
                         midSinkStove.y - 10f,
                         triPaint
@@ -1005,7 +1009,7 @@ fun Viewport2D(
                 if (westGapMm > 20) {
                     drawCadDimensionPill(
                         center = Offset((westWallScreen.x + elemWestScreen.x) * 0.5f, elemWestScreen.y - 18f),
-                        text = "◀ غرب: $westGapMm مم (${String.format(java.util.Locale.US, "%.1f", westGapMm / 10f)} سم)",
+                        text = context.getString(R.string.vp2_gap_west_fmt, westGapMm, westGapMm / 10f),
                         borderColor = AppColors.Accent,
                         textColorInt = android.graphics.Color.rgb(125, 211, 252),
                         textSizePx = 18f
@@ -1025,7 +1029,7 @@ fun Viewport2D(
                 if (eastGapMm > 20) {
                     drawCadDimensionPill(
                         center = Offset((elemEastScreen.x + eastWallScreen.x) * 0.5f, elemEastScreen.y + 20f),
-                        text = "شرق: $eastGapMm مم (${String.format(java.util.Locale.US, "%.1f", eastGapMm / 10f)} سم) ▶",
+                        text = context.getString(R.string.vp2_gap_east_fmt, eastGapMm, eastGapMm / 10f),
                         borderColor = AppColors.Accent,
                         textColorInt = android.graphics.Color.rgb(125, 211, 252),
                         textSizePx = 18f
@@ -1045,7 +1049,7 @@ fun Viewport2D(
                 if (northGapMm > 20) {
                     drawCadDimensionPill(
                         center = Offset(elemNorthScreen.x, (northWallScreen.y + elemNorthScreen.y) * 0.5f),
-                        text = "▲ شمال: $northGapMm مم",
+                        text = context.getString(R.string.vp2_gap_north_fmt, northGapMm),
                         borderColor = AppColors.Accent,
                         textColorInt = android.graphics.Color.rgb(125, 211, 252),
                         textSizePx = 18f
@@ -1065,7 +1069,7 @@ fun Viewport2D(
                 if (southGapMm > 20) {
                     drawCadDimensionPill(
                         center = Offset(elemSouthScreen.x, (elemSouthScreen.y + southWallScreen.y) * 0.5f),
-                        text = "▼ جنوب: $southGapMm مم",
+                        text = context.getString(R.string.vp2_gap_south_fmt, southGapMm),
                         borderColor = AppColors.Accent,
                         textColorInt = android.graphics.Color.rgb(125, 211, 252),
                         textSizePx = 18f
@@ -1090,7 +1094,7 @@ fun Viewport2D(
                         drawCircle(AppColors.Success, radius = 4.5f, center = pEnd)
                         drawCadDimensionPill(
                             center = Offset((pStart.x + pEnd.x) * 0.5f, pStart.y - 22f),
-                            text = "↔ فجوة: $gapX مم",
+                            text = context.getString(R.string.vp2_gap_fmt, gapX),
                             borderColor = AppColors.Success,
                             textColorInt = android.graphics.Color.rgb(110, 231, 183),
                             textSizePx = 18f
@@ -1113,7 +1117,7 @@ fun Viewport2D(
                         drawCircle(AppColors.Success, radius = 4.5f, center = pEnd)
                         drawCadDimensionPill(
                             center = Offset((pStart.x + pEnd.x) * 0.5f, pStart.y - 22f),
-                            text = "↔ فجوة: $gapX مم",
+                            text = context.getString(R.string.vp2_gap_fmt, gapX),
                             borderColor = AppColors.Success,
                             textColorInt = android.graphics.Color.rgb(110, 231, 183),
                             textSizePx = 18f
@@ -1139,10 +1143,10 @@ fun Viewport2D(
                 drawLine(wLineColor, Offset(boxTopLeft.x, widthLineY - 7f), Offset(boxTopLeft.x, boxTopLeft.y), strokeWidth = 1.8f)
                 drawLine(wLineColor, Offset(boxBottomRight.x, widthLineY - 7f), Offset(boxBottomRight.x, boxTopLeft.y), strokeWidth = 1.8f)
 
-                val deltaWTag = if (deltaWMm != 0) " (${if (deltaWMm > 0) "+$deltaWMm" else "$deltaWMm"} مم)" else ""
+                val deltaWTag = if (deltaWMm != 0) context.getString(R.string.vp2_delta_fmt, if (deltaWMm > 0) "+$deltaWMm" else "$deltaWMm") else ""
                 drawCadDimensionPill(
                     center = Offset((boxTopLeft.x + boxBottomRight.x) * 0.5f, widthLineY - 18f),
-                    text = "العرض W: $widthMm مم (${String.format(java.util.Locale.US, "%.1f", widthMm / 10f)} سم)$deltaWTag",
+                    text = context.getString(R.string.vp2_width_fmt, widthMm, widthMm / 10f, deltaWTag),
                     bgColor = if (isResizingFurniture) AppColors.WarningDeepest.copy(alpha = 0.95f) else AppColors.SuccessDeep.copy(alpha = 0.95f),
                     borderColor = wLineColor,
                     textColorInt = if (isResizingFurniture) android.graphics.Color.rgb(253, 230, 138) else android.graphics.Color.rgb(167, 243, 208),
@@ -1159,7 +1163,7 @@ fun Viewport2D(
                 val deltaDTag = if (deltaDMm != 0) " (${if (deltaDMm > 0) "+$deltaDMm" else "$deltaDMm"})" else ""
                 drawCadDimensionPill(
                     center = Offset(depthLineX + 78f, (boxTopLeft.y + boxBottomRight.y) * 0.5f),
-                    text = "العمق D: $depthMm مم (${String.format(java.util.Locale.US, "%.1f", depthMm / 10f)} سم)$deltaDTag",
+                    text = context.getString(R.string.vp2_depth_fmt, depthMm, depthMm / 10f, deltaDTag),
                     bgColor = if (isResizingFurniture) AppColors.WarningDeepest.copy(alpha = 0.95f) else Color(0xF20C4A6E),
                     borderColor = dLineColor,
                     textColorInt = if (isResizingFurniture) android.graphics.Color.rgb(253, 230, 138) else android.graphics.Color.rgb(186, 230, 253),
@@ -1168,11 +1172,11 @@ fun Viewport2D(
 
                 // Bottom Position & Height Live Readout Pill
                 val moveDeltaTag = if (isDraggingFurniture && (deltaXMm != 0 || deltaZMm != 0)) {
-                    " • ΔX:${if (deltaXMm >= 0) "+$deltaXMm" else "$deltaXMm"} ΔZ:${if (deltaZMm >= 0) "+$deltaZMm" else "$deltaZMm"} مم"
+                    context.getString(R.string.vp2_move_delta_fmt, if (deltaXMm >= 0) "+$deltaXMm" else "$deltaXMm", if (deltaZMm >= 0) "+$deltaZMm" else "$deltaZMm")
                 } else ""
                 drawCadDimensionPill(
                     center = Offset(elemCenterScreen.x, boxBottomRight.y + 32f),
-                    text = "H: $heightMm مم | X: ${sel.position.x.roundToInt()} مم • Z: ${sel.position.z.roundToInt()} مم$moveDeltaTag",
+                    text = context.getString(R.string.vp2_position_fmt, heightMm, sel.position.x.roundToInt(), sel.position.z.roundToInt(), moveDeltaTag),
                     bgColor = AppColors.Background.copy(alpha = 0.95f),
                     borderColor = if (isDraggingFurniture) AppColors.CyanBright else AppColors.Border,
                     textColorInt = android.graphics.Color.rgb(226, 232, 240),
@@ -1241,7 +1245,7 @@ fun Viewport2D(
 
                 drawCadDimensionPill(
                     center = Offset((gTopLeft.x + gBottomRight.x) * 0.5f, gTopLeft.y - 22f),
-                    text = "${dragType.title} • W:${ghostDims.x.toInt()}×D:${ghostDims.z.toInt()}×H:${ghostDims.y.toInt()} مم",
+                    text = context.getString(R.string.vp2_ghost_fmt, dragType.title, ghostDims.x.toInt(), ghostDims.z.toInt(), ghostDims.y.toInt()),
                     bgColor = if (isGhostColliding) AppColors.ErrorDeepest.copy(alpha = 0.93f) else AppColors.SuccessDeep.copy(alpha = 0.93f),
                     borderColor = gStroke,
                     textColorInt = if (isGhostColliding) android.graphics.Color.rgb(254, 202, 202) else android.graphics.Color.rgb(167, 243, 208),
@@ -1301,7 +1305,7 @@ fun Viewport2D(
                 val imperialStr = MeasurementUnitSystem.formatLength(distMm, MeasurementUnitSystem.IMPERIAL)
                 drawCadDimensionPill(
                     center = midRuler,
-                    text = "📏 المسطرة: $metricStr ($imperialStr) | ΔX:${dxMm.roundToInt()} ΔZ:${dzMm.roundToInt()} مم",
+                    text = context.getString(R.string.vp2_ruler_fmt, metricStr, imperialStr, dxMm.roundToInt(), dzMm.roundToInt()),
                     bgColor = AppColors.WarningDeepest.copy(alpha = 0.96f),
                     borderColor = AppColors.WarningLight,
                     textColorInt = android.graphics.Color.rgb(254, 243, 199),
@@ -1329,7 +1333,7 @@ fun Viewport2D(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "دقة السحب 2D:",
+                    text = stringResource(R.string.vp2_snap_title),
                     color = AppColors.TextSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold
@@ -1345,7 +1349,7 @@ fun Viewport2D(
                             .testTag("snap_step_${step.toInt()}mm")
                     ) {
                         Text(
-                            text = "${step.toInt()} مم",
+                            text = stringResource(R.string.vp2_step_fmt, step.toInt()),
                             color = if (isSelected) Color.White else AppColors.TextSecondary,
                             fontSize = 11.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
@@ -1355,17 +1359,17 @@ fun Viewport2D(
 
                 state.singleSelectedElement?.let { sel ->
                     Text(
-                        text = "| X:${sel.position.x.roundToInt()} Z:${sel.position.z.roundToInt()} مم",
+                        text = stringResource(R.string.vp2_pos_fmt, sel.position.x.roundToInt(), sel.position.z.roundToInt()),
                         color = AppColors.Accent,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
                     // 1mm micro-nudge controls for exact 1mm placement (each recorded as a Command)
                     listOf(
-                        "◀1مم" to Pair(-1f, 0f),
-                        "▶1مم" to Pair(1f, 0f),
-                        "▲1مم" to Pair(0f, -1f),
-                        "▼1مم" to Pair(0f, 1f)
+                        R.string.vp2_nudge_left to Pair(-1f, 0f),
+                        R.string.vp2_nudge_right to Pair(1f, 0f),
+                        R.string.vp2_nudge_up to Pair(0f, -1f),
+                        R.string.vp2_nudge_down to Pair(0f, 1f)
                     ).forEach { (label, delta) ->
                         Box(
                             modifier = Modifier
@@ -1383,7 +1387,7 @@ fun Viewport2D(
                                 .testTag("nudge_2d_${delta.first.toInt()}_${delta.second.toInt()}")
                         ) {
                             Text(
-                                text = label,
+                                text = stringResource(label),
                                 color = AppColors.TextBright,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Medium
@@ -1419,12 +1423,12 @@ fun Viewport2D(
                     ) {
                         Icon(
                             Icons.Default.Undo,
-                            contentDescription = "تراجع 2D",
+                            contentDescription = stringResource(R.string.vp2_undo_desc),
                             tint = if (undoRedo.canUndo) Color.White else AppColors.Border,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = if (undoRedo.undoCount > 0) "تراجع (${undoRedo.undoCount})" else "تراجع",
+                            text = if (undoRedo.undoCount > 0) stringResource(R.string.vp2_undo_fmt, undoRedo.undoCount) else stringResource(R.string.vp2_undo),
                             color = if (undoRedo.canUndo) Color.White else AppColors.TextSecondary,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -1447,12 +1451,12 @@ fun Viewport2D(
                     ) {
                         Icon(
                             Icons.Default.Redo,
-                            contentDescription = "إعادة 2D",
+                            contentDescription = stringResource(R.string.vp2_redo_desc),
                             tint = if (undoRedo.canRedo) Color.White else AppColors.Border,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = if (undoRedo.redoCount > 0) "إعادة (${undoRedo.redoCount})" else "إعادة",
+                            text = if (undoRedo.redoCount > 0) stringResource(R.string.vp2_redo_fmt, undoRedo.redoCount) else stringResource(R.string.vp2_redo),
                             color = if (undoRedo.canRedo) Color.White else AppColors.TextSecondary,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -1476,15 +1480,15 @@ fun Viewport2D(
                     ) {
                         Icon(
                             Icons.Default.History,
-                            contentDescription = "سجل الأوامر",
+                            contentDescription = stringResource(R.string.vp2_history_desc),
                             tint = AppColors.Accent,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
                             text = if (undoRedo.lastActionTitle.isNotBlank()) {
-                                "آخر أمر: ${undoRedo.lastActionTitle}"
+                                stringResource(R.string.vp2_last_action_fmt, undoRedo.lastActionTitle)
                             } else {
-                                "سجل الأوامر (Command Stack)"
+                                stringResource(R.string.vp2_history_title)
                             },
                             color = AppColors.TextBright,
                             fontSize = 10.sp,
@@ -1545,7 +1549,7 @@ fun Viewport2D(
                             .testTag("floorplan_2d_open_filler_btn")
                     ) {
                         Text(
-                            text = "📏 فيلر الجدار 1مم",
+                            text = stringResource(R.string.vp2_wall_filler),
                             color = AppColors.WarningPale,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
@@ -1576,7 +1580,7 @@ fun Viewport2D(
                             .padding(horizontal = 6.dp, vertical = 3.dp)
                             .testTag("floorplan_2d_duplicate_btn")
                     ) {
-                        Text("تكرار", color = AppColors.SuccessLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.vp2_duplicate), color = AppColors.SuccessLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
 
                     Box(
@@ -1588,7 +1592,7 @@ fun Viewport2D(
                             .padding(horizontal = 6.dp, vertical = 3.dp)
                             .testTag("floorplan_2d_delete_btn")
                     ) {
-                        Text("حذف", color = AppColors.ErrorLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.vp2_delete), color = AppColors.ErrorLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
 
                     if (state.singleSelectedElement != null) {
@@ -1601,7 +1605,7 @@ fun Viewport2D(
                                 .padding(horizontal = 6.dp, vertical = 3.dp)
                                 .testTag("floorplan_2d_align_north_btn")
                         ) {
-                            Text("محاذاة شمال", color = AppColors.WarningLight, fontSize = 10.sp)
+                            Text(stringResource(R.string.vp2_align_north), color = AppColors.WarningLight, fontSize = 10.sp)
                         }
                     }
                 }
@@ -1617,7 +1621,7 @@ fun Viewport2D(
                         .testTag("floorplan_2d_toggle_all_dims_btn")
                 ) {
                     Text(
-                        text = if (showAllCabinetDimensions2D) "📏 الأبعاد: الكل" else "📏 الأبعاد: المحدد",
+                        text = if (showAllCabinetDimensions2D) stringResource(R.string.vp2_dims_all) else stringResource(R.string.vp2_dims_selected),
                         color = Color.White,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
@@ -1635,7 +1639,7 @@ fun Viewport2D(
                         .testTag("floorplan_2d_virtual_ruler_btn")
                 ) {
                     Text(
-                        text = if (isVirtualRulerActive) "📐 المسطرة الذكية: نشطة" else "📐 المسطرة الافتراضية",
+                        text = if (isVirtualRulerActive) stringResource(R.string.vp2_ruler_on) else stringResource(R.string.vp2_ruler_off),
                         color = if (isVirtualRulerActive) Color.White else AppColors.WarningPale,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
@@ -1681,9 +1685,9 @@ fun Viewport2D(
                 ) {
                     Text(
                         text = when {
-                            isResizingFurniture -> "📐 تغيير الحجم الفوري:"
-                            isDraggingFurniture -> "📏 تحريك فوري:"
-                            else -> "📏 أبعاد الخزانة:"
+                            isResizingFurniture -> stringResource(R.string.vp2_hud_resize)
+                            isDraggingFurniture -> stringResource(R.string.vp2_hud_drag)
+                            else -> stringResource(R.string.vp2_hud_dims)
                         },
                         color = when {
                             isResizingFurniture -> AppColors.WarningPale
@@ -1695,13 +1699,12 @@ fun Viewport2D(
                     )
 
                     Text(
-                        text = "العرض W: $wMm مم (${String.format(java.util.Locale.US, "%.1f", wMm / 10f)} سم)" +
-                                (if (dWMm != 0) " [${if (dWMm > 0) "+$dWMm" else "$dWMm"}]" else "") +
-                                " | العمق D: $dMm مم (${String.format(java.util.Locale.US, "%.1f", dMm / 10f)} سم)" +
-                                (if (dDMm != 0) " [${if (dDMm > 0) "+$dDMm" else "$dDMm"}]" else "") +
-                                " | الارتفاع H: $hMm مم" +
-                                " | الموضع: ($xMm, $zMm مم)" +
-                                (if (dXMm != 0 || dZMm != 0) " [ΔX:$dXMm, ΔZ:$dZMm]" else ""),
+                        text = stringResource(R.string.vp2_hud_fmt, wMm, wMm / 10f,
+                                if (dWMm != 0) " [${if (dWMm > 0) "+$dWMm" else "$dWMm"}]" else "",
+                                dMm, dMm / 10f,
+                                if (dDMm != 0) " [${if (dDMm > 0) "+$dDMm" else "$dDMm"}]" else "",
+                                hMm, xMm, zMm,
+                                if (dXMm != 0 || dZMm != 0) " [ΔX:$dXMm, ΔZ:$dZMm]" else ""),
                         color = Color.White,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
@@ -1709,10 +1712,10 @@ fun Viewport2D(
 
                     // Quick 2D Width/Depth Resize Pills (50mm = 5cm steps, recorded in Undo/Redo stack)
                     listOf(
-                        "+5سم عرض" to Triple(50f, 0f, "resize_2d_w_plus"),
-                        "-5سم عرض" to Triple(-50f, 0f, "resize_2d_w_minus"),
-                        "+5سم عمق" to Triple(0f, 50f, "resize_2d_d_plus"),
-                        "-5سم عمق" to Triple(0f, -50f, "resize_2d_d_minus")
+                        R.string.vp2_resize_w_plus to Triple(50f, 0f, "resize_2d_w_plus"),
+                        R.string.vp2_resize_w_minus to Triple(-50f, 0f, "resize_2d_w_minus"),
+                        R.string.vp2_resize_d_plus to Triple(0f, 50f, "resize_2d_d_plus"),
+                        R.string.vp2_resize_d_minus to Triple(0f, -50f, "resize_2d_d_minus")
                     ).forEach { (btnLabel, spec) ->
                         val (dw, dd, tag) = spec
                         Box(
@@ -1733,7 +1736,7 @@ fun Viewport2D(
                                 .testTag(tag)
                         ) {
                             Text(
-                                text = btnLabel,
+                                text = stringResource(btnLabel),
                                 color = AppColors.WarningLight,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
@@ -1761,8 +1764,9 @@ fun Viewport2D(
                             .clip(RoundedCornerShape(5.dp))
                             .background(AppColors.Error)
                     )
+                    val collisionFallback = stringResource(R.string.vp2_collision_fallback)
                     Text(
-                        text = col.message.ifBlank { "⛔ مؤشر التصادم: تداخل هندسي أو انتهاك للخلوص الإرجونومي القياسي" },
+                        text = col.message.ifBlank { collisionFallback },
                         color = AppColors.ErrorSoft,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
@@ -1788,13 +1792,13 @@ fun Viewport2D(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "سجل أوامر المخطط 2D (Undo: ${undoRedo.undoCount} | Redo: ${undoRedo.redoCount})",
+                                text = stringResource(R.string.vp2_history_title_fmt, undoRedo.undoCount, undoRedo.redoCount),
                                 color = AppColors.Accent,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "إغلاق ✕",
+                                text = stringResource(R.string.vp2_close),
                                 color = AppColors.TextSecondary,
                                 fontSize = 10.sp,
                                 modifier = Modifier.clickable { showCommandHistoryPanel = false }
@@ -1807,7 +1811,7 @@ fun Viewport2D(
 
                         if (undoRedo.undoStackEntries.isEmpty() && undoRedo.redoStackEntries.isEmpty()) {
                             Text(
-                                text = "لم يتم تسجيل تعديلات بعد. قم بوضع أو سحب الخزائن أو تعديل أبعاد الغرفة للتراجع/الإعادة.",
+                                text = stringResource(R.string.vp2_history_empty),
                                 color = AppColors.TextSecondary,
                                 fontSize = 10.sp,
                                 modifier = Modifier.padding(vertical = 8.dp)
@@ -1820,7 +1824,7 @@ fun Viewport2D(
                                 if (undoRedo.redoStackEntries.isNotEmpty()) {
                                     item {
                                         Text(
-                                            text = "الإعادات المتاحة (انقر للإعادة):",
+                                            text = stringResource(R.string.vp2_redo_list_title),
                                             color = AppColors.Warning,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.SemiBold
@@ -1871,7 +1875,7 @@ fun Viewport2D(
                                 if (undoRedo.undoStackEntries.isNotEmpty()) {
                                     item {
                                         Text(
-                                            text = "التراجعات المتاحة (انقر للتراجع حتى الخطوة):",
+                                            text = stringResource(R.string.vp2_undo_list_title),
                                             color = AppColors.SuccessLight,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.SemiBold
