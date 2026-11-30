@@ -80,7 +80,7 @@ fun SketchCanvasDialog(
     // composition (after a rotation) instead of starting empty.
     var strokes by remember { mutableStateOf(viewModel.sketchStrokes.value) }
     var currentStrokePoints by remember { mutableStateOf(listOf<Offset>()) }
-    var activeStrokeType by remember { mutableStateOf(StrokeType.WALL) }
+    var activeStrokeType by rememberSaveable(stateSaver = enumStateSaver(StrokeType.entries)) { mutableStateOf(StrokeType.WALL) }
 
     // Realistic Sketching & Instant 3D Settings (enabled by default as requested)
     var isMagneticAutoSnapEnabled by rememberSaveable { mutableStateOf(true) }
@@ -625,26 +625,29 @@ fun SketchCanvasDialog(
                             }
 
                             // 2. Realistic Architectural Millimeter / Centimeter Blueprint Grid
+                            // Phase D Slice 1 (audit F20) — was 7% / 16% alpha,
+                            // nearly invisible on the dark background; now 20% /
+                            // 30%, still subtle but clearly visible.
                             val minorStep = 20f
                             val majorStep = 100f
                             var gx = 0f
                             while (gx < size.width) {
-                                drawLine(AppColors.Accent.copy(alpha = 0.07f), Offset(gx, 0f), Offset(gx, size.height), strokeWidth = 0.8f)
+                                drawLine(AppColors.Accent.copy(alpha = 0.20f), Offset(gx, 0f), Offset(gx, size.height), strokeWidth = 0.8f)
                                 gx += minorStep
                             }
                             var gy = 0f
                             while (gy < size.height) {
-                                drawLine(AppColors.Accent.copy(alpha = 0.07f), Offset(0f, gy), Offset(size.width, gy), strokeWidth = 0.8f)
+                                drawLine(AppColors.Accent.copy(alpha = 0.20f), Offset(0f, gy), Offset(size.width, gy), strokeWidth = 0.8f)
                                 gy += minorStep
                             }
                             gx = 0f
                             while (gx < size.width) {
-                                drawLine(AppColors.Accent.copy(alpha = 0.16f), Offset(gx, 0f), Offset(gx, size.height), strokeWidth = 1.4f)
+                                drawLine(AppColors.Accent.copy(alpha = 0.30f), Offset(gx, 0f), Offset(gx, size.height), strokeWidth = 1.4f)
                                 gx += majorStep
                             }
                             gy = 0f
                             while (gy < size.height) {
-                                drawLine(AppColors.Accent.copy(alpha = 0.16f), Offset(0f, gy), Offset(size.width, gy), strokeWidth = 1.4f)
+                                drawLine(AppColors.Accent.copy(alpha = 0.30f), Offset(0f, gy), Offset(size.width, gy), strokeWidth = 1.4f)
                                 gy += majorStep
                             }
 

@@ -1632,7 +1632,8 @@ private fun JsonDataExportSection(
                                 },
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                 modifier = Modifier
-                                    .height(30.dp)
+                                    // Phase D Slice 1 (audit F14) — 48dp touch target.
+                                    .height(48.dp)
                                     .testTag("btn_copy_json_clipboard")
                             ) {
                                 Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(14.dp))

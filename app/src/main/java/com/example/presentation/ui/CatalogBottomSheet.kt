@@ -68,13 +68,13 @@ fun CatalogBottomSheet(
     onOpenPhotoCabinetDesigner: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    var selectedCategory by remember { mutableStateOf<ElementCategory?>(null) } // null = All or selected
-    var activeCategory by remember { mutableStateOf(ElementCategory.BASE_CABINET) }
+    var selectedCategory by rememberSaveable(stateSaver = nullableEnumStateSaver(ElementCategory.entries)) { mutableStateOf<ElementCategory?>(null) } // null = All or selected
+    var activeCategory by rememberSaveable(stateSaver = enumStateSaver(ElementCategory.entries)) { mutableStateOf(ElementCategory.BASE_CABINET) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var showAllCategories by rememberSaveable { mutableStateOf(false) }
     var showCornersOnly by rememberSaveable { mutableStateOf(false) }
     var showDrawersOnly by rememberSaveable { mutableStateOf(false) }
-    var selectedTextureBg by remember { mutableStateOf(CatalogTextureBackground.NATURAL_OAK) }
+    var selectedTextureBg by rememberSaveable(stateSaver = enumStateSaver(CatalogTextureBackground.entries)) { mutableStateOf(CatalogTextureBackground.NATURAL_OAK) }
 
     val allUnits = remember { KitchenElementType.values().toList() }
     // Localized titles for search + display (Batch 11): stringResource in
@@ -246,7 +246,8 @@ fun CatalogBottomSheet(
                                 if (isSelected) AppColors.Accent else AppColors.SurfaceVariant
                             ),
                             modifier = Modifier
-                                .height(32.dp)
+                                // Phase D Slice 1 (audit F14) — 48dp touch target.
+                                .height(48.dp)
                                 .clickable { selectedTextureBg = bg }
                                 .testTag("catalog_bg_swatch_${bg.id}")
                         ) {

@@ -93,7 +93,7 @@ internal fun ModelImporterDialogContent(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    var selectedSourceChoice by remember { mutableStateOf(initialSourceChoice) }
+    var selectedSourceChoice by rememberSaveable(stateSaver = enumStateSaver(ImportSourceChoice.entries)) { mutableStateOf(initialSourceChoice) }
     var isLoading by remember { mutableStateOf(false) }
     var importResult by remember { mutableStateOf<ImportResult<Any>?>(null) }
     var importedMesh by remember { mutableStateOf<ImportedMesh?>(null) }

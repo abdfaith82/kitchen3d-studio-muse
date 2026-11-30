@@ -73,10 +73,10 @@ fun LayersPanelDialog(
                             )
 
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                TextButton(onClick = onSelectAll, modifier = Modifier.height(32.dp)) {
+                                TextButton(onClick = onSelectAll, modifier = Modifier.height(48.dp)) {
                                     Text(stringResource(R.string.lay_select_all), fontSize = 11.sp, color = AppColors.Accent)
                                 }
-                                TextButton(onClick = onClearSelection, modifier = Modifier.height(32.dp)) {
+                                TextButton(onClick = onClearSelection, modifier = Modifier.height(48.dp)) {
                                     Text(stringResource(R.string.lay_clear), fontSize = 11.sp, color = AppColors.TextSecondary)
                                 }
                             }

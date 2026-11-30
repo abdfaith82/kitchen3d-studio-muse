@@ -62,7 +62,7 @@ internal fun GeminiKitchenDesignDialogContent(
     var depthInput by rememberSaveable(currentRoom.depthMm) { mutableStateOf(currentRoom.depthMm.toInt().toString()) }
     var heightInput by rememberSaveable(currentRoom.heightMm) { mutableStateOf(currentRoom.heightMm.toInt().toString()) }
     var selectedShape by remember(currentRoom.layoutShape) { mutableStateOf(currentRoom.layoutShape) }
-    var selectedStyle by remember { mutableStateOf(KitchenAiStylePreference.ROYAL_OAK_AND_CHARCOAL) }
+    var selectedStyle by rememberSaveable(stateSaver = enumStateSaver(KitchenAiStylePreference.entries)) { mutableStateOf(KitchenAiStylePreference.ROYAL_OAK_AND_CHARCOAL) }
     var includeIsland by rememberSaveable { mutableStateOf(currentRoom.widthMm >= 4200f && currentRoom.depthMm >= 3600f) }
     var customNotes by rememberSaveable { mutableStateOf("") }
     // v1.7/v1.8 — free provider key (Gemini or Groq), encrypted on-device.

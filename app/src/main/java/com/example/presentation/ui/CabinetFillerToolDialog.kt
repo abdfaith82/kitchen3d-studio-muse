@@ -62,7 +62,7 @@ internal fun CabinetFillerToolDialogContent(
 ) {
     val context = LocalContext.current
 
-    var selectedWall by remember { mutableStateOf(selectedWallSide) }
+    var selectedWall by rememberSaveable(stateSaver = enumStateSaver(WallSide.entries)) { mutableStateOf(selectedWallSide) }
     val defaultWallLenMm = remember(selectedWall, room) {
         when (selectedWall) {
             WallSide.NORTH, WallSide.SOUTH -> room.widthMm
@@ -74,7 +74,7 @@ internal fun CabinetFillerToolDialogContent(
         mutableStateOf(defaultWallLenMm.roundToInt().toString())
     }
     var selectedTier by remember { mutableStateOf(FillerTargetTier.BASE_ROW) }
-    var selectedStrategy by remember { mutableStateOf(FillerDistributionStrategy.SYMMETRIC_BOTH_ENDS) }
+    var selectedStrategy by rememberSaveable(stateSaver = enumStateSaver(FillerDistributionStrategy.entries)) { mutableStateOf(FillerDistributionStrategy.SYMMETRIC_BOTH_ENDS) }
     var minFillerWidthTextMm by rememberSaveable { mutableStateOf("10") }
     var maxSingleStripTextMm by rememberSaveable { mutableStateOf("600") }
     var splitWideGaps by rememberSaveable { mutableStateOf(false) }

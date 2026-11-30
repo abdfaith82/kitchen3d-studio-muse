@@ -117,7 +117,7 @@ fun CameraControlPanel(
             // preset/realistic-view tap so the result is visible at once.
             Column(
                 modifier = Modifier
-                    .heightIn(max = 520.dp)
+                    .heightIn(max = FloatingPanelMaxHeight)
                     .verticalScroll(rememberScrollState())
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),

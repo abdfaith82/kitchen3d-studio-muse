@@ -126,6 +126,9 @@ fun Viewport3D(
     externalDragType: KitchenElementType? = null,
     externalDragRootOffset: Offset? = null,
     onExternalDragWorldUpdate: ((Float, Float) -> Unit)? = null,
+    // Phase D Slice 1 (audit F19) — the hide-all-panels switch in
+    // KitchenStudioScreen hides this panel along with the others.
+    panelsHidden: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val room = state.project.room
@@ -1744,7 +1747,7 @@ fun Viewport3D(
             }
 
             // Interactive 3D Wall & Floor Visual Harmony Tool (أداة تغيير ألوان الحوائط والأرضيات في بيئة 3D لمعاينة التناسق البصري)
-            if (isWallFloorHarmonyOpen) {
+            if (isWallFloorHarmonyOpen && !panelsHidden) {
                 val wallCol = Color(room.wallFinish.colorHex)
                 val floorCol = Color(room.floorMaterial.colorHex)
                 val cabMat = elements.firstOrNull()?.material ?: MaterialFinish.NATURAL_OAK
@@ -1763,7 +1766,7 @@ fun Viewport3D(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(top = 154.dp, end = 10.dp)
-                        .width(340.dp)
+                        .responsivePanelWidth(maxWidth = 340.dp)
                         .testTag("viewport_3d_wall_floor_harmony_bar")
                 ) {
                     Column(

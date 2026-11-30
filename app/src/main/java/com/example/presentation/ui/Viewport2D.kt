@@ -87,6 +87,9 @@ fun Viewport2D(
     externalDragType: KitchenElementType? = null,
     externalDragRootOffset: Offset? = null,
     onExternalDragWorldUpdate: ((Float, Float) -> Unit)? = null,
+    // Phase D Slice 1 (audit F19) — the hide-all-panels switch in
+    // KitchenStudioScreen hides this panel along with the others.
+    panelsHidden: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -1812,13 +1815,13 @@ fun Viewport2D(
             }
 
             // 9C. Expandable Command History Stack Panel (Undo & Redo Stacks with Multi-Step Revert)
-            AnimatedVisibility(visible = showCommandHistoryPanel) {
+            AnimatedVisibility(visible = showCommandHistoryPanel && !panelsHidden) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = AppColors.Background.copy(alpha = 0.95f),
                     border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.Accent.copy(alpha = 0.33f)),
                     modifier = Modifier
-                        .width(340.dp)
+                        .responsivePanelWidth(maxWidth = 340.dp)
                         .heightIn(max = 260.dp)
                         .testTag("floorplan_2d_history_panel")
                 ) {
