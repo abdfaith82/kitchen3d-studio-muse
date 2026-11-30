@@ -224,7 +224,30 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                         proj
                     }
                 }
-                _uiState.update { it.copy(project = cleanProj) }
+                // Phase E step 5 — stale-echo guard (regression test in
+                // KitchenEditorViewModelTest: "initial repository echo does
+                // not clobber a newer local edit"). The repository lags
+                // uiState by up to the 400 ms settle window, so an emission
+                // can be older than the live state; adopting it wholesale
+                // used to revert the user's just-made edit (e.g. a floor
+                // change made right after launch snapped back when the
+                // initial sanitize echo landed). Adopt wholesale ONLY for
+                // a different project id — that is loadSavedProject, the
+                // one flow that relies on this collector (every other
+                // writer updates uiState directly). For the same project,
+                // adopt only overlap-sanitized element positions, and only
+                // when room and elements are otherwise identical to the
+                // live state; any other same-id emission is a stale echo
+                // and is dropped.
+                _uiState.update { cur ->
+                    val current = cur.project
+                    when {
+                        cleanProj.id != current.id -> cur.copy(project = cleanProj)
+                        cleanProj.room == current.room && current.elements == proj.elements ->
+                            cur.copy(project = current.copy(elements = cleanProj.elements))
+                        else -> cur
+                    }
+                }
             }
         }
         viewModelScope.launch {

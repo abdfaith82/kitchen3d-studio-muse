@@ -52,12 +52,17 @@ class KitchenEditorViewModelTest {
 
     private val repository = KitchenProjectRepositoryImpl(dao = null)
 
-    private fun newViewModel(): KitchenEditorViewModel {
+    private fun newViewModel(settle: Boolean = true): KitchenEditorViewModel {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        return KitchenEditorViewModel(
+        val viewModel = KitchenEditorViewModel(
             application = app,
             repository = repository
         )
+        // Let the initial repository echo (overlap sanitization) land
+        // before the test captures its baseline, so whole-project
+        // equality assertions compare against the settled state.
+        if (settle) idleMainLooper()
+        return viewModel
     }
 
     /** Runs viewModelScope work posted to the main looper (e.g. loadTemplate). */
@@ -169,6 +174,27 @@ class KitchenEditorViewModelTest {
 
         viewModel.redo()
         assertEquals(second, viewModel.uiState.value.project.room.floorMaterial)
+    }
+
+    @Test
+    fun `initial repository echo does not clobber a newer local edit`() {
+        // Regression test for the stale-echo bug fixed in Phase E step 5:
+        // the ViewModel collects repository.getProject() and the initial
+        // emission is overlap-sanitized on Dispatchers.Default, so it can
+        // land AFTER a local edit made right after launch. Adopting it
+        // wholesale reverted the edit (the floor snapped back to the
+        // template's finish). The collector must now drop a same-id
+        // emission whose room differs from the live state.
+        val viewModel = newViewModel(settle = false)
+        val startFloor = viewModel.uiState.value.project.room.floorMaterial
+        val next = MaterialFinish.ALL_FINISHES.first { it != startFloor }
+
+        viewModel.changeFloorMaterial(next)
+        // Pump the main looper so the initial echo lands now.
+        idleMainLooper()
+        idleMainLooper()
+
+        assertEquals(next, viewModel.uiState.value.project.room.floorMaterial)
     }
 
     // ---- dialog state transitions ----
