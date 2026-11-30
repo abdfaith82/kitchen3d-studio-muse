@@ -40,6 +40,7 @@ fun ImportHubDialog(
     initialTab: ImportHubTab,
     state: KitchenEditorUiState,
     onMoveElement: (String, Vector3) -> Unit,
+    onDragEndCommit: (String, Vector3) -> Unit = { _, _ -> },
     onSelectElement: (String?) -> Unit,
     onAddElement: (KitchenElementType) -> Unit,
     onLoadTemplate: (String) -> Unit,
@@ -89,6 +90,7 @@ fun ImportHubDialog(
                 else -> PerspectiveOverlayDialogContent(
                     state = state,
                     onMoveElement = onMoveElement,
+                    onDragEndCommit = onDragEndCommit,
                     onSelectElement = onSelectElement,
                     onAddElement = onAddElement,
                     onLoadTemplate = onLoadTemplate,

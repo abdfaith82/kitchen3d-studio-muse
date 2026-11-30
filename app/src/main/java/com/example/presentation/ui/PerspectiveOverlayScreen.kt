@@ -105,6 +105,13 @@ data class InpaintCleanRegion(
 internal fun PerspectiveOverlayDialogContent(
     state: KitchenEditorUiState,
     onMoveElement: (String, Vector3) -> Unit,
+    // Phase E step 6 sub-slice 7 — drag-end commit for element drags: fired
+    // from onDragEnd AND onDragCancel (a cancelled gesture still moved the
+    // element, so its final position must persist — same rule as Viewport2D).
+    // Carries (elementId, drag-start position), the same shape as
+    // commitTransformCommand, so a future undo decision can reuse the wiring.
+    // Defaults to no-op so existing call sites keep compiling unchanged.
+    onDragEndCommit: (String, Vector3) -> Unit = { _, _ -> },
     onSelectElement: (String?) -> Unit = {},
     onAddElement: (KitchenElementType) -> Unit = {},
     onLoadTemplate: (String) -> Unit = {},
@@ -813,12 +820,32 @@ internal fun PerspectiveOverlayDialogContent(
                                         }
                                     },
                                     onDragEnd = {
+                                        // Phase E step 6 sub-slice 7 — the element
+                                        // drag ends here: persist NOW instead of
+                                        // waiting out the 400 ms settle window.
+                                        // Pin/inpaint drags never set
+                                        // draggedElementId, so they skip this.
+                                        val commitId = draggedElementId
+                                        val commitStart = arDragStartPos
+                                        if (commitId != null && commitStart != null) {
+                                            onDragEndCommit(commitId, commitStart)
+                                        }
                                         draggedPinIndex = -1
                                         draggedElementId = null
                                         arDragStartPos = null
                                         arAccumDeltaWorld = Vector3.ZERO
                                     },
                                     onDragCancel = {
+                                        // Phase E step 6 sub-slice 7 — a cancelled
+                                        // gesture still moved the element (live
+                                        // moves already applied), so its final
+                                        // position persists here too, mirroring
+                                        // Viewport2D's onDragCancel commit.
+                                        val commitId = draggedElementId
+                                        val commitStart = arDragStartPos
+                                        if (commitId != null && commitStart != null) {
+                                            onDragEndCommit(commitId, commitStart)
+                                        }
                                         draggedPinIndex = -1
                                         draggedElementId = null
                                         arDragStartPos = null

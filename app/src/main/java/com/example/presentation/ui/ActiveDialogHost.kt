@@ -301,6 +301,12 @@ fun ActiveDialogHost(
                         autoAlignRotation = true
                     )
                 },
+                // Phase E step 6 sub-slice 7 — overlay drag-end persistence.
+                // Flush-only BY DESIGN (not commitTransformCommand): overlay
+                // drags never created an undo entry, and adding one here
+                // would silently change undo behaviour. The flush carries the
+                // freshest project, so the dropped position is written at once.
+                onDragEndCommit = { _, _ -> viewModel.flushPendingSettle() },
                 onSelectElement = { id ->
                     if (id != null) viewModel.selectElement(id) else viewModel.clearSelection()
                 },

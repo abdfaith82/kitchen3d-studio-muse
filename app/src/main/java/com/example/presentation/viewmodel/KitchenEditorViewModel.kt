@@ -564,6 +564,18 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         }
     }
 
+    /**
+     * Phase E step 6 sub-slice 7 — drag-end persistence for the perspective
+     * overlay: its element drags previously persisted via the 400 ms settle
+     * only, so backgrounding the app inside the window lost the drop.
+     * Flush-only by design — unlike [commitTransformCommand] it creates NO
+     * undo entry: overlay drags never had one, and adding one would change
+     * undo behaviour. The flush carries the freshest project.
+     */
+    fun flushPendingSettle() {
+        stateHolder.flushSettleNow(_uiState.value.project)
+    }
+
     fun commitTransformCommand(elementId: String, oldPos: Vector3, oldRot: Float, oldDims: Vector3) {
         // Slice 5 — commit-on-release: this is the drag-end callback for every
         // drag path (Viewport2D onDragEnd/onDragCancel, Viewport3D pointer-up,
