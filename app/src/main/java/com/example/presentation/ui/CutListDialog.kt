@@ -132,7 +132,7 @@ internal fun CutListDialogContent(
                 }
             }
 
-            items(cabinets) { cabinet ->
+            items(cabinets, key = { it.id }) { cabinet ->
                 val parts = partsByCabinet[cabinet].orEmpty()
                 val hardware = hardwareByCabinet[cabinet].orEmpty()
                 Card(colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark)) {

@@ -154,7 +154,7 @@ internal fun ParametricCabinetDialogContent(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    items(CabinetStyleArchetype.values()) { arch ->
+                    items(CabinetStyleArchetype.values(), key = { it }) { arch ->
                         FilterChip(
                             selected = selectedArchetype == arch,
                             onClick = { selectedArchetype = arch },
@@ -584,7 +584,7 @@ internal fun ParametricCabinetDialogContent(
                             HorizontalDivider(color = AppColors.SurfaceVariant)
                             Text(stringResource(R.string.pcab_door_title), color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
-                                items(DoorStyle.values()) { style ->
+                                items(DoorStyle.values(), key = { it }) { style ->
                                     FilterChip(
                                         selected = doorStyle == style,
                                         onClick = { doorStyle = style },
@@ -603,7 +603,7 @@ internal fun ParametricCabinetDialogContent(
                             HorizontalDivider(color = AppColors.SurfaceVariant)
                             Text(stringResource(R.string.pcab_handle_title), color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
-                                items(HandleStyle.values()) { style ->
+                                items(HandleStyle.values(), key = { it }) { style ->
                                     FilterChip(
                                         selected = handleStyle == style,
                                         onClick = { handleStyle = style },

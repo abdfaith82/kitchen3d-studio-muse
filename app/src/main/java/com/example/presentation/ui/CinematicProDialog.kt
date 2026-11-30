@@ -73,7 +73,7 @@ internal fun CinematicProDialogContent(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(tabs.indices.toList()) { index ->
+                    items(tabs.indices.toList(), key = { it }) { index ->
                         FilterChip(
                             selected = tab == index,
                             onClick = { tab = index },
@@ -161,7 +161,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(CinematicTimeOfDay.values().toList()) { time ->
+                items(CinematicTimeOfDay.values().toList(), key = { it }) { time ->
                     FilterChip(
                         selected = selectedTime == time,
                         onClick = {
@@ -194,7 +194,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(FilmLook.values().toList()) { look ->
+                items(FilmLook.values().toList(), key = { it }) { look ->
                     FilterChip(
                         selected = selectedLook == look,
                         onClick = { selectedLook = look },
@@ -212,7 +212,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(CinematicLens.values().toList()) { lens ->
+                items(CinematicLens.values().toList(), key = { it }) { lens ->
                     FilterChip(
                         selected = selectedLens == lens,
                         onClick = { selectedLens = lens },
@@ -231,7 +231,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(RenderAspectRatio.values().toList()) { aspect ->
+                items(RenderAspectRatio.values().toList(), key = { it }) { aspect ->
                     FilterChip(
                         selected = selectedAspect == aspect,
                         onClick = { selectedAspect = aspect },
@@ -348,7 +348,7 @@ private fun GlobalStylesTab(viewModel: KitchenEditorViewModel) {
                 fontSize = 13.sp
             )
         }
-        items(GlobalKitchenStyle.values().toList()) { style ->
+        items(GlobalKitchenStyle.values().toList(), key = { it }) { style ->
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = AppColors.Surface,
@@ -432,7 +432,7 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
         item {
             SectionTitle(stringResource(R.string.cinepro_section_promode))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(ProCameraMode.values().toList()) { mode ->
+                items(ProCameraMode.values().toList(), key = { it }) { mode ->
                     FilterChip(
                         selected = selectedMode == mode,
                         onClick = { selectedMode = mode },
@@ -496,7 +496,7 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                 fontSize = 12.sp
             )
         }
-        items(keyframes.indices.toList()) { index ->
+        items(keyframes.indices.toList(), key = { it }) { index ->
             val kf = keyframes[index]
             Surface(
                 shape = RoundedCornerShape(10.dp),

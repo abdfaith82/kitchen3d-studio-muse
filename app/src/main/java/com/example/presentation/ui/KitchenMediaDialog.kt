@@ -447,7 +447,7 @@ internal fun KitchenMediaDialogContent(
                             )
                         }
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            items(FREE_IMAGE_SITES) { site ->
+                            items(FREE_IMAGE_SITES, key = { it.id }) { site ->
                                 val sel = FREE_IMAGE_SITES[selectedSite] == site
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
@@ -652,7 +652,7 @@ internal fun KitchenMediaDialogContent(
                             }
                             item {
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    items(KitchenAiStylePreference.entries) { s ->
+                                    items(KitchenAiStylePreference.entries, key = { it }) { s ->
                                         val sel = style == s
                                         Surface(
                                             shape = RoundedCornerShape(10.dp),
@@ -890,7 +890,7 @@ internal fun KitchenMediaDialogContent(
                             }
                             item {
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    items(MagicHourClient.FREE_MODELS) { m ->
+                                    items(MagicHourClient.FREE_MODELS, key = { it }) { m ->
                                         val sel = videoModel == m
                                         Surface(
                                             shape = RoundedCornerShape(10.dp),

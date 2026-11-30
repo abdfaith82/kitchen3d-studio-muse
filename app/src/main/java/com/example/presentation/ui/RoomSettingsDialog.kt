@@ -633,7 +633,7 @@ fun RoomSettingsDialog(
                                             Spacer(modifier = Modifier.height(8.dp))
 
                                             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                                items(UtilityPointType.values()) { uType ->
+                                                items(UtilityPointType.values(), key = { it }) { uType ->
                                                     FilterChip(
                                                         selected = selectedUtilityType == uType,
                                                         onClick = {

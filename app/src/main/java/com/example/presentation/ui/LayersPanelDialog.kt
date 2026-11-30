@@ -120,7 +120,7 @@ fun LayersPanelDialog(
                         .heightIn(max = 160.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    items(LayerType.values()) { layer ->
+                    items(LayerType.values(), key = { it }) { layer ->
                         val isHidden = layer in state.hiddenLayers
                         val isLocked = layer in state.lockedLayers
                         val elementCount = state.project.elements.count { it.layer == layer }
@@ -179,7 +179,7 @@ fun LayersPanelDialog(
                             .heightIn(max = 100.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        items(state.project.groups) { grp ->
+                        items(state.project.groups, key = { it.id }) { grp ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()

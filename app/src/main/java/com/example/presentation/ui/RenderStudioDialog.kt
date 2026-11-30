@@ -691,7 +691,7 @@ internal fun RenderStudioDialogContent(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     // Resolution quick selector pills
-                                    items(RenderResolutionPreset.entries) { preset ->
+                                    items(RenderResolutionPreset.entries, key = { it }) { preset ->
                                         val isSelected = selectedResolution == preset
                                         Surface(
                                             shape = RoundedCornerShape(10.dp),
@@ -1170,7 +1170,7 @@ private fun Cinematic4KStudioMainScreen(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(CinematicMoodPreset.entries) { preset ->
+                        items(CinematicMoodPreset.entries, key = { it }) { preset ->
                             val isSelected = activeMoodPreset == preset
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
@@ -1221,7 +1221,7 @@ private fun Cinematic4KStudioMainScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(CinematicCameraShot.entries) { shot ->
+                        items(CinematicCameraShot.entries, key = { it }) { shot ->
                             val isSelected = selectedCameraShot == shot
                             FilterChip(
                                 selected = isSelected,
@@ -1691,7 +1691,7 @@ private fun LightingTabContent(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(EnvironmentPreset.entries) { preset ->
+                        items(EnvironmentPreset.entries, key = { it }) { preset ->
                             FilterChip(
                                 selected = selectedEnv == preset,
                                 onClick = { onSelectEnv(preset) },
@@ -1746,7 +1746,7 @@ private fun LightingTabContent(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(DaylightSimulation.SCENARIOS) { (label, hour) ->
+                        items(DaylightSimulation.SCENARIOS, key = { it.first }) { (label, hour) ->
                             FilterChip(
                                 selected = kotlin.math.abs(daylightHour - hour) < 0.5f,
                                 onClick = { applyDaylight(hour) },
@@ -1921,7 +1921,7 @@ private fun MaterialsAndDeviceTabContent(
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(listOf(QualityLevel.LOW, QualityLevel.MEDIUM, QualityLevel.HIGH)) { q ->
+                        items(listOf(QualityLevel.LOW, QualityLevel.MEDIUM, QualityLevel.HIGH), key = { it }) { q ->
                             FilterChip(
                                 selected = currentQuality == q,
                                 onClick = { onSelectQuality(q) },
@@ -1942,7 +1942,7 @@ private fun MaterialsAndDeviceTabContent(
             )
         }
 
-        items(PbrMaterial.ALL_PBR_PRESETS) { mat ->
+        items(PbrMaterial.ALL_PBR_PRESETS, key = { it.id }) { mat ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = AppColors.SurfaceDark)

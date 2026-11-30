@@ -738,7 +738,7 @@ internal fun AluminumMelamineCalculatorDialogContent(
                                             modifier = Modifier.weight(1.6f),
                                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
-                                            items(availableBarLengthsMm) { barLen ->
+                                            items(availableBarLengthsMm, key = { it }) { barLen ->
                                                 val isSel = abs(standardBarLengthMm - barLen) < 2f
                                                 FilterChip(
                                                     selected = isSel,
@@ -989,7 +989,7 @@ internal fun AluminumMelamineCalculatorDialogContent(
                                 Spacer(modifier = Modifier.height(6.dp))
 
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    items(AluminumProfileSystem.entries) { sys ->
+                                    items(AluminumProfileSystem.entries, key = { it }) { sys ->
                                         FilterChip(
                                             selected = selectedSystem == sys,
                                             onClick = {

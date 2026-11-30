@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -183,7 +184,7 @@ internal fun BillOfMaterialsDialogContent(
                         )
                     }
 
-                    items(bom.items) { item ->
+                    itemsIndexed(bom.items, key = { index, item -> "${index}_${item.typeCode}_${item.name}_${item.dimensionsMm}" }) { _, item ->
                         val formattedDims = MeasurementUnitSystem.formatDimensions(
                             widthMm = item.widthMm,
                             heightMm = item.heightMm,
@@ -270,7 +271,7 @@ internal fun BillOfMaterialsDialogContent(
                             )
                         }
                     } else {
-                        items(bom.matchedAccessories) { matched ->
+                        itemsIndexed(bom.matchedAccessories, key = { index, matched -> "${index}_${matched.accessory}" }) { _, matched ->
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
                                 color = AppColors.Surface,

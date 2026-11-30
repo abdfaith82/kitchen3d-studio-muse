@@ -99,7 +99,7 @@ internal fun SmartAccessoriesDialogContent(
                         .weight(1f, fill = false),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(InternalAccessoryType.entries) { accessory ->
+                    items(InternalAccessoryType.entries, key = { it }) { accessory ->
                         val isEnabled = accessory.id in enabledAccessoryIds
                         val compatibleUnits = elements.filter { it.type in accessory.compatibleTypes }
                         val isCompatibleWithCurrentLayout = compatibleUnits.isNotEmpty()

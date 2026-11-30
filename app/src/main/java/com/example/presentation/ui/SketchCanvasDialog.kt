@@ -353,7 +353,7 @@ fun SketchCanvasDialog(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        items(StrokeType.values()) { type ->
+                        items(StrokeType.values(), key = { it }) { type ->
                             FilterChip(
                                 selected = activeStrokeType == type && !isCalibrating,
                                 onClick = {

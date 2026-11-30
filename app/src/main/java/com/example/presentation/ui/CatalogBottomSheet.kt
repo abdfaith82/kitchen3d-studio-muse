@@ -236,7 +236,7 @@ fun CatalogBottomSheet(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    items(CatalogTextureBackground.values()) { bg ->
+                    items(CatalogTextureBackground.values(), key = { it }) { bg ->
                         val isSelected = selectedTextureBg == bg
                         Surface(
                             shape = RoundedCornerShape(8.dp),
@@ -342,7 +342,7 @@ fun CatalogBottomSheet(
                         modifier = Modifier.testTag("catalog_filter_corners")
                     )
                 }
-                items(ElementCategory.values()) { cat ->
+                items(ElementCategory.values(), key = { it }) { cat ->
                     val count = allUnits.count { it.category == cat }
                     FilterChip(
                         selected = !showAllCategories && !showCornersOnly && !showDrawersOnly && activeCategory == cat,

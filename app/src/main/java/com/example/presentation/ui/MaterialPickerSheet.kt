@@ -414,7 +414,7 @@ fun MaterialPickerSheet(
                     .fillMaxWidth()
                     .heightIn(max = 350.dp)
             ) {
-                items(allFinishes) { finish ->
+                items(allFinishes, key = { it.id }) { finish ->
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = AppColors.Surface,

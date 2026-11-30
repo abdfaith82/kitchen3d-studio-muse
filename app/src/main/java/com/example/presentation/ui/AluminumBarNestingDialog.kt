@@ -263,7 +263,7 @@ internal fun AluminumBarNestingDialogContent(
                                 modifier = Modifier.weight(1.6f),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                items(availableBarLengthsMm) { barLenMm ->
+                                items(availableBarLengthsMm, key = { it }) { barLenMm ->
                                     val isSelected = if (selectedStrategy == AluminumNestingStrategy.MULTI_STOCK_OPTIMAL) {
                                         true
                                     } else {
@@ -349,7 +349,7 @@ internal fun AluminumBarNestingDialogContent(
                                 modifier = Modifier.weight(1.8f),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                items(AluminumNestingStrategy.values()) { strategy ->
+                                items(AluminumNestingStrategy.values(), key = { it }) { strategy ->
                                     FilterChip(
                                         selected = selectedStrategy == strategy,
                                         onClick = { selectedStrategy = strategy },
@@ -609,7 +609,7 @@ internal fun AluminumBarNestingDialogContent(
                                         "GLASS_FRAME_V" to R.string.nest_profile_glass_v
                                     )
                                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        items(profileTypeOptions) { (code, labelRes) ->
+                                        items(profileTypeOptions, key = { it.first }) { (code, labelRes) ->
                                             FilterChip(
                                                 selected = newCutTypeCode == code,
                                                 onClick = {
@@ -761,7 +761,7 @@ internal fun AluminumBarNestingDialogContent(
                             }
 
                             // Breakdown by Profile Category
-                            items(nestingResult.categorySummaries) { cat ->
+                            items(nestingResult.categorySummaries, key = { it.profileTypeCode }) { cat ->
                                 Surface(
                                     color = AppColors.Surface,
                                     shape = RoundedCornerShape(10.dp),

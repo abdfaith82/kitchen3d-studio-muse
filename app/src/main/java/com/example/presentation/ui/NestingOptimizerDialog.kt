@@ -500,7 +500,7 @@ internal fun NestingOptimizerDialogContent(
                                 CutPartCategory.CABINET_BACK_PANEL
                             )
 
-                            items(groupedCategories) { cat ->
+                            items(groupedCategories, key = { it }) { cat ->
                                 val partsInCat = allCutParts.filter { it.category == cat }
                                 Surface(
                                     color = AppColors.Surface,
@@ -637,7 +637,7 @@ internal fun NestingOptimizerDialogContent(
                                         Spacer(modifier = Modifier.height(6.dp))
 
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            items(AluminumNestingStrategy.values()) { strat ->
+                                            items(AluminumNestingStrategy.values(), key = { it }) { strat ->
                                                 FilterChip(
                                                     selected = aluNestingStrategy == strat,
                                                     onClick = { aluNestingStrategy = strat },
@@ -698,7 +698,7 @@ internal fun NestingOptimizerDialogContent(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    itemsIndexed(report.packedWoodSheets) { idx, sheet ->
+                                    itemsIndexed(report.packedWoodSheets, key = { _, sheet -> sheet.sheetIndex }) { idx, sheet ->
                                         FilterChip(
                                             selected = selectedSheetIndex == idx,
                                             onClick = { selectedSheetIndex = idx },
@@ -821,7 +821,7 @@ internal fun NestingOptimizerDialogContent(
                                 Text(stringResource(R.string.nestopt_hw_title), color = AppColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             }
 
-                            items(report.hardwareList.entries.toList()) { (item, qty) ->
+                            items(report.hardwareList.entries.toList(), key = { it.key }) { (item, qty) ->
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()

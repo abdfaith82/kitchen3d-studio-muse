@@ -106,7 +106,7 @@ private fun GlobalTab(
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(AppLanguage.entries) { language ->
+                items(AppLanguage.entries, key = { it }) { language ->
                     val selected = language == state.appLanguage
                     Button(
                         onClick = { viewModel.setAppLanguage(language) },
@@ -140,7 +140,7 @@ private fun GlobalTab(
         item {
             Text(tr(AppStrings.REGION), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         }
-        items(KitchenRegion.entries) { region ->
+        items(KitchenRegion.entries, key = { it }) { region ->
             val selected = region == state.kitchenRegion
             Card(
                 onClick = { viewModel.setKitchenRegion(region) },
@@ -178,7 +178,7 @@ private fun ReferenceTab(
             Text(tr(AppStrings.REF_TITLE), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             Text(tr(AppStrings.REF_SUBTITLE), color = AppColors.TextSecondary, fontSize = 12.sp)
         }
-        items(ReferenceKitchenPreset.entries) { preset ->
+        items(ReferenceKitchenPreset.entries, key = { it }) { preset ->
             val applied = appliedPresetId == preset.name
             Card(
                 colors = CardDefaults.cardColors(
@@ -241,7 +241,7 @@ private fun RealismTab(
         item {
             Text(tr(AppStrings.QUALITY), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(RenderQuality.entries) { quality ->
+                items(RenderQuality.entries, key = { it }) { quality ->
                     val selected = quality == realism.quality
                     Button(
                         onClick = { onRealismChange(realism.copy(quality = quality)) },
