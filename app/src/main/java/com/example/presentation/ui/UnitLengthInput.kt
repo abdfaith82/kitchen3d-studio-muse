@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.sp
 import com.example.core.units.MeasurementUnitSystem
+import java.util.Locale
 
 /**
  * Phase D Slice 6 — one length input field for both unit systems.
@@ -47,7 +48,12 @@ fun UnitLengthField(
     onMmChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     testTag: String? = null,
-    range: ClosedFloatingPointRange<Float>? = null
+    range: ClosedFloatingPointRange<Float>? = null,
+    // Phase E step 4 — a door sill sits at floor level, so 0 mm is a
+    // legitimate value there (and only there). The shared parser still
+    // rejects zero everywhere else; this flag lets this one field accept
+    // a typed zero as 0 mm instead of flagging it as an error.
+    allowZero: Boolean = false
 ) {
     var text by rememberSaveable {
         mutableStateOf(MeasurementUnitSystem.formatLengthForInput(mmValue, unitSystem))
@@ -71,14 +77,20 @@ fun UnitLengthField(
         }
     }
 
-    val parsed = MeasurementUnitSystem.parseLengthInput(text, unitSystem)
+    // Parses typed text the same way the shared parser does, except a
+    // typed zero is 0 mm when [allowZero] (door sill at floor level).
+    fun parseField(text: String): Float? =
+        MeasurementUnitSystem.parseLengthInput(text, unitSystem)
+            ?: if (allowZero && isZeroLengthText(text, unitSystem)) 0f else null
+
+    val parsed = parseField(text)
     val isError = text.isNotBlank() && parsed == null
 
     OutlinedTextField(
         value = text,
         onValueChange = { new ->
             text = new
-            MeasurementUnitSystem.parseLengthInput(new, unitSystem)?.let { mm ->
+            parseField(new)?.let { mm ->
                 val clamped = range?.let { mm.coerceIn(it.start, it.endInclusive) } ?: mm
                 lastSyncedMm = clamped
                 onMmChange(clamped)
@@ -93,4 +105,26 @@ fun UnitLengthField(
         isError = isError,
         modifier = (if (testTag != null) modifier.testTag(testTag) else modifier)
     )
+}
+
+/**
+ * True when the typed text means exactly zero in the active unit system
+ * ("0", "0 سم", "0\"", "0'", "0 ft", "0' 0\""). Only used when a field
+ * allows zero (door sill); the shared parser still rejects zero, so
+ * this never changes any other field's behaviour.
+ */
+internal fun isZeroLengthText(text: String, unitSystem: MeasurementUnitSystem): Boolean {
+    val t = text.trim().lowercase(Locale.US)
+    if (t.isEmpty()) return false
+    return when (unitSystem) {
+        MeasurementUnitSystem.METRIC ->
+            t.removeSuffix("سم").removeSuffix("cm").trim().toFloatOrNull() == 0f
+        MeasurementUnitSystem.IMPERIAL -> {
+            val stripped = t.replace("'", "").replace("\"", "")
+                .replace("feet", "").replace("foot", "").replace("ft", "")
+                .replace("inches", "").replace("inch", "").replace("in", "")
+                .replace(" ", "")
+            stripped.toFloatOrNull() == 0f
+        }
+    }
 }

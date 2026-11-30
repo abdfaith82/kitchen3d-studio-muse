@@ -67,18 +67,23 @@ fun RoomSettingsDialog(
         mutableStateOf(String.format(java.util.Locale.US, "%.1f", currentWall?.cornerAngleDegrees ?: 90f))
     }
 
-    // Opening manual input fields (in cm)
+    // Opening manual input fields — stored in mm, typed in the active
+    // unit system via UnitLengthField (Phase D Slice 6 imperial parser:
+    // 10'6" / 10 ft 6 in / 6 1/2" / 10.5 ft in imperial, cm in metric).
+    // Same component and same error handling as the room/cabinet fields:
+    // invalid text never stores a value, the last good mm stays.
     var openingType by remember { mutableStateOf(OpeningType.WINDOW) }
-    var openingOffsetCmText by rememberSaveable { mutableStateOf("140") }
-    var openingWidthCmText by rememberSaveable { mutableStateOf("120") }
-    var openingHeightCmText by rememberSaveable { mutableStateOf("110") }
-    var openingSillCmText by rememberSaveable { mutableStateOf("100") }
+    var openingOffsetMm by rememberSaveable { mutableFloatStateOf(1400f) }
+    var openingWidthMm by rememberSaveable { mutableFloatStateOf(1200f) }
+    var openingHeightMm by rememberSaveable { mutableFloatStateOf(1100f) }
+    var openingSillMm by rememberSaveable { mutableFloatStateOf(1000f) }
 
-    // MEP Utility manual input fields (in cm)
+    // MEP Utility manual input fields — same imperial input as above:
+    // offset and elevation are dimensions too, stored in mm.
     var selectedUtilityType by remember { mutableStateOf(UtilityPointType.ELECTRICAL_SOCKET) }
-    var utilityOffsetCmText by rememberSaveable { mutableStateOf("120") }
-    var utilityElevationCmText by rememberSaveable(selectedUtilityType) {
-        mutableStateOf((selectedUtilityType.defaultElevationMm / 10f).toInt().toString())
+    var utilityOffsetMm by rememberSaveable { mutableFloatStateOf(1200f) }
+    var utilityElevationMm by rememberSaveable(selectedUtilityType) {
+        mutableFloatStateOf(selectedUtilityType.defaultElevationMm)
     }
     var utilityLabelText by rememberSaveable(selectedUtilityType) {
         mutableStateOf(selectedUtilityType.arabicTitle)
@@ -454,13 +459,13 @@ fun RoomSettingsDialog(
                                                         onClick = {
                                                             openingType = t
                                                             if (t == OpeningType.DOOR) {
-                                                                openingWidthCmText = "90"
-                                                                openingHeightCmText = "210"
-                                                                openingSillCmText = "0"
+                                                                openingWidthMm = 900f
+                                                                openingHeightMm = 2100f
+                                                                openingSillMm = 0f
                                                             } else {
-                                                                openingWidthCmText = "120"
-                                                                openingHeightCmText = "110"
-                                                                openingSillCmText = "100"
+                                                                openingWidthMm = 1200f
+                                                                openingHeightMm = 1100f
+                                                                openingSillMm = 1000f
                                                             }
                                                         },
                                                         label = { Text(t.title, fontSize = 11.sp) }
@@ -468,25 +473,34 @@ fun RoomSettingsDialog(
                                                 }
                                             }
 
+                                            // Opening dimensions in the active unit system
+                                            // (cm in metric, ft/in notation in imperial) —
+                                            // same UnitLengthField as the room/cabinet inputs.
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                                             ) {
-                                                OutlinedTextField(
-                                                    value = openingOffsetCmText,
-                                                    onValueChange = { openingOffsetCmText = it },
-                                                    label = { Text(stringResource(R.string.room_offset_label), fontSize = 10.sp) },
-                                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                                    singleLine = true,
-                                                    modifier = Modifier.weight(1f)
+                                                UnitLengthField(
+                                                    mmValue = openingOffsetMm,
+                                                    unitSystem = unitSystem,
+                                                    label = stringResource(
+                                                        if (unitSystem == MeasurementUnitSystem.IMPERIAL) R.string.room_offset_label_imperial
+                                                        else R.string.room_offset_label
+                                                    ),
+                                                    onMmChange = { openingOffsetMm = it },
+                                                    modifier = Modifier.weight(1f),
+                                                    testTag = "opening_offset_input"
                                                 )
-                                                OutlinedTextField(
-                                                    value = openingWidthCmText,
-                                                    onValueChange = { openingWidthCmText = it },
-                                                    label = { Text(stringResource(R.string.room_width_cm_label), fontSize = 10.sp) },
-                                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                                    singleLine = true,
-                                                    modifier = Modifier.weight(1f)
+                                                UnitLengthField(
+                                                    mmValue = openingWidthMm,
+                                                    unitSystem = unitSystem,
+                                                    label = stringResource(
+                                                        if (unitSystem == MeasurementUnitSystem.IMPERIAL) R.string.room_width_label_imperial
+                                                        else R.string.room_width_cm_label
+                                                    ),
+                                                    onMmChange = { openingWidthMm = it },
+                                                    modifier = Modifier.weight(1f),
+                                                    testTag = "opening_width_input"
                                                 )
                                             }
                                             Spacer(modifier = Modifier.height(6.dp))
@@ -494,21 +508,29 @@ fun RoomSettingsDialog(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                                             ) {
-                                                OutlinedTextField(
-                                                    value = openingHeightCmText,
-                                                    onValueChange = { openingHeightCmText = it },
-                                                    label = { Text(stringResource(R.string.room_height_cm_label), fontSize = 10.sp) },
-                                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                                    singleLine = true,
-                                                    modifier = Modifier.weight(1f)
+                                                UnitLengthField(
+                                                    mmValue = openingHeightMm,
+                                                    unitSystem = unitSystem,
+                                                    label = stringResource(
+                                                        if (unitSystem == MeasurementUnitSystem.IMPERIAL) R.string.room_height_label_imperial
+                                                        else R.string.room_height_cm_label
+                                                    ),
+                                                    onMmChange = { openingHeightMm = it },
+                                                    modifier = Modifier.weight(1f),
+                                                    testTag = "opening_height_input"
                                                 )
-                                                OutlinedTextField(
-                                                    value = openingSillCmText,
-                                                    onValueChange = { openingSillCmText = it },
-                                                    label = { Text(stringResource(R.string.room_sill_label), fontSize = 10.sp) },
-                                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                                    singleLine = true,
-                                                    modifier = Modifier.weight(1f)
+                                                UnitLengthField(
+                                                    mmValue = openingSillMm,
+                                                    unitSystem = unitSystem,
+                                                    label = stringResource(
+                                                        if (unitSystem == MeasurementUnitSystem.IMPERIAL) R.string.room_sill_label_imperial
+                                                        else R.string.room_sill_label
+                                                    ),
+                                                    onMmChange = { openingSillMm = it },
+                                                    modifier = Modifier.weight(1f),
+                                                    testTag = "opening_sill_input",
+                                                    // A door sill sits at floor level: 0 mm is valid here.
+                                                    allowZero = true
                                                 )
                                             }
                                             Spacer(modifier = Modifier.height(8.dp))
@@ -518,11 +540,7 @@ fun RoomSettingsDialog(
                                             ) {
                                                 Button(
                                                     onClick = {
-                                                        val offMm = (openingOffsetCmText.toFloatOrNull() ?: 120f) * 10f
-                                                        val wMm = (openingWidthCmText.toFloatOrNull() ?: 100f) * 10f
-                                                        val hMm = (openingHeightCmText.toFloatOrNull() ?: 110f) * 10f
-                                                        val sillMm = (openingSillCmText.toFloatOrNull() ?: 0f) * 10f
-                                                        onAddOpening(currentWall.id, openingType, offMm, wMm, hMm, sillMm)
+                                                        onAddOpening(currentWall.id, openingType, openingOffsetMm, openingWidthMm, openingHeightMm, openingSillMm)
                                                     },
                                                     colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                                     modifier = Modifier.weight(1f)
@@ -561,13 +579,21 @@ fun RoomSettingsDialog(
                                     ) {
                                         Column {
                                             Text(
-                                                text = stringResource(R.string.room_opening_dims, op.type.title, (op.widthMm / 10f).toInt(), (op.heightMm / 10f).toInt()),
+                                                text = if (unitSystem == MeasurementUnitSystem.IMPERIAL) stringResource(
+                                                    R.string.room_opening_dims_imperial, op.type.title,
+                                                    MeasurementUnitSystem.formatLength(op.widthMm, unitSystem),
+                                                    MeasurementUnitSystem.formatLength(op.heightMm, unitSystem)
+                                                ) else stringResource(R.string.room_opening_dims, op.type.title, (op.widthMm / 10f).toInt(), (op.heightMm / 10f).toInt()),
                                                 color = Color.White,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.SemiBold
                                             )
                                             Text(
-                                                text = stringResource(R.string.room_opening_offset, (op.offsetMm / 10f).toInt(), (op.sillHeightMm / 10f).toInt()) +
+                                                text = (if (unitSystem == MeasurementUnitSystem.IMPERIAL) stringResource(
+                                                    R.string.room_opening_offset_imperial,
+                                                    MeasurementUnitSystem.formatLength(op.offsetMm, unitSystem),
+                                                    MeasurementUnitSystem.formatLength(op.sillHeightMm, unitSystem)
+                                                ) else stringResource(R.string.room_opening_offset, (op.offsetMm / 10f).toInt(), (op.sillHeightMm / 10f).toInt())) +
                                                         if (op.type == OpeningType.WINDOW) stringResource(R.string.room_window_safety_active) else "",
                                                 color = AppColors.Accent,
                                                 fontSize = 10.sp
@@ -612,7 +638,7 @@ fun RoomSettingsDialog(
                                                         selected = selectedUtilityType == uType,
                                                         onClick = {
                                                             selectedUtilityType = uType
-                                                            utilityElevationCmText = (uType.defaultElevationMm / 10f).toInt().toString()
+                                                            utilityElevationMm = uType.defaultElevationMm
                                                             utilityLabelText = uType.arabicTitle
                                                         },
                                                         label = { Text("${uType.codeBadge} - ${uType.arabicTitle}", fontSize = 10.sp) },
@@ -627,32 +653,39 @@ fun RoomSettingsDialog(
 
                                             Spacer(modifier = Modifier.height(8.dp))
 
+                                            // MEP offset/elevation in the active unit system
+                                            // (cm in metric, ft/in notation in imperial) —
+                                            // same UnitLengthField as the room/cabinet/opening
+                                            // inputs; storage stays metric (mm).
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                                             ) {
-                                                OutlinedTextField(
-                                                    value = utilityOffsetCmText,
-                                                    onValueChange = { utilityOffsetCmText = it },
-                                                    label = { Text(stringResource(R.string.room_utility_offset_label), fontSize = 10.sp) },
-                                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                                    singleLine = true,
-                                                    modifier = Modifier.weight(1f).testTag("utility_offset_cm_input")
+                                                UnitLengthField(
+                                                    mmValue = utilityOffsetMm,
+                                                    unitSystem = unitSystem,
+                                                    label = stringResource(
+                                                        if (unitSystem == MeasurementUnitSystem.IMPERIAL) R.string.room_utility_offset_label_imperial
+                                                        else R.string.room_utility_offset_label
+                                                    ),
+                                                    onMmChange = { utilityOffsetMm = it },
+                                                    modifier = Modifier.weight(1f),
+                                                    testTag = "utility_offset_cm_input"
                                                 )
-                                                OutlinedTextField(
-                                                    value = utilityElevationCmText,
-                                                    onValueChange = { utilityElevationCmText = it },
-                                                    label = {
-                                                        Text(
-                                                            if (selectedUtilityType.mustStayInBacksplash60cmZone)
-                                                                stringResource(R.string.room_elevation_backsplash)
-                                                            else stringResource(R.string.room_elevation_floor),
-                                                            fontSize = 10.sp
-                                                        )
-                                                    },
-                                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                                    singleLine = true,
-                                                    modifier = Modifier.weight(1f).testTag("utility_elevation_cm_input")
+                                                UnitLengthField(
+                                                    mmValue = utilityElevationMm,
+                                                    unitSystem = unitSystem,
+                                                    label = stringResource(
+                                                        if (selectedUtilityType.mustStayInBacksplash60cmZone)
+                                                            if (unitSystem == MeasurementUnitSystem.IMPERIAL) R.string.room_elevation_backsplash_imperial
+                                                            else R.string.room_elevation_backsplash
+                                                        else
+                                                            if (unitSystem == MeasurementUnitSystem.IMPERIAL) R.string.room_elevation_floor_imperial
+                                                            else R.string.room_elevation_floor
+                                                    ),
+                                                    onMmChange = { utilityElevationMm = it },
+                                                    modifier = Modifier.weight(1f),
+                                                    testTag = "utility_elevation_cm_input"
                                                 )
                                             }
 
@@ -660,13 +693,11 @@ fun RoomSettingsDialog(
 
                                             Button(
                                                 onClick = {
-                                                    val offMm = (utilityOffsetCmText.toFloatOrNull() ?: 120f) * 10f
-                                                    val elevMm = (utilityElevationCmText.toFloatOrNull() ?: (selectedUtilityType.defaultElevationMm / 10f)) * 10f
                                                     onAddUtilityPoint(
                                                         currentWall.id,
                                                         selectedUtilityType,
-                                                        offMm,
-                                                        elevMm,
+                                                        utilityOffsetMm,
+                                                        utilityElevationMm,
                                                         utilityLabelText
                                                     )
                                                 },
@@ -699,7 +730,11 @@ fun RoomSettingsDialog(
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
-                                                text = stringResource(R.string.room_utility_dims, pt.offsetCm.toInt(), pt.elevationCm.toInt()) +
+                                                text = (if (unitSystem == MeasurementUnitSystem.IMPERIAL) stringResource(
+                                                    R.string.room_utility_dims_imperial,
+                                                    MeasurementUnitSystem.formatLength(pt.offsetMm, unitSystem),
+                                                    MeasurementUnitSystem.formatLength(pt.elevationMm, unitSystem)
+                                                ) else stringResource(R.string.room_utility_dims, pt.offsetCm.toInt(), pt.elevationCm.toInt())) +
                                                         if (pt.isInBacksplash60cmZone) stringResource(R.string.room_utility_in_zone) else "",
                                                 color = AppColors.SuccessLight,
                                                 fontSize = 11.sp
