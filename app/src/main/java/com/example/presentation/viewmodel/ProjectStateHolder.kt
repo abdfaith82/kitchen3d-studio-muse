@@ -63,6 +63,7 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
@@ -384,7 +385,11 @@ class ProjectStateHolder(
     fun flushPendingOnCleared() {
         if (!projectSettleDebouncer.hasPendingProject()) return
         val job = projectSettleDebouncer.flushNow(stateFlow.value.project) ?: return
-        job.invokeOnCompletion { flushScope.cancel() }
+        // NB: do NOT call flushScope.cancel() here — the CoroutineScope.cancel()
+        // extension is not imported in this file and the call resolves to the
+        // deprecated FlowCollector.cancel() (DEPRECATION_ERROR on CI). Cancelling
+        // the scope's Job directly is the same effect with no ambiguity.
+        job.invokeOnCompletion { flushScope.coroutineContext[Job]?.cancel() }
     }
 
     internal fun currentCameraState(): SavedCameraState {
