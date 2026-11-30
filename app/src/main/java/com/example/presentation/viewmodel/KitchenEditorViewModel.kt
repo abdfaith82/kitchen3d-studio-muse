@@ -161,15 +161,6 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         .map { it.cameraState }
         .stateIn(viewModelScope, SharingStarted.Eagerly, stateHolder.state.value.cameraState)
 
-    // Phase E step 6 sub-slice 6 — a non-drag edit must not be lost if the
-    // process dies inside the 400 ms settle window. The flush runs in the
-    // holder's clear-surviving scope, not viewModelScope (cancelled as part
-    // of clearing, right after onCleared returns), so the Room write lands.
-    override fun onCleared() {
-        stateHolder.flushPendingOnCleared()
-        super.onCleared()
-    }
-
     // Slice 6 — true once a settings setter ran (moved up here: the
     // settings controller below needs the flag at construction time).
     private var settingsTouchedByUser = false

@@ -63,8 +63,6 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 
 enum class ViewMode(val title: String) {
     PERSPECTIVE_3D("3D مجسم"),
@@ -327,14 +325,7 @@ class ProjectStateHolder(
     // Optional locale-aware resolver for ergonomic issue text (Batch 11).
     // Null = Arabic fallback literals (initial state stays Arabic until the
     // first ViewModel re-validation or region-change refresh).
-    val resolve: ((Int, Array<out Any>) -> String)? = null,
-    // Phase E step 6 sub-slice 6 — clear-surviving scope for the onCleared
-    // flush: viewModelScope is cancelled as part of ViewModel clearing, so a
-    // flush launched in it from onCleared would die before the Room write.
-    // This scope exists only to let that one flush land; it is cancelled
-    // once the flush completes (see flushPendingOnCleared). Injectable so
-    // tests can pass a TestScope sharing the virtual clock.
-    private val flushScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val resolve: ((Int, Array<out Any>) -> String)? = null
 ) {
     internal val stateFlow = MutableStateFlow(KitchenEditorUiState(project = initialProject))
     val state: StateFlow<KitchenEditorUiState> = stateFlow.asStateFlow()
@@ -351,8 +342,7 @@ class ProjectStateHolder(
     // (drag-end / commit-on-release) via flushSettleNow.
     private val projectSettleDebouncer = ProjectSettleDebouncer(
         scope = scope,
-        onSettled = { proj -> settleProject(proj) },
-        flushScope = flushScope
+        onSettled = { proj -> settleProject(proj) }
     )
 
     init {
@@ -366,29 +356,6 @@ class ProjectStateHolder(
 
     fun flushSettleNow(project: KitchenProject) {
         projectSettleDebouncer.flushNow(project)
-    }
-
-    /** True while a project change is waiting out its 400 ms settle window. */
-    fun hasPendingSettle(): Boolean = projectSettleDebouncer.hasPendingProject()
-
-    /**
-     * Phase E step 6 sub-slice 6 — called from ViewModel.onCleared: if a
-     * non-drag edit is still inside its 400 ms settle window when the editor
-     * is torn down, persist it NOW instead of letting the pending write die
-     * with the process. No-op when nothing is pending. The flush runs in
-     * [flushScope] (NOT viewModelScope, which is cancelled right after
-     * onCleared returns), carrying the freshest project from the state —
-     * the same freshest-wins rule as the drag-end flush. The flush scope is
-     * cancelled once the flush lands so no idle scope outlives the ViewModel.
-     */
-    fun flushPendingOnCleared() {
-        if (!projectSettleDebouncer.hasPendingProject()) return
-        val job = projectSettleDebouncer.flushNow(stateFlow.value.project) ?: return
-        // NB: do NOT call flushScope.cancel() here — the CoroutineScope.cancel()
-        // extension is not imported in this file and the call resolves to the
-        // deprecated FlowCollector.cancel() (DEPRECATION_ERROR on CI). Cancelling
-        // the scope's Job directly is the same effect with no ambiguity.
-        job.invokeOnCompletion { flushScope.coroutineContext[Job]?.cancel() }
     }
 
     internal fun currentCameraState(): SavedCameraState {

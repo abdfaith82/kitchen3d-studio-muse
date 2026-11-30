@@ -36,14 +36,7 @@ import kotlinx.coroutines.launch
 class ProjectSettleDebouncer(
     private val scope: CoroutineScope,
     private val settleDelayMs: Long = DEFAULT_SETTLE_DELAY_MS,
-    private val onSettled: suspend (KitchenProject) -> Unit,
-    // Phase E step 6 sub-slice 6 — the flush launch runs here, not in `scope`:
-    // a flush started from ViewModel.onCleared must survive viewModelScope
-    // cancellation (the scope is cancelled as part of clearing, right after
-    // onCleared returns, so a launch in it would die before the Room write
-    // lands). Defaults to `scope`, so drag-end flushes and existing callers
-    // and tests behave exactly as before.
-    private val flushScope: CoroutineScope = scope
+    private val onSettled: suspend (KitchenProject) -> Unit
 ) {
     companion object {
         /** Settle window: drags pause longer than this only when the finger lifts. */
@@ -78,17 +71,12 @@ class ProjectSettleDebouncer(
      * wins over [pendingProject] because the collector may lag one emission
      * behind the drag-end callback. No-op when there is nothing to persist.
      */
-    /**
-     * Returns the launched dispatch job, or null when there was nothing to
-     * persist. Callers that need the write to outlive their own scope
-     * (notably the onCleared flush) use the returned job to observe it.
-     */
-    fun flushNow(latest: KitchenProject? = null): Job? {
-        val toSettle = latest ?: pendingProject ?: return null
+    fun flushNow(latest: KitchenProject? = null) {
+        val toSettle = latest ?: pendingProject ?: return
         pendingProject = null
         settleJob?.cancel()
         settleJob = null
-        return flushScope.launch { dispatch(toSettle) }
+        scope.launch { dispatch(toSettle) }
     }
 
     /** True while a project change is waiting out its settle window. */
