@@ -18,6 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * Phase E step 5 sub-slice 2 — PDF / image exporter byte tests (audit F-08).
@@ -34,6 +35,11 @@ import org.robolectric.annotation.Config
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
+// PdfDocument's constructor throws IllegalStateException in Robolectric's
+// legacy graphics mode (its native PDF writer is unavailable there); the
+// native graphics mode provides the real AOSP implementation, so the
+// exported bytes are genuine %PDF output, not a shadow stub.
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PdfImageExporterTest {
 
     private val repository = KitchenProjectRepositoryImpl(dao = null)
