@@ -19,11 +19,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.domain.model.LayerType
-import com.example.presentation.viewmodel.KitchenEditorUiState
+import com.example.domain.model.KitchenElement
+import com.example.domain.model.KitchenGroup
 
 @Composable
 fun LayersPanelDialog(
-    state: KitchenEditorUiState,
+    elements: List<KitchenElement>,
+    groups: List<KitchenGroup>,
+    selectedElementIds: Set<String>,
+    hiddenLayers: Set<LayerType>,
+    lockedLayers: Set<LayerType>,
     onSelectElement: (String, Boolean) -> Unit,
     onSelectAll: () -> Unit,
     onClearSelection: () -> Unit,
@@ -61,7 +66,7 @@ fun LayersPanelDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = stringResource(R.string.lay_selected_fmt, state.selectedElementIds.size),
+                                text = stringResource(R.string.lay_selected_fmt, selectedElementIds.size),
                                 color = AppColors.Accent,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -86,7 +91,7 @@ fun LayersPanelDialog(
                         ) {
                             Button(
                                 onClick = onGroupSelected,
-                                enabled = state.selectedElementIds.size >= 2,
+                                enabled = selectedElementIds.size >= 2,
                                 colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                 modifier = Modifier.weight(1f).testTag("group_selected_button")
                             ) {
@@ -97,7 +102,7 @@ fun LayersPanelDialog(
 
                             OutlinedButton(
                                 onClick = onUngroupSelected,
-                                enabled = state.selectedElements.any { it.groupId != null },
+                                enabled = elements.filter { it.id in selectedElementIds }.any { it.groupId != null },
                                 modifier = Modifier.weight(1f).testTag("ungroup_selected_button")
                             ) {
                                 Icon(Icons.Default.LayersClear, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -121,9 +126,9 @@ fun LayersPanelDialog(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     items(LayerType.values(), key = { it }) { layer ->
-                        val isHidden = layer in state.hiddenLayers
-                        val isLocked = layer in state.lockedLayers
-                        val elementCount = state.project.elements.count { it.layer == layer }
+                        val isHidden = layer in hiddenLayers
+                        val isLocked = layer in lockedLayers
+                        val elementCount = elements.count { it.layer == layer }
 
                         Row(
                             modifier = Modifier
@@ -170,8 +175,8 @@ fun LayersPanelDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Active Groups Section
-                if (state.project.groups.isNotEmpty()) {
-                    Text(stringResource(R.string.lay_groups_fmt, state.project.groups.size), color = AppColors.TextSecondary, fontSize = 12.sp)
+                if (groups.isNotEmpty()) {
+                    Text(stringResource(R.string.lay_groups_fmt, groups.size), color = AppColors.TextSecondary, fontSize = 12.sp)
                     Spacer(modifier = Modifier.height(4.dp))
                     LazyColumn(
                         modifier = Modifier
@@ -179,7 +184,7 @@ fun LayersPanelDialog(
                             .heightIn(max = 100.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        items(state.project.groups, key = { it.id }) { grp ->
+                        items(groups, key = { it.id }) { grp ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()

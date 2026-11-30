@@ -25,12 +25,14 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.domain.model.WallSide
 import com.example.presentation.viewmodel.GizmoMode
-import com.example.presentation.viewmodel.KitchenEditorUiState
+import com.example.domain.model.KitchenElement
 import kotlin.math.roundToInt
 
 @Composable
 fun TransformControlsBar(
-    state: KitchenEditorUiState,
+    selectedElement: KitchenElement?,
+    isSmartSnappingEnabled: Boolean,
+    isTransformBarExpanded: Boolean,
     onMove: (Float, Float, Float) -> Unit,
     onRotate: (Float) -> Unit,
     onSetGizmoMode: (GizmoMode) -> Unit,
@@ -44,7 +46,7 @@ fun TransformControlsBar(
     onResetScale: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val selected = state.singleSelectedElement ?: return
+    val selected = selectedElement ?: return
     var activeStepMm by remember { mutableFloatStateOf(50f) }
 
     Surface(
@@ -221,11 +223,11 @@ fun TransformControlsBar(
 
                 // Smart Snapping 1mm Badge (Sticky)
                 FilterChip(
-                    selected = state.isSmartSnappingEnabled,
+                    selected = isSmartSnappingEnabled,
                     onClick = onToggleSnap,
                     label = {
                         Text(
-                            text = if (state.isSmartSnappingEnabled) stringResource(R.string.tcb_snap_on) else stringResource(R.string.tcb_snap_off),
+                            text = if (isSmartSnappingEnabled) stringResource(R.string.tcb_snap_on) else stringResource(R.string.tcb_snap_off),
                             fontSize = 10.sp
                         )
                     },
@@ -234,7 +236,7 @@ fun TransformControlsBar(
                             imageVector = Icons.Default.AllInclusive,
                             contentDescription = null,
                             modifier = Modifier.size(13.dp),
-                            tint = if (state.isSmartSnappingEnabled) AppColors.Success else Color.Gray
+                            tint = if (isSmartSnappingEnabled) AppColors.Success else Color.Gray
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
@@ -258,13 +260,13 @@ fun TransformControlsBar(
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Icon(
-                            if (state.isTransformBarExpanded) Icons.Default.ExpandMore else Icons.Default.ExpandLess,
+                            if (isTransformBarExpanded) Icons.Default.ExpandMore else Icons.Default.ExpandLess,
                             contentDescription = stringResource(R.string.tcb_move_details),
                             tint = AppColors.Accent,
                             modifier = Modifier.size(15.dp)
                         )
                         Text(
-                            text = if (state.isTransformBarExpanded) stringResource(R.string.tcb_collapse) else stringResource(R.string.tcb_fine_move),
+                            text = if (isTransformBarExpanded) stringResource(R.string.tcb_collapse) else stringResource(R.string.tcb_fine_move),
                             color = AppColors.Accent,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
@@ -274,7 +276,7 @@ fun TransformControlsBar(
             }
 
             // Expandable Detailed Numeric Nudge (X, Z, Y) & Wall Alignment Controls
-            AnimatedVisibility(visible = state.isTransformBarExpanded) {
+            AnimatedVisibility(visible = isTransformBarExpanded) {
                 Column(modifier = Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     // Coordinate Metrics (X, Y, Z in mm, Rotation, Dimensions) + Step Size Selector
                     Row(

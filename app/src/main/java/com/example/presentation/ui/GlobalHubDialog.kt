@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.sp
 import com.example.presentation.viewmodel.GlobalHubTab
 import com.example.presentation.viewmodel.KitchenEditorUiState
+import com.example.presentation.viewmodel.CameraState
 import com.example.presentation.viewmodel.KitchenEditorViewModel
 
 /**
@@ -34,6 +35,7 @@ import com.example.presentation.viewmodel.KitchenEditorViewModel
 fun GlobalHubDialog(
     initialTab: GlobalHubTab,
     state: KitchenEditorUiState,
+    cameraState: CameraState,
     viewModel: KitchenEditorViewModel,
     onDismiss: () -> Unit
 ) {
@@ -68,7 +70,11 @@ fun GlobalHubDialog(
             }
             HubTabContent(visible = tab == GlobalHubTab.OPTIONS.ordinal) {
                 GlobalOptionsDialogContent(
-                    state = state,
+                    viewMode = state.viewMode,
+                    unitSystem = state.unitSystem,
+                    showLiveDimensions = state.showLiveDimensions,
+                    isSmartSnappingEnabled = state.isSmartSnappingEnabled,
+                    cameraState = cameraState,
                     onDismiss = onDismiss,
                     onSetViewMode = { viewModel.setViewMode(it) },
                     onToggleLiveDimensions = { viewModel.toggleLiveDimensions() },

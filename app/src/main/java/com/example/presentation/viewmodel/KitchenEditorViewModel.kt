@@ -152,6 +152,15 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     private val _uiState: MutableStateFlow<KitchenEditorUiState> get() = stateHolder.stateFlow
     val uiState: StateFlow<KitchenEditorUiState> get() = stateHolder.state
 
+    // Phase E step 6 sub-slice 5 — first per-domain flow, split out of the
+    // 121-field UiState: the camera domain. stateIn + data-class equals
+    // means collectors see a new instance only when a camera field changes,
+    // so the navigation overlay and cinematic camera tab skip recomposition
+    // on project/selection/material edits.
+    val cameraState: StateFlow<CameraState> = stateHolder.state
+        .map { it.cameraState }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, stateHolder.state.value.cameraState)
+
     // Slice 6 — true once a settings setter ran (moved up here: the
     // settings controller below needs the flag at construction time).
     private var settingsTouchedByUser = false

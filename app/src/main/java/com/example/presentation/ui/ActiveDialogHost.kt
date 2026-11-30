@@ -8,6 +8,7 @@ import com.example.domain.model.KitchenElement
 import com.example.presentation.viewmodel.ActiveDialog
 import com.example.presentation.viewmodel.CabinetHubTab
 import com.example.presentation.viewmodel.KitchenEditorUiState
+import com.example.presentation.viewmodel.CameraState
 import com.example.presentation.viewmodel.KitchenEditorViewModel
 import com.example.presentation.viewmodel.MaterialsHubTab
 
@@ -40,6 +41,7 @@ import com.example.presentation.viewmodel.MaterialsHubTab
 @Composable
 fun ActiveDialogHost(
     state: KitchenEditorUiState,
+    cameraState: CameraState,
     viewModel: KitchenEditorViewModel,
     exportStudioInitialTab: ExportTab,
     onExportStudioTabChange: (ExportTab) -> Unit,
@@ -108,7 +110,11 @@ fun ActiveDialogHost(
         }
         is ActiveDialog.Layers -> {
             LayersPanelDialog(
-                state = state,
+                elements = state.project.elements,
+                groups = state.project.groups,
+                selectedElementIds = state.selectedElementIds,
+                hiddenLayers = state.hiddenLayers,
+                lockedLayers = state.lockedLayers,
                 onSelectElement = { id, toggle -> viewModel.selectElement(id, toggle) },
                 onSelectAll = { viewModel.selectAll() },
                 onClearSelection = { viewModel.clearSelection() },
@@ -200,6 +206,7 @@ fun ActiveDialogHost(
             RenderHubDialog(
                 initialTab = state.activeDialog.tab,
                 state = state,
+                cameraState = cameraState,
                 viewModel = viewModel,
                 onDismiss = { viewModel.openDialog(null) }
             )
@@ -209,6 +216,7 @@ fun ActiveDialogHost(
             GlobalHubDialog(
                 initialTab = state.activeDialog.tab,
                 state = state,
+                cameraState = cameraState,
                 viewModel = viewModel,
                 onDismiss = { viewModel.openDialog(null) }
             )

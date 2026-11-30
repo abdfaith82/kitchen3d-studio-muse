@@ -76,7 +76,9 @@ fun AccessoriesHubDialog(
             }
             HubTabContent(visible = tab == AccessoriesHubTab.FILLER.ordinal) {
                 CabinetFillerToolDialogContent(
-                    state = state,
+                    room = state.project.room,
+                    selectedWallSide = state.selectedWallSide,
+                    elements = state.project.elements,
                     onApplyFillerConfig = onApplyFillerConfig,
                     onRemoveWallFillers = onRemoveWallFillers,
                     onDismiss = onDismiss

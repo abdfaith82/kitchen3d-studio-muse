@@ -39,7 +39,7 @@ import com.example.core.filament.FilmLook
 import com.example.core.filament.RenderAspectRatio
 import com.example.domain.model.GlobalKitchenStyle
 import com.example.presentation.viewmodel.GizmoMode
-import com.example.presentation.viewmodel.KitchenEditorUiState
+import com.example.presentation.viewmodel.CameraState
 import com.example.presentation.viewmodel.KitchenEditorViewModel
 import java.util.Locale
 import kotlinx.coroutines.delay
@@ -58,7 +58,8 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CinematicProDialogContent(
-    state: KitchenEditorUiState,
+    cameraState: CameraState,
+    gizmoMode: GizmoMode,
     viewModel: KitchenEditorViewModel,
     onDismiss: () -> Unit
 ) {
@@ -89,9 +90,9 @@ internal fun CinematicProDialogContent(
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 when (tab) {
-                    0 -> CinematicRenderTab(state = state, viewModel = viewModel)
+                    0 -> CinematicRenderTab(cameraState = cameraState, viewModel = viewModel)
                     1 -> GlobalStylesTab(viewModel = viewModel)
-                    else -> ProCameraTab(state = state, viewModel = viewModel)
+                    else -> ProCameraTab(cameraState = cameraState, gizmoMode = gizmoMode, viewModel = viewModel)
                 }
             }
         
@@ -139,7 +140,7 @@ private fun SliderRow(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEditorViewModel) {
+private fun CinematicRenderTab(cameraState: CameraState, viewModel: KitchenEditorViewModel) {
     val context = LocalContext.current
     var selectedTime by remember { mutableStateOf(CinematicTimeOfDay.GOLDEN_HOUR) }
     var selectedLook by remember { mutableStateOf(FilmLook.ACES_FILMIC) }
@@ -308,8 +309,8 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                     viewModel.applyCinematicTimeOfDay(selectedTime)
                     viewModel.applyCinematicSettings(settings)
                     viewModel.setCameraPose(
-                        yawDegrees = state.cameraYaw,
-                        pitchDegrees = state.cameraPitch,
+                        yawDegrees = cameraState.cameraYaw,
+                        pitchDegrees = cameraState.cameraPitch,
                         zoomFactor = selectedLens.zoomFactor
                     )
                     appliedMessage = context.getString(R.string.cinepro_applied_fmt, settings.summaryAr { res, args -> context.getString(res, *args) }, settings.depthOfField.apertureFStop)
@@ -417,7 +418,7 @@ private fun GlobalStylesTab(viewModel: KitchenEditorViewModel) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorViewModel) {
+private fun ProCameraTab(cameraState: CameraState, gizmoMode: GizmoMode, viewModel: KitchenEditorViewModel) {
     val context = LocalContext.current
     var selectedMode by remember { mutableStateOf(ProCameraMode.CINEMATIC_ORBIT) }
     var keyframes by remember { mutableStateOf<List<ProCameraKeyframe>>(emptyList()) }
@@ -471,7 +472,7 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                     R.string.cinepro_gizmo_dimensions to GizmoMode.DIMENSIONS
                 ).forEach { (label, mode) ->
                     FilterChip(
-                        selected = state.gizmoMode == mode,
+                        selected = gizmoMode == mode,
                         onClick = { viewModel.setGizmoMode(mode) },
                         label = { Text(stringResource(label), fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
@@ -526,11 +527,11 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                 OutlinedButton(
                     onClick = {
                         keyframes = keyframes + ProCameraKeyframe(
-                            yawDegrees = state.cameraYaw,
-                            pitchDegrees = state.cameraPitch,
-                            zoomFactor = state.cameraZoom,
-                            panX = state.cameraPanX,
-                            panY = state.cameraPanY
+                            yawDegrees = cameraState.cameraYaw,
+                            pitchDegrees = cameraState.cameraPitch,
+                            zoomFactor = cameraState.cameraZoom,
+                            panX = cameraState.cameraPanX,
+                            panY = cameraState.cameraPanY
                         )
                         playMessage = null
                     },

@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.sp
 import com.example.presentation.viewmodel.KitchenEditorUiState
+import com.example.presentation.viewmodel.CameraState
 import com.example.presentation.viewmodel.KitchenEditorViewModel
 import com.example.presentation.viewmodel.RenderHubTab
 
@@ -34,6 +35,7 @@ import com.example.presentation.viewmodel.RenderHubTab
 fun RenderHubDialog(
     initialTab: RenderHubTab,
     state: KitchenEditorUiState,
+    cameraState: CameraState,
     viewModel: KitchenEditorViewModel,
     onDismiss: () -> Unit
 ) {
@@ -67,7 +69,8 @@ fun RenderHubDialog(
             }
             HubTabContent(visible = tab == RenderHubTab.CINEMATIC_PRO.ordinal) {
                 CinematicProDialogContent(
-                    state = state,
+                    cameraState = cameraState,
+                    gizmoMode = state.gizmoMode,
                     viewModel = viewModel,
                     onDismiss = onDismiss
                 )

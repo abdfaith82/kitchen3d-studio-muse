@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.core.camera.CameraMode
 import com.example.core.camera.CameraNavigationPreset
-import com.example.presentation.viewmodel.KitchenEditorUiState
+import com.example.presentation.viewmodel.CameraState
 import kotlin.math.*
 
 /**
@@ -35,7 +35,9 @@ import kotlin.math.*
  */
 @Composable
 fun CameraNavigationOverlay(
-    state: KitchenEditorUiState,
+    cameraState: CameraState,
+    selectedElementIds: Set<String>,
+    isCleanCanvasMode: Boolean,
     onPresetSelected: (CameraNavigationPreset) -> Unit,
     onWalkMovement: (Float, Float) -> Unit,
     onToggleSprint: () -> Unit,
@@ -43,7 +45,7 @@ fun CameraNavigationOverlay(
     onResetPan: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (state.isCleanCanvasMode) return
+    if (isCleanCanvasMode) return
 
     Box(
         modifier = modifier
@@ -65,7 +67,7 @@ fun CameraNavigationOverlay(
             PresetChip(
                 label = "مدار 3D",
                 icon = Icons.Default.RotateRight,
-                isSelected = state.cameraMode == CameraMode.ORBIT && state.activeCameraPreset == null,
+                isSelected = cameraState.cameraMode == CameraMode.ORBIT && cameraState.activeCameraPreset == null,
                 onClick = { onPresetSelected(CameraNavigationPreset.PERSPECTIVE) },
                 tag = "preset_orbit"
             )
@@ -73,7 +75,7 @@ fun CameraNavigationOverlay(
             PresetChip(
                 label = "مشي 160سم",
                 icon = Icons.Default.DirectionsWalk,
-                isSelected = state.cameraMode == CameraMode.FIRST_PERSON_WALK,
+                isSelected = cameraState.cameraMode == CameraMode.FIRST_PERSON_WALK,
                 badgeColor = AppColors.Success,
                 onClick = { onPresetSelected(CameraNavigationPreset.FIRST_PERSON) },
                 tag = "preset_walk"
@@ -82,7 +84,7 @@ fun CameraNavigationOverlay(
             PresetChip(
                 label = "علوي",
                 icon = Icons.Default.GridOn,
-                isSelected = state.cameraMode == CameraMode.TOP_DOWN,
+                isSelected = cameraState.cameraMode == CameraMode.TOP_DOWN,
                 onClick = { onPresetSelected(CameraNavigationPreset.TOP_VIEW) },
                 tag = "preset_top"
             )
@@ -90,23 +92,23 @@ fun CameraNavigationOverlay(
             PresetChip(
                 label = "أيزومتري",
                 icon = Icons.Default.ViewInAr,
-                isSelected = state.activeCameraPreset == CameraNavigationPreset.ISOMETRIC,
+                isSelected = cameraState.activeCameraPreset == CameraNavigationPreset.ISOMETRIC,
                 onClick = { onPresetSelected(CameraNavigationPreset.ISOMETRIC) },
                 tag = "preset_iso"
             )
 
-            if (state.selectedElementIds.isNotEmpty()) {
+            if (selectedElementIds.isNotEmpty()) {
                 PresetChip(
                     label = "تركيز",
                     icon = Icons.Default.CenterFocusStrong,
-                    isSelected = state.activeCameraPreset == CameraNavigationPreset.FOCUS_SELECTION,
+                    isSelected = cameraState.activeCameraPreset == CameraNavigationPreset.FOCUS_SELECTION,
                     badgeColor = AppColors.Warning,
                     onClick = { onPresetSelected(CameraNavigationPreset.FOCUS_SELECTION) },
                     tag = "preset_focus"
                 )
             }
 
-            if (state.cameraPanX != 0f || state.cameraPanY != 0f) {
+            if (cameraState.cameraPanX != 0f || cameraState.cameraPanY != 0f) {
                 IconButton(
                     onClick = onResetPan,
                     modifier = Modifier
@@ -125,7 +127,7 @@ fun CameraNavigationOverlay(
 
         // 2. First-Person Walkthrough HUD & Virtual Controls
         AnimatedVisibility(
-            visible = state.cameraMode == CameraMode.FIRST_PERSON_WALK,
+            visible = cameraState.cameraMode == CameraMode.FIRST_PERSON_WALK,
             enter = fadeIn() + slideInVertically { it / 2 },
             exit = fadeOut() + slideOutVertically { it / 2 },
             modifier = Modifier.fillMaxSize()
@@ -153,7 +155,7 @@ fun CameraNavigationOverlay(
                         }
                     }
 
-                    state.walkCollisionFeedback?.let { feedback ->
+                    cameraState.walkCollisionFeedback?.let { feedback ->
                         Surface(
                             color = AppColors.ErrorDeepest.copy(alpha = 0.9f),
                             shape = RoundedCornerShape(8.dp),
@@ -195,15 +197,15 @@ fun CameraNavigationOverlay(
                     FilledTonalIconButton(
                         onClick = onToggleSprint,
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = if (state.isWalkSprinting) AppColors.Warning else AppColors.Surface.copy(alpha = 0.8f),
-                            contentColor = if (state.isWalkSprinting) Color.Black else Color.White
+                            containerColor = if (cameraState.isWalkSprinting) AppColors.Warning else AppColors.Surface.copy(alpha = 0.8f),
+                            contentColor = if (cameraState.isWalkSprinting) Color.Black else Color.White
                         ),
                         modifier = Modifier.testTag("btn_toggle_sprint")
                     ) {
                         Icon(
                             Icons.Default.FlashOn,
                             contentDescription = "ركض سريع 2x",
-                            tint = if (state.isWalkSprinting) Color.Black else AppColors.Warning
+                            tint = if (cameraState.isWalkSprinting) Color.Black else AppColors.Warning
                         )
                     }
 

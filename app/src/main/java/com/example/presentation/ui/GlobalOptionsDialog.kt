@@ -37,7 +37,7 @@ import com.example.core.camera.CameraMode
 import com.example.core.units.MeasurementUnitSystem
 import com.example.presentation.viewmodel.ActiveDialog
 import com.example.presentation.viewmodel.GlobalHubTab
-import com.example.presentation.viewmodel.KitchenEditorUiState
+import com.example.presentation.viewmodel.CameraState
 import com.example.presentation.viewmodel.ViewMode
 
 /**
@@ -64,7 +64,11 @@ import com.example.presentation.viewmodel.ViewMode
  */
 @Composable
 internal fun GlobalOptionsDialogContent(
-    state: KitchenEditorUiState,
+    viewMode: ViewMode,
+    unitSystem: MeasurementUnitSystem,
+    showLiveDimensions: Boolean,
+    isSmartSnappingEnabled: Boolean,
+    cameraState: CameraState,
     onDismiss: () -> Unit,
     onSetViewMode: (ViewMode) -> Unit,
     onToggleLiveDimensions: () -> Unit,
@@ -93,7 +97,7 @@ internal fun GlobalOptionsDialogContent(
                 Text(stringResource(R.string.options_view), color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     ViewMode.entries.forEach { mode ->
-                        val selected = state.viewMode == mode
+                        val selected = viewMode == mode
                         Surface(
                             shape = RoundedCornerShape(8.dp),
                             color = if (selected) AppColors.AccentDark else AppColors.Surface,
@@ -118,7 +122,7 @@ internal fun GlobalOptionsDialogContent(
                 Text(stringResource(R.string.options_units), color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     MeasurementUnitSystem.entries.forEach { system ->
-                        val selected = state.unitSystem == system
+                        val selected = unitSystem == system
                         Surface(
                             shape = RoundedCornerShape(8.dp),
                             color = if (selected) AppColors.AccentDark else AppColors.Surface,
@@ -141,19 +145,19 @@ internal fun GlobalOptionsDialogContent(
 
                 OptionSwitchRow(
                     label = stringResource(R.string.options_live_dims),
-                    checked = state.showLiveDimensions,
+                    checked = showLiveDimensions,
                     onToggle = onToggleLiveDimensions,
                     testTag = "global_option_live_dimensions"
                 )
                 OptionSwitchRow(
                     label = stringResource(R.string.options_snap),
-                    checked = state.isSmartSnappingEnabled,
+                    checked = isSmartSnappingEnabled,
                     onToggle = onToggleSmartSnapping,
                     testTag = "global_option_smart_snapping"
                 )
                 OptionSwitchRow(
                     label = stringResource(R.string.options_autorotate),
-                    checked = state.isCameraAutoRotate,
+                    checked = cameraState.isCameraAutoRotate,
                     onToggle = onToggleAutoRotate,
                     testTag = "global_option_autorotate"
                 )

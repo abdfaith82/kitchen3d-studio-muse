@@ -54,6 +54,7 @@ import com.example.presentation.ui.RealisticKitchenRenderer3D.renderCabinetReali
 import com.example.presentation.ui.RealisticKitchenRenderer3D.renderCeilingAndBacksplashLighting
 import com.example.presentation.ui.RealisticKitchenRenderer3D.renderRealisticFloor
 import com.example.presentation.viewmodel.KitchenEditorUiState
+import com.example.presentation.viewmodel.CameraState
 import kotlinx.coroutines.delay
 import kotlin.math.*
 
@@ -89,6 +90,7 @@ private class Viewport3DHitTestCache {
 @Composable
 fun Viewport3D(
     state: KitchenEditorUiState,
+    cameraState: CameraState,
     onOrbit: (Float, Float) -> Unit,
     onZoom: (Float) -> Unit,
     onSelectElement: (String) -> Unit,
@@ -1936,7 +1938,9 @@ fun Viewport3D(
 
         // Overlay camera navigation presets and walkthrough HUD
         CameraNavigationOverlay(
-            state = state,
+            cameraState = cameraState,
+            selectedElementIds = state.selectedElementIds,
+            isCleanCanvasMode = state.isCleanCanvasMode,
             onPresetSelected = { preset -> onPresetSelected?.invoke(preset) },
             onWalkMovement = { fwd, strafe -> onWalkMovement?.invoke(fwd, strafe) },
             onToggleSprint = { onToggleSprint?.invoke() },

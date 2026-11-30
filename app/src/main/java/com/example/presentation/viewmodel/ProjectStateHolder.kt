@@ -255,6 +255,53 @@ data class KitchenEditorUiState(
 }
 
 /**
+ * Phase E step 6 sub-slice 5 — first per-domain slice of the 121-field
+ * [KitchenEditorUiState]: the camera domain. Camera-only consumers (the
+ * navigation overlay, the cinematic camera tab, the options tab's auto-rotate
+ * switch) receive this instead of the whole UiState, so they stop
+ * recomposing when a project/selection/material field changes. The
+ * [KitchenEditorViewModel.cameraState] flow emits a new instance only when
+ * one of these 14 fields changes (StateFlow distinctUntilChanged on the
+ * data-class equals), which is what makes the narrowing real rather than
+ * cosmetic. VR toggle fields stay in the UiState — they are not camera pose.
+ */
+data class CameraState(
+    val cameraMode: CameraMode,
+    val cameraYaw: Float,
+    val cameraPitch: Float,
+    val cameraZoom: Float,
+    val cameraPanX: Float,
+    val cameraPanY: Float,
+    val walkCameraPosition: Vector3,
+    val walkLookYaw: Float,
+    val walkLookPitch: Float,
+    val isWalkSprinting: Boolean,
+    val walkCollisionFeedback: String?,
+    val isCameraTweening: Boolean,
+    val isCameraAutoRotate: Boolean,
+    val activeCameraPreset: CameraNavigationPreset?
+)
+
+/** Camera-domain projection of a [KitchenEditorUiState]. */
+val KitchenEditorUiState.cameraState: CameraState
+    get() = CameraState(
+        cameraMode = cameraMode,
+        cameraYaw = cameraYaw,
+        cameraPitch = cameraPitch,
+        cameraZoom = cameraZoom,
+        cameraPanX = cameraPanX,
+        cameraPanY = cameraPanY,
+        walkCameraPosition = walkCameraPosition,
+        walkLookYaw = walkLookYaw,
+        walkLookPitch = walkLookPitch,
+        isWalkSprinting = isWalkSprinting,
+        walkCollisionFeedback = walkCollisionFeedback,
+        isCameraTweening = isCameraTweening,
+        isCameraAutoRotate = isCameraAutoRotate,
+        activeCameraPreset = activeCameraPreset
+    )
+
+/**
  * Slice 8 (v2.0 Phase A) — ProjectStateHolder: owns the editor state.
  *
  * The ViewModel used to own the 82-field [KitchenEditorUiState], the

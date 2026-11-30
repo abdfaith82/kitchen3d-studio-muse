@@ -41,7 +41,8 @@ import com.example.core.geometry.AutomaticFillerEngine.FillerRequestConfig
 import com.example.core.geometry.AutomaticFillerEngine.FillerTargetTier
 import com.example.domain.model.MaterialFinish
 import com.example.domain.model.WallSide
-import com.example.presentation.viewmodel.KitchenEditorUiState
+import com.example.domain.model.KitchenElement
+import com.example.domain.model.RoomStructure
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -52,15 +53,16 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CabinetFillerToolDialogContent(
-    state: KitchenEditorUiState,
+    room: RoomStructure,
+    selectedWallSide: WallSide,
+    elements: List<KitchenElement>,
     onApplyFillerConfig: (FillerRequestConfig) -> Unit,
     onRemoveWallFillers: (WallSide) -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val room = state.project.room
 
-    var selectedWall by remember { mutableStateOf(state.selectedWallSide) }
+    var selectedWall by remember { mutableStateOf(selectedWallSide) }
     val defaultWallLenMm = remember(selectedWall, room) {
         when (selectedWall) {
             WallSide.NORTH, WallSide.SOUTH -> room.widthMm
@@ -116,9 +118,9 @@ internal fun CabinetFillerToolDialogContent(
         )
     }
 
-    val livePreviewResult = remember(state.project.elements, room, currentConfig) {
+    val livePreviewResult = remember(elements, room, currentConfig) {
         AutomaticFillerEngine.computeFillerLayout(
-            elements = state.project.elements,
+            elements = elements,
             room = room,
             config = currentConfig,
             resolve = { res, args -> context.getString(res, *args) }

@@ -60,6 +60,7 @@ fun KitchenStudioScreen(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
+    val cameraState by viewModel.cameraState.collectAsState()
     // v2.0 Phase C Slice 5 (audit F15) — the sidebar is anchored at
     // Alignment.CenterStart (right in RTL, left in LTR); its slide offset
     // sign follows the layout direction so it always enters from its own side.
@@ -492,6 +493,7 @@ fun KitchenStudioScreen(
                 ViewMode.PERSPECTIVE_3D -> {
                     Viewport3D(
                         state = state,
+                        cameraState = cameraState,
                         onOrbit = { dyaw, dpitch -> viewModel.updateCameraOrbit(dyaw, dpitch) },
                         onZoom = { factor -> viewModel.updateCameraZoom(factor) },
                         onSelectElement = { id -> viewModel.selectElement(id) },
@@ -602,6 +604,7 @@ fun KitchenStudioScreen(
                     Column(modifier = Modifier.fillMaxSize()) {
                         Viewport3D(
                             state = state,
+                            cameraState = cameraState,
                             onOrbit = { dyaw, dpitch -> viewModel.updateCameraOrbit(dyaw, dpitch) },
                             onZoom = { factor -> viewModel.updateCameraZoom(factor) },
                             onSelectElement = { id -> viewModel.selectElement(id) },
@@ -1002,7 +1005,9 @@ fun KitchenStudioScreen(
                     }
 
                     TransformControlsBar(
-                        state = state,
+                        selectedElement = state.singleSelectedElement,
+                        isSmartSnappingEnabled = state.isSmartSnappingEnabled,
+                        isTransformBarExpanded = state.isTransformBarExpanded,
                         onMove = { dx, dy, dz ->
                             val elem = state.singleSelectedElement
                             if (elem != null) {
@@ -1087,6 +1092,7 @@ fun KitchenStudioScreen(
     // Dialogs & Sheets — dispatched by ActiveDialogHost (same branches, same order).
     ActiveDialogHost(
         state = state,
+        cameraState = cameraState,
         viewModel = viewModel,
         exportStudioInitialTab = exportStudioInitialTab,
         onExportStudioTabChange = { exportStudioInitialTab = it },
