@@ -469,7 +469,7 @@ private fun ErgonomicIssueCard(
                 ) {
                     Icon(
                         imageVector = icon,
-                        contentDescription = issue.severity.labelAr,
+                        contentDescription = stringResource(issue.severity.labelRes),
                         tint = accentColor,
                         modifier = Modifier.size(18.dp)
                     )

@@ -286,7 +286,7 @@ internal fun BillOfMaterialsDialogContent(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "${matched.accessory.arabicName} (${matched.accessory.code})",
+                                            text = "${stringResource(matched.accessory.nameRes)} (${matched.accessory.code})",
                                             fontWeight = FontWeight.SemiBold,
                                             fontSize = 12.sp,
                                             color = AppColors.WarningPale

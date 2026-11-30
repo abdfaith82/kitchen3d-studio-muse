@@ -446,13 +446,13 @@ fun MaterialPickerSheet(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = finish.name,
+                                    text = finish.displayName { stringResource(it) },
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 13.sp,
                                     color = Color.White
                                 )
                                 Text(
-                                    text = if (finish.id.startsWith("cam_mat_")) stringResource(R.string.materials_custom_captured) else finish.category.title,
+                                    text = if (finish.id.startsWith("cam_mat_")) stringResource(R.string.materials_custom_captured) else stringResource(finish.category.titleRes),
                                     fontSize = 11.sp,
                                     color = if (finish.id.startsWith("cam_mat_")) AppColors.SuccessLight else AppColors.TextSecondary
                                 )

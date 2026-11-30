@@ -907,7 +907,7 @@ private fun FurniturePlacementSubPanel(
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 Text(
-                                    text = itemType.title,
+                                    text = stringResource(itemType.titleRes),
                                     color = if (isSelected) AppColors.WarningPale else Color.White,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,

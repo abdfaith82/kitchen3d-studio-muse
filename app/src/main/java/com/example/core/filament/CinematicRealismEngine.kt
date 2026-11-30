@@ -1,5 +1,6 @@
 package com.example.core.filament
 
+import com.example.R
 import kotlin.math.*
 
 /**
@@ -25,8 +26,10 @@ import kotlin.math.*
 /** Time of day / lighting mood for a cinematic render. */
 enum class CinematicTimeOfDay(
     val titleAr: String,
+    val titleRes: Int,
     val titleEn: String,
     val descriptionAr: String,
+    val descriptionRes: Int,
     val sunAzimuth: Float,
     val sunElevation: Float,
     val sunKelvin: Float,
@@ -43,8 +46,10 @@ enum class CinematicTimeOfDay(
 ) {
     GOLDEN_HOUR(
         titleAr = "الساعة الذهبية 🌅",
+        titleRes = R.string.cine_tod_golden,
         titleEn = "Golden Hour",
         descriptionAr = "شمس منخفضة دافئة 3200K مع توهج LED وظلال طويلة ناعمة — أفضل لقطة للعرض على العميل",
+        descriptionRes = R.string.cine_tod_golden_desc,
         sunAzimuth = 148f, sunElevation = 18f, sunKelvin = 3200f, sunLux = 78000f,
         ledIntensity = 0.9f, exposureEv = -0.3f, bloom = 0.80f, vignette = 0.42f,
         filmGrain = 0.12f, envPreset = EnvironmentPreset.WARM_INTERIOR,
@@ -52,8 +57,10 @@ enum class CinematicTimeOfDay(
     ),
     BLUE_HOUR(
         titleAr = "الساعة الزرقاء 🌆",
+        titleRes = R.string.cine_tod_blue,
         titleEn = "Blue Hour",
         descriptionAr = "سماء زرقاء باردة 7500K بعد الغروب مباشرة — الشمس تحت الأفق وإضاءتها خافتة، مع إضاءة داخلية دافئة تبرز من النوافذ",
+        descriptionRes = R.string.cine_tod_blue_desc,
         // Phase B Slice 7 — label honesty: blue hour is AFTER sunset, so
         // the sun is below the horizon; the old 12000-lux "sun" contradicted
         // the NOAA model (0 lux at night). A faint 300-lux twilight fill remains.
@@ -64,8 +71,10 @@ enum class CinematicTimeOfDay(
     ),
     MIDDAY_SUN(
         titleAr = "شمس الظهيرة ☀️",
+        titleRes = R.string.cine_tod_midday,
         titleEn = "Midday Sun",
         descriptionAr = "ضوء نهاري محايد 5600K بأعلى إضاءة — أوضح لقطة لمراجعة التفاصيل والخامات",
+        descriptionRes = R.string.cine_tod_midday_desc,
         sunAzimuth = 135f, sunElevation = 62f, sunKelvin = 5600f, sunLux = 110000f,
         ledIntensity = 0.4f, exposureEv = 0.0f, bloom = 0.45f, vignette = 0.22f,
         filmGrain = 0.05f, envPreset = EnvironmentPreset.DAYLIGHT_WINDOW,
@@ -73,8 +82,10 @@ enum class CinematicTimeOfDay(
     ),
     OVERCAST_SOFT(
         titleAr = "يوم غائم ناعم ☁️",
+        titleRes = R.string.cine_tod_overcast,
         titleEn = "Soft Overcast",
         descriptionAr = "ضوء منتشر بلا ظلال قاسية 6500K — يظهر ألوان الخامات بأمانة تامة",
+        descriptionRes = R.string.cine_tod_overcast_desc,
         sunAzimuth = 120f, sunElevation = 45f, sunKelvin = 6500f, sunLux = 45000f,
         ledIntensity = 0.7f, exposureEv = 0.2f, bloom = 0.50f, vignette = 0.25f,
         filmGrain = 0.06f, envPreset = EnvironmentPreset.STUDIO_NEUTRAL,
@@ -82,8 +93,10 @@ enum class CinematicTimeOfDay(
     ),
     SUNRISE(
         titleAr = "شروق الصباح 🌄",
+        titleRes = R.string.cine_tod_sunrise,
         titleEn = "Sunrise",
         descriptionAr = "ضوء صباحي وردي-ذهبي 3800K بزاوية منخفضة من الشرق",
+        descriptionRes = R.string.cine_tod_sunrise_desc,
         sunAzimuth = 95f, sunElevation = 12f, sunKelvin = 3800f, sunLux = 60000f,
         ledIntensity = 0.8f, exposureEv = -0.2f, bloom = 0.70f, vignette = 0.38f,
         filmGrain = 0.10f, envPreset = EnvironmentPreset.WARM_INTERIOR,
@@ -91,8 +104,10 @@ enum class CinematicTimeOfDay(
     ),
     NIGHT_LUXURY(
         titleAr = "فخامة ليلية ✨",
+        titleRes = R.string.cine_tod_night,
         titleEn = "Luxury Night",
         descriptionAr = "ليل درامي 3000K بإضاءة مخفية قوية وانعكاسات رخام وزجاج مدخن — بلا شمس، الإضاءة من LED فقط",
+        descriptionRes = R.string.cine_tod_night_desc,
         // Phase B Slice 7 — label honesty: true night, no sun at all
         // (NOAA/DaylightSimulation: 0 lux below the horizon). LEDs carry it.
         sunAzimuth = 160f, sunElevation = -8f, sunKelvin = 3000f, sunLux = 0f,
@@ -102,8 +117,10 @@ enum class CinematicTimeOfDay(
     ),
     STUDIO_PRODUCT(
         titleAr = "استوديو منتج 📸",
+        titleRes = R.string.cine_tod_studio,
         titleEn = "Studio Product",
         descriptionAr = "إضاءة استوديو محايدة 5500K بلا ظلال ملونة — لقطة كتالوج نظيفة",
+        descriptionRes = R.string.cine_tod_studio_desc,
         sunAzimuth = 90f, sunElevation = 50f, sunKelvin = 5500f, sunLux = 60000f,
         ledIntensity = 1.0f, exposureEv = 0.0f, bloom = 0.35f, vignette = 0.15f,
         filmGrain = 0.03f, envPreset = EnvironmentPreset.STUDIO_NEUTRAL,
@@ -111,8 +128,10 @@ enum class CinematicTimeOfDay(
     ),
     CANDLELIT_DINNER(
         titleAr = "عشاء على الشموع 🕯️",
+        titleRes = R.string.cine_tod_candle,
         titleEn = "Candlelit Dinner",
         descriptionAr = "دفء شمعي 2200K مع إضاءة خافتة وأجواء سينمائية حالمة — بلا شمس، الإضاءة من LED فقط",
+        descriptionRes = R.string.cine_tod_candle_desc,
         // Phase B Slice 7 — label honesty: true night, no sun (0 lux).
         sunAzimuth = 180f, sunElevation = -12f, sunKelvin = 2200f, sunLux = 0f,
         ledIntensity = 1.2f, exposureEv = 0.7f, bloom = 0.90f, vignette = 0.60f,
@@ -124,19 +143,20 @@ enum class CinematicTimeOfDay(
 /** Filmic colour grade applied on top of the render. */
 enum class FilmLook(
     val titleAr: String,
+    val titleRes: Int,
     val titleEn: String,
     val saturation: Float,
     val contrast: Float,
     val warmthShift: Float,
     val tealOrangeStrength: Float
 ) {
-    ACES_FILMIC("سينمائي ACES", "ACES Filmic", 1.00f, 1.15f, 0.05f, 0.00f),
-    TEAL_ORANGE("برتقالي-تركوازي 🎞️", "Teal & Orange", 1.08f, 1.22f, 0.08f, 0.85f),
-    WARM_GOLDEN("ذهبي دافئ", "Warm Golden", 1.05f, 1.12f, 0.22f, 0.10f),
-    COOL_NORDIC("شمالي بارد", "Cool Nordic", 0.95f, 1.08f, -0.18f, 0.35f),
-    SOFT_PASTEL("باستيل ناعم", "Soft Pastel", 0.90f, 0.95f, 0.05f, 0.00f),
-    DRAMATIC_NOIR("درامي داكن", "Dramatic Noir", 0.85f, 1.35f, -0.05f, 0.15f),
-    VINTAGE_FILM("فيلم قديم", "Vintage Film", 0.92f, 1.05f, 0.15f, 0.00f)
+    ACES_FILMIC("سينمائي ACES", R.string.cine_look_aces, "ACES Filmic", 1.00f, 1.15f, 0.05f, 0.00f),
+    TEAL_ORANGE("برتقالي-تركوازي 🎞️", R.string.cine_look_teal, "Teal & Orange", 1.08f, 1.22f, 0.08f, 0.85f),
+    WARM_GOLDEN("ذهبي دافئ", R.string.cine_look_warm, "Warm Golden", 1.05f, 1.12f, 0.22f, 0.10f),
+    COOL_NORDIC("شمالي بارد", R.string.cine_look_cool, "Cool Nordic", 0.95f, 1.08f, -0.18f, 0.35f),
+    SOFT_PASTEL("باستيل ناعم", R.string.cine_look_pastel, "Soft Pastel", 0.90f, 0.95f, 0.05f, 0.00f),
+    DRAMATIC_NOIR("درامي داكن", R.string.cine_look_noir, "Dramatic Noir", 0.85f, 1.35f, -0.05f, 0.15f),
+    VINTAGE_FILM("فيلم قديم", R.string.cine_look_vintage, "Vintage Film", 0.92f, 1.05f, 0.15f, 0.00f)
 }
 
 /**
@@ -146,14 +166,16 @@ enum class FilmLook(
 enum class CinematicLens(
     val focalMm: Float,
     val titleAr: String,
+    val titleRes: Int,
     val titleEn: String,
-    val useCaseAr: String
+    val useCaseAr: String,
+    val useCaseRes: Int
 ) {
-    FOCAL_24(24f, "عدسة 24mm واسعة", "24mm Wide", "لقطة معمارية واسعة تظهر الغرفة كاملة"),
-    FOCAL_35(35f, "عدسة 35mm", "35mm", "منظور طبيعي قريب من عين الإنسان"),
-    FOCAL_50(50f, "عدسة 50mm", "50mm", "العدسة القياسية — تفاصيل بلا تشويه"),
-    FOCAL_85(85f, "عدسة 85mm بورتريه", "85mm Portrait", "تركيز على الجزيرة والرخام — عزل الخلفية يأتي من فتحة العدسة لا من العدسة نفسها"),
-    FOCAL_135(135f, "عدسة 135mm مقرّبة", "135mm Tele", "تفاصيل دقيقة: مقابض، عروق رخام، إكسسوارات");
+    FOCAL_24(24f, "عدسة 24mm واسعة", R.string.cine_lens_24, "24mm Wide", "لقطة معمارية واسعة تظهر الغرفة كاملة", R.string.cine_lens_24_use),
+    FOCAL_35(35f, "عدسة 35mm", R.string.cine_lens_35, "35mm", "منظور طبيعي قريب من عين الإنسان", R.string.cine_lens_35_use),
+    FOCAL_50(50f, "عدسة 50mm", R.string.cine_lens_50, "50mm", "العدسة القياسية — تفاصيل بلا تشويه", R.string.cine_lens_50_use),
+    FOCAL_85(85f, "عدسة 85mm بورتريه", R.string.cine_lens_85, "85mm Portrait", "تركيز على الجزيرة والرخام — عزل الخلفية يأتي من فتحة العدسة لا من العدسة نفسها", R.string.cine_lens_85_use),
+    FOCAL_135(135f, "عدسة 135mm مقرّبة", R.string.cine_lens_135, "135mm Tele", "تفاصيل دقيقة: مقابض، عروق رخام، إكسسوارات", R.string.cine_lens_135_use);
 
     /** True horizontal field of view in degrees (36 mm full-frame sensor). */
     val horizontalFovDeg: Float
@@ -171,16 +193,17 @@ enum class CinematicLens(
 /** Cinema / social aspect ratios for the exported render. */
 enum class RenderAspectRatio(
     val titleAr: String,
+    val titleRes: Int,
     val label: String,
     val widthPart: Float,
     val heightPart: Float
 ) {
-    WIDESCREEN_16_9("عريض 16:9", "16:9", 16f, 9f),
-    CINEMASCOPE_2_39_1("سينما سكوب 2.39:1 🎬", "2.39:1", 2.39f, 1f),
-    PORTRAIT_4_5("عمودي 4:5 إنستغرام", "4:5", 4f, 5f),
-    SQUARE_1_1("مربع 1:1", "1:1", 1f, 1f),
-    STORY_9_16("ستوري 9:16", "9:16", 9f, 16f),
-    PHOTO_3_2("صورة 3:2", "3:2", 3f, 2f);
+    WIDESCREEN_16_9("عريض 16:9", R.string.cine_aspect_169, "16:9", 16f, 9f),
+    CINEMASCOPE_2_39_1("سينما سكوب 2.39:1 🎬", R.string.cine_aspect_239, "2.39:1", 2.39f, 1f),
+    PORTRAIT_4_5("عمودي 4:5 إنستغرام", R.string.cine_aspect_45, "4:5", 4f, 5f),
+    SQUARE_1_1("مربع 1:1", R.string.cine_aspect_11, "1:1", 1f, 1f),
+    STORY_9_16("ستوري 9:16", R.string.cine_aspect_916, "9:16", 9f, 16f),
+    PHOTO_3_2("صورة 3:2", R.string.cine_aspect_32, "3:2", 3f, 2f);
 
     val ratio: Float get() = widthPart / heightPart
     val isLetterboxed: Boolean get() = this == CINEMASCOPE_2_39_1
@@ -248,9 +271,16 @@ data class CinematicRenderSettings(
         depthOfField = depthOfField
     )
 
-    fun summaryAr(): String {
-        val dof = if (depthOfField.isShallow) "عمق ميدان ضحل f/${depthOfField.apertureFStop}" else "عمق ميدان عميق f/${depthOfField.apertureFStop}"
-        return "${timeOfDay.titleAr} • ${filmLook.titleAr} • ${lens.titleAr} • ${aspect.label} • $dof"
+    fun summaryAr(resolve: ((Int, Array<out Any>) -> String)? = null): String {
+        val dof = if (resolve != null) {
+            val key = if (depthOfField.isShallow) R.string.cine_dof_shallow_fmt else R.string.cine_dof_deep_fmt
+            resolve(key, arrayOf(depthOfField.apertureFStop.toString()))
+        } else if (depthOfField.isShallow) "عمق ميدان ضحل f/${depthOfField.apertureFStop}" else "عمق ميدان عميق f/${depthOfField.apertureFStop}"
+        return if (resolve != null) {
+            "${resolve(timeOfDay.titleRes, emptyArray())} • ${resolve(filmLook.titleRes, emptyArray())} • ${resolve(lens.titleRes, emptyArray())} • ${aspect.label} • $dof"
+        } else {
+            "${timeOfDay.titleAr} • ${filmLook.titleAr} • ${lens.titleAr} • ${aspect.label} • $dof"
+        }
     }
 
     companion object {

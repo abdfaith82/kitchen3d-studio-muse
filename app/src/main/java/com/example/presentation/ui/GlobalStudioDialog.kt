@@ -9,10 +9,12 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.filament.RealismSettings
 import com.example.core.filament.ReferenceRealismEngine
 import com.example.core.filament.RenderQuality
@@ -183,27 +185,27 @@ private fun ReferenceTab(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(preset.titleAr, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(stringResource(preset.titleRes), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Text(preset.titleEn, color = AppColors.TextSecondary, fontSize = 12.sp)
-                    Text(preset.photoAr, color = AppColors.TextSecondary, fontSize = 12.sp)
+                    Text(stringResource(preset.photoRes), color = AppColors.TextSecondary, fontSize = 12.sp)
                     Text(
                         "${tr(AppStrings.REF_DIMENSIONS)}: ${preset.dimensionsText(state.unitSystem)}",
                         color = Color.White, fontSize = 13.sp
                     )
                     Text(
-                        "${tr(AppStrings.REF_CABINETS)}: ${preset.cabinetFinish.name}",
+                        "${tr(AppStrings.REF_CABINETS)}: ${preset.cabinetFinish.displayName { stringResource(it) }}",
                         color = AppColors.TextSecondary, fontSize = 12.sp
                     )
                     Text(
-                        "${tr(AppStrings.REF_COUNTERTOP)}: ${preset.countertopFinish.name}",
+                        "${tr(AppStrings.REF_COUNTERTOP)}: ${preset.countertopFinish.displayName { stringResource(it) }}",
                         color = AppColors.TextSecondary, fontSize = 12.sp
                     )
                     Text(
-                        "${tr(AppStrings.REF_LIGHTING)}: ${preset.lightingKelvin.toInt()}K • ${preset.timeOfDay.titleAr}",
+                        "${tr(AppStrings.REF_LIGHTING)}: ${preset.lightingKelvin.toInt()}K • ${stringResource(preset.timeOfDay.titleRes)}",
                         color = AppColors.TextSecondary, fontSize = 12.sp
                     )
                     Text(
-                        "${tr(AppStrings.REF_FEATURES)}: ${preset.featuresAr()}",
+                        "${tr(AppStrings.REF_FEATURES)}: ${preset.featuresAr { res, args -> stringResource(res, *args) }}",
                         color = AppColors.TextSecondary, fontSize = 12.sp
                     )
                     Button(

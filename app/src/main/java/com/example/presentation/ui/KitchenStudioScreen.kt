@@ -1061,7 +1061,7 @@ fun KitchenStudioScreen(
                         )
                         Column {
                             Text(
-                                text = activeDragType.title,
+                                text = stringResource(activeDragType.titleRes),
                                 color = Color.White,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
@@ -1449,7 +1449,7 @@ private fun CollapsibleSlimGlassSidebar(
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 Text(
-                                    text = type.title,
+                                    text = stringResource(type.titleRes),
                                     color = Color.White,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.SemiBold,

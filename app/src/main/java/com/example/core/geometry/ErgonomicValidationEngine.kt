@@ -1,5 +1,7 @@
 package com.example.core.geometry
 
+import androidx.annotation.StringRes
+import com.example.R
 import com.example.core.i18n.KitchenRegion
 import com.example.core.math.OBB
 import com.example.core.math.Vector3
@@ -18,64 +20,64 @@ import kotlin.math.sqrt
  * Severity levels for real-time ergonomic & architectural validation rules.
  */
 enum class ValidationSeverity(
-    val labelAr: String,
+    val labelRes: Int,
     val labelEn: String,
     val penaltyPoints: Int
 ) {
-    ERROR("خطأ تصميمي حرج", "Critical Design Error", 25),
-    WARNING("تنبيه إرجونومي", "Ergonomic Warning", 12),
-    INFO("توصية تحسين", "Optimization Tip", 5)
+    ERROR(R.string.sev_error, "Critical Design Error", 25),
+    WARNING(R.string.sev_warning, "Ergonomic Warning", 12),
+    INFO(R.string.sev_info, "Optimization Tip", 5)
 }
 
 /**
  * Standardized rule identifiers based on NKBA / architectural kitchen ergonomics.
  */
 enum class ErgonomicRuleCode(
-    val defaultTitleAr: String,
+    val defaultTitleRes: Int,
     val defaultTitleEn: String
 ) {
     SINK_TOO_FAR_FROM_STOVE(
-        "الحوض بعيد جداً عن الموقد",
+        R.string.rule_sink_far,
         "Sink too far from stove"
     ),
     SINK_TOO_CLOSE_TO_STOVE(
-        "الحوض قريب جداً من الموقد بدون مساحة تحضير كافية",
+        R.string.rule_sink_close,
         "Sink too close to stove (insufficient landing counter)"
     ),
     INSUFFICIENT_DOOR_CLEARANCE(
-        "مسافة غير كافية لفتح أبواب الخزائن أو الممر",
+        R.string.rule_door_clearance,
         "Insufficient clearance for cabinet doors"
     ),
     CORNER_DOOR_INTERFERENCE(
-        "تعارض فتح أبواب الخزائن المتعامدة في الزاوية",
+        R.string.rule_corner_door,
         "Insufficient clearance for cabinet doors at corner"
     ),
     DOOR_SWING_ARC_COLLISION(
-        "باب الخزانة يصطدم بعائق جانبي أثناء الفتح",
+        R.string.rule_door_swing,
         "Cabinet door hits a side obstacle while opening"
     ),
     DRAWER_PULL_OUT_BLOCKED(
-        "درج الخزانة يصطدم بعائق أثناء السحب",
+        R.string.rule_drawer_blocked,
         "Cabinet drawer hits an obstacle while pulling out"
     ),
     WORK_TRIANGLE_PERIMETER(
-        "محيط مثلث العمل خارج النطاق الإرجونومي القياسي",
+        R.string.rule_triangle,
         "Work triangle perimeter out of ergonomic range"
     ),
     WORK_TRIANGLE_OBSTRUCTED(
-        "تقاطع عائق مع مسار مثلث العمل",
+        R.string.rule_triangle_blocked,
         "Work triangle path obstructed"
     ),
     DISHWASHER_FAR_FROM_SINK(
-        "غسالة الصحون بعيدة عن الحوض وتمديدات الصرف",
+        R.string.rule_dw_far,
         "Dishwasher too far from sink"
     ),
     HOOD_CLEARANCE_HEIGHT(
-        "ارتفاع الشفاط فوق الموقد غير قياسي",
+        R.string.rule_hood,
         "Range hood clearance height mismatch"
     ),
     ELEMENT_OVERLAP_COLLISION(
-        "تداخل هندسي بين الخزائن أو تجاوز لحدود الغرفة",
+        R.string.rule_overlap,
         "Cabinet overlap collision or room boundary breach"
     )
 }
@@ -168,6 +170,20 @@ data class ErgonomicValidationReport(
  */
 object ErgonomicValidationEngine {
 
+    /**
+     * Optional locale-aware resolver, threaded from the ViewModel (the UI
+     * path). Null = Arabic fallback literals (pure-Kotlin callers such as
+     * CollisionDetector / SmartSnapper / DxfExporter only use
+     * doorClearanceZones / work-triangle geometry, never issue text).
+     */
+    private fun fmt(
+        resolve: ((Int, Array<out Any>) -> String)?,
+        @StringRes resId: Int,
+        fallback: String,
+        vararg args: Any
+    ): String =
+        resolve?.invoke(resId, args) ?: String.format(java.util.Locale.US, fallback, *args)
+
     // NKBA / Architectural Ergonomic Constants (in mm)
     const val MAX_SINK_STOVE_DISTANCE_MM = 2700f
     const val CRITICAL_SINK_STOVE_DISTANCE_MM = 3200f
@@ -216,9 +232,10 @@ object ErgonomicValidationEngine {
      */
     fun validateProject(
         project: KitchenProject,
-        region: KitchenRegion? = null
+        region: KitchenRegion? = null,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ): ErgonomicValidationReport {
-        return validate(project.room, project.elements, region)
+        return validate(project.room, project.elements, region, resolve)
     }
 
     /**
@@ -227,7 +244,8 @@ object ErgonomicValidationEngine {
     fun validate(
         room: RoomStructure,
         elements: List<KitchenElement>,
-        region: KitchenRegion? = null
+        region: KitchenRegion? = null,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ): ErgonomicValidationReport {
         val visibleElements = elements.filter { it.isVisible }
         if (visibleElements.isEmpty()) {
@@ -237,32 +255,32 @@ object ErgonomicValidationEngine {
         val issues = mutableListOf<ErgonomicIssue>()
 
         // 1. Evaluate Sink-to-Stove distance & Kitchen Work Triangle
-        val workTriangle = evaluateWorkTriangleAndSinkStove(visibleElements, issues)
+        val workTriangle = evaluateWorkTriangleAndSinkStove(visibleElements, issues, resolve)
 
         // 2. Evaluate Cabinet Door Swing & Walkway Clearances
         // Phase D Slice 4 — the walkway WARNING threshold is the active
         // region's minimum; a null region keeps the legacy 850 mm.
         val regionWalkwayMm = region?.minWalkwayMm ?: MIN_ERGONOMIC_WALKWAY_MM
-        val doorClearanceZones = evaluateDoorClearances(room, visibleElements, issues, regionWalkwayMm)
+        val doorClearanceZones = evaluateDoorClearances(room, visibleElements, issues, regionWalkwayMm, resolve)
 
         // 2b. v1.15 — Door-Swing ARC Interference (Kujiale/Sanweijia 干涉检测):
         // the swept quarter-disc of each hinged leaf vs side obstacles the
         // straight-line corridor check misses (lateral overlap <= 80 mm).
-        evaluateDoorSwingArcs(visibleElements, issues)
+        evaluateDoorSwingArcs(visibleElements, issues, resolve)
 
         // 2c. v1.15 — Drawer Pull-Out Blockage: drawers travel straight
         // forward; a narrow obstacle mostly outside the corridor still
         // sits in the drawer's path.
-        evaluateDrawerPullOuts(visibleElements, issues)
+        evaluateDrawerPullOuts(visibleElements, issues, resolve)
 
         // 3. Evaluate Dishwasher-to-Sink Distance
-        evaluateDishwasherProximity(visibleElements, issues)
+        evaluateDishwasherProximity(visibleElements, issues, resolve)
 
         // 4. Evaluate Range Hood Mounting Height
-        evaluateHoodClearance(visibleElements, issues)
+        evaluateHoodClearance(visibleElements, issues, resolve)
 
         // 5. Evaluate Physical Collisions & Out-of-Bounds Placement
-        evaluatePhysicalCollisions(room, visibleElements, issues)
+        evaluatePhysicalCollisions(room, visibleElements, issues, resolve)
 
         // Deduplicate & sort issues by severity (ERROR first, then WARNING, then INFO)
         val sortedIssues = issues.sortedBy { it.severity.ordinal }
@@ -292,7 +310,8 @@ object ErgonomicValidationEngine {
      */
     private fun evaluateWorkTriangleAndSinkStove(
         elements: List<KitchenElement>,
-        issues: MutableList<ErgonomicIssue>
+        issues: MutableList<ErgonomicIssue>,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ): WorkTriangleMetrics? {
         val sinks = elements.filter { it.type in SINK_TYPES }
         val stoves = elements.filter { it.type in PRIMARY_STOVE_TYPES }
@@ -321,11 +340,11 @@ object ErgonomicValidationEngine {
                     id = "sink_far_stove_${sink.id}_${stove.id}",
                     code = ErgonomicRuleCode.SINK_TOO_FAR_FROM_STOVE,
                     severity = severity,
-                    titleAr = "الحوض بعيد جداً عن الموقد ($distCm سم)",
+                    titleAr = fmt(resolve, R.string.ergox_sink_far_title_fmt, "الحوض بعيد جداً عن الموقد (%1$d سم)", distCm),
                     titleEn = "Sink too far from stove (${sinkToStoveCenterMm.roundToInt()} mm)",
-                    descriptionAr = "المسافة بين الحوض (${sink.name}) والموقد (${stove.name}) تبلغ ${sinkToStoveCenterMm.roundToInt()} ملم ($distCm سم)، وهي تتجاوز الحد الإرجونومي الأقصى ($maxCm سم) مما يرهق الحركة أثناء الطبخ وتصفية المياه.",
+                    descriptionAr = fmt(resolve, R.string.ergox_sink_far_desc_fmt, "المسافة بين الحوض (%1$s) والموقد (%2$s) تبلغ %3$d ملم (%4$d سم)، وهي تتجاوز الحد الإرجونومي الأقصى (%5$d سم) مما يرهق الحركة أثناء الطبخ وتصفية المياه.", sink.name, stove.name, sinkToStoveCenterMm.roundToInt(), distCm, maxCm),
                     descriptionEn = "Sink too far from stove: distance between ${sink.name} and ${stove.name} is ${sinkToStoveCenterMm.roundToInt()} mm, exceeding the ${MAX_SINK_STOVE_DISTANCE_MM.roundToInt()} mm ergonomic standard.",
-                    recommendationAr = "قرّب وحدة الحوض أو الموقد لتكون المسافة بينهما بين 120 سم و270 سم.",
+                    recommendationAr = fmt(resolve, R.string.ergox_sink_far_rec, "قرّب وحدة الحوض أو الموقد لتكون المسافة بينهما بين 120 سم و270 سم."),
                     measuredValueMm = sinkToStoveCenterMm,
                     standardRangeLabel = "1200 – 2700 mm",
                     affectedElementIds = listOf(sink.id, stove.id),
@@ -341,13 +360,13 @@ object ErgonomicValidationEngine {
                     id = "sink_close_stove_${sink.id}_${stove.id}",
                     code = ErgonomicRuleCode.SINK_TOO_CLOSE_TO_STOVE,
                     severity = ValidationSeverity.WARNING,
-                    titleAr = "الحوض ملاصق للموقد بدون سطح تحضير كافٍ ($gapCm سم)",
+                    titleAr = fmt(resolve, R.string.ergox_sink_close_title_fmt, "الحوض ملاصق للموقد بدون سطح تحضير كافٍ (%1$d سم)", gapCm),
                     titleEn = "Sink too close to stove (${sinkToStoveEdgeGapMm.roundToInt()} mm landing gap)",
-                    descriptionAr = "المسافة الفاصلة بين حافة الحوض وحافة الموقد ${sinkToStoveEdgeGapMm.roundToInt()} ملم فقط. يُنصح بترك خزانة تحضير لا تقل عن 40 إلى 60 سم لفصل الماء عن الحرارة.",
+                    descriptionAr = fmt(resolve, R.string.ergox_sink_close_desc_fmt, "المسافة الفاصلة بين حافة الحوض وحافة الموقد %1$d ملم فقط. يُنصح بترك خزانة تحضير لا تقل عن 40 إلى 60 سم لفصل الماء عن الحرارة.", sinkToStoveEdgeGapMm.roundToInt()),
                     descriptionEn = "Insufficient counter landing space (${sinkToStoveEdgeGapMm.roundToInt()} mm) between sink and stove; minimum 400–600 mm is recommended for safety and prep.",
-                    recommendationAr = "أضف خزانة تحضير أو وحدة أدراج بعرض 60 سم على الأقل بين الحوض والموقد.",
+                    recommendationAr = fmt(resolve, R.string.ergox_sink_close_rec, "أضف خزانة تحضير أو وحدة أدراج بعرض 60 سم على الأقل بين الحوض والموقد."),
                     measuredValueMm = sinkToStoveEdgeGapMm,
-                    standardRangeLabel = "≥ 400 mm edge gap",
+                    standardRangeLabel = fmt(resolve, R.string.ergox_sink_close_range, "≥ 400 mm edge gap"),
                     affectedElementIds = listOf(sink.id, stove.id),
                     markerPositionMm = midpointFloor(sink.position, stove.position)
                 )
@@ -374,11 +393,11 @@ object ErgonomicValidationEngine {
                         id = "work_triangle_perimeter_${sink.id}_${stove.id}_${fridge.id}",
                         code = ErgonomicRuleCode.WORK_TRIANGLE_PERIMETER,
                         severity = ValidationSeverity.INFO,
-                        titleAr = if (isTooLarge) "محيط مثلث العمل كبير ($perimMeters م)" else "محيط مثلث العمل ضيق ($perimMeters م)",
+                        titleAr = if (isTooLarge) fmt(resolve, R.string.ergox_triangle_title_large_fmt, "محيط مثلث العمل كبير (%1$s م)", perimMeters) else fmt(resolve, R.string.ergox_triangle_title_small_fmt, "محيط مثلث العمل ضيق (%1$s م)", perimMeters),
                         titleEn = "Work triangle perimeter (${perimeter.roundToInt()} mm) outside 3400–7900 mm standard",
-                        descriptionAr = "مجموع أضلاع مثلث العمل (الحوض – الموقد – الثلاجة) يبلغ ${perimeter.roundToInt()} ملم ($perimMeters متر). النطاق القياسي العالمي يتراوح بين 3.4 و 7.9 متر.",
+                        descriptionAr = fmt(resolve, R.string.ergox_triangle_desc_fmt, "مجموع أضلاع مثلث العمل (الحوض – الموقد – الثلاجة) يبلغ %1$d ملم (%2$s متر). النطاق القياسي العالمي يتراوح بين 3.4 و 7.9 متر.", perimeter.roundToInt(), perimMeters),
                         descriptionEn = "Total Kitchen Work Triangle perimeter is ${perimeter.roundToInt()} mm. Optimal NKBA range is 3400 mm to 7900 mm.",
-                        recommendationAr = "أعد توزيع مواقع الثلاجة والحوض والموقد لتقليل المسافات المهدرة.",
+                        recommendationAr = fmt(resolve, R.string.ergox_triangle_rec, "أعد توزيع مواقع الثلاجة والحوض والموقد لتقليل المسافات المهدرة."),
                         measuredValueMm = perimeter,
                         standardRangeLabel = "3400 – 7900 mm",
                         affectedElementIds = listOf(sink.id, stove.id, fridge.id),
@@ -417,7 +436,8 @@ object ErgonomicValidationEngine {
         room: RoomStructure,
         elements: List<KitchenElement>,
         issues: MutableList<ErgonomicIssue>,
-        minWalkwayMm: Float
+        minWalkwayMm: Float,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ): List<DoorClearanceZone> {
         val zones = mutableListOf<DoorClearanceZone>()
         val flaggedPairKeys = mutableSetOf<String>()
@@ -569,13 +589,13 @@ object ErgonomicValidationEngine {
                             id = "door_clearance_${elem.id}",
                             code = ErgonomicRuleCode.INSUFFICIENT_DOOR_CLEARANCE,
                             severity = severity,
-                            titleAr = "مسافة غير كافية لفتح باب «${elem.name}» ($availCm سم متاحة)",
+                            titleAr = fmt(resolve, R.string.ergox_door_title_fmt, "مسافة غير كافية لفتح باب «%1$s» (%2$d سم متاحة)", elem.name, availCm),
                             titleEn = "Insufficient clearance for cabinet doors: ${elem.name} (${minAvailableMm.roundToInt()} mm)",
-                            descriptionAr = "المسافة الفارغة أمام «${elem.name}» تبلغ ${minAvailableMm.roundToInt()} ملم ($availCm سم) فقط باتجاه (${blockingName ?: "العائق المقابل"})، بينما الحد الأدنى لفتح الأبواب والممر الإرجونومي هو $reqCm سم (${reqMm.roundToInt()} ملم).",
+                            descriptionAr = fmt(resolve, R.string.ergox_door_desc_fmt, "المسافة الفارغة أمام «%1$s» تبلغ %2$d ملم (%3$d سم) فقط باتجاه (%4$s)، بينما الحد الأدنى لفتح الأبواب والممر الإرجونومي هو %5$d سم (%6$d ملم).", elem.name, minAvailableMm.roundToInt(), availCm, blockingName ?: "العائق المقابل", reqCm, reqMm.roundToInt()),
                             descriptionEn = "Insufficient clearance for cabinet doors in front of ${elem.name}: only ${minAvailableMm.roundToInt()} mm available before ${blockingName ?: "obstacle"} (minimum ${reqMm.roundToInt()} mm required).",
-                            recommendationAr = "أبعد العائق المقابل أو انقل الخزانة لتوفير خلوص أمامي لا يقل عن $reqCm سم لفتح الضلف والأدراج بحرية.",
+                            recommendationAr = fmt(resolve, R.string.ergox_door_rec_fmt, "أبعد العائق المقابل أو انقل الخزانة لتوفير خلوص أمامي لا يقل عن %1$d سم لفتح الضلف والأدراج بحرية.", reqCm),
                             measuredValueMm = minAvailableMm,
-                            standardRangeLabel = "≥ ${reqMm.roundToInt()} mm",
+                            standardRangeLabel = fmt(resolve, R.string.ergox_door_range_fmt, "≥ %1$d mm", reqMm.roundToInt()),
                             affectedElementIds = listOf(elem.id),
                             markerPositionMm = Vector3(markerPos.x, 0f, markerPos.z)
                         )
@@ -592,7 +612,8 @@ object ErgonomicValidationEngine {
      */
     private fun evaluateDishwasherProximity(
         elements: List<KitchenElement>,
-        issues: MutableList<ErgonomicIssue>
+        issues: MutableList<ErgonomicIssue>,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         val dishwashers = elements.filter { it.type == KitchenElementType.DISHWASHER_INTEGRATED }
         val sinks = elements.filter { it.type in SINK_TYPES }
@@ -608,11 +629,11 @@ object ErgonomicValidationEngine {
                         id = "dishwasher_sink_${dw.id}_${nearestSink.id}",
                         code = ErgonomicRuleCode.DISHWASHER_FAR_FROM_SINK,
                         severity = ValidationSeverity.WARNING,
-                        titleAr = "غسالة الصحون بعيدة عن الحوض ($gapCm سم)",
+                        titleAr = fmt(resolve, R.string.ergox_dw_title_fmt, "غسالة الصحون بعيدة عن الحوض (%1$d سم)", gapCm),
                         titleEn = "Dishwasher too far from sink (${edgeGapMm.roundToInt()} mm)",
-                        descriptionAr = "تبعد غسالة الصحون (${dw.name}) مسافة ${edgeGapMm.roundToInt()} ملم عن الحوض (${nearestSink.name})، مما يصعّب شطف الأطباق وتمديد خراطيم الصرف والمياه.",
+                        descriptionAr = fmt(resolve, R.string.ergox_dw_desc_fmt, "تبعد غسالة الصحون (%1$s) مسافة %2$d ملم عن الحوض (%3$s)، مما يصعّب شطف الأطباق وتمديد خراطيم الصرف والمياه.", dw.name, edgeGapMm.roundToInt(), nearestSink.name),
                         descriptionEn = "Dishwasher is ${edgeGapMm.roundToInt()} mm away from the nearest sink (recommended ≤ 1200 mm for plumbing and ergonomic loading).",
-                        recommendationAr = "ضع غسالة الصحون مجاورة مباشرة لوحدة الحوض (مسافة أقل من 120 سم).",
+                        recommendationAr = fmt(resolve, R.string.ergox_dw_rec, "ضع غسالة الصحون مجاورة مباشرة لوحدة الحوض (مسافة أقل من 120 سم)."),
                         measuredValueMm = edgeGapMm,
                         standardRangeLabel = "≤ 1200 mm",
                         affectedElementIds = listOf(dw.id, nearestSink.id),
@@ -628,7 +649,8 @@ object ErgonomicValidationEngine {
      */
     private fun evaluateHoodClearance(
         elements: List<KitchenElement>,
-        issues: MutableList<ErgonomicIssue>
+        issues: MutableList<ErgonomicIssue>,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         val hoods = elements.filter { it.type == KitchenElementType.RANGE_HOOD_BOX }
         val stoves = elements.filter { it.type in PRIMARY_STOVE_TYPES }
@@ -651,11 +673,11 @@ object ErgonomicValidationEngine {
                             id = "hood_height_${hood.id}_${stove.id}",
                             code = ErgonomicRuleCode.HOOD_CLEARANCE_HEIGHT,
                             severity = ValidationSeverity.INFO,
-                            titleAr = "ارتفاع الشفاط عن سطح الموقد غير قياسي ($gapCm سم)",
+                            titleAr = fmt(resolve, R.string.ergox_hood_title_fmt, "ارتفاع الشفاط عن سطح الموقد غير قياسي (%1$d سم)", gapCm),
                             titleEn = "Range hood vertical clearance (${verticalGapMm.roundToInt()} mm) outside 600–880 mm",
-                            descriptionAr = "المسافة الرأسية بين سطح الموقد وأسفل الشفاط تبلغ ${verticalGapMm.roundToInt()} ملم ($gapCm سم). الارتفاع القياسي للشفاط يتراوح بين 65 و 85 سم فوق سطح الطهي.",
+                            descriptionAr = fmt(resolve, R.string.ergox_hood_desc_fmt, "المسافة الرأسية بين سطح الموقد وأسفل الشفاط تبلغ %1$d ملم (%2$d سم). الارتفاع القياسي للشفاط يتراوح بين 65 و 85 سم فوق سطح الطهي.", verticalGapMm.roundToInt(), gapCm),
                             descriptionEn = "Vertical distance between cooking surface and range hood is ${verticalGapMm.roundToInt()} mm (recommended 600–880 mm).",
-                            recommendationAr = "اضبط ارتفاع الشفاط ليكون على ارتفاع 150 إلى 170 سم من الأرضية (65–85 سم فوق الرخامة).",
+                            recommendationAr = fmt(resolve, R.string.ergox_hood_rec, "اضبط ارتفاع الشفاط ليكون على ارتفاع 150 إلى 170 سم من الأرضية (65–85 سم فوق الرخامة)."),
                             measuredValueMm = verticalGapMm,
                             standardRangeLabel = "600 – 880 mm",
                             affectedElementIds = listOf(hood.id, stove.id),
@@ -673,7 +695,8 @@ object ErgonomicValidationEngine {
     private fun evaluatePhysicalCollisions(
         room: RoomStructure,
         elements: List<KitchenElement>,
-        issues: MutableList<ErgonomicIssue>
+        issues: MutableList<ErgonomicIssue>,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         val reportedCollisions = mutableSetOf<String>()
 
@@ -685,13 +708,13 @@ object ErgonomicValidationEngine {
                         id = "oob_${elem.id}",
                         code = ErgonomicRuleCode.ELEMENT_OVERLAP_COLLISION,
                         severity = ValidationSeverity.ERROR,
-                        titleAr = "تجاوز «${elem.name}» لحدود جدران الغرفة",
+                        titleAr = fmt(resolve, R.string.ergox_oob_title_fmt, "تجاوز «%1$s» لحدود جدران الغرفة", elem.name),
                         titleEn = "${elem.name} exceeds room wall boundaries",
-                        descriptionAr = "الوحدة «${elem.name}» تتجاوز أبعاد الغرفة (${room.widthMm.roundToInt()}×${room.depthMm.roundToInt()} ملم).",
+                        descriptionAr = fmt(resolve, R.string.ergox_oob_desc_fmt, "الوحدة «%1$s» تتجاوز أبعاد الغرفة (%2$d×%3$d ملم).", elem.name, room.widthMm.roundToInt(), room.depthMm.roundToInt()),
                         descriptionEn = "${elem.name} extends outside the room boundaries.",
-                        recommendationAr = "اسحب الوحدة للداخل لتكون ضمن حدود الجدران الأربعة.",
+                        recommendationAr = fmt(resolve, R.string.ergox_oob_rec, "اسحب الوحدة للداخل لتكون ضمن حدود الجدران الأربعة."),
                         measuredValueMm = 0f,
-                        standardRangeLabel = "Within Room Bounds",
+                        standardRangeLabel = fmt(resolve, R.string.ergox_oob_range, "Within Room Bounds"),
                         affectedElementIds = listOf(elem.id),
                         markerPositionMm = Vector3(elem.position.x, 0f, elem.position.z)
                     )
@@ -709,13 +732,13 @@ object ErgonomicValidationEngine {
                             id = "collision_$key",
                             code = ErgonomicRuleCode.ELEMENT_OVERLAP_COLLISION,
                             severity = ValidationSeverity.ERROR,
-                            titleAr = "تداخل هندسي بين «${elem.name}» و«${other.name}»",
+                            titleAr = fmt(resolve, R.string.ergox_collision_title_fmt, "تداخل هندسي بين «%1$s» و«%2$s»", elem.name, other.name),
                             titleEn = "Physical collision between ${elem.name} and ${other.name}",
-                            descriptionAr = "يوجد تقاطع في الحيز الهندسي بين «${elem.name}» و«${other.name}» يمنع التركيب الواقعي.",
+                            descriptionAr = fmt(resolve, R.string.ergox_collision_desc_fmt, "يوجد تقاطع في الحيز الهندسي بين «%1$s» و«%2$s» يمنع التركيب الواقعي.", elem.name, other.name),
                             descriptionEn = "Bounding boxes of ${elem.name} and ${other.name} overlap.",
-                            recommendationAr = "حرّك إحدى الوحدتين بمحاذاة الأخرى دون تداخل.",
+                            recommendationAr = fmt(resolve, R.string.ergox_collision_rec, "حرّك إحدى الوحدتين بمحاذاة الأخرى دون تداخل."),
                             measuredValueMm = 0f,
-                            standardRangeLabel = "0 mm overlap",
+                            standardRangeLabel = fmt(resolve, R.string.ergox_collision_range, "0 mm overlap"),
                             affectedElementIds = listOf(elem.id, other.id),
                             markerPositionMm = midpointFloor(elem.position, other.position)
                         )
@@ -835,7 +858,8 @@ object ErgonomicValidationEngine {
 
     private fun evaluateDoorSwingArcs(
         elements: List<KitchenElement>,
-        issues: MutableList<ErgonomicIssue>
+        issues: MutableList<ErgonomicIssue>,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         for (elem in elements) {
             if (!isArcSwingDoor(elem.type)) continue
@@ -891,13 +915,13 @@ object ErgonomicValidationEngine {
                         id = "door_swing_arc_${elem.id}_${other.id}",
                         code = ErgonomicRuleCode.DOOR_SWING_ARC_COLLISION,
                         severity = ValidationSeverity.ERROR,
-                        titleAr = "باب «${elem.name}» يصطدم بـ«${other.name}» أثناء الفتح",
+                        titleAr = fmt(resolve, R.string.ergox_swing_title_fmt, "باب «%1$s» يصطدم بـ«%2$s» أثناء الفتح", elem.name, other.name),
                         titleEn = "Door of ${elem.name} hits ${other.name} while opening",
-                        descriptionAr = "ضلفة باب «${elem.name}» (عرض الضلفة ${leafR.roundToInt()} ملم) تجتاح قوساً يصطدم بـ«${other.name}» — أقرب نقطة على بعد ${nearestMm.roundToInt()} ملم ($gapCm سم) من المفصلة. انقل العائق الجانبي أو بدّل جهة المفصلة.",
+                        descriptionAr = fmt(resolve, R.string.ergox_swing_desc_fmt, "ضلفة باب «%1$s» (عرض الضلفة %3$d ملم) تجتاح قوساً يصطدم بـ«%2$s» — أقرب نقطة على بعد %4$d ملم (%5$d سم) من المفصلة. انقل العائق الجانبي أو بدّل جهة المفصلة.", elem.name, other.name, leafR.roundToInt(), nearestMm.roundToInt(), gapCm),
                         descriptionEn = "The door leaf of ${elem.name} (leaf ${leafR.roundToInt()} mm) sweeps an arc that hits ${other.name} (${nearestMm.roundToInt()} mm from the hinge).",
-                        recommendationAr = "أبعد «${other.name}» عن مسار قوس الباب، أو انقل «${elem.name}» بعيداً عن العائق الجانبي.",
+                        recommendationAr = fmt(resolve, R.string.ergox_swing_rec_fmt, "أبعد «%1$s» عن مسار قوس الباب، أو انقل «%2$s» بعيداً عن العائق الجانبي.", other.name, elem.name),
                         measuredValueMm = nearestMm,
-                        standardRangeLabel = "خلوص ≥ ${leafR.roundToInt()} mm من المفصلة",
+                        standardRangeLabel = fmt(resolve, R.string.ergox_swing_range_fmt, "خلوص ≥ %1$d mm من المفصلة", leafR.roundToInt()),
                         affectedElementIds = listOf(elem.id, other.id),
                         markerPositionMm = Vector3(frontCenter.x, 0f, frontCenter.z)
                     )
@@ -908,7 +932,8 @@ object ErgonomicValidationEngine {
 
     private fun evaluateDrawerPullOuts(
         elements: List<KitchenElement>,
-        issues: MutableList<ErgonomicIssue>
+        issues: MutableList<ErgonomicIssue>,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         for (elem in elements) {
             if (elem.type !in DRAWER_ONLY_TYPES) continue
@@ -960,13 +985,13 @@ object ErgonomicValidationEngine {
                         id = "drawer_pullout_${elem.id}_${other.id}",
                         code = ErgonomicRuleCode.DRAWER_PULL_OUT_BLOCKED,
                         severity = ValidationSeverity.ERROR,
-                        titleAr = "درج «${elem.name}» يصطدم بـ«${other.name}» أثناء السحب",
+                        titleAr = fmt(resolve, R.string.ergox_drawer_title_fmt, "درج «%1$s» يصطدم بـ«%2$s» أثناء السحب", elem.name, other.name),
                         titleEn = "Drawer of ${elem.name} hits ${other.name} while pulling out",
-                        descriptionAr = "مسار سحب درج «${elem.name}» (سحب ${travel.roundToInt()} ملم) مسدود بـ«${other.name}» على بعد ${forwardGapMm.roundToInt()} ملم ($gapCm سم) من الواجهة. أبعد العائق من أمام الدرج.",
+                        descriptionAr = fmt(resolve, R.string.ergox_drawer_desc_fmt, "مسار سحب درج «%1$s» (سحب %3$d ملم) مسدود بـ«%2$s» على بعد %4$d ملم (%5$d سم) من الواجهة. أبعد العائق من أمام الدرج.", elem.name, other.name, travel.roundToInt(), forwardGapMm.roundToInt(), gapCm),
                         descriptionEn = "The pull-out path of the ${elem.name} drawer (${travel.roundToInt()} mm travel) is blocked by ${other.name} (${forwardGapMm.roundToInt()} mm from the front).",
-                        recommendationAr = "أبعد «${other.name}» من أمام «${elem.name}» ليفتح الدرج كاملاً، أو انقل وحدة الأدراج.",
+                        recommendationAr = fmt(resolve, R.string.ergox_drawer_rec_fmt, "أبعد «%1$s» من أمام «%2$s» ليفتح الدرج كاملاً، أو انقل وحدة الأدراج.", other.name, elem.name),
                         measuredValueMm = forwardGapMm,
-                        standardRangeLabel = "سحب حر ${travel.roundToInt()} mm",
+                        standardRangeLabel = fmt(resolve, R.string.ergox_drawer_range_fmt, "سحب حر %1$d mm", travel.roundToInt()),
                         affectedElementIds = listOf(elem.id, other.id),
                         markerPositionMm = Vector3(frontCenter.x, 0f, frontCenter.z)
                     )

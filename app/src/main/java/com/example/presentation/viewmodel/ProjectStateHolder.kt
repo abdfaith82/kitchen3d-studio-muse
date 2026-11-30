@@ -274,7 +274,11 @@ class ProjectStateHolder(
     private val scope: CoroutineScope,
     private val repository: KitchenProjectRepository,
     private val autoSaveManager: ProjectAutoSaveManager,
-    initialProject: KitchenProject = KitchenProjectRepositoryImpl.createLShapedTemplate()
+    initialProject: KitchenProject = KitchenProjectRepositoryImpl.createLShapedTemplate(),
+    // Optional locale-aware resolver for ergonomic issue text (Batch 11).
+    // Null = Arabic fallback literals (initial state stays Arabic until the
+    // first ViewModel re-validation or region-change refresh).
+    val resolve: ((Int, Array<out Any>) -> String)? = null
 ) {
     internal val stateFlow = MutableStateFlow(KitchenEditorUiState(project = initialProject))
     val state: StateFlow<KitchenEditorUiState> = stateFlow.asStateFlow()
@@ -344,7 +348,7 @@ class ProjectStateHolder(
         scope.launch {
             val proj = stateFlow.value.project
             val report = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                ErgonomicValidationEngine.validateProject(proj, region)
+                ErgonomicValidationEngine.validateProject(proj, region, resolve)
             }
             if (stateFlow.value.kitchenRegion == region) {
                 stateFlow.update { it.copy(validationReport = report) }
@@ -354,7 +358,7 @@ class ProjectStateHolder(
 
     private suspend fun settleProject(proj: KitchenProject) {
         val report = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            ErgonomicValidationEngine.validateProject(proj, stateFlow.value.kitchenRegion)
+            ErgonomicValidationEngine.validateProject(proj, stateFlow.value.kitchenRegion, resolve)
         }
         val (updatedBom, costDist) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             val bom = repository.generateBillOfMaterials(proj, stateFlow.value.enabledAccessoryIds)

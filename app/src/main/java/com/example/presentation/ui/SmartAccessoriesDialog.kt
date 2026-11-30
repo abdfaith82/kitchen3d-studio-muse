@@ -14,9 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.i18n.KitchenRegion
 import com.example.core.i18n.RegionCurrency
 import com.example.domain.model.InternalAccessoryType
@@ -140,7 +142,7 @@ internal fun SmartAccessoriesDialogContent(
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         Text(
-                                            text = accessory.arabicName,
+                                            text = stringResource(accessory.nameRes),
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 12.sp,
                                             color = Color.White
@@ -158,12 +160,12 @@ internal fun SmartAccessoriesDialogContent(
                                         }
                                     }
                                     Text(
-                                        text = accessory.descriptionAr,
+                                        text = stringResource(accessory.descriptionRes),
                                         fontSize = 10.sp,
                                         color = AppColors.TextSecondary
                                     )
                                     Text(
-                                        text = "المقاس: ${accessory.dimensionsMm} | المواصفة: ${accessory.materialSpecAr}",
+                                        text = stringResource(R.string.acc_size_spec_fmt, stringResource(accessory.dimensionsRes), stringResource(accessory.materialSpecRes)),
                                         fontSize = 11.sp,
                                         color = AppColors.TextSecondary
                                     )
@@ -175,7 +177,7 @@ internal fun SmartAccessoriesDialogContent(
                                             fontWeight = FontWeight.SemiBold
                                         )
                                     } else {
-                                        val targetNames = accessory.compatibleTypes.joinToString(" / ") { it.title }
+                                        val targetNames = accessory.compatibleTypes.joinToString(" / ") { stringResource(it.titleRes) }
                                         Text(
                                             text = "يتطلب إضافة وحدة من نوع: $targetNames",
                                             fontSize = 10.sp,

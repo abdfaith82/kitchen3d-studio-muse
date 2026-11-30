@@ -1392,7 +1392,7 @@ internal fun PerspectiveOverlayDialogContent(
                                                                 val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
                                                                 File(exportDir, "AR_Cabinet_${targetElem.id}.json").writeText(syncedJson, Charsets.UTF_8)
                                                             } catch (_: Exception) {}
-                                                            jsonStatusMessage = context.getString(R.string.persp_ar_applied_fmt, finish.name)
+                                                            jsonStatusMessage = context.getString(R.string.persp_ar_applied_fmt, finish.displayName { context.getString(it) })
                                                         }
                                                         .testTag("ar_swap_wood_${finish.id}")
                                                 ) {
@@ -1407,7 +1407,7 @@ internal fun PerspectiveOverlayDialogContent(
                                                                 .background(Color(finish.colorHex), RoundedCornerShape(3.dp))
                                                         )
                                                         Text(
-                                                            text = finish.name,
+                                                            text = finish.displayName { stringResource(it) },
                                                             color = Color.White,
                                                             fontSize = 10.sp,
                                                             fontWeight = if (isCurr) FontWeight.Bold else FontWeight.Normal
@@ -1455,7 +1455,7 @@ internal fun PerspectiveOverlayDialogContent(
                                                                 val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
                                                                 File(exportDir, "AR_Cabinet_${targetElem.id}.json").writeText(syncedJson, Charsets.UTF_8)
                                                             } catch (_: Exception) {}
-                                                            jsonStatusMessage = context.getString(R.string.persp_ar_marble_applied_fmt, counterFinish.name)
+                                                            jsonStatusMessage = context.getString(R.string.persp_ar_marble_applied_fmt, counterFinish.displayName { context.getString(it) })
                                                         }
                                                         .testTag("ar_swap_marble_${counterFinish.id}")
                                                 ) {
@@ -1470,7 +1470,7 @@ internal fun PerspectiveOverlayDialogContent(
                                                                 .background(Color(counterFinish.colorHex), RoundedCornerShape(3.dp))
                                                         )
                                                         Text(
-                                                            text = counterFinish.name,
+                                                            text = counterFinish.displayName { stringResource(it) },
                                                             color = Color.White,
                                                             fontSize = 10.sp,
                                                             fontWeight = if (isCurr) FontWeight.Bold else FontWeight.Normal

@@ -77,6 +77,10 @@ fun CatalogBottomSheet(
     var selectedTextureBg by remember { mutableStateOf(CatalogTextureBackground.NATURAL_OAK) }
 
     val allUnits = remember { KitchenElementType.values().toList() }
+    // Localized titles for search + display (Batch 11): stringResource in
+    // the body, NOT inside a remember calculation — @Composable calls are
+    // not allowed inside remember.
+    val localizedTitles = allUnits.associateWith { stringResource(it.titleRes) }
     val cornerCount = remember(allUnits) { allUnits.count { it.isCornerUnit } }
     val drawerCount = remember(allUnits) { allUnits.count { it.code.contains("drawer") } }
 
@@ -348,7 +352,7 @@ fun CatalogBottomSheet(
                             showDrawersOnly = false
                             activeCategory = cat
                         },
-                        label = { Text(stringResource(R.string.cat_filter_cat_fmt, cat.displayName, count), fontSize = 12.sp) },
+                        label = { Text(stringResource(R.string.cat_filter_cat_fmt, stringResource(cat.displayNameRes), count), fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AppColors.AccentDark,
                             selectedLabelColor = Color.White,
@@ -371,7 +375,7 @@ fun CatalogBottomSheet(
                         else -> unit.category == activeCategory
                     }
                     val matchesSearch = searchQuery.isBlank() ||
-                            unit.title.contains(searchQuery, ignoreCase = true) ||
+                            (localizedTitles[unit] ?: unit.title).contains(searchQuery, ignoreCase = true) ||
                             unit.code.contains(searchQuery, ignoreCase = true) ||
                             unit.defaultDimensions.x.toInt().toString().contains(searchQuery)
                     matchesCategory && matchesSearch
@@ -436,7 +440,7 @@ fun CatalogBottomSheet(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Text(
-                                        text = item.title,
+                                        text = localizedTitles[item] ?: item.title,
                                         fontWeight = FontWeight.SemiBold,
                                         fontSize = 14.sp,
                                         color = Color.White,

@@ -1,8 +1,10 @@
 package com.example.presentation.viewmodel
 
 import android.app.Application
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.R
 import com.example.data.local.KitchenDatabase
 import com.example.data.local.autosave.AutoSaveTrigger
 import com.example.data.local.autosave.AutoSaveUiState
@@ -135,8 +137,17 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     private val stateHolder = ProjectStateHolder(
         scope = viewModelScope,
         repository = repository,
-        autoSaveManager = autoSaveManager
+        autoSaveManager = autoSaveManager,
+        resolve = { res, args -> str(res, *args) }
     )
+
+    /**
+     * Locale-aware string resolution (Batch 11): resolves model titles used
+     * as new-element names and the ergonomic-issue resolver. Uses the
+     * application context so it works from any ViewModel function.
+     */
+    private fun str(@StringRes resId: Int, vararg args: Any): String =
+        getApplication<Application>().getString(resId, *args)
 
     private val _uiState: MutableStateFlow<KitchenEditorUiState> get() = stateHolder.stateFlow
     val uiState: StateFlow<KitchenEditorUiState> get() = stateHolder.state
@@ -1172,7 +1183,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
 
         val tempCandidate = KitchenElement(
             id = "elem_${UUID.randomUUID().toString().take(8)}",
-            name = type.title,
+            name = str(type.titleRes),
             type = type,
             position = Vector3(candX, type.defaultElevationY, candZ),
             rotationY = initialRot,
@@ -1262,7 +1273,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
 
         val tempCandidate = KitchenElement(
             id = "elem_photo_${UUID.randomUUID().toString().take(8)}",
-            name = customName.ifBlank { baseType.title },
+            name = customName.ifBlank { str(baseType.titleRes) },
             type = baseType,
             position = Vector3(candX, baseType.defaultElevationY, candZ),
             rotationY = 0f,
@@ -1517,7 +1528,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
 
         val tempCandidate = KitchenElement(
             id = "elem_${UUID.randomUUID().toString().take(8)}",
-            name = type.title,
+            name = str(type.titleRes),
             type = type,
             position = Vector3(
                 x = MathUtils.roundToMillimeter(clampedX),
@@ -2065,7 +2076,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             elements = updatedElements
         )
         val updatedReport = ErgonomicValidationEngine.validateProject(
-            updatedProject, _uiState.value.kitchenRegion
+            updatedProject, _uiState.value.kitchenRegion,
+            resolve = { res, args -> str(res, *args) }
         )
         _uiState.update {
             it.copy(
@@ -2294,7 +2306,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             val oldSelection = _uiState.value.selectedElementIds
             repository.updateProject(safeProject)
             val report = ErgonomicValidationEngine.validateProject(
-                safeProject, _uiState.value.kitchenRegion
+                safeProject, _uiState.value.kitchenRegion,
+                resolve = { res, args -> str(res, *args) }
             )
             _uiState.update {
                 it.copy(
@@ -2475,7 +2488,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             onApplyElements = { elems, sel ->
                 val updatedProject = _uiState.value.project.copy(elements = elems)
                 val updatedReport = ErgonomicValidationEngine.validateProject(
-                    updatedProject, _uiState.value.kitchenRegion
+                    updatedProject, _uiState.value.kitchenRegion,
+                    resolve = { res, args -> str(res, *args) }
                 )
                 _uiState.update {
                     it.copy(
@@ -2525,7 +2539,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             repository.updateProject(restoredProject)
             commandHistory.clear()
             val report = ErgonomicValidationEngine.validateProject(
-                restoredProject, _uiState.value.kitchenRegion
+                restoredProject, _uiState.value.kitchenRegion,
+                resolve = { res, args -> str(res, *args) }
             )
 
             _uiState.update { current ->

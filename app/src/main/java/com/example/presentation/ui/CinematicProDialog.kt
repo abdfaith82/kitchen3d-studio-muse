@@ -156,7 +156,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         item {
             SectionTitle(stringResource(R.string.cinepro_section_time))
-            Text(selectedTime.descriptionAr, color = AppColors.TextSecondary, fontSize = 12.sp)
+            Text(stringResource(selectedTime.descriptionRes), color = AppColors.TextSecondary, fontSize = 12.sp)
             Spacer(modifier = Modifier.height(8.dp))
         }
         item {
@@ -174,7 +174,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                             exposure = time.exposureEv
                             appliedMessage = null
                         },
-                        label = { Text(time.titleAr, fontSize = 12.sp) },
+                        label = { Text(stringResource(time.titleRes), fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AppColors.Warning,
                             selectedLabelColor = Color.Black,
@@ -198,7 +198,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                     FilterChip(
                         selected = selectedLook == look,
                         onClick = { selectedLook = look },
-                        label = { Text(look.titleAr, fontSize = 12.sp) },
+                        label = { Text(stringResource(look.titleRes), fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AppColors.Purple,
                             selectedLabelColor = Color.White,
@@ -216,7 +216,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                     FilterChip(
                         selected = selectedLens == lens,
                         onClick = { selectedLens = lens },
-                        label = { Text("${lens.titleAr} • ${lens.horizontalFovDeg.toInt()}°", fontSize = 12.sp) },
+                        label = { Text("${stringResource(lens.titleRes)} • ${lens.horizontalFovDeg.toInt()}°", fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AppColors.AccentDark,
                             selectedLabelColor = Color.White,
@@ -226,7 +226,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                     )
                 }
             }
-            Text(selectedLens.useCaseAr, color = AppColors.TextSecondary, fontSize = 12.sp)
+            Text(stringResource(selectedLens.useCaseRes), color = AppColors.TextSecondary, fontSize = 12.sp)
             SectionTitle(stringResource(R.string.cinepro_section_aspect))
         }
         item {
@@ -235,7 +235,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                     FilterChip(
                         selected = selectedAspect == aspect,
                         onClick = { selectedAspect = aspect },
-                        label = { Text(aspect.titleAr, fontSize = 12.sp) },
+                        label = { Text(stringResource(aspect.titleRes), fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AppColors.SuccessDark,
                             selectedLabelColor = Color.White,
@@ -312,7 +312,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                         pitchDegrees = state.cameraPitch,
                         zoomFactor = selectedLens.zoomFactor
                     )
-                    appliedMessage = context.getString(R.string.cinepro_applied_fmt, settings.summaryAr(), settings.depthOfField.apertureFStop)
+                    appliedMessage = context.getString(R.string.cinepro_applied_fmt, settings.summaryAr { res, args -> context.getString(res, *args) }, settings.depthOfField.apertureFStop)
                 },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = AppColors.Purple)
@@ -359,11 +359,11 @@ private fun GlobalStylesTab(viewModel: KitchenEditorViewModel) {
                         Icon(Icons.Default.Public, contentDescription = null, tint = AppColors.Accent)
                         Spacer(modifier = Modifier.width(8.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(style.titleAr, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            Text("${style.regionAr} • ${style.titleEn}", color = AppColors.TextSecondary, fontSize = 11.sp)
+                            Text(stringResource(style.titleRes), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("${stringResource(style.regionRes)} • ${style.titleEn}", color = AppColors.TextSecondary, fontSize = 11.sp)
                         }
                     }
-                    Text(style.descriptionAr, color = AppColors.TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                    Text(stringResource(style.descriptionRes), color = AppColors.TextSecondary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                     Row(
                         modifier = Modifier.padding(top = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -387,7 +387,7 @@ private fun GlobalStylesTab(viewModel: KitchenEditorViewModel) {
                         }
                     }
                     Text(
-                        text = style.recommendationAr(),
+                        text = stringResource(R.string.gstyle_recommendation_fmt, stringResource(style.cabinetFinish.nameRes), stringResource(style.countertopFinish.nameRes), stringResource(style.hardwareRes), style.lightingKelvin.toInt(), style.layoutShape.titleAr),
                         color = AppColors.TextSecondary,
                         fontSize = 11.sp,
                         modifier = Modifier.padding(top = 8.dp)
@@ -404,7 +404,7 @@ private fun GlobalStylesTab(viewModel: KitchenEditorViewModel) {
                         )
                     ) {
                         Text(
-                            if (appliedStyle == style) stringResource(R.string.cinepro_style_applied_fmt, style.titleAr) else stringResource(R.string.cinepro_style_apply_fmt, style.titleAr),
+                            if (appliedStyle == style) stringResource(R.string.cinepro_style_applied_fmt, stringResource(style.titleRes)) else stringResource(R.string.cinepro_style_apply_fmt, stringResource(style.titleRes)),
                             color = Color.White,
                             fontWeight = FontWeight.Bold
                         )

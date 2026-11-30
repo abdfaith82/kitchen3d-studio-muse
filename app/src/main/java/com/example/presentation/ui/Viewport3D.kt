@@ -1807,7 +1807,7 @@ fun Viewport3D(
                                                 .background(Color(preset.floorMaterial.colorHex))
                                         )
                                         Text(
-                                            text = preset.titleAr,
+                                            text = stringResource(preset.titleRes),
                                             color = Color.White,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold
@@ -1818,7 +1818,7 @@ fun Viewport3D(
                         }
 
                         // 2. Direct Wall Colors Row
-                        Text(stringResource(R.string.vp3_wall_colors_fmt, room.wallFinish.name), color = Color.White, fontSize = 11.sp)
+                        Text(stringResource(R.string.vp3_wall_colors_fmt, room.wallFinish.displayName { stringResource(it) }), color = Color.White, fontSize = 11.sp)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1844,7 +1844,7 @@ fun Viewport3D(
                         }
 
                         // 3. Direct Floor Colors Row
-                        Text(stringResource(R.string.vp3_floor_colors_fmt, room.floorMaterial.name), color = Color.White, fontSize = 11.sp)
+                        Text(stringResource(R.string.vp3_floor_colors_fmt, room.floorMaterial.displayName { stringResource(it) }), color = Color.White, fontSize = 11.sp)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()

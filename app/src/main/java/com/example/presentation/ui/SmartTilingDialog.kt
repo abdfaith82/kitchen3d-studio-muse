@@ -315,7 +315,7 @@ internal fun SmartTilingDialogContent(
                         }
                     }
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(floorMaterial.name, color = AppColors.TextSecondary, fontSize = 11.sp)
+                    Text(floorMaterial.displayName { stringResource(it) }, color = AppColors.TextSecondary, fontSize = 11.sp)
                     Spacer(modifier = Modifier.height(10.dp))
                     Button(
                         onClick = { onApplyFloorMaterial(floorMaterial) },

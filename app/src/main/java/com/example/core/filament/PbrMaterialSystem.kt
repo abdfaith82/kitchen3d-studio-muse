@@ -11,6 +11,12 @@ data class PbrMaterial(
     val id: String,
     val nameAr: String,
     val nameEn: String,
+    /**
+     * Localized display name. 0 for the 10 original presets (Arabic-only)
+     * and for any material built without a resource; the 12 new
+     * RealisticMaterialLibrary entries carry a key.
+     */
+    val nameRes: Int = 0,
     val baseColor: Vector3, // Linear RGB [0..1]
     val roughness: Float, // Perceptual roughness [0.04..1.0]
     val metallic: Float, // Metallic [0.0 = Dielectric, 1.0 = Pure Metal]

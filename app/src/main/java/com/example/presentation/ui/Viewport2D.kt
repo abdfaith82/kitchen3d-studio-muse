@@ -1245,7 +1245,7 @@ fun Viewport2D(
 
                 drawCadDimensionPill(
                     center = Offset((gTopLeft.x + gBottomRight.x) * 0.5f, gTopLeft.y - 22f),
-                    text = context.getString(R.string.vp2_ghost_fmt, dragType.title, ghostDims.x.toInt(), ghostDims.z.toInt(), ghostDims.y.toInt()),
+                    text = context.getString(R.string.vp2_ghost_fmt, context.getString(dragType.titleRes), ghostDims.x.toInt(), ghostDims.z.toInt(), ghostDims.y.toInt()),
                     bgColor = if (isGhostColliding) AppColors.ErrorDeepest.copy(alpha = 0.93f) else AppColors.SuccessDeep.copy(alpha = 0.93f),
                     borderColor = gStroke,
                     textColorInt = if (isGhostColliding) android.graphics.Color.rgb(254, 202, 202) else android.graphics.Color.rgb(167, 243, 208),

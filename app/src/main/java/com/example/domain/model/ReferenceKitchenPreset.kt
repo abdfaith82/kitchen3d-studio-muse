@@ -1,5 +1,7 @@
 package com.example.domain.model
 
+import androidx.annotation.StringRes
+import com.example.R
 import com.example.core.filament.CinematicTimeOfDay
 import com.example.core.units.MeasurementUnitSystem
 
@@ -33,8 +35,10 @@ import com.example.core.units.MeasurementUnitSystem
  */
 enum class ReferenceKitchenPreset(
     val titleAr: String,
+    val titleRes: Int,
     val titleEn: String,
     val photoAr: String,
+    val photoRes: Int,
     val widthMm: Float,
     val depthMm: Float,
     val heightMm: Float,
@@ -44,6 +48,7 @@ enum class ReferenceKitchenPreset(
     val cabinetFinish: MaterialFinish,
     val countertopFinish: MaterialFinish,
     val hardwareAr: String,
+    val hardwareRes: Int,
     val hardwareEn: String,
     val lightingKelvin: Float,
     val timeOfDay: CinematicTimeOfDay,
@@ -59,8 +64,10 @@ enum class ReferenceKitchenPreset(
 ) {
     COMPACT_L_300(
         titleAr = "مطبخ L مدمج 3.00 × 2.40 م 🇧🇷",
+        titleRes = R.string.ref_compact,
         titleEn = "Compact L Kitchen 3.00 × 2.40 m",
         photoAr = "الصورة 1 — مخطط بأبعاد برتغالية: طول 3.00 م، عمق 2.40 م، ارتفاع 2.50 م",
+        photoRes = R.string.ref_compact_photo,
         widthMm = 3000f, depthMm = 2400f, heightMm = 2500f,
         layoutShape = RoomLayoutShape.L_SHAPE,
         wallFinish = MaterialFinish.WALL_WARM_IVORY,
@@ -68,6 +75,7 @@ enum class ReferenceKitchenPreset(
         cabinetFinish = MaterialFinish.CAPPUCCINO_MATTE,
         countertopFinish = MaterialFinish.CARRARA_MARBLE,
         hardwareAr = "مقابض ألمنيوم مخفية",
+        hardwareRes = R.string.ref_compact_hw,
         hardwareEn = "Recessed aluminium handles",
         lightingKelvin = 4000f,
         timeOfDay = CinematicTimeOfDay.MIDDAY_SUN,
@@ -78,8 +86,10 @@ enum class ReferenceKitchenPreset(
     ),
     CLASSIC_WHITEWASH_L(
         titleAr = "كلاسيكي خشب أبيض مغسول — حرف L",
+        titleRes = R.string.ref_classic,
         titleEn = "Classic Whitewashed Wood L",
         photoAr = "الصورة 2 — خشب أبيض مغسول، جرانيت أسود، زخارف تاجية وزجاج مزهر، سقف LED أصفر",
+        photoRes = R.string.ref_classic_photo,
         widthMm = 5400f, depthMm = 4200f, heightMm = 3000f,
         layoutShape = RoomLayoutShape.L_SHAPE,
         wallFinish = MaterialFinish.WALL_WARM_IVORY,
@@ -87,6 +97,7 @@ enum class ReferenceKitchenPreset(
         cabinetFinish = MaterialFinish.ASH_WOOD,
         countertopFinish = MaterialFinish.BLACK_GRANITE,
         hardwareAr = "مقابض خشبية داكنة كلاسيكية",
+        hardwareRes = R.string.ref_classic_hw,
         hardwareEn = "Dark classic wooden handles",
         lightingKelvin = 3000f,
         timeOfDay = CinematicTimeOfDay.NIGHT_LUXURY,
@@ -97,8 +108,10 @@ enum class ReferenceKitchenPreset(
     ),
     CHAMPAGNE_SHOWCASE(
         titleAr = "شامبين لامع + فيترينة زجاجية مضيئة",
+        titleRes = R.string.ref_champagne,
         titleEn = "Champagne Gloss + Lit Glass Showcase",
         photoAr = "الصورة 3 — شامبين لامع، فيترينة برونزية بإطار أسود وشرائط LED عمودية، أرضية رخام",
+        photoRes = R.string.ref_champagne_photo,
         widthMm = 4200f, depthMm = 3600f, heightMm = 2800f,
         layoutShape = RoomLayoutShape.RECTANGULAR,
         wallFinish = MaterialFinish.WALL_GREIGE_CASHMERE,
@@ -106,6 +119,7 @@ enum class ReferenceKitchenPreset(
         cabinetFinish = MaterialFinish.CHAMPAGNE_GLOSS,
         countertopFinish = MaterialFinish.CARRARA_MARBLE,
         hardwareAr = "مقابض مخفية بدون بروز",
+        hardwareRes = R.string.ref_champagne_hw,
         hardwareEn = "Handleless, flush fronts",
         lightingKelvin = 3000f,
         timeOfDay = CinematicTimeOfDay.NIGHT_LUXURY,
@@ -116,8 +130,10 @@ enum class ReferenceKitchenPreset(
     ),
     WHITE_SHAKER_U(
         titleAr = "أبيض شيكر — حرف U",
+        titleRes = R.string.ref_shaker,
         titleEn = "White Shaker U-Shape",
         photoAr = "الصورة 4 — أبيض شيكر بشرائح، سطح أسود، خزائن زجاجية بإطار أسود، ثريا وسقف متدرج",
+        photoRes = R.string.ref_shaker_photo,
         widthMm = 4800f, depthMm = 3600f, heightMm = 2800f,
         layoutShape = RoomLayoutShape.U_SHAPE,
         wallFinish = MaterialFinish.WALL_PEARL_GREY,
@@ -125,6 +141,7 @@ enum class ReferenceKitchenPreset(
         cabinetFinish = MaterialFinish.WHITE_HIGH_GLOSS,
         countertopFinish = MaterialFinish.BLACK_GRANITE,
         hardwareAr = "مقابض سوداء طويلة",
+        hardwareRes = R.string.ref_shaker_hw,
         hardwareEn = "Long black bar handles",
         lightingKelvin = 4000f,
         timeOfDay = CinematicTimeOfDay.GOLDEN_HOUR,
@@ -135,8 +152,10 @@ enum class ReferenceKitchenPreset(
     ),
     LIGHT_OAK_NICHES(
         titleAr = "بلوط فاتح + رفوف مفتوحة",
+        titleRes = R.string.ref_oak,
         titleEn = "Light Oak + Open Niches",
         photoAr = "الصورة 5 — بلوط فاتح، جرانيت مرقّط، رفوف جدارية مفتوحة، وحدة طويلة بمكان ميكروويف، جزيرة",
+        photoRes = R.string.ref_oak_photo,
         widthMm = 4200f, depthMm = 3400f, heightMm = 2700f,
         layoutShape = RoomLayoutShape.L_SHAPE,
         wallFinish = MaterialFinish.WALL_SOFT_TAUPE,
@@ -144,6 +163,7 @@ enum class ReferenceKitchenPreset(
         cabinetFinish = MaterialFinish.NATURAL_OAK,
         countertopFinish = MaterialFinish.BLACK_GRANITE,
         hardwareAr = "مقابض سوداء عمودية",
+        hardwareRes = R.string.ref_oak_hw,
         hardwareEn = "Vertical black handles",
         lightingKelvin = 3500f,
         timeOfDay = CinematicTimeOfDay.MIDDAY_SUN,
@@ -154,8 +174,10 @@ enum class ReferenceKitchenPreset(
     ),
     MODERN_ISLAND_BAR(
         titleAr = "عصري بجزيرة وبار مضيء",
+        titleRes = R.string.ref_island,
         titleEn = "Modern Island + Lit Bar",
         photoAr = "الصورة 6 — جزيرة كريمي/خشب برفوف مضيئة، سطح أسود، فيترينة زجاجية، أرضية رخام، سقف LED",
+        photoRes = R.string.ref_island_photo,
         widthMm = 5200f, depthMm = 4200f, heightMm = 3000f,
         layoutShape = RoomLayoutShape.RECTANGULAR,
         wallFinish = MaterialFinish.WALL_WARM_IVORY,
@@ -163,6 +185,7 @@ enum class ReferenceKitchenPreset(
         cabinetFinish = MaterialFinish.WHITE_HIGH_GLOSS,
         countertopFinish = MaterialFinish.BLACK_GRANITE,
         hardwareAr = "مقابض سوداء مخفية",
+        hardwareRes = R.string.ref_island_hw,
         hardwareEn = "Hidden black handles",
         lightingKelvin = 3000f,
         timeOfDay = CinematicTimeOfDay.NIGHT_LUXURY,
@@ -183,19 +206,31 @@ enum class ReferenceKitchenPreset(
             "${MeasurementUnitSystem.formatLength(depthMm, unitSystem)} × " +
             "${MeasurementUnitSystem.formatLength(heightMm, unitSystem)}"
 
-    fun featuresAr(): String {
+    fun featuresAr(resolve: ((Int, Array<out Any>) -> String)? = null): String {
+        fun t(@StringRes resId: Int, fallback: String, vararg args: Any): String =
+            resolve?.invoke(resId, args) ?: String.format(java.util.Locale.US, fallback, *args)
         val parts = mutableListOf<String>()
-        if (hasIsland) parts += "جزيرة"
-        if (hasGlassShowcase) parts += "فيترينة زجاجية"
-        if (hasOpenNiches) parts += "رفوف مفتوحة"
-        parts += "ثلاجة ${(fridgeHeightMm / 1000f)} م"
-        parts += "علوي ${(upperCabinetHeightMm / 10f).toInt()} سم"
-        if (dimensionsAreMeasured) parts += "أبعاد مقاسة من الصورة"
+        if (hasIsland) parts += t(R.string.ref_feat_island, "جزيرة")
+        if (hasGlassShowcase) parts += t(R.string.ref_feat_vitrine, "فيترينة زجاجية")
+        if (hasOpenNiches) parts += t(R.string.ref_feat_niches, "رفوف مفتوحة")
+        parts += t(R.string.ref_feat_fridge_fmt, "ثلاجة %1$s م", (fridgeHeightMm / 1000f).toString())
+        parts += t(R.string.ref_feat_upper_fmt, "علوي %1$d سم", (upperCabinetHeightMm / 10f).toInt())
+        if (dimensionsAreMeasured) parts += t(R.string.ref_feat_measured, "أبعاد مقاسة من الصورة")
         return parts.joinToString(" • ")
     }
 
-    fun summaryAr(): String =
-        "$titleAr — ${dimensionsText(MeasurementUnitSystem.METRIC)} • " +
-            "خزائن: ${cabinetFinish.name} • سطح: ${countertopFinish.name} • " +
-            "إضاءة: ${lightingKelvin.toInt()}K • ${timeOfDay.titleAr}"
+    fun summaryAr(resolve: ((Int, Array<out Any>) -> String)? = null): String {
+        val dims = dimensionsText(MeasurementUnitSystem.METRIC)
+        val title = if (resolve != null) resolve(titleRes, emptyArray()) else titleAr
+        val cabinet = cabinetFinish.displayName { res -> resolve?.invoke(res, emptyArray()) ?: cabinetFinish.name }
+        val counter = countertopFinish.displayName { res -> resolve?.invoke(res, emptyArray()) ?: countertopFinish.name }
+        val tod = if (resolve != null) resolve(timeOfDay.titleRes, emptyArray()) else timeOfDay.titleAr
+        return if (resolve != null) {
+            resolve(R.string.ref_summary_fmt, arrayOf(title, dims, cabinet, counter, lightingKelvin.toInt(), tod))
+        } else {
+            "$titleAr — $dims • " +
+                "خزائن: ${cabinetFinish.name} • سطح: ${countertopFinish.name} • " +
+                "إضاءة: ${lightingKelvin.toInt()}K • ${timeOfDay.titleAr}"
+        }
+    }
 }
