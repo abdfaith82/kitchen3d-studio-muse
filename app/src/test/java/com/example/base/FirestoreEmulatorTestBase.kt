@@ -9,17 +9,40 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreSettings
 import com.google.firebase.firestore.MemoryCacheSettings
 import java.net.HttpURLConnection
+import java.net.InetSocketAddress
+import java.net.Socket
 import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import org.junit.After
+import org.junit.Assume
 import org.junit.Before
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 
+/**
+ * Base for the Firestore/Auth emulator tests (audit F-05).
+ *
+ * These tests need the Firebase emulators running locally
+ * (Firestore on 127.0.0.1:8085, Auth on 127.0.0.1:9099). They are
+ * NOT part of the default CI suite: `app/build.gradle.kts` excludes
+ * [com.example.data.remote.FirestoreKitchenRepositoryRuleTest] from the
+ * normal `testDebugUnitTest` run. To run them:
+ *
+ *   1. Start the emulators: `firebase emulators:start --only firestore,auth`
+ *      (project `demo-kitchen3d-studio`; see `FIRESTORE_EMULATOR_TESTS.md`).
+ *   2. `gradle :app:testDebugUnitTest -PfirestoreEmulator=true`
+ *      (the property flips the test filter to include ONLY this class).
+ *
+ * If the emulators are not reachable, [setupEmulator] skips every test
+ * via [Assume] instead of failing or hanging — so even an accidental
+ * direct run without emulators stays green. The coroutine wait loop in
+ * the rule test additionally has an explicit 30 s timeout (it used to
+ * loop forever until the Gradle task timeout killed the whole suite).
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 abstract class FirestoreEmulatorTestBase {
@@ -64,7 +87,28 @@ abstract class FirestoreEmulatorTestBase {
             .build()
         db.firestoreSettings = settings
 
+        // Phase E step 5 — skip (do not fail or hang) when the emulators
+        // are not running. Without this, clearEmulatorData() below throws
+        // on the first DELETE and the class fails every CI run that has no
+        // emulator; with it, an accidental direct run just skips.
+        Assume.assumeTrue(
+            "Firestore/Auth emulators not reachable on 127.0.0.1:8085/9099 — " +
+                "start them with `firebase emulators:start --only firestore,auth` " +
+                "and run with -PfirestoreEmulator=true; skipping.",
+            isPortOpen(firestorePort) && isPortOpen(authPort)
+        )
+
         clearEmulatorData()
+    }
+
+    /** Quick TCP probe: true only when something listens on the port. */
+    private fun isPortOpen(port: Int): Boolean = try {
+        Socket().use { socket ->
+            socket.connect(InetSocketAddress("127.0.0.1", port), 1000)
+            true
+        }
+    } catch (_: Exception) {
+        false
     }
 
     @After

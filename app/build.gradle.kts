@@ -173,6 +173,21 @@ dependencies {
 
 tasks.withType<Test> {
   timeout.set(Duration.ofMinutes(10))
-  filter { excludeTestsMatching("com.example.data.remote.FirestoreKitchenRepositoryRuleTest") }
+  // Phase E step 5 (audit F-05/F-06) — the Firestore emulator tests are
+  // NOT part of the default suite: they need live emulators on
+  // 127.0.0.1:8085/9099 and must never hang or fail a normal CI run.
+  // Opt in with -PfirestoreEmulator=true, which flips this filter to
+  // run ONLY that class (see FIRESTORE_EMULATOR_TESTS.md). The base
+  // class additionally skips via Assume when no emulator answers, so a
+  // direct run without emulators stays green instead of failing.
+  // (failFast was already removed and the timeout raised to 10 min, so
+  // one slow test no longer hides the rest of the suite.)
+  filter {
+    if (project.findProperty("firestoreEmulator") == "true") {
+      includeTestsMatching("com.example.data.remote.FirestoreKitchenRepositoryRuleTest")
+    } else {
+      excludeTestsMatching("com.example.data.remote.FirestoreKitchenRepositoryRuleTest")
+    }
+  }
   testLogging { events("passed", "failed", "skipped") }
 }
