@@ -29,9 +29,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.core.i18n.KitchenRegion
+import com.example.core.i18n.RegionCurrency
 import com.example.core.units.MeasurementUnitSystem
 import com.example.domain.repository.BillOfMaterials
-import java.util.Locale
 import kotlin.math.roundToInt
 
 data class CostChartSegment(
@@ -45,6 +46,7 @@ data class CostChartSegment(
 internal fun BillOfMaterialsDialogContent(
     bom: BillOfMaterials?,
     unitSystem: MeasurementUnitSystem = MeasurementUnitSystem.METRIC,
+    region: KitchenRegion = KitchenRegion.MENA_GULF,
     onToggleUnitSystem: () -> Unit = {},
     onOpenAccessoriesLibrary: () -> Unit = {},
     onDismiss: () -> Unit
@@ -59,16 +61,12 @@ internal fun BillOfMaterialsDialogContent(
     val laborCostUsd = ((materialsCostUsd * 0.22f) + (bom.totalCabinetsCount * 45f)).coerceAtLeast(50f)
     val grandTotalWithLaborUsd = materialsCostUsd + accessoriesCostUsd + laborCostUsd
 
-    val chartSegments = remember(materialsCostUsd, laborCostUsd, accessoriesCostUsd) {
+    val chartSegments = remember(materialsCostUsd, laborCostUsd, accessoriesCostUsd, region) {
         listOf(
             CostChartSegment(
                 labelAr = "المواد (الألواح، الخزائن والرخام)",
-                subLabelAr = String.format(
-                    Locale.US,
-                    "خزائن $%.0f + رخام $%.0f",
-                    bom.cabinetsEstimatedCostUsd,
-                    bom.countertopEstimatedCostUsd
-                ),
+                subLabelAr = "خزائن ${RegionCurrency.formatCost(bom.cabinetsEstimatedCostUsd, region)}" +
+                    " + رخام ${RegionCurrency.formatCost(bom.countertopEstimatedCostUsd, region)}",
                 amountUsd = materialsCostUsd,
                 color = AppColors.Accent
             ),
@@ -163,6 +161,7 @@ internal fun BillOfMaterialsDialogContent(
                         ProjectCostDistributionChartCard(
                             segments = chartSegments,
                             grandTotalUsd = grandTotalWithLaborUsd,
+                            region = region,
                             selectedMode = selectedChartMode,
                             onSelectMode = { selectedChartMode = it }
                         )
@@ -299,7 +298,7 @@ internal fun BillOfMaterialsDialogContent(
                                             fontSize = 11.sp
                                         )
                                         Text(
-                                            text = String.format(Locale.US, "$%.0f", matched.totalCostUsd),
+                                            text = RegionCurrency.formatCost(matched.totalCostUsd, region),
                                             color = AppColors.SuccessLight,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold
@@ -346,6 +345,7 @@ internal fun BillOfMaterialsDialogContent(
 fun ProjectCostDistributionChartCard(
     segments: List<CostChartSegment>,
     grandTotalUsd: Float,
+    region: KitchenRegion = KitchenRegion.MENA_GULF,
     selectedMode: Int,
     onSelectMode: (Int) -> Unit
 ) {
@@ -460,7 +460,7 @@ fun ProjectCostDistributionChartCard(
                                 fontSize = 11.sp
                             )
                             Text(
-                                text = String.format(Locale.US, "$%.0f", grandTotalUsd),
+                                text = RegionCurrency.formatCost(grandTotalUsd, region),
                                 color = AppColors.SuccessLight,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 14.sp
@@ -514,7 +514,7 @@ fun ProjectCostDistributionChartCard(
                                     }
                                     Column(horizontalAlignment = Alignment.End) {
                                         Text(
-                                            text = String.format(Locale.US, "$%.0f", seg.amountUsd),
+                                            text = RegionCurrency.formatCost(seg.amountUsd, region),
                                             color = seg.color,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 11.sp
@@ -548,7 +548,7 @@ fun ProjectCostDistributionChartCard(
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = String.format(Locale.US, "$%.0f", seg.amountUsd),
+                                    text = RegionCurrency.formatCost(seg.amountUsd, region),
                                     color = seg.color,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
@@ -595,6 +595,16 @@ fun ProjectCostDistributionChartCard(
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Phase D Slice 5 — honest reference-rate note: the amounts
+            // above are USD costs converted at fixed reference rates.
+            Text(
+                text = RegionCurrency.referenceNote(region.defaultLanguage),
+                color = AppColors.TextSecondary,
+                fontSize = 10.sp
+            )
         }
     }
 }

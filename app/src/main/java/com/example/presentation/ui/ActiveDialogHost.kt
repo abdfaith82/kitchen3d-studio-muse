@@ -50,6 +50,7 @@ fun ActiveDialogHost(
         // -- Catalog & materials -----------------------------------------------
         is ActiveDialog.Catalog -> {
             CatalogBottomSheet(
+                region = state.kitchenRegion,
                 onSelectType = { type -> viewModel.addElement(type) },
                 onSelectForDragPlacement = { type ->
                     viewModel.setActivePlacementType(type)
@@ -187,6 +188,7 @@ fun ActiveDialogHost(
                 onUpdatePrimaryBarLengthMm = { lenMm -> viewModel.updateStandardAluminumBarLength(lenMm) },
                 bom = state.billOfMaterials,
                 unitSystem = state.unitSystem,
+                region = state.kitchenRegion,
                 onToggleUnitSystem = { viewModel.toggleUnitSystem() },
                 onExportCncDxf = { viewModel.openDialog(ActiveDialog.ExportStudio) },
                 onDismiss = { viewModel.openDialog(null) }

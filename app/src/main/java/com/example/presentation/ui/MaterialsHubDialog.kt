@@ -19,6 +19,7 @@ import com.example.core.cam.CustomMaterialOverridePreset
 import com.example.core.cam.ParametricCabinet
 import com.example.core.cam.StandardMaterialDimensionsConfig
 import com.example.core.cam.StandardMelamineSheetSize
+import com.example.core.i18n.KitchenRegion
 import com.example.core.units.MeasurementUnitSystem
 import com.example.domain.model.KitchenElement
 import com.example.domain.repository.BillOfMaterials
@@ -60,6 +61,7 @@ fun MaterialsHubDialog(
     onUpdatePrimaryBarLengthMm: (Float) -> Unit,
     bom: BillOfMaterials?,
     unitSystem: MeasurementUnitSystem,
+    region: KitchenRegion = KitchenRegion.MENA_GULF,
     onToggleUnitSystem: () -> Unit,
     onExportCncDxf: () -> Unit,
     onDismiss: () -> Unit
@@ -116,6 +118,7 @@ fun MaterialsHubDialog(
             HubTabContent(visible = tab == MaterialsHubTab.NESTING_OPTIMIZER.ordinal) {
                 NestingOptimizerDialogContent(
                     cabinets = sceneCabinets,
+                    region = region,
                     savedPresets = savedPresets,
                     activePreset = activePreset,
                     onApplyManualOverride = onApplyManualOverride,
@@ -136,6 +139,7 @@ fun MaterialsHubDialog(
                 BillOfMaterialsDialogContent(
                     bom = bom,
                     unitSystem = unitSystem,
+                    region = region,
                     onToggleUnitSystem = onToggleUnitSystem,
                     onDismiss = onDismiss
                 )

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.core.i18n.RegionCurrency
 import com.example.data.local.entity.ProjectMetadataEntity
 import com.example.presentation.viewmodel.KitchenEditorViewModel
 import java.text.SimpleDateFormat
@@ -302,7 +303,7 @@ internal fun ProjectsManagerDialogContent(
                                         text = if (uiState.isCloudSyncing)
                                             stringResource(R.string.projects_syncing)
                                         else
-                                            stringResource(R.string.projects_save_cloud, String.format(Locale.US, "$%.0f", uiState.costDistribution.totalCostUsd)),
+                                            stringResource(R.string.projects_save_cloud, RegionCurrency.formatCost(uiState.costDistribution.totalCostUsd, uiState.kitchenRegion)),
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 12.sp,
                                         color = Color.White

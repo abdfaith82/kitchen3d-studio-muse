@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.R
 import com.example.core.camera.CameraMode
 import com.example.core.camera.CameraNavigationPreset
+import com.example.core.i18n.RegionCurrency
 import com.example.domain.model.ElementCategory
 import com.example.domain.model.KitchenElement
 import com.example.domain.model.KitchenElementType
@@ -260,7 +261,7 @@ fun KitchenStudioScreen(
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
-                                text = String.format(java.util.Locale.US, "$%.0f", state.costDistribution.totalCostUsd),
+                                text = RegionCurrency.formatCost(state.costDistribution.totalCostUsd, state.kitchenRegion),
                                 color = AppColors.SuccessLight,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.ExtraBold

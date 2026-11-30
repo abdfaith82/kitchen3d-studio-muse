@@ -39,10 +39,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.core.i18n.KitchenRegion
+import com.example.core.i18n.RegionCurrency
 import com.example.data.remote.KitchenCostCalculator
 import com.example.domain.model.ElementCategory
 import com.example.domain.model.KitchenElementType
-import java.util.Locale
 
 enum class CatalogTextureBackground(
     val id: String,
@@ -58,6 +59,7 @@ enum class CatalogTextureBackground(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CatalogBottomSheet(
+    region: KitchenRegion = KitchenRegion.MENA_GULF,
     onSelectType: (KitchenElementType) -> Unit,
     onDismiss: () -> Unit,
     onSelectForDragPlacement: ((KitchenElementType) -> Unit)? = null,
@@ -445,7 +447,7 @@ fun CatalogBottomSheet(
                                         border = BorderStroke(1.dp, AppColors.Success)
                                     ) {
                                         Text(
-                                            text = String.format(Locale.US, "$%.0f", unitPriceUsd),
+                                            text = RegionCurrency.formatCost(unitPriceUsd, region),
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.ExtraBold,
                                             color = AppColors.SuccessLight,

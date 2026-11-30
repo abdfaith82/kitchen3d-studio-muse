@@ -118,22 +118,34 @@ enum class MeasurementUnitSystem(
         }
 
         /**
-         * Converts a linear rate ($/m) to the active unit system rate ($/m or $/ft).
+         * Converts a linear rate (per metre, already in the display
+         * currency — see [com.example.core.i18n.RegionCurrency]) to the
+         * active unit system rate (per metre or per foot). The currency
+         * symbol comes from the active region, never a hardcoded `$`.
          */
-        fun formatLinearRate(ratePerMeterUsd: Float, unitSystem: MeasurementUnitSystem): String {
+        fun formatLinearRate(
+            ratePerMeter: Float,
+            unitSystem: MeasurementUnitSystem,
+            currencySymbol: String = "$"
+        ): String {
             return when (unitSystem) {
-                METRIC -> String.format(Locale.US, "$%.0f / م.ط", ratePerMeterUsd)
-                IMPERIAL -> String.format(Locale.US, "$%.1f / ft", ratePerMeterUsd / METERS_TO_FEET)
+                METRIC -> String.format(Locale.US, "$currencySymbol%.0f / م.ط", ratePerMeter)
+                IMPERIAL -> String.format(Locale.US, "$currencySymbol%.1f / ft", ratePerMeter / METERS_TO_FEET)
             }
         }
 
         /**
-         * Converts an area rate ($/m²) to the active unit system rate ($/m² or $/sq.ft).
+         * Converts an area rate (per m², already in the display currency)
+         * to the active unit system rate (per m² or per sq.ft).
          */
-        fun formatAreaRate(ratePerSqMeterUsd: Float, unitSystem: MeasurementUnitSystem): String {
+        fun formatAreaRate(
+            ratePerSqMeter: Float,
+            unitSystem: MeasurementUnitSystem,
+            currencySymbol: String = "$"
+        ): String {
             return when (unitSystem) {
-                METRIC -> String.format(Locale.US, "$%.0f / م²", ratePerSqMeterUsd)
-                IMPERIAL -> String.format(Locale.US, "$%.1f / sq.ft", ratePerSqMeterUsd / SQ_METERS_TO_SQ_FEET)
+                METRIC -> String.format(Locale.US, "$currencySymbol%.0f / م²", ratePerSqMeter)
+                IMPERIAL -> String.format(Locale.US, "$currencySymbol%.1f / sq.ft", ratePerSqMeter / SQ_METERS_TO_SQ_FEET)
             }
         }
     }

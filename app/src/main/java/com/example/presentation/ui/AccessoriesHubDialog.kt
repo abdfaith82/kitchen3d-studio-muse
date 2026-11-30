@@ -66,6 +66,7 @@ fun AccessoriesHubDialog(
             HubTabContent(visible = tab == AccessoriesHubTab.ACCESSORIES.ordinal) {
                 SmartAccessoriesDialogContent(
                     elements = elements,
+                    region = state.kitchenRegion,
                     enabledAccessoryIds = enabledAccessoryIds,
                     onToggleAccessory = onToggleAccessory,
                     onEnableAllCompatible = onEnableAllCompatible,

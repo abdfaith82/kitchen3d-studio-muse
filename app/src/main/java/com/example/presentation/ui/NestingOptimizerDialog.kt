@@ -28,6 +28,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.core.cam.*
+import com.example.core.i18n.KitchenRegion
+import com.example.core.i18n.RegionCurrency
 import kotlin.math.min
 
 /**
@@ -41,6 +43,7 @@ import kotlin.math.min
 @Composable
 internal fun NestingOptimizerDialogContent(
     cabinets: List<ParametricCabinet>,
+    region: KitchenRegion = KitchenRegion.MENA_GULF,
     savedPresets: List<CustomMaterialOverridePreset> = CustomMaterialOverridePreset.DEFAULT_PRESETS,
     activePreset: CustomMaterialOverridePreset = CustomMaterialOverridePreset.DEFAULT_PRESETS.first(),
     onApplyManualOverride: (CustomMaterialOverridePreset) -> Unit = {},
@@ -216,7 +219,7 @@ internal fun NestingOptimizerDialogContent(
                     )
                     KpiCard(
                         title = "التكلفة التقديرية",
-                        value = "$%.1f".format(report.estimatedTotalCost),
+                        value = RegionCurrency.formatCost(report.estimatedTotalCost, region),
                         color = AppColors.SuccessLight
                     )
                 }
@@ -812,12 +815,12 @@ internal fun NestingOptimizerDialogContent(
                                 Text("تفاصيل التكاليف التقديرية (Cost Breakdown):", color = AppColors.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             }
                             item {
-                                CostRow("تكلفة ألواح الميلامين والـ MDF (${report.totalMdf18Sheets} لوح هيكل + ${report.totalMdf8Sheets} لوح ظهر)", "$%.2f".format(report.estimatedWoodCost))
-                                CostRow("تكلفة بروفايلات الألمنيوم (${report.totalAluminumBarsCount} قضبان قياسية 6م)", "$%.2f".format(report.estimatedAluminumCost))
-                                CostRow("شريط القشاط PVC (%.1f متر طولي)".format(report.totalEdgeBandingMeters), "$%.2f".format(report.estimatedEdgeBandingCost))
-                                CostRow("الإكسسوارات والمفصلات والمجاري (${report.hardwareList.values.sum()} قطعة)", "$%.2f".format(report.estimatedHardwareCost))
+                                CostRow("تكلفة ألواح الميلامين والـ MDF (${report.totalMdf18Sheets} لوح هيكل + ${report.totalMdf8Sheets} لوح ظهر)", RegionCurrency.formatCost(report.estimatedWoodCost, region))
+                                CostRow("تكلفة بروفايلات الألمنيوم (${report.totalAluminumBarsCount} قضبان قياسية 6م)", RegionCurrency.formatCost(report.estimatedAluminumCost, region))
+                                CostRow("شريط القشاط PVC (%.1f متر طولي)".format(report.totalEdgeBandingMeters), RegionCurrency.formatCost(report.estimatedEdgeBandingCost, region))
+                                CostRow("الإكسسوارات والمفصلات والمجاري (${report.hardwareList.values.sum()} قطعة)", RegionCurrency.formatCost(report.estimatedHardwareCost, region))
                                 HorizontalDivider(color = AppColors.SurfaceVariant, modifier = Modifier.padding(vertical = 4.dp))
-                                CostRow("إجمالي التكلفة التقديرية", "$%.2f".format(report.estimatedTotalCost), isTotal = true)
+                                CostRow("إجمالي التكلفة التقديرية", RegionCurrency.formatCost(report.estimatedTotalCost, region), isTotal = true)
                             }
 
                             item {

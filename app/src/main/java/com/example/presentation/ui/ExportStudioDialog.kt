@@ -290,6 +290,7 @@ fun ExportStudioDialog(
                                             project = state.project,
                                             bom = bom,
                                             cabinets = cabinets,
+                                            region = state.kitchenRegion,
                                             config = currentPdfConfig.copy(previewBitmap = rendered3DBitmap)
                                         )
 
@@ -349,6 +350,7 @@ fun ExportStudioDialog(
                                             project = state.project,
                                             bom = bom,
                                             cabinets = cabinets,
+                                            region = state.kitchenRegion,
                                             config = currentPdfConfig.copy(previewBitmap = rendered3DBitmap)
                                         )
                                         val r = state.project.room
@@ -386,6 +388,7 @@ fun ExportStudioDialog(
                                             project = state.project,
                                             bom = bom,
                                             cabinets = cabinets,
+                                            region = state.kitchenRegion,
                                             config = currentPdfConfig.copy(previewBitmap = rendered3DBitmap)
                                         )
                                         val r = state.project.room

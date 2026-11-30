@@ -11,6 +11,8 @@ import android.graphics.pdf.PdfDocument
 import com.example.core.cam.ManufacturingBOMReport
 import com.example.core.cam.NestingEngine
 import com.example.core.cam.ParametricCabinet
+import com.example.core.i18n.KitchenRegion
+import com.example.core.i18n.RegionCurrency
 import com.example.domain.model.ElementCategory
 import com.example.domain.model.OpeningType
 import com.example.domain.model.WallSide
@@ -56,12 +58,17 @@ object PdfBlueprintExporter {
 
     /**
      * Exports a complete technical PDF file to the destination file.
+     * [region] drives the currency of every cost printed in the PDF
+     * (BOM table + manufacturing cost summary); stored costs stay USD
+     * and are converted at the fixed reference rates of
+     * [RegionCurrency] (see [RegionCurrency.REFERENCE_RATES_AS_OF]).
      */
     fun exportToPdfFile(
         file: File,
         project: KitchenProject,
         bom: BillOfMaterials,
         cabinets: List<ParametricCabinet>,
+        region: KitchenRegion = KitchenRegion.MENA_GULF,
         config: PdfExportConfig = PdfExportConfig()
     ) {
         val document = PdfDocument()
@@ -84,7 +91,7 @@ object PdfBlueprintExporter {
         if (config.includeBom) {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create()
             val page = document.startPage(pageInfo)
-            drawBomPage(page.canvas, project, bom, manufacturingReport, config, pageNumber)
+            drawBomPage(page.canvas, project, bom, manufacturingReport, config, pageNumber, region)
             document.finishPage(page)
             pageNumber++
         }
@@ -805,7 +812,8 @@ object PdfBlueprintExporter {
         bom: BillOfMaterials,
         report: ManufacturingBOMReport?,
         config: PdfExportConfig,
-        pageNumber: Int
+        pageNumber: Int,
+        region: KitchenRegion = KitchenRegion.MENA_GULF
     ) {
         canvas.drawColor(Color.WHITE)
         val borderPaint = Paint().apply {
@@ -957,7 +965,7 @@ object PdfBlueprintExporter {
                     "${acc.quantity}",
                     acc.accessory.dimensionsMm,
                     acc.matchedCabinetNames.take(2).joinToString("، "),
-                    String.format(Locale.US, "$%.0f", acc.totalCostUsd)
+                    RegionCurrency.formatCost(acc.totalCostUsd, region)
                 )
                 accValues.forEachIndexed { cI, v ->
                     canvas.drawText(v, colX + 4f, curY + 12f, cellTextPaint)
@@ -970,7 +978,7 @@ object PdfBlueprintExporter {
 
         if (report != null) {
             curY += 12f
-            drawCostBreakdownBox(canvas, tableLeft, curY, tableWidth, report)
+            drawCostBreakdownBox(canvas, tableLeft, curY, tableWidth, report, region)
         }
     }
 
@@ -1018,7 +1026,8 @@ object PdfBlueprintExporter {
         left: Float,
         top: Float,
         width: Float,
-        report: ManufacturingBOMReport
+        report: ManufacturingBOMReport,
+        region: KitchenRegion = KitchenRegion.MENA_GULF
     ) {
         val boxH = 50f
         val boxPaint = Paint().apply { color = Color.rgb(240, 253, 250); style = Paint.Style.FILL }
@@ -1031,10 +1040,16 @@ object PdfBlueprintExporter {
         val totalP = Paint().apply { color = Color.rgb(15, 118, 110); textSize = 11f; isFakeBoldText = true; isAntiAlias = true }
 
         canvas.drawText("ملخص التكاليف التقديرية للتصنيع:", left + 10f, top + 16f, titleP)
-        val details = "الألواح: $${report.estimatedWoodCost.toInt()} | الألمنيوم: $${report.estimatedAluminumCost.toInt()} | شريط الحواف: $${report.estimatedEdgeBandingCost.toInt()} | الإكسسوارات والمفصلات: $${report.estimatedHardwareCost.toInt()}"
+        val details = "الألواح: ${RegionCurrency.formatCost(report.estimatedWoodCost, region)} | " +
+            "الألمنيوم: ${RegionCurrency.formatCost(report.estimatedAluminumCost, region)} | " +
+            "شريط الحواف: ${RegionCurrency.formatCost(report.estimatedEdgeBandingCost, region)} | " +
+            "الإكسسوارات والمفصلات: ${RegionCurrency.formatCost(report.estimatedHardwareCost, region)}"
         canvas.drawText(details, left + 10f, top + 34f, bodyP)
 
-        canvas.drawText("الإجمالي التقديري: $${report.estimatedTotalCost.toInt()}", left + width - 180f, top + 30f, totalP)
+        canvas.drawText(
+            "الإجمالي التقديري: ${RegionCurrency.formatCost(report.estimatedTotalCost, region)}",
+            left + width - 180f, top + 30f, totalP
+        )
     }
 
     // ==========================================

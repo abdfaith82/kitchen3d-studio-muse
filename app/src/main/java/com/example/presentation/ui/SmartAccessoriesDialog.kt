@@ -17,14 +17,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.core.i18n.KitchenRegion
+import com.example.core.i18n.RegionCurrency
 import com.example.domain.model.InternalAccessoryType
 import com.example.domain.model.KitchenElement
 import com.example.domain.model.SmartAccessoryMatcher
-import java.util.Locale
 
 @Composable
 internal fun SmartAccessoriesDialogContent(
     elements: List<KitchenElement>,
+    region: KitchenRegion = KitchenRegion.MENA_GULF,
     enabledAccessoryIds: Set<String>,
     onToggleAccessory: (String) -> Unit,
     onEnableAllCompatible: () -> Unit,
@@ -69,7 +71,8 @@ internal fun SmartAccessoriesDialogContent(
                                 fontSize = 12.sp
                             )
                             Text(
-                                text = String.format(Locale.US, "إجمالي تكلفة الإكسسوارات في BOM: $%.0f", totalAccessoriesCost),
+                                text = "إجمالي تكلفة الإكسسوارات في BOM: " +
+                                    RegionCurrency.formatCost(totalAccessoriesCost, region),
                                 color = AppColors.SuccessLight,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -182,7 +185,7 @@ internal fun SmartAccessoriesDialogContent(
                                 }
                                 Column(horizontalAlignment = Alignment.End) {
                                     Text(
-                                        text = String.format(Locale.US, "$%.0f / طقم", accessory.unitPriceUsd),
+                                        text = "${RegionCurrency.formatCost(accessory.unitPriceUsd, region)} / طقم",
                                         color = AppColors.WarningLight,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 11.sp
