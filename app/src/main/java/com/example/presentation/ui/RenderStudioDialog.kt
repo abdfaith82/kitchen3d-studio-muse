@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.os.Build
 import android.provider.MediaStore
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -1835,7 +1834,11 @@ private fun LightingTabContent(
                         )
                     }
 
-                    AnimatedVisibility(visible = isLedEnabled) {
+                    // v2.0 Phase C Slice 5 (audit F5) — plain if instead of
+                    // AnimatedVisibility: an animated wrapper inside a LazyColumn
+                    // item can measure 0 height on first open and leave a hollow
+                    // gap (same v1.19 materials-board fix).
+                    if (isLedEnabled) {
                         Column(modifier = Modifier.padding(top = 10.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),

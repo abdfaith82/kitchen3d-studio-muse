@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.filled.ChevronLeft
+import androidx.compose.material.icons.automirrored.filled.ChevronRight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -23,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -56,6 +59,10 @@ fun KitchenStudioScreen(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
+    // v2.0 Phase C Slice 5 (audit F15) — the sidebar is anchored at
+    // Alignment.CenterStart (right in RTL, left in LTR); its slide offset
+    // sign follows the layout direction so it always enters from its own side.
+    val layoutDirection = LocalLayoutDirection.current
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -704,10 +711,12 @@ fun KitchenStudioScreen(
             }
 
             // Section 1: Collapsible Slim Glassmorphic Sidebar (اللوحة الجانبية النحيفة القابلة للطي بضغطة زر واحدة)
+            // v2.0 Phase C Slice 5 (audit F15) — slide from the panel's own side:
+            // +it in RTL (panel is on the right), -it in LTR (panel is on the left).
             AnimatedVisibility(
                 visible = state.isCollapsibleSidebarOpen,
-                enter = slideInHorizontally(initialOffsetX = { -it }),
-                exit = slideOutHorizontally(targetOffsetX = { -it }),
+                enter = slideInHorizontally(initialOffsetX = { sidebarSlideOffsetSign(layoutDirection) * it }),
+                exit = slideOutHorizontally(targetOffsetX = { sidebarSlideOffsetSign(layoutDirection) * it }),
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .padding(start = 8.dp, top = 76.dp, bottom = 76.dp)
@@ -756,7 +765,7 @@ fun KitchenStudioScreen(
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(Icons.Default.ChevronRight, contentDescription = stringResource(R.string.main_show_sidebar_desc), tint = AppColors.Accent, modifier = Modifier.size(18.dp))
+                        Icon(Icons.AutoMirrored.Filled.ChevronRight, contentDescription = stringResource(R.string.main_show_sidebar_desc), tint = AppColors.Accent, modifier = Modifier.size(18.dp))
                         Text(stringResource(R.string.main_dimensions), color = Color.White, fontSize = 11.sp)
                     }
                 }
@@ -1267,7 +1276,7 @@ private fun CollapsibleSlimGlassSidebar(
                     onClick = onHideSidebar,
                     modifier = Modifier.size(22.dp).testTag("hide_sidebar_inside_btn")
                 ) {
-                    Icon(Icons.Default.ChevronLeft, contentDescription = stringResource(R.string.main_hide_desc), tint = AppColors.Accent, modifier = Modifier.size(16.dp))
+                    Icon(Icons.AutoMirrored.Filled.ChevronLeft, contentDescription = stringResource(R.string.main_hide_desc), tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                 }
             }
 
