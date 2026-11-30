@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -57,6 +58,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.core.export.JsonProjectExporter
+import com.example.R
 import com.example.core.export.ShareExportHelper
 import com.example.core.importer.*
 import com.example.core.math.Vector3
@@ -75,10 +77,10 @@ import kotlin.math.roundToInt
  * 2. FILE_STORAGE: Import 3D/CAD/JSON files (*.glb, *.gltf, *.obj, *.dxf, *.json)
  * 3. PHOTO_GALLERY: Import object & material from a photo in the gallery (Zero-Permission PhotoPicker)
  */
-enum class ImportSourceChoice(val titleAr: String, val subtitleAr: String) {
-    CAMERA_SCAN("استيراد عبر الكاميرا 📷", "مسح خزانة أو جهاز بالكاميرا وتحويله لكائن 3D و JSON"),
-    FILE_STORAGE("استيراد من ملف 📁", "ملفات GLB, glTF, OBJ, DXF, JSON"),
-    PHOTO_GALLERY("استيراد من صورة بالمعرض 🖼️", "تحليل صورة مطبخ أو قطعة وتحويلها لكائن 3D")
+enum class ImportSourceChoice(val titleRes: Int, val subtitleRes: Int) {
+    CAMERA_SCAN(R.string.modelimp_src_camera_title, R.string.modelimp_src_camera_sub),
+    FILE_STORAGE(R.string.modelimp_src_file_title, R.string.modelimp_src_file_sub),
+    PHOTO_GALLERY(R.string.modelimp_src_photo_title, R.string.modelimp_src_photo_sub)
 }
 
 @Composable
@@ -175,9 +177,9 @@ internal fun ModelImporterDialogContent(
                 analysis = analysis,
                 prettyPrint = true
             )
-            statusBanner = "${analysis.summaryAr} • هيكل JSON هندسي احترافي (CAD/BIM & PBR v2.0)"
+            statusBanner = context.getString(R.string.modelimp_scan_summary_fmt, analysis.summaryAr)
         } catch (e: Exception) {
-            importResult = ImportResult.Error("تعذر تحليل صورة الكاميرا: ${e.localizedMessage}", e)
+            importResult = ImportResult.Error(context.getString(R.string.modelimp_err_camera_fmt, e.localizedMessage), e)
         } finally {
             isLoading = false
         }
@@ -207,7 +209,7 @@ internal fun ModelImporterDialogContent(
             }
         } else {
             pendingLiveScannerPermission = false
-            statusBanner = "يرجى منح صلاحية الكاميرا لاستيراد الكائنات عبر الكاميرا، أو استخدم الماسح التقديري المباشر"
+            statusBanner = context.getString(R.string.modelimp_need_permission)
         }
     }
 
@@ -225,7 +227,7 @@ internal fun ModelImporterDialogContent(
                     }
                 }
             } catch (e: Exception) {
-                importResult = ImportResult.Error("تعذر قراءة الصورة من المعرض: ${e.localizedMessage}", e)
+                importResult = ImportResult.Error(context.getString(R.string.modelimp_err_gallery_fmt, e.localizedMessage), e)
             }
         }
     }
@@ -279,10 +281,10 @@ internal fun ModelImporterDialogContent(
                                         prettyPrint = true
                                     )
                                 }
-                                statusBanner = "تم استيراد ${parsedList.size} كائن من ملف JSON — يمكنك تعديل خصائصه أو كود JSON قبل الإدراج"
+                                statusBanner = context.getString(R.string.modelimp_imported_json_fmt, parsedList.size)
                             } else {
                                 editableJsonString = rawText
-                                statusBanner = "تم فتح ملف JSON — يمكنك تعديل الكود وتطبيقه على التصميم"
+                                statusBanner = context.getString(R.string.modelimp_json_opened)
                             }
                         }
                         "dxf" -> {
@@ -302,7 +304,7 @@ internal fun ModelImporterDialogContent(
                                     )
                                 )
                                 syncEditorFromElement(dxfElem)
-                                statusBanner = "تم تحويل مخطط DXF إلى كائن JSON قابل للتعديل المباشر"
+                                statusBanner = context.getString(R.string.modelimp_dxf_converted)
                             }
                         }
                         else -> {
@@ -315,13 +317,13 @@ internal fun ModelImporterDialogContent(
                                     Vector3(2000f, 0f, 1500f)
                                 )
                                 syncEditorFromElement(newElem)
-                                statusBanner = "تم تحويل المجسم ثلاثي الأبعاد تلقائياً إلى كائن JSON قابل للتعديل"
+                                statusBanner = context.getString(R.string.modelimp_mesh_converted)
                             }
                         }
                     }
                 }
             } catch (e: Exception) {
-                importResult = ImportResult.Error("حدث خطأ أثناء فتح الملف: ${e.localizedMessage}", e)
+                importResult = ImportResult.Error(context.getString(R.string.modelimp_err_open_fmt, e.localizedMessage), e)
             } finally {
                 isLoading = false
             }
@@ -333,7 +335,7 @@ internal fun ModelImporterDialogContent(
         if (activeElement == null && editableJsonString.isBlank()) {
             val sampleElem = KitchenElement(
                 id = "custom_json_${System.currentTimeMillis()}",
-                name = "خزانة مخصصة JSON",
+                name = context.getString(R.string.modelimp_default_name),
                 type = KitchenElementType.BASE_DOUBLE_DOOR,
                 position = Vector3(1800f, 0f, 600f),
                 dimensions = Vector3(800f, 900f, 600f)
@@ -348,7 +350,7 @@ internal fun ModelImporterDialogContent(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                        text = "اختر طريقة الاستيراد: عبر الكاميرا مباشرة 📷 أو من ملف (GLB, OBJ, DXF, JSON) 📁 أو من المعرض 🖼️ مع التحويل الفوري إلى كائن 3D و JSON قابل للتعديل",
+                        text = stringResource(R.string.modelimp_choose_hint),
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -398,19 +400,19 @@ internal fun ModelImporterDialogContent(
                             ) {
                                 Icon(
                                     imageVector = icon,
-                                    contentDescription = choice.titleAr,
+                                    contentDescription = stringResource(choice.titleRes),
                                     tint = if (isSelected) activeColor else AppColors.TextSecondary,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Column {
                                     Text(
-                                        text = choice.titleAr,
+                                        text = stringResource(choice.titleRes),
                                         color = if (isSelected) Color.White else AppColors.TextSecondary,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = choice.subtitleAr,
+                                        text = stringResource(choice.subtitleRes),
                                         color = AppColors.TextSecondary,
                                         fontSize = 11.sp
                                     )
@@ -451,7 +453,7 @@ internal fun ModelImporterDialogContent(
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Text(
-                                            text = "الاستيراد الذكي عبر الكاميرا (Camera 3D & Material Scanner)",
+                                            text = stringResource(R.string.modelimp_camera_title),
                                             color = Color.White,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold
@@ -473,7 +475,7 @@ internal fun ModelImporterDialogContent(
                                                 modifier = Modifier.size(14.dp)
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("فتح كاميرا AR الكاملة", color = AppColors.WarningLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            Text(stringResource(R.string.modelimp_open_ar), color = AppColors.WarningLight, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
@@ -486,7 +488,7 @@ internal fun ModelImporterDialogContent(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("نوع الكائن الممسوح:", color = AppColors.TextSecondary, fontSize = 10.sp)
+                                    Text(stringResource(R.string.modelimp_scan_type), color = AppColors.TextSecondary, fontSize = 10.sp)
                                     CameraObjectScanner.CameraImportPresetCategory.values().forEach { cat ->
                                         FilterChip(
                                             selected = selectedCameraCategory == cat,
@@ -537,7 +539,7 @@ internal fun ModelImporterDialogContent(
                                     ) {
                                         Icon(Icons.Default.PhotoCamera, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("التقاط عبر الكاميرا", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(R.string.modelimp_capture), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     }
 
                                     // 2. Toggle Live CameraX Scanner Viewfinder
@@ -570,12 +572,12 @@ internal fun ModelImporterDialogContent(
                                     ) {
                                         Icon(
                                             if (isLiveScannerActive) Icons.Default.VideocamOff else Icons.Default.QrCodeScanner,
-                                            contentDescription = "تشغيل أو إيقاف الماسح الحي",
+                                            contentDescription = stringResource(R.string.modelimp_scanner_desc),
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
-                                            if (isLiveScannerActive) "إيقاف الماسح المباشر" else "الماسح المباشر بالكاميرا",
+                                            if (isLiveScannerActive) stringResource(R.string.modelimp_scanner_stop) else stringResource(R.string.modelimp_scanner_start),
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold
                                         )
@@ -608,7 +610,7 @@ internal fun ModelImporterDialogContent(
                                     ) {
                                         Icon(Icons.Default.AutoFixHigh, contentDescription = null, tint = AppColors.SuccessLight, modifier = Modifier.size(15.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("مسح فوري 3D", fontSize = 10.sp, color = AppColors.SuccessLight, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(R.string.modelimp_instant_scan), fontSize = 10.sp, color = AppColors.SuccessLight, fontWeight = FontWeight.Bold)
                                     }
                                 }
 
@@ -745,7 +747,7 @@ internal fun ModelImporterDialogContent(
                                         ) {
                                             Icon(Icons.Default.Camera, contentDescription = null, modifier = Modifier.size(15.dp))
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text("مسح واستيراد الكائن كـ JSON احترافي 📸", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                            Text(stringResource(R.string.modelimp_scan_import), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
@@ -833,7 +835,7 @@ internal fun ModelImporterDialogContent(
                                                         }
                                                     }
                                                     Text(
-                                                        text = "الأبعاد الهندسية (1مم): ${scan.element.dimensions.x.roundToInt()}×${scan.element.dimensions.y.roundToInt()}×${scan.element.dimensions.z.roundToInt()} مم",
+                                                        text = stringResource(R.string.modelimp_dims_fmt, scan.element.dimensions.x.roundToInt(), scan.element.dimensions.y.roundToInt(), scan.element.dimensions.z.roundToInt()),
                                                         color = AppColors.Accent,
                                                         fontSize = 10.sp,
                                                         fontWeight = FontWeight.SemiBold
@@ -849,7 +851,7 @@ internal fun ModelImporterDialogContent(
                                                                 .border(1.dp, Color.White, CircleShape)
                                                         )
                                                         Text(
-                                                            text = "خامة PBR: ${scan.matchedMaterial.name} • Roughness ${(scan.customCameraMaterial.roughness * 100).roundToInt()}%",
+                                                            text = stringResource(R.string.modelimp_material_fmt, scan.matchedMaterial.name, (scan.customCameraMaterial.roughness * 100).roundToInt()),
                                                             color = AppColors.SuccessLight,
                                                             fontSize = 10.sp
                                                         )
@@ -869,7 +871,7 @@ internal fun ModelImporterDialogContent(
                                                     color = AppColors.Surface
                                                 ) {
                                                     Text(
-                                                        text = "سماكة البدن: 18 مم CNC",
+                                                        text = stringResource(R.string.modelimp_body_thick),
                                                         color = AppColors.TextBright,
                                                         fontSize = 11.sp,
                                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
@@ -880,7 +882,7 @@ internal fun ModelImporterDialogContent(
                                                     color = AppColors.Surface
                                                 ) {
                                                     Text(
-                                                        text = "بروفايل مقبض: Gola Aluminum",
+                                                        text = stringResource(R.string.modelimp_handle),
                                                         color = AppColors.Accent,
                                                         fontSize = 11.sp,
                                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
@@ -891,7 +893,7 @@ internal fun ModelImporterDialogContent(
                                                     color = AppColors.Surface
                                                 ) {
                                                     Text(
-                                                        text = "مفصلات: Soft-Close 110°",
+                                                        text = stringResource(R.string.modelimp_hinges),
                                                         color = AppColors.SuccessLight,
                                                         fontSize = 11.sp,
                                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
@@ -920,7 +922,7 @@ internal fun ModelImporterDialogContent(
                             ) {
                                 Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("استيراد ملف كائن (*.json, *.glb, *.obj, *.dxf)", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.modelimp_import_file), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -945,7 +947,7 @@ internal fun ModelImporterDialogContent(
                                 Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = AppColors.Background, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    "اختيار صورة كائن أو مطبخ من المعرض وتحويلها إلى 3D & JSON",
+                                    stringResource(R.string.modelimp_pick_photo),
                                     fontSize = 11.sp,
                                     color = AppColors.Background,
                                     fontWeight = FontWeight.Bold
@@ -971,7 +973,7 @@ internal fun ModelImporterDialogContent(
                         ) {
                             Icon(Icons.Default.FolderOpen, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("أو استيراد ملف كائن (*.json, *.glb, *.obj, *.dxf)", fontSize = 10.sp, color = AppColors.Accent)
+                            Text(stringResource(R.string.modelimp_import_file_or), fontSize = 10.sp, color = AppColors.Accent)
                         }
                     }
                 }
@@ -987,7 +989,7 @@ internal fun ModelImporterDialogContent(
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(22.dp), color = AppColors.Accent)
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text("جاري تحليل الكائن وتحويله إلى هيكل JSON قابل للتعديل...", color = Color.White, fontSize = 12.sp)
+                        Text(stringResource(R.string.modelimp_analyzing), color = Color.White, fontSize = 12.sp)
                     }
                 }
 
@@ -1036,7 +1038,7 @@ internal fun ModelImporterDialogContent(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "النقاط: ${mesh.vertexCount} • المثلثات: ${mesh.triangleCount} • الأبعاد الأصلية: ${mesh.aabb.extents.x.toInt()}×${mesh.aabb.extents.y.toInt()}×${mesh.aabb.extents.z.toInt()} مم",
+                                text = stringResource(R.string.modelimp_mesh_stats_fmt, mesh.vertexCount, mesh.triangleCount, mesh.aabb.extents.x.toInt(), mesh.aabb.extents.y.toInt(), mesh.aabb.extents.z.toInt()),
                                 color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
@@ -1054,7 +1056,7 @@ internal fun ModelImporterDialogContent(
                         Column(modifier = Modifier.padding(10.dp)) {
                             Text("${dxf.fileName} (CAD DXF ➔ JSON)", fontWeight = FontWeight.Bold, color = AppColors.Accent, fontSize = 13.sp)
                             Text(
-                                text = "إجمالي الخطوط: ${dxf.lines.size} • الطبقات: ${dxf.layers.joinToString(", ")} • الأبعاد: ${dxf.bounds.extents.x.toInt()} × ${dxf.bounds.extents.z.toInt()} مم",
+                                text = stringResource(R.string.modelimp_dxf_stats_fmt, dxf.lines.size, dxf.layers.joinToString(", "), dxf.bounds.extents.x.toInt(), dxf.bounds.extents.z.toInt()),
                                 color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
@@ -1081,7 +1083,7 @@ internal fun ModelImporterDialogContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "محرر خصائص وكود الكائن بصيغة JSON (Import & Edit Object JSON):",
+                                text = stringResource(R.string.modelimp_editor_title),
                                 color = AppColors.TealLight,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
@@ -1090,7 +1092,7 @@ internal fun ModelImporterDialogContent(
                                 onClick = {
                                     val base = activeElement ?: KitchenElement(
                                         id = "custom_json_${System.currentTimeMillis()}",
-                                        name = "خزانة مخصصة JSON",
+                                        name = context.getString(R.string.modelimp_default_name),
                                         type = KitchenElementType.BASE_DOUBLE_DOOR,
                                         position = Vector3(1800f, 0f, 600f)
                                     )
@@ -1109,13 +1111,13 @@ internal fun ModelImporterDialogContent(
                                         rotationY = editRotYDeg.toFloatOrNull() ?: base.rotationY
                                     )
                                     syncEditorFromElement(updated)
-                                    statusBanner = "تم تحديث كود JSON من حقول المقاسات والإحداثيات"
+                                    statusBanner = context.getString(R.string.modelimp_json_updated)
                                 },
                                 modifier = Modifier.testTag("sync_fields_to_json_btn")
                             ) {
                                 Icon(Icons.Default.Sync, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("تحديث الكود من الأبعاد", color = AppColors.Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.modelimp_sync_fields), color = AppColors.Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             }
                         }
 
@@ -1127,28 +1129,28 @@ internal fun ModelImporterDialogContent(
                             OutlinedTextField(
                                 value = editName,
                                 onValueChange = { editName = it },
-                                label = { Text("اسم الكائن", fontSize = 11.sp) },
+                                label = { Text(stringResource(R.string.modelimp_field_name), fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1.4f).testTag("json_obj_name_input")
                             )
                             OutlinedTextField(
                                 value = editWidthMm,
                                 onValueChange = { editWidthMm = it },
-                                label = { Text("العرض W (مم)", fontSize = 11.sp) },
+                                label = { Text(stringResource(R.string.modelimp_field_w), fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f).testTag("json_obj_width_input")
                             )
                             OutlinedTextField(
                                 value = editDepthMm,
                                 onValueChange = { editDepthMm = it },
-                                label = { Text("العمق D (مم)", fontSize = 11.sp) },
+                                label = { Text(stringResource(R.string.modelimp_field_d), fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f).testTag("json_obj_depth_input")
                             )
                             OutlinedTextField(
                                 value = editHeightMm,
                                 onValueChange = { editHeightMm = it },
-                                label = { Text("الارتفاع H (مم)", fontSize = 11.sp) },
+                                label = { Text(stringResource(R.string.modelimp_field_h), fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f).testTag("json_obj_height_input")
                             )
@@ -1161,28 +1163,28 @@ internal fun ModelImporterDialogContent(
                             OutlinedTextField(
                                 value = editPosXMm,
                                 onValueChange = { editPosXMm = it },
-                                label = { Text("الموضع X (مم)", fontSize = 11.sp) },
+                                label = { Text(stringResource(R.string.modelimp_field_x), fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
                             OutlinedTextField(
                                 value = editPosYMm,
                                 onValueChange = { editPosYMm = it },
-                                label = { Text("الارتفاع Y (مم)", fontSize = 11.sp) },
+                                label = { Text(stringResource(R.string.modelimp_field_y), fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
                             OutlinedTextField(
                                 value = editPosZMm,
                                 onValueChange = { editPosZMm = it },
-                                label = { Text("الموضع Z (مم)", fontSize = 11.sp) },
+                                label = { Text(stringResource(R.string.modelimp_field_z), fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
                             OutlinedTextField(
                                 value = editRotYDeg,
                                 onValueChange = { editRotYDeg = it },
-                                label = { Text("الدوران °", fontSize = 11.sp) },
+                                label = { Text(stringResource(R.string.modelimp_field_rot), fontSize = 11.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(0.9f)
                             )
@@ -1192,7 +1194,7 @@ internal fun ModelImporterDialogContent(
                         OutlinedTextField(
                             value = editableJsonString,
                             onValueChange = { editableJsonString = it },
-                            label = { Text("كود الكائن بصيغة JSON (عدّل القيم مباشرة أو استورد/صدّر)", fontSize = 10.sp) },
+                            label = { Text(stringResource(R.string.modelimp_field_json), fontSize = 10.sp) },
                             textStyle = LocalTextStyle.current.copy(
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 10.sp,
@@ -1243,18 +1245,18 @@ internal fun ModelImporterDialogContent(
                                                     parsed.forEach { onAddModelToScene(it) }
                                                 }
                                             }
-                                            Toast.makeText(context, "تم إدراج الكائن المعدل بصيغة JSON في التصميم", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, context.getString(R.string.modelimp_inserted_toast), Toast.LENGTH_SHORT).show()
                                             onDismiss()
                                         } else {
                                             val count = onImportJsonToScene(editableJsonString)
                                             if (count > 0) {
                                                 onDismiss()
                                             } else {
-                                                statusBanner = "يرجى التأكد من صحة صيغة كود JSON قبل الإدراج"
+                                                statusBanner = context.getString(R.string.modelimp_check_json)
                                             }
                                         }
                                     } catch (e: Exception) {
-                                        statusBanner = "خطأ في قراءة JSON: ${e.localizedMessage}"
+                                        statusBanner = context.getString(R.string.modelimp_err_json_fmt, e.localizedMessage)
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
@@ -1265,14 +1267,14 @@ internal fun ModelImporterDialogContent(
                             ) {
                                 Icon(Icons.Default.AddCircleOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("إدراج الكائن المعدل في المطبخ", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.modelimp_insert), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
 
                             OutlinedButton(
                                 onClick = {
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                     clipboard?.setPrimaryClip(ClipData.newPlainText("ImportedObjectJSON", editableJsonString))
-                                    statusBanner = "تم نسخ كود JSON للكائن إلى الحافظة"
+                                    statusBanner = context.getString(R.string.modelimp_copied)
                                 },
                                 modifier = Modifier
                                     .weight(0.75f)
@@ -1280,7 +1282,7 @@ internal fun ModelImporterDialogContent(
                             ) {
                                 Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("نسخ JSON", fontSize = 10.sp)
+                                Text(stringResource(R.string.modelimp_copy_json), fontSize = 10.sp)
                             }
 
                             OutlinedButton(
@@ -1295,10 +1297,10 @@ internal fun ModelImporterDialogContent(
                                             context = context,
                                             file = jsonFile,
                                             mimeType = ShareExportHelper.MIME_JSON,
-                                            dialogTitle = "مشاركة ملف كائن المطبخ JSON"
+                                            dialogTitle = context.getString(R.string.modelimp_share_title)
                                         )
                                     } catch (e: Exception) {
-                                        statusBanner = "خطأ في تصدير ملف JSON: ${e.localizedMessage}"
+                                        statusBanner = context.getString(R.string.modelimp_err_export_fmt, e.localizedMessage)
                                     }
                                 },
                                 modifier = Modifier
@@ -1308,7 +1310,7 @@ internal fun ModelImporterDialogContent(
                             ) {
                                 Icon(Icons.Default.DataObject, contentDescription = null, modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("تصدير .json", fontSize = 10.sp)
+                                Text(stringResource(R.string.modelimp_export_json), fontSize = 10.sp)
                             }
                         }
                     }
@@ -1318,7 +1320,7 @@ internal fun ModelImporterDialogContent(
                     onClick = onDismiss,
                     modifier = Modifier.align(Alignment.End)
                 ) {
-                    Text("إغلاق", color = AppColors.TextSecondary)
+                    Text(stringResource(R.string.modelimp_close), color = AppColors.TextSecondary)
                 }
             }
         
