@@ -1,4 +1,5 @@
 <resources>
+    <string name="app_name">Kitchen3D</string>
     <string name="common_close">Close</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_delete">Delete</string>

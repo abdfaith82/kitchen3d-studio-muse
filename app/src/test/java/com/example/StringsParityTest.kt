@@ -32,6 +32,11 @@ import javax.xml.parsers.DocumentBuilderFactory
  * migrates them. The 36-key AppLocale.kt dictionary is NOT duplicated here:
  * it stays the single source for the Global Studio dialog and is covered by
  * GlobalRealismTest.
+ *
+ * Follow-up i18n pass: all 2,176 base keys are now translated in all 11
+ * locales (the Phase A main_*/room_*/projects_*/materials_*/options_*/
+ * common_*/input_* keys + app_name), so the all-locales requirement below
+ * covers the full key set, and app_name is now present in values-en too.
  */
 class StringsParityTest {
 
@@ -64,21 +69,16 @@ class StringsParityTest {
         "values-zh", "values-ja", "values-ko"
     )
 
-    private val migratedPrefixes = listOf("export_", "calc_", "persp_", "nest_", "media_", "asset_", "render_", "nestopt_", "modelimp_", "photocab_", "cinepro_", "vp2_", "tcb_", "fet_", "fill_", "pcab_", "sketch_", "cut_", "bom_", "ergo_", "vp3_", "gem_", "we_", "cat_", "sl_", "cam_", "til_", "asv_", "matctl_", "lay_", "elcat_", "eltype_", "fincat_", "fin_", "harm_", "sev_", "rule_", "ergox_", "gstyle_", "cine_", "acc_", "pbrcat_", "pbr_", "ref_", "vm_", "pdf_", "repo_")
-
     private fun loadAllLocales(): Map<String, Map<String, String>> =
         locales.associateWith { loadStrings(resFile("src/main/res/$it/strings.xml")) }
-
-    private fun migratedKeys(ar: Map<String, String>): Set<String> =
-        ar.keys.filter { key -> migratedPrefixes.any { key.startsWith(it) } }.toSet()
 
     @Test
     fun defaultAndEnglishKeysMatch() {
         val ar = loadStrings(resFile("src/main/res/values/strings.xml"))
         val en = loadStrings(resFile("src/main/res/values-en/strings.xml"))
         assertTrue("expected the migrated string set to be substantial", ar.size >= 450)
-        // app_name lives only in the default file; English inherits it.
-        assertEquals(ar.keys - "app_name", en.keys)
+        // Follow-up i18n pass: app_name is now present in values-en too.
+        assertEquals(ar.keys, en.keys)
     }
 
     @Test
@@ -103,29 +103,17 @@ class StringsParityTest {
     }
 
     @Test
-    fun migratedKeysExistInAllLocales() {
+    fun allKeysExistInAllLocales() {
         val all = loadAllLocales()
         val ar = all.getValue("values")
-        val migrated = migratedKeys(ar)
-        // 156 export_* + 81 calc_* keys + 248 Slice 2b keys
-        // (93 persp_* + 73 nest_* + 79 media_* + 3 asset_*) + 73 render_*
-        // keys (Phase E Batch 1: RenderStudioDialog) + 64 nestopt_*
-        // keys (Phase E Batch 2: NestingOptimizerDialog) + 59 modelimp_*
-        // keys (Phase E Batch 3: ModelImporterDialog) + 48 photocab_*
-        // keys (Phase E Batch 4: PhotoCabinetDesignerDialog) + 47 cinepro_*
-        // keys (Phase E Batch 5: CinematicProDialog) + 59 vp2_*
-        // keys (Phase E Batch 6: Viewport2D) + 36 tcb_* + 37 fet_* + 32 fill_*
-        // keys (Phase E Batch 7: TransformControlsBar, FloatingEditorToolbar, CabinetFillerToolDialog) + 34 pcab_* + 31 sketch_* + 22 cut_*
-        // keys (Phase E Batch 8: ParametricCabinetDialog, SketchCanvasDialog, CutListDialog) + 31 bom_* + 28 ergo_* + 29 vp3_*
-        // keys (Phase E Batch 9: BillOfMaterialsDialog, ErgonomicValidationDialog, Viewport3D) + 27 gem_* + 23 we_* + 23 cat_* + 16 sl_* + 18 cam_* + 16 til_* + 15 asv_* + 11 matctl_* + 13 lay_*
-        // keys (Phase E Batch 10: GeminiKitchenDesignDialog, WaterElectricDialog, CatalogBottomSheet, SmartLayoutDialog, CameraControlPanel, SmartTilingDialog, AutoSaveStatusDialog, MaterialsController, LayersPanelDialog)
-        // keys (Phase E Batch 11: KitchenElementType 78 + MaterialFinish 48 + ErgonomicValidationEngine 51 + GlobalKitchenStyle 41 + CinematicRealismEngine 41 + InternalAccessory 33 + RealisticMaterialLibrary 30 + ReferenceKitchenPreset 25).
-        // keys (Phase E Batch 12: ParametricCabinetEngine 70 + AutomaticFillerEngine 38 + AluminumBarNestingOptimizer 33 + CabinetAssetLibrary 19).
-        // keys (Phase E Batch 13: KitchenEditorViewModel 59 + PdfBlueprintExporter 64 + GeminiKitchenDesignService 21 + KitchenProjectRepositoryImpl 3).
-        assertEquals(1931, migrated.size)
+        // Follow-up i18n pass: every base key (2,176) must exist in all 11
+        // locales — the Phase A keys (main_*/room_*/projects_*/materials_*/
+        // options_*/common_*/input_*) plus app_name were translated into
+        // fr/de/es/it/pt/tr/zh/ja/ko and app_name added to values-en.
+        assertEquals(2176, ar.size)
         for ((locale, map) in all) {
-            val missing = migrated - map.keys
-            assertTrue("locale $locale is missing migrated keys: $missing", missing.isEmpty())
+            val missing = ar.keys - map.keys
+            assertTrue("locale $locale is missing keys: $missing", missing.isEmpty())
         }
     }
 
