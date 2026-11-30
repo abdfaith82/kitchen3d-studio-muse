@@ -20,10 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.camera.CameraNavigationPreset
 import com.example.core.camera.ProCameraKeyframe
 import com.example.core.camera.ProCameraMode
@@ -60,11 +63,11 @@ internal fun CinematicProDialogContent(
     onDismiss: () -> Unit
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val tabs = listOf("🎬 رندر سينمائي", "🌍 ستايلات عالمية", "🎥 كاميرا احترافية")
+    val tabs = listOf(R.string.cinepro_tab_render, R.string.cinepro_tab_styles, R.string.cinepro_tab_camera)
 
     Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "رندر واقعي • ستايلات عالمية • تحكم 3D احترافي",
+                    text = stringResource(R.string.cinepro_subtitle),
                     color = AppColors.TextSecondary,
                     fontSize = 12.sp
                 )
@@ -74,7 +77,7 @@ internal fun CinematicProDialogContent(
                         FilterChip(
                             selected = tab == index,
                             onClick = { tab = index },
-                            label = { Text(tabs[index], fontSize = 13.sp) },
+                            label = { Text(stringResource(tabs[index]), fontSize = 13.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = AppColors.Purple,
                                 selectedLabelColor = Color.White,
@@ -137,6 +140,7 @@ private fun SliderRow(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEditorViewModel) {
+    val context = LocalContext.current
     var selectedTime by remember { mutableStateOf(CinematicTimeOfDay.GOLDEN_HOUR) }
     var selectedLook by remember { mutableStateOf(FilmLook.ACES_FILMIC) }
     var selectedLens by remember { mutableStateOf(CinematicLens.FOCAL_35) }
@@ -151,7 +155,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         item {
-            SectionTitle("🕐 وقت اليوم — إضاءة الشمس وLED")
+            SectionTitle(stringResource(R.string.cinepro_section_time))
             Text(selectedTime.descriptionAr, color = AppColors.TextSecondary, fontSize = 12.sp)
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -181,12 +185,12 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                 }
             }
             Text(
-                text = "شمس: ${selectedTime.sunKelvin.toInt()}K • ${selectedTime.sunLux.toInt()} لوكس • ارتفاع ${selectedTime.sunElevation.toInt()}°",
+                text = stringResource(R.string.cinepro_sun_fmt, selectedTime.sunKelvin.toInt(), selectedTime.sunLux.toInt(), selectedTime.sunElevation.toInt()),
                 color = AppColors.TextSecondary,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 6.dp)
             )
-            SectionTitle("🎞️ التدرج اللوني الفيلمي")
+            SectionTitle(stringResource(R.string.cinepro_section_filmlook))
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -204,7 +208,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                     )
                 }
             }
-            SectionTitle("📷 العدسة السينمائية (زاوية رؤية حقيقية)")
+            SectionTitle(stringResource(R.string.cinepro_section_lens))
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -223,7 +227,7 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                 }
             }
             Text(selectedLens.useCaseAr, color = AppColors.TextSecondary, fontSize = 12.sp)
-            SectionTitle("🖼️ نسبة الأبعاد")
+            SectionTitle(stringResource(R.string.cinepro_section_aspect))
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -241,49 +245,49 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                     )
                 }
             }
-            SectionTitle("🎛️ ضبط دقيق")
+            SectionTitle(stringResource(R.string.cinepro_section_fine))
             SliderRow(
-                label = "فتحة العدسة (عمق الميدان)",
+                label = stringResource(R.string.cinepro_label_aperture),
                 value = aperture,
                 range = 1.4f..16f,
                 format = { String.format(Locale.US, "f/%.1f", it) },
                 onChange = { aperture = it }
             )
             Text(
-                text = if (aperture <= 2.8f) "عمق ميدان ضحل — الخلفية ستضبب في التصدير، والهدف يبقى حاداً" else "عمق ميدان عميق — كل شيء واضح",
+                text = if (aperture <= 2.8f) stringResource(R.string.cinepro_aperture_shallow) else stringResource(R.string.cinepro_aperture_deep),
                 color = AppColors.TextSecondary,
                 fontSize = 12.sp
             )
             SliderRow(
-                label = "التعريض (Exposure)",
+                label = stringResource(R.string.cinepro_label_exposure),
                 value = exposure,
                 range = -2f..2f,
                 format = { String.format(Locale.US, "%+.1f EV", it) },
                 onChange = { exposure = it }
             )
             SliderRow(
-                label = "التوهج (Bloom)",
+                label = stringResource(R.string.cinepro_label_bloom),
                 value = bloom,
                 range = 0f..1.5f,
                 format = { String.format(Locale.US, "%.2f", it) },
                 onChange = { bloom = it }
             )
             SliderRow(
-                label = "التظليل الطرفي (Vignette)",
+                label = stringResource(R.string.cinepro_label_vignette),
                 value = vignette,
                 range = 0f..1f,
                 format = { String.format(Locale.US, "%.2f", it) },
                 onChange = { vignette = it }
             )
             SliderRow(
-                label = "حبّة الفيلم (Grain)",
+                label = stringResource(R.string.cinepro_label_grain),
                 value = grain,
                 range = 0f..0.3f,
                 format = { String.format(Locale.US, "%.2f", it) },
                 onChange = { grain = it }
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("أشرطة سينما 2.39:1 (Letterbox)", color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.cinepro_letterbox), color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
                 Switch(checked = letterbox, onCheckedChange = { letterbox = it })
             }
             Spacer(modifier = Modifier.height(12.dp))
@@ -308,18 +312,14 @@ private fun CinematicRenderTab(state: KitchenEditorUiState, viewModel: KitchenEd
                         pitchDegrees = state.cameraPitch,
                         zoomFactor = selectedLens.zoomFactor
                     )
-                    appliedMessage = "تم التطبيق ✅\n${settings.summaryAr()}\n" +
-                        "الإضاءة والعدسة تغيّرتا الآن في المشهد، والعدسة والتعريض وحبّة " +
-                        "الفيلم وقيم ما بعد المعالجة تُستخدم في تصدير 4K من استوديو الرندر، " +
-                        "بما فيها عمق الميدان الحقيقي: فتحة f/${settings.depthOfField.apertureFStop} " +
-                        "تضبب الخلفية في التصدير بينما يبقى هدف الكاميرا حاداً."
+                    appliedMessage = context.getString(R.string.cinepro_applied_fmt, settings.summaryAr(), settings.depthOfField.apertureFStop)
                 },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = AppColors.Purple)
             ) {
                 Icon(Icons.Default.Movie, contentDescription = null, tint = Color.White)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("تطبيق الرندر السينمائي على المشهد", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.cinepro_apply_button), color = Color.White, fontWeight = FontWeight.Bold)
             }
             appliedMessage?.let { msg ->
                 Text(
@@ -343,7 +343,7 @@ private fun GlobalStylesTab(viewModel: KitchenEditorViewModel) {
     ) {
         item {
             Text(
-                text = "10 ستايلات عالمية حقيقية — ضغطة واحدة تطبّق الجدار والأرضية، ويمكن التراجع عنها بزر التراجع.",
+                text = stringResource(R.string.cinepro_styles_intro),
                 color = AppColors.TextSecondary,
                 fontSize = 13.sp
             )
@@ -369,10 +369,10 @@ private fun GlobalStylesTab(viewModel: KitchenEditorViewModel) {
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         listOf(
-                            "جدار" to style.wallFinish,
-                            "أرضية" to style.floorMaterial,
-                            "خزائن" to style.cabinetFinish,
-                            "سطح" to style.countertopFinish
+                            R.string.cinepro_finish_wall to style.wallFinish,
+                            R.string.cinepro_finish_floor to style.floorMaterial,
+                            R.string.cinepro_finish_cabinets to style.cabinetFinish,
+                            R.string.cinepro_finish_countertop to style.countertopFinish
                         ).forEach { (label, finish) ->
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(
@@ -382,7 +382,7 @@ private fun GlobalStylesTab(viewModel: KitchenEditorViewModel) {
                                         .background(Color(finish.colorHex))
                                         .border(1.dp, Color.White.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
                                 )
-                                Text(label, color = AppColors.TextSecondary, fontSize = 10.sp)
+                                Text(stringResource(label), color = AppColors.TextSecondary, fontSize = 10.sp)
                             }
                         }
                     }
@@ -404,7 +404,7 @@ private fun GlobalStylesTab(viewModel: KitchenEditorViewModel) {
                         )
                     ) {
                         Text(
-                            if (appliedStyle == style) "تم التطبيق ✅ ${style.titleAr}" else "تطبيق ستايل ${style.titleAr}",
+                            if (appliedStyle == style) stringResource(R.string.cinepro_style_applied_fmt, style.titleAr) else stringResource(R.string.cinepro_style_apply_fmt, style.titleAr),
                             color = Color.White,
                             fontWeight = FontWeight.Bold
                         )
@@ -418,6 +418,7 @@ private fun GlobalStylesTab(viewModel: KitchenEditorViewModel) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorViewModel) {
+    val context = LocalContext.current
     var selectedMode by remember { mutableStateOf(ProCameraMode.CINEMATIC_ORBIT) }
     var keyframes by remember { mutableStateOf<List<ProCameraKeyframe>>(emptyList()) }
     var isPlaying by remember { mutableStateOf(false) }
@@ -429,7 +430,7 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            SectionTitle("🎥 وضع التصوير الاحترافي")
+            SectionTitle(stringResource(R.string.cinepro_section_promode))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(ProCameraMode.values().toList()) { mode ->
                     FilterChip(
@@ -446,33 +447,33 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                 }
             }
             Text(selectedMode.descriptionAr, color = AppColors.TextSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
-            SectionTitle("🧭 لقطات سريعة")
+            SectionTitle(stringResource(R.string.cinepro_section_quickshots))
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
-                    "منظور عام" to CameraNavigationPreset.PERSPECTIVE,
-                    "أيزومتري 45°" to CameraNavigationPreset.ISOMETRIC,
-                    "مسقط علوي" to CameraNavigationPreset.TOP_VIEW
+                    R.string.cinepro_preset_overview to CameraNavigationPreset.PERSPECTIVE,
+                    R.string.cinepro_preset_isometric to CameraNavigationPreset.ISOMETRIC,
+                    R.string.cinepro_preset_top to CameraNavigationPreset.TOP_VIEW
                 ).forEach { (label, preset) ->
                     OutlinedButton(onClick = { viewModel.animateCameraToPreset(preset) }) {
-                        Text(label, fontSize = 12.sp, color = Color.White)
+                        Text(stringResource(label), fontSize = 12.sp, color = Color.White)
                     }
                 }
             }
-            SectionTitle("✋ أداة التحويل (Gizmo) للعنصر المحدد")
+            SectionTitle(stringResource(R.string.cinepro_section_gizmo))
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
-                    "تحريك" to GizmoMode.TRANSLATE,
-                    "تدوير" to GizmoMode.ROTATE,
-                    "الأبعاد" to GizmoMode.DIMENSIONS
+                    R.string.cinepro_gizmo_move to GizmoMode.TRANSLATE,
+                    R.string.cinepro_gizmo_rotate to GizmoMode.ROTATE,
+                    R.string.cinepro_gizmo_dimensions to GizmoMode.DIMENSIONS
                 ).forEach { (label, mode) ->
                     FilterChip(
                         selected = state.gizmoMode == mode,
                         onClick = { viewModel.setGizmoMode(mode) },
-                        label = { Text(label, fontSize = 12.sp) },
+                        label = { Text(stringResource(label), fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AppColors.SuccessDark,
                             selectedLabelColor = Color.White,
@@ -483,14 +484,14 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                 }
             }
             Text(
-                text = "التحكم الدقيق: اسحب بإصبع واحد للتدوير، بإصبعين للإزاحة، وبالقرص للتقريب. في وضع المشي استخدم أزرار الحركة.",
+                text = stringResource(R.string.cinepro_precision_hint),
                 color = AppColors.TextSecondary,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 6.dp)
             )
-            SectionTitle("🎬 مسار سينمائي بمفاتيح (Keyframes)")
+            SectionTitle(stringResource(R.string.cinepro_section_keyframes))
             Text(
-                text = "حرّك الكاميرا للقطة تعجبك ثم اضغط «+ إضافة اللقطة الحالية» — كرر ذلك 2-5 مرات ثم شغّل الجولة.",
+                text = stringResource(R.string.cinepro_keyframes_hint),
                 color = AppColors.TextSecondary,
                 fontSize = 12.sp
             )
@@ -507,7 +508,7 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "لقطة ${index + 1}: زاوية ${kf.yawDegrees.toInt()}° • ميل ${kf.pitchDegrees.toInt()}° • زوم ${String.format(Locale.US, "%.2f", kf.zoomFactor)}",
+                        text = stringResource(R.string.cinepro_keyframe_fmt, index + 1, kf.yawDegrees.toInt(), kf.pitchDegrees.toInt(), kf.zoomFactor),
                         color = Color.White,
                         fontSize = 13.sp,
                         modifier = Modifier.weight(1f),
@@ -515,7 +516,7 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                         overflow = TextOverflow.Ellipsis
                     )
                     IconButton(onClick = { keyframes = keyframes.filterIndexed { i, _ -> i != index } }) {
-                        Icon(Icons.Default.Delete, contentDescription = "حذف اللقطة", tint = AppColors.ErrorLight)
+                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cinepro_delete_keyframe_desc), tint = AppColors.ErrorLight)
                     }
                 }
             }
@@ -537,13 +538,13 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, tint = Color.White)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("إضافة اللقطة الحالية", color = Color.White, fontSize = 12.sp)
+                    Text(stringResource(R.string.cinepro_add_keyframe), color = Color.White, fontSize = 12.sp)
                 }
                 Button(
                     onClick = {
                         val path = ProCameraPath(keyframes)
                         if (!path.isPlayable) {
-                            playMessage = "أضف لقطتين على الأقل لتشغيل الجولة."
+                            playMessage = context.getString(R.string.cinepro_need_two)
                             return@Button
                         }
                         isPlaying = true
@@ -566,7 +567,7 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                                 delay(33)
                             }
                             isPlaying = false
-                            playMessage = "اكتملت الجولة السينمائية ✅ (${keyframes.size} لقطات)"
+                            playMessage = context.getString(R.string.cinepro_tour_done_fmt, keyframes.size)
                         }
                     },
                     enabled = !isPlaying,
@@ -575,14 +576,14 @@ private fun ProCameraTab(state: KitchenEditorUiState, viewModel: KitchenEditorVi
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.White)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(if (isPlaying) "يُشغَّل…" else "تشغيل الجولة", color = Color.White, fontSize = 12.sp)
+                    Text(if (isPlaying) stringResource(R.string.cinepro_playing) else stringResource(R.string.cinepro_play), color = Color.White, fontSize = 12.sp)
                 }
             }
             playMessage?.let { msg ->
                 Text(msg, color = AppColors.SuccessLight, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
             }
             Text(
-                text = "نصيحة: اجعل اللقطة الأولى واسعة 24mm والأخيرة مقرّبة 85mm على الجزيرة — هكذا تبدأ الجولة بعرض الغرفة وتنتهي بتفاصيل الرخام.",
+                text = stringResource(R.string.cinepro_tip),
                 color = AppColors.TextSecondary,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 10.dp)
