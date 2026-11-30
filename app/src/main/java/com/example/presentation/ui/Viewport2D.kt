@@ -143,7 +143,30 @@ fun Viewport2D(
     // immediately after it is built, so sequential reuse is safe.
     val scratchPath = remember { Path() }
     val room = state.project.room
-    val elements = state.project.elements.filter { it.isVisible && it.layer !in state.hiddenLayers }
+    // Phase E step 6 sub-slice 4 — this derivation used to run on every
+    // recomposition / draw pass; it is now keyed on its exact inputs.
+    val elements = remember(state.project, state.hiddenLayers) {
+        state.project.elements.filter { it.isVisible && it.layer !in state.hiddenLayers }
+    }
+    // Was recomputed inside the Canvas draw scope on every frame; the
+    // validation report only changes on the settle pass, so key on it.
+    val criticalClearanceElementIds = remember(state.validationReport) {
+        state.validationReport.issues
+            .filter {
+                it.code == com.example.core.geometry.ErgonomicRuleCode.INSUFFICIENT_DOOR_CLEARANCE ||
+                    it.code == com.example.core.geometry.ErgonomicRuleCode.CORNER_DOOR_INTERFERENCE ||
+                    it.code == com.example.core.geometry.ErgonomicRuleCode.DOOR_SWING_ARC_COLLISION ||
+                    it.code == com.example.core.geometry.ErgonomicRuleCode.DRAWER_PULL_OUT_BLOCKED ||
+                    it.code == com.example.core.geometry.ErgonomicRuleCode.SINK_TOO_CLOSE_TO_STOVE ||
+                    it.code == com.example.core.geometry.ErgonomicRuleCode.ELEMENT_OVERLAP_COLLISION
+            }
+            .flatMap { it.affectedElementIds }
+            .toSet() +
+            state.validationReport.doorClearanceZones
+                .filter { it.isInsufficient }
+                .map { it.elementId }
+                .toSet()
+    }
     val selectedIds = state.selectedElementIds
     val undoRedo = state.undoRedoState
 
@@ -696,21 +719,6 @@ fun Viewport2D(
 
             // 5. Draw Kitchen Elements Footprint (Top-Down CAD Rectangles + Red Collision/Clearance Indicator)
             val activeCollision = state.collisionResult
-            val criticalClearanceElementIds = state.validationReport.issues
-                .filter {
-                    it.code == com.example.core.geometry.ErgonomicRuleCode.INSUFFICIENT_DOOR_CLEARANCE ||
-                        it.code == com.example.core.geometry.ErgonomicRuleCode.CORNER_DOOR_INTERFERENCE ||
-                        it.code == com.example.core.geometry.ErgonomicRuleCode.DOOR_SWING_ARC_COLLISION ||
-                        it.code == com.example.core.geometry.ErgonomicRuleCode.DRAWER_PULL_OUT_BLOCKED ||
-                        it.code == com.example.core.geometry.ErgonomicRuleCode.SINK_TOO_CLOSE_TO_STOVE ||
-                        it.code == com.example.core.geometry.ErgonomicRuleCode.ELEMENT_OVERLAP_COLLISION
-                }
-                .flatMap { it.affectedElementIds }
-                .toSet() +
-                state.validationReport.doorClearanceZones
-                    .filter { it.isInsufficient }
-                    .map { it.elementId }
-                    .toSet()
 
             elements.forEach { elem ->
                 val isSelected = elem.id in selectedIds

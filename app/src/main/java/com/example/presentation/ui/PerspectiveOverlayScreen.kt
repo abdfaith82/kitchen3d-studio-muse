@@ -165,6 +165,14 @@ internal fun PerspectiveOverlayDialogContent(
     // One scratch Path, reset() before each rebuild; quadPath is drawn
     // immediately after it is built, so sequential reuse is safe.
     val scratchPath = remember { Path() }
+    // Phase E step 6 sub-slice 4 — this derivation used to run on every
+    // recomposition / draw pass; it is now keyed on its exact inputs.
+    val visibleElements = remember(state.project) {
+        state.project.elements.filter { it.isVisible }
+    }
+    val collidingIds = remember(state.collisionResult) {
+        state.collisionResult?.collidingElementIds?.toSet() ?: emptySet()
+    }
     var liveCameraPreviewRef by remember { mutableStateOf<PreviewView?>(null) }
     var isLiveCameraStreamActive by remember { mutableStateOf(true) }
     var hasCameraPermission by remember {
@@ -1029,7 +1037,10 @@ internal fun PerspectiveOverlayDialogContent(
                             }
 
                             // 5. Render 3D Cabinets Depth-Sorted Back-to-Front with Realistic Details & Dimension Pills
-                            val visibleElements = state.project.elements.filter { it.isVisible }
+                            // (visibleElements / collidingIds are hoisted above: they depend
+                            // only on the project / collision result, not on the camera,
+                            // so they must not be re-derived on every draw pass. The
+                            // distance sort below stays here — it depends on the camera.)
                             val sortedElements = visibleElements.map { elem ->
                                 val center3D = elem.position + Vector3(0f, elem.dimensions.y * 0.5f, 0f)
                                 val dist = (center3D - cam.cameraPosition).length()
@@ -1040,7 +1051,6 @@ internal fun PerspectiveOverlayDialogContent(
                             arHitCache.projectedCabinetBounds.clear()
                             arHitCache.frontToBackIds = sortedElements.asReversed().map { it.first.id }
 
-                            val collidingIds = state.collisionResult?.collidingElementIds?.toSet() ?: emptySet()
                             val lightDir = Vector3(
                                 x = 0.38f,
                                 y = (0.85f * estimatedLightIntensity).coerceIn(0.45f, 1.0f),

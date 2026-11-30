@@ -127,11 +127,19 @@ fun Viewport3D(
     modifier: Modifier = Modifier
 ) {
     val room = state.project.room
-    val elements = run {
+    // Phase E step 6 sub-slice 4 — this derivation used to run on every
+    // recomposition / draw pass; it is now keyed on its exact inputs.
+    // Camera-orbit frames change only camera fields, but UiState is a
+    // new copy each time; keying on project/hiddenLayers/growthCount
+    // (same instances across orbit frames) skips the re-filter.
+    val elements = remember(state.project, state.hiddenLayers, state.growthShownCount) {
         val visible = state.project.elements.filter { it.isVisible && it.layer !in state.hiddenLayers }
         // v1.17 — growth tour: reveal only the first N elements in build order.
         val growthCount = state.growthShownCount
         if (growthCount != null) GrowthTourEngine.buildOrder(visible).take(growthCount) else visible
+    }
+    val collidingIdSet = remember(state.collisionResult) {
+        state.collisionResult?.collidingElementIds?.toSet() ?: emptySet()
     }
     val selectedIds = state.selectedElementIds
     val singleSelected = state.singleSelectedElement
@@ -1063,7 +1071,6 @@ fun Viewport3D(
             }.sortedByDescending { it.second }
 
             val activeCol = state.collisionResult
-            val collidingIdSet = activeCol?.collidingElementIds?.toSet() ?: emptySet()
 
             hitCache.projectedElementCenters.clear()
             hitCache.projectedElementBounds.clear()

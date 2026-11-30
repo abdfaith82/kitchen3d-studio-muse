@@ -1233,9 +1233,14 @@ private fun CollapsibleSlimGlassSidebar(
     val selected = state.singleSelectedElement
     var sidebarCategoryFilter by remember { mutableStateOf<ElementCategory?>(null) }
     val allCatalogTypes = remember { KitchenElementType.values().toList() }
-    val displayedTypes = remember(sidebarCategoryFilter) {
-        if (sidebarCategoryFilter == null) allCatalogTypes
-        else allCatalogTypes.filter { it.category == sidebarCategoryFilter }
+    // Phase E step 6 sub-slice 4: a genuine derivedStateOf — reads the
+    // snapshot state sidebarCategoryFilter and recomputes only when it
+    // changes, instead of on every recomposition of this screen.
+    val displayedTypes by remember {
+        derivedStateOf {
+            if (sidebarCategoryFilter == null) allCatalogTypes
+            else allCatalogTypes.filter { it.category == sidebarCategoryFilter }
+        }
     }
 
     val sidebarCategories: List<Pair<ElementCategory?, String>> = listOf(
