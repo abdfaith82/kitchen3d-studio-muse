@@ -173,20 +173,28 @@ dependencies {
 
 tasks.withType<Test> {
   timeout.set(Duration.ofMinutes(10))
-  // Phase E step 5 (audit F-05/F-06) — the Firestore emulator tests are
-  // NOT part of the default suite: they need live emulators on
-  // 127.0.0.1:8085/9099 and must never hang or fail a normal CI run.
-  // Opt in with -PfirestoreEmulator=true, which flips this filter to
-  // run ONLY that class (see FIRESTORE_EMULATOR_TESTS.md). The base
-  // class additionally skips via Assume when no emulator answers, so a
-  // direct run without emulators stays green instead of failing.
+  // Phase E step 5 (audit F-05/F-06) — two test classes are NOT part of
+  // the default suite and are opt-in via a Gradle property instead:
+  //  * Firestore emulator tests: -PfirestoreEmulator=true runs ONLY
+  //    FirestoreKitchenRepositoryRuleTest (needs live emulators on
+  //    127.0.0.1:8085/9099; see FIRESTORE_EMULATOR_TESTS.md). The base
+  //    class additionally skips via Assume when no emulator answers, so
+  //    a direct run without emulators stays green instead of failing.
+  //  * Slow render tests: -PslowTests=true runs ONLY
+  //    OffscreenRenderSlowTest (two full-HD CPU ray traces; see its
+  //    KDoc). The fast 320x180 render test stays in the default suite.
   // (failFast was already removed and the timeout raised to 10 min, so
   // one slow test no longer hides the rest of the suite.)
   filter {
-    if (project.findProperty("firestoreEmulator") == "true") {
-      includeTestsMatching("com.example.data.remote.FirestoreKitchenRepositoryRuleTest")
-    } else {
-      excludeTestsMatching("com.example.data.remote.FirestoreKitchenRepositoryRuleTest")
+    when {
+      project.findProperty("firestoreEmulator") == "true" ->
+        includeTestsMatching("com.example.data.remote.FirestoreKitchenRepositoryRuleTest")
+      project.findProperty("slowTests") == "true" ->
+        includeTestsMatching("com.example.OffscreenRenderSlowTest")
+      else -> {
+        excludeTestsMatching("com.example.data.remote.FirestoreKitchenRepositoryRuleTest")
+        excludeTestsMatching("com.example.OffscreenRenderSlowTest")
+      }
     }
   }
   testLogging { events("passed", "failed", "skipped") }
