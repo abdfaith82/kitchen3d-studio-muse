@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.core.units.MeasurementUnitSystem
 import com.example.domain.model.*
 
 /**
@@ -37,6 +38,7 @@ import com.example.domain.model.*
 @Composable
 fun RoomSettingsDialog(
     room: RoomStructure,
+    unitSystem: MeasurementUnitSystem = MeasurementUnitSystem.METRIC,
     onUpdateDimensions: (Float, Float, Float) -> Unit,
     onAddOpening: (wallId: String, type: OpeningType, offset: Float, width: Float, height: Float, sill: Float) -> Unit,
     onRemoveOpening: (wallId: String, openingId: String) -> Unit,
@@ -54,9 +56,12 @@ fun RoomSettingsDialog(
 
     val currentWall = room.walls.find { it.side == selectedWallSide } ?: room.walls.firstOrNull()
 
-    // Individual wall manual inputs (in cm for workshop convenience, converted to mm)
-    var wallLengthCmText by rememberSaveable(currentWall?.id, currentWall?.lengthMm) {
-        mutableStateOf(((currentWall?.lengthMm ?: 4000f) / 10f).toInt().toString())
+    // Individual wall length, stored in mm. The field below shows it in
+    // the active unit system (cm text in metric, ft/in notation in
+    // imperial) and only ever holds a parsed value — invalid text keeps
+    // the last good one, so Apply can never store garbage.
+    var wallLengthMm by rememberSaveable(currentWall?.id, currentWall?.lengthMm) {
+        mutableFloatStateOf(currentWall?.lengthMm ?: 4000f)
     }
     var wallCornerAngleText by rememberSaveable(currentWall?.id, currentWall?.cornerAngleDegrees) {
         mutableStateOf(String.format(java.util.Locale.US, "%.1f", currentWall?.cornerAngleDegrees ?: 90f))
@@ -148,7 +153,10 @@ fun RoomSettingsDialog(
                             onClick = { selectedWallSide = side },
                             label = {
                                 Text(
-                                    stringResource(R.string.room_wall_chip, side.title, ((wallObj?.lengthMm ?: 0f) / 10f).toInt()),
+                                    if (unitSystem == MeasurementUnitSystem.IMPERIAL) stringResource(
+                                        R.string.room_wall_chip_units, side.title,
+                                        MeasurementUnitSystem.formatLength(wallObj?.lengthMm ?: 0f, unitSystem)
+                                    ) else stringResource(R.string.room_wall_chip, side.title, ((wallObj?.lengthMm ?: 0f) / 10f).toInt()),
                                     fontSize = 10.sp,
                                     maxLines = 1
                                 )
@@ -254,13 +262,16 @@ fun RoomSettingsDialog(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                                             ) {
-                                                OutlinedTextField(
-                                                    value = wallLengthCmText,
-                                                    onValueChange = { wallLengthCmText = it },
-                                                    label = { Text(stringResource(R.string.room_wall_length_label), fontSize = 11.sp) },
-                                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                                    singleLine = true,
-                                                    modifier = Modifier.weight(1f).testTag("individual_wall_length_cm_input")
+                                                UnitLengthField(
+                                                    mmValue = wallLengthMm,
+                                                    unitSystem = unitSystem,
+                                                    label = stringResource(
+                                                        if (unitSystem == MeasurementUnitSystem.IMPERIAL) R.string.room_wall_length_label_imperial
+                                                        else R.string.room_wall_length_label
+                                                    ),
+                                                    onMmChange = { wallLengthMm = it },
+                                                    modifier = Modifier.weight(1f),
+                                                    testTag = "individual_wall_length_input"
                                                 )
                                                 OutlinedTextField(
                                                     value = wallCornerAngleText,
@@ -276,7 +287,7 @@ fun RoomSettingsDialog(
 
                                             Button(
                                                 onClick = {
-                                                    val lenMm = (wallLengthCmText.toFloatOrNull() ?: (currentWall.lengthMm / 10f)) * 10f
+                                                    val lenMm = wallLengthMm
                                                     val angle = (wallCornerAngleText.toFloatOrNull() ?: currentWall.cornerAngleDegrees).coerceIn(70f, 135f)
                                                     onUpdateIndividualWall(
                                                         currentWall.id,
@@ -309,25 +320,73 @@ fun RoomSettingsDialog(
                                         Text(stringResource(R.string.room_overall_dims), color = AppColors.TextSecondary, fontSize = 12.sp)
 
                                         DimensionSlider(
-                                            label = stringResource(R.string.room_width_label, (widthMm / 10f).toInt(), widthMm.toInt()),
+                                            label = if (unitSystem == MeasurementUnitSystem.IMPERIAL) stringResource(
+                                                R.string.room_width_label_units,
+                                                MeasurementUnitSystem.formatLength(widthMm, unitSystem)
+                                            ) else stringResource(R.string.room_width_label, (widthMm / 10f).toInt(), widthMm.toInt()),
                                             value = widthMm,
                                             range = 1800f..8000f,
                                             onValueChange = { widthMm = it }
                                         )
 
                                         DimensionSlider(
-                                            label = stringResource(R.string.room_depth_label, (depthMm / 10f).toInt(), depthMm.toInt()),
+                                            label = if (unitSystem == MeasurementUnitSystem.IMPERIAL) stringResource(
+                                                R.string.room_depth_label_units,
+                                                MeasurementUnitSystem.formatLength(depthMm, unitSystem)
+                                            ) else stringResource(R.string.room_depth_label, (depthMm / 10f).toInt(), depthMm.toInt()),
                                             value = depthMm,
                                             range = 1800f..7000f,
                                             onValueChange = { depthMm = it }
                                         )
 
                                         DimensionSlider(
-                                            label = stringResource(R.string.room_height_label, (heightMm / 10f).toInt(), heightMm.toInt()),
+                                            label = if (unitSystem == MeasurementUnitSystem.IMPERIAL) stringResource(
+                                                R.string.room_height_label_units,
+                                                MeasurementUnitSystem.formatLength(heightMm, unitSystem)
+                                            ) else stringResource(R.string.room_height_label, (heightMm / 10f).toInt(), heightMm.toInt()),
                                             value = heightMm,
                                             range = 2200f..3800f,
                                             onValueChange = { heightMm = it }
                                         )
+
+                                        // Precise typed entry for the same three dimensions,
+                                        // in the active unit system (cm in metric, ft/in
+                                        // notation in imperial). Same component as the
+                                        // wall-length and cabinet-size fields.
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            UnitLengthField(
+                                                mmValue = widthMm,
+                                                unitSystem = unitSystem,
+                                                label = stringResource(R.string.input_width_label),
+                                                onMmChange = { widthMm = it },
+                                                modifier = Modifier.weight(1f),
+                                                testTag = "room_width_input",
+                                                range = 1800f..8000f
+                                            )
+                                            UnitLengthField(
+                                                mmValue = depthMm,
+                                                unitSystem = unitSystem,
+                                                label = stringResource(R.string.input_depth_label),
+                                                onMmChange = { depthMm = it },
+                                                modifier = Modifier.weight(1f),
+                                                testTag = "room_depth_input",
+                                                range = 1800f..7000f
+                                            )
+                                            UnitLengthField(
+                                                mmValue = heightMm,
+                                                unitSystem = unitSystem,
+                                                label = stringResource(R.string.input_height_label),
+                                                onMmChange = { heightMm = it },
+                                                modifier = Modifier.weight(1f),
+                                                testTag = "room_height_input",
+                                                range = 2200f..3800f
+                                            )
+                                        }
+
+                                        Spacer(modifier = Modifier.height(4.dp))
 
                                         Button(
                                             onClick = { onUpdateDimensions(widthMm, depthMm, heightMm) },

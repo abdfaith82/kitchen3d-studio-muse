@@ -34,6 +34,7 @@ import com.example.core.cam.ParametricCabinet
 import com.example.core.filament.CabinetAssetLibrary
 import com.example.core.filament.CabinetMeshPartRole
 import com.example.core.filament.CabinetStyleArchetype
+import com.example.core.units.MeasurementUnitSystem
 import com.example.domain.model.KitchenElement
 import com.example.domain.model.MaterialFinish
 import kotlin.math.cos
@@ -43,6 +44,7 @@ import kotlin.math.sin
 @Composable
 internal fun ParametricCabinetDialogContent(
     initialElement: KitchenElement?,
+    unitSystem: MeasurementUnitSystem = MeasurementUnitSystem.METRIC,
     onApplyCabinet: (ParametricCabinet) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -205,7 +207,12 @@ internal fun ParametricCabinetDialogContent(
                             Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
                                 Text(preset.titleAr, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                 Text(
-                                    "${preset.defaultCabinet.widthMm.toInt()}×${preset.defaultCabinet.heightMm.toInt()}×${preset.defaultCabinet.depthMm.toInt()} مم",
+                                    MeasurementUnitSystem.formatDimensions(
+                                        preset.defaultCabinet.widthMm,
+                                        preset.defaultCabinet.heightMm,
+                                        preset.defaultCabinet.depthMm,
+                                        unitSystem
+                                    ),
                                     color = AppColors.Accent,
                                     fontSize = 10.sp
                                 )
@@ -455,23 +462,62 @@ internal fun ParametricCabinetDialogContent(
                         item {
                             Text("أبعاد الصندوق المرن (Parametric Dimensions):", color = AppColors.Accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             ParametricSlider(
-                                label = "العرض (Width): ${widthMm.toInt()} مم (${(widthMm / 10f).toInt()} سم)",
+                                label = if (unitSystem == MeasurementUnitSystem.IMPERIAL) "العرض (Width): ${MeasurementUnitSystem.formatLength(widthMm, unitSystem)}"
+                                else "العرض (Width): ${widthMm.toInt()} مم (${(widthMm / 10f).toInt()} سم)",
                                 value = widthMm,
                                 range = 300f..1600f,
                                 onValueChange = { widthMm = it }
                             )
                             ParametricSlider(
-                                label = "الارتفاع (Height): ${heightMm.toInt()} مم (${(heightMm / 10f).toInt()} سم)",
+                                label = if (unitSystem == MeasurementUnitSystem.IMPERIAL) "الارتفاع (Height): ${MeasurementUnitSystem.formatLength(heightMm, unitSystem)}"
+                                else "الارتفاع (Height): ${heightMm.toInt()} مم (${(heightMm / 10f).toInt()} سم)",
                                 value = heightMm,
                                 range = 450f..2450f,
                                 onValueChange = { heightMm = it }
                             )
                             ParametricSlider(
-                                label = "العمق (Depth): ${depthMm.toInt()} مم (${(depthMm / 10f).toInt()} سم)",
+                                label = if (unitSystem == MeasurementUnitSystem.IMPERIAL) "العمق (Depth): ${MeasurementUnitSystem.formatLength(depthMm, unitSystem)}"
+                                else "العمق (Depth): ${depthMm.toInt()} مم (${(depthMm / 10f).toInt()} سم)",
                                 value = depthMm,
                                 range = 300f..900f,
                                 onValueChange = { depthMm = it }
                             )
+                            // Precise typed entry for the same three sizes,
+                            // in the active unit system (cm in metric, ft/in
+                            // notation in imperial). Same component as the
+                            // room-dimension fields.
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                UnitLengthField(
+                                    mmValue = widthMm,
+                                    unitSystem = unitSystem,
+                                    label = stringResource(R.string.input_width_label),
+                                    onMmChange = { widthMm = it },
+                                    modifier = Modifier.weight(1f),
+                                    testTag = "cabinet_width_input",
+                                    range = 300f..1600f
+                                )
+                                UnitLengthField(
+                                    mmValue = heightMm,
+                                    unitSystem = unitSystem,
+                                    label = stringResource(R.string.input_height_label),
+                                    onMmChange = { heightMm = it },
+                                    modifier = Modifier.weight(1f),
+                                    testTag = "cabinet_height_input",
+                                    range = 450f..2450f
+                                )
+                                UnitLengthField(
+                                    mmValue = depthMm,
+                                    unitSystem = unitSystem,
+                                    label = stringResource(R.string.input_depth_label),
+                                    onMmChange = { depthMm = it },
+                                    modifier = Modifier.weight(1f),
+                                    testTag = "cabinet_depth_input",
+                                    range = 300f..900f
+                                )
+                            }
                         }
 
                         // 2. Shelves, Drawers & Architectural Options

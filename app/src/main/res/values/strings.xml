@@ -141,6 +141,14 @@
     <string name="room_width_label">العرض الكلي (X): %1$d سم (%2$d مم)</string>
     <string name="room_depth_label">العمق الكلي (Z): %1$d سم (%2$d مم)</string>
     <string name="room_height_label">ارتفاع السقف (Y): %1$d سم (%2$d مم)</string>
+    <string name="room_width_label_units">العرض الكلي (X): %1$s</string>
+    <string name="room_depth_label_units">العمق الكلي (Z): %1$s</string>
+    <string name="room_height_label_units">ارتفاع السقف (Y): %1$s</string>
+    <string name="room_wall_chip_units">%1$s • %2$s</string>
+    <string name="room_wall_length_label_imperial">طول الجدار الفردي (قدم/بوصة)</string>
+    <string name="input_width_label">العرض</string>
+    <string name="input_height_label">الارتفاع</string>
+    <string name="input_depth_label">العمق</string>
     <string name="room_apply_dims">تطبيق أبعاد الغرفة / Apply Dimensions</string>
     <string name="room_window_safety_title">منطقة أمان الشباك المفعّلة تلقائياً (Window Safety Zone)</string>
     <string name="room_window_safety_body">تمنع تركيب خزائن علوية مصمتة أمام أو فوق الشباك لحماية الإضاءة والتهوية، وتسمح بوضع حوض المجلى والخزائن السفلية أسفله مباشرة.</string>

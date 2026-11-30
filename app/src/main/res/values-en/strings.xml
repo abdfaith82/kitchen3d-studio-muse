@@ -140,6 +140,14 @@
     <string name="room_width_label">Total width (X): %1$d cm (%2$d mm)</string>
     <string name="room_depth_label">Total depth (Z): %1$d cm (%2$d mm)</string>
     <string name="room_height_label">Ceiling height (Y): %1$d cm (%2$d mm)</string>
+    <string name="room_width_label_units">Total width (X): %1$s</string>
+    <string name="room_depth_label_units">Total depth (Z): %1$s</string>
+    <string name="room_height_label_units">Ceiling height (Y): %1$s</string>
+    <string name="room_wall_chip_units">%1$s • %2$s</string>
+    <string name="room_wall_length_label_imperial">Individual wall length (ft/in)</string>
+    <string name="input_width_label">Width</string>
+    <string name="input_height_label">Height</string>
+    <string name="input_depth_label">Depth</string>
     <string name="room_apply_dims">Apply Room Dimensions</string>
     <string name="room_window_safety_title">Automatically enabled window safety zone (Window Safety Zone)</string>
     <string name="room_window_safety_body">Prevents installing solid wall cabinets in front of or above the window to protect light and ventilation, and allows placing the sink and base cabinets directly below it.</string>

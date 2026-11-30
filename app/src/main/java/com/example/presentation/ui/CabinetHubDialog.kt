@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.sp
 import com.example.core.cam.ParametricCabinet
 import com.example.core.math.Vector3
+import com.example.core.units.MeasurementUnitSystem
 import com.example.domain.model.KitchenElement
 import com.example.domain.model.KitchenElementType
 import com.example.domain.model.MaterialFinish
@@ -32,6 +33,7 @@ import com.example.presentation.viewmodel.CabinetHubTab
 fun CabinetHubDialog(
     initialTab: CabinetHubTab,
     initialElement: KitchenElement?,
+    unitSystem: MeasurementUnitSystem = MeasurementUnitSystem.METRIC,
     onApplyCabinet: (ParametricCabinet) -> Unit,
     onCreateCustomCabinet: (
         customName: String,
@@ -74,6 +76,7 @@ fun CabinetHubDialog(
             HubTabContent(visible = tab == CabinetHubTab.PARAMETRIC.ordinal) {
                 ParametricCabinetDialogContent(
                     initialElement = initialElement,
+                    unitSystem = unitSystem,
                     onApplyCabinet = onApplyCabinet,
                     onDismiss = onDismiss
                 )

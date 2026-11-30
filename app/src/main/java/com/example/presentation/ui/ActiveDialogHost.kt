@@ -83,6 +83,7 @@ fun ActiveDialogHost(
         is ActiveDialog.RoomSettings -> {
             RoomSettingsDialog(
                 room = state.project.room,
+                unitSystem = state.unitSystem,
                 onUpdateDimensions = { w, d, h -> viewModel.updateRoomDimensions(w, d, h) },
                 onAddOpening = { wallId, type, off, w, h, sill ->
                     viewModel.addWallOpening(wallId, type, off, w, h, sill)
@@ -230,6 +231,7 @@ fun ActiveDialogHost(
             CabinetHubDialog(
                 initialTab = state.activeDialog.tab,
                 initialElement = state.singleSelectedElement,
+                unitSystem = state.unitSystem,
                 onApplyCabinet = { cab -> viewModel.applyParametricCabinet(cab) },
                 onCreateCustomCabinet = { customName, baseType, dimsMm, frontMat, sideMat, counterMat, hasBack, hasSides, boardThick, divs, frontUri, sideUri ->
                     viewModel.addPhotoDesignedCabinet(
