@@ -2,10 +2,11 @@
 <!-- Phase D Slice 7 — bundled CJK font family. Single Regular weight:
      the file is a pyftsubset subset of Noto Sans CJK JP Regular
      (notofonts/noto-cjk, OFL), cut to exactly the glyphs the shipped
-     zh/ja/ko strings and dictionary use (1,680 chars, 2,704 glyphs,
-     ~0.5 MB instead of 16.5 MB; re-cut in Phase E Batches 1-8 for the
+     zh/ja/ko strings and dictionary use (1,690 chars, 2,712 glyphs,
+     ~0.5 MB instead of 16.5 MB; re-cut in Phase E Batches 1-9 for the
      render_* / nestopt_* / modelimp_* / photocab_* / cinepro_* / vp2_*
-     / tcb_* / fet_* / fill_* / pcab_* / sketch_* / cut_* strings).
+     / tcb_* / fet_* / fill_* / pcab_* / sketch_* / cut_* / bom_* /
+     ergo_* / vp3_* strings).
      Any glyph outside the subset (e.g. a future string)
      falls back to the system CJK font at render time — never tofu. -->
 <font-family xmlns:app="http://schemas.android.com/apk/res-auto">

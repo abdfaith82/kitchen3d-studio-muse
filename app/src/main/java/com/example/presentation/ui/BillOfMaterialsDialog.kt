@@ -26,9 +26,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.i18n.KitchenRegion
 import com.example.core.i18n.RegionCurrency
 import com.example.core.units.MeasurementUnitSystem
@@ -36,8 +38,9 @@ import com.example.domain.repository.BillOfMaterials
 import kotlin.math.roundToInt
 
 data class CostChartSegment(
-    val labelAr: String,
-    val subLabelAr: String,
+    val labelRes: Int,
+    val subLabelRes: Int,
+    val subLabelArgs: List<Any> = emptyList(),
     val amountUsd: Float,
     val color: Color
 )
@@ -64,21 +67,25 @@ internal fun BillOfMaterialsDialogContent(
     val chartSegments = remember(materialsCostUsd, laborCostUsd, accessoriesCostUsd, region) {
         listOf(
             CostChartSegment(
-                labelAr = "المواد (الألواح، الخزائن والرخام)",
-                subLabelAr = "خزائن ${RegionCurrency.formatCost(bom.cabinetsEstimatedCostUsd, region)}" +
-                    " + رخام ${RegionCurrency.formatCost(bom.countertopEstimatedCostUsd, region)}",
+                labelRes = R.string.bom_seg_materials,
+                subLabelRes = R.string.bom_seg_materials_sub_fmt,
+                subLabelArgs = listOf(
+                    RegionCurrency.formatCost(bom.cabinetsEstimatedCostUsd, region),
+                    RegionCurrency.formatCost(bom.countertopEstimatedCostUsd, region)
+                ),
                 amountUsd = materialsCostUsd,
                 color = AppColors.Accent
             ),
             CostChartSegment(
-                labelAr = "العمالة والتصنيع والتركيب",
-                subLabelAr = "قص CNC + تجميع الورشة + تركيب موقعي (22%)",
+                labelRes = R.string.bom_seg_labor,
+                subLabelRes = R.string.bom_seg_labor_sub,
                 amountUsd = laborCostUsd,
                 color = AppColors.Success
             ),
             CostChartSegment(
-                labelAr = "الإكسسوارات الذكية والمفصلات",
-                subLabelAr = "${bom.totalAccessoriesCount} طقم إكسسوارات ومفصلات هيدروليك",
+                labelRes = R.string.bom_seg_accessories,
+                subLabelRes = R.string.bom_seg_accessories_sub_fmt,
+                subLabelArgs = listOf(bom.totalAccessoriesCount),
                 amountUsd = accessoriesCostUsd.coerceAtLeast(45f),
                 color = AppColors.Warning
             )
@@ -89,7 +96,7 @@ internal fun BillOfMaterialsDialogContent(
                     .fillMaxWidth()
                     .padding(16.dp)) {
             Text(
-                        text = "المشروع: ${bom.projectName} | ${bom.generatedDate}",
+                        text = stringResource(R.string.bom_project_fmt, bom.projectName, bom.generatedDate),
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -109,7 +116,7 @@ internal fun BillOfMaterialsDialogContent(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.SwapHoriz,
-                                contentDescription = "تبديل نظام القياس",
+                                contentDescription = stringResource(R.string.bom_toggle_units),
                                 tint = AppColors.Accent,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -133,18 +140,18 @@ internal fun BillOfMaterialsDialogContent(
                         .padding(10.dp),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
-                    BOMMetric(label = "إجمالي الخزائن", value = "${bom.totalCabinetsCount} وحدة")
+                    BOMMetric(label = stringResource(R.string.bom_metric_cabinets), value = stringResource(R.string.bom_metric_cabinets_fmt, bom.totalCabinetsCount))
                     BOMMetric(
-                        label = if (unitSystem == MeasurementUnitSystem.METRIC) "الأمتار الطولية" else "الطول (قدم ft)",
+                        label = if (unitSystem == MeasurementUnitSystem.METRIC) stringResource(R.string.bom_metric_linear_metric) else stringResource(R.string.bom_metric_linear_imp),
                         value = MeasurementUnitSystem.formatLinearLength(bom.totalLinearMeters, unitSystem)
                     )
                     BOMMetric(
-                        label = if (unitSystem == MeasurementUnitSystem.METRIC) "مساحة الرخام (م²)" else "الرخام (sq.ft)",
+                        label = if (unitSystem == MeasurementUnitSystem.METRIC) stringResource(R.string.bom_metric_area_metric) else stringResource(R.string.bom_metric_area_imp),
                         value = MeasurementUnitSystem.formatArea(bom.countertopAreaSquareMeters, unitSystem)
                     )
                     BOMMetric(
-                        label = "الإكسسوارات الذكية",
-                        value = "${bom.totalAccessoriesCount} طقم"
+                        label = stringResource(R.string.bom_metric_accessories),
+                        value = stringResource(R.string.bom_metric_accessories_fmt, bom.totalAccessoriesCount)
                     )
                 }
 
@@ -169,7 +176,7 @@ internal fun BillOfMaterialsDialogContent(
 
                     item {
                         Text(
-                            text = "1. قائمة بنود الخزائن والتفاصيل الفنية (${bom.items.size} بند):",
+                            text = stringResource(R.string.bom_items_title_fmt, bom.items.size),
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 12.sp,
                             color = AppColors.Accent
@@ -203,7 +210,7 @@ internal fun BillOfMaterialsDialogContent(
                                         color = Color.White
                                     )
                                     Text(
-                                        text = "المقاس: $formattedDims | الخامة: ${item.finishName}",
+                                        text = stringResource(R.string.bom_item_dims_fmt, formattedDims, item.finishName),
                                         fontSize = 10.sp,
                                         color = AppColors.TextSecondary
                                     )
@@ -214,7 +221,7 @@ internal fun BillOfMaterialsDialogContent(
                                     border = BorderStroke(1.dp, AppColors.AccentDark)
                                 ) {
                                     Text(
-                                        text = "العدد: ${item.quantity}",
+                                        text = stringResource(R.string.bom_qty_fmt, item.quantity),
                                         fontWeight = FontWeight.Bold,
                                         color = AppColors.Accent,
                                         fontSize = 11.sp,
@@ -233,7 +240,7 @@ internal fun BillOfMaterialsDialogContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "2. إكسسوارات المطبخ الداخلية المرتبطة تلقائياً (${bom.matchedAccessories.size} نوع):",
+                                text = stringResource(R.string.bom_matched_title_fmt, bom.matchedAccessories.size),
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 12.sp,
                                 color = AppColors.WarningLight
@@ -249,7 +256,7 @@ internal fun BillOfMaterialsDialogContent(
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("تخصيص المكتبة الذكية", color = AppColors.WarningLight, fontSize = 11.sp)
+                                Text(stringResource(R.string.bom_customize_library), color = AppColors.WarningLight, fontSize = 11.sp)
                             }
                         }
                     }
@@ -257,7 +264,7 @@ internal fun BillOfMaterialsDialogContent(
                     if (bom.matchedAccessories.isEmpty()) {
                         item {
                             Text(
-                                text = "لا توجد إكسسوارات داخلية مفعّلة حالياً.",
+                                text = stringResource(R.string.bom_no_accessories),
                                 color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
@@ -285,14 +292,14 @@ internal fun BillOfMaterialsDialogContent(
                                             color = AppColors.WarningPale
                                         )
                                         Text(
-                                            text = "مرتبط بـ: ${matched.matchedCabinetNames.distinct().joinToString("، ")}",
+                                            text = stringResource(R.string.bom_linked_fmt, matched.matchedCabinetNames.distinct().joinToString("، ")),
                                             fontSize = 10.sp,
                                             color = AppColors.TextSecondary
                                         )
                                     }
                                     Column(horizontalAlignment = Alignment.End) {
                                         Text(
-                                            text = "العدد: ${matched.quantity}",
+                                            text = stringResource(R.string.bom_qty_fmt, matched.quantity),
                                             fontWeight = FontWeight.Bold,
                                             color = AppColors.WarningLight,
                                             fontSize = 11.sp
@@ -322,14 +329,14 @@ internal fun BillOfMaterialsDialogContent(
                         border = BorderStroke(1.dp, AppColors.Warning),
                         modifier = Modifier.testTag("bom_open_accessories_button")
                     ) {
-                        Text("مكتبة الإكسسوارات الذكية", color = AppColors.WarningLight, fontSize = 11.sp)
+                        Text(stringResource(R.string.bom_library), color = AppColors.WarningLight, fontSize = 11.sp)
                     }
 
                     TextButton(
                         onClick = onDismiss,
                         modifier = Modifier.testTag("close_bom_button")
                     ) {
-                        Text("إغلاق / Close", color = AppColors.Accent)
+                        Text(stringResource(R.string.bom_close), color = AppColors.Accent)
                     }
                 }
             }
@@ -381,13 +388,13 @@ fun ProjectCostDistributionChartCard(
                     )
                     Column {
                         Text(
-                            text = "التحليل البياني لتوزيع تكاليف المشروع",
+                            text = stringResource(R.string.bom_chart_title),
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
                         Text(
-                            text = "المواد • العمالة والتركيب • الإكسسوارات الذكية",
+                            text = stringResource(R.string.bom_chart_legend),
                             color = AppColors.TextSecondary,
                             fontSize = 10.sp
                         )
@@ -399,7 +406,7 @@ fun ProjectCostDistributionChartCard(
                     FilterChip(
                         selected = selectedMode == 0,
                         onClick = { onSelectMode(0) },
-                        label = { Text("دائري Donut", fontSize = 10.sp) },
+                        label = { Text(stringResource(R.string.bom_chart_donut), fontSize = 10.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AppColors.AccentDark,
                             selectedLabelColor = Color.White,
@@ -411,7 +418,7 @@ fun ProjectCostDistributionChartCard(
                     FilterChip(
                         selected = selectedMode == 1,
                         onClick = { onSelectMode(1) },
-                        label = { Text("أعمدة Bars", fontSize = 10.sp) },
+                        label = { Text(stringResource(R.string.bom_chart_bars), fontSize = 10.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AppColors.AccentDark,
                             selectedLabelColor = Color.White,
@@ -455,7 +462,7 @@ fun ProjectCostDistributionChartCard(
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = "الإجمالي",
+                                text = stringResource(R.string.bom_total),
                                 color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
@@ -500,13 +507,13 @@ fun ProjectCostDistributionChartCard(
                                         )
                                         Column {
                                             Text(
-                                                text = seg.labelAr,
+                                                text = stringResource(seg.labelRes),
                                                 color = Color.White,
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.SemiBold
                                             )
                                             Text(
-                                                text = seg.subLabelAr,
+                                                text = stringResource(seg.subLabelRes, *seg.subLabelArgs.toTypedArray()),
                                                 color = AppColors.TextSecondary,
                                                 fontSize = 11.sp
                                             )
@@ -542,7 +549,7 @@ fun ProjectCostDistributionChartCard(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = "${seg.labelAr} ($pct%)",
+                                    text = stringResource(R.string.bom_seg_pct_fmt, stringResource(seg.labelRes), pct),
                                     color = Color.White,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold

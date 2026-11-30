@@ -40,9 +40,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.geometry.ErgonomicIssue
 import com.example.core.geometry.ErgonomicRuleCode
 import com.example.core.geometry.ErgonomicValidationReport
@@ -68,9 +70,9 @@ fun ErgonomicStatusChip(
     }
 
     val statusLabel = when {
-        report.errorCount > 0 -> "أخطاء إرجونومية (${report.errorCount + report.warningCount})"
-        report.warningCount > 0 -> "تنبيهات التصميم (${report.warningCount})"
-        else -> "التصميم متوافق إرجونومياً (${report.score}%)"
+        report.errorCount > 0 -> stringResource(R.string.ergo_status_errors_fmt, report.errorCount + report.warningCount)
+        report.warningCount > 0 -> stringResource(R.string.ergo_status_warnings_fmt, report.warningCount)
+        else -> stringResource(R.string.ergo_status_ok_fmt, report.score)
     }
 
     Surface(
@@ -103,7 +105,7 @@ fun ErgonomicStatusChip(
                     } else {
                         Icons.Default.Warning
                     },
-                    contentDescription = "حالة الفحص الإرجونومي",
+                    contentDescription = stringResource(R.string.ergo_status_desc),
                     tint = badgeColor,
                     modifier = Modifier.size(15.dp)
                 )
@@ -118,9 +120,9 @@ fun ErgonomicStatusChip(
                 )
                 val subText = if (report.workTriangle != null) {
                     val sinkStoveCm = (report.workTriangle.sinkToStoveCenterMm / 10f).roundToInt()
-                    "الحوض↔الموقد: $sinkStoveCm سم • التقييم: ${report.score}/100"
+                    stringResource(R.string.ergo_sub_triangle_fmt, sinkStoveCm, report.score)
                 } else {
-                    "فحص الخلوص ومثلث العمل المباشر • ${report.score}/100"
+                    stringResource(R.string.ergo_sub_clearance_fmt, report.score)
                 }
                 Text(
                     text = subText,
@@ -146,7 +148,7 @@ fun ErgonomicValidationDialog(
     onDismiss: () -> Unit
 ) {
     DialogScaffold(
-        title = "محرك الفحص الإرجونومي اللحظي (NKBA)",
+        title = stringResource(R.string.ergo_engine_title),
         icon = Icons.Default.CheckCircle,
         onDismiss = onDismiss,
         testTag = "ergonomic_validation_dialog",
@@ -182,7 +184,7 @@ fun ErgonomicValidationDialog(
                         }
                         Column {
                             Text(
-                                text = "محرك الفحص الإرجونومي اللحظي (NKBA)",
+                                text = stringResource(R.string.ergo_engine_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -212,12 +214,12 @@ fun ErgonomicValidationDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "إظهار مثلث العمل ونطاق فتح الأبواب على المخطط",
+                                text = stringResource(R.string.ergo_overlay_title),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "يرسم خطوط المسافات بين الحوض والموقد والثلاجة وقوس فتح الضلف في 2D",
+                                text = stringResource(R.string.ergo_overlay_desc),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -248,13 +250,13 @@ fun ErgonomicValidationDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "نتائج الفحص المعماري (${report.issues.size})",
+                        text = stringResource(R.string.ergo_results_fmt, report.issues.size),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SeverityCounterPill("أخطاء: ${report.errorCount}", AppColors.ErrorDeep)
-                        SeverityCounterPill("تنبيهات: ${report.warningCount}", AppColors.WarningDark)
+                        SeverityCounterPill(stringResource(R.string.ergo_errors_fmt, report.errorCount), AppColors.ErrorDeep)
+                        SeverityCounterPill(stringResource(R.string.ergo_warnings_fmt, report.warningCount), AppColors.WarningDark)
                     }
                 }
 
@@ -285,12 +287,12 @@ fun ErgonomicValidationDialog(
                             )
                             Column {
                                 Text(
-                                    text = "التصميم خالٍ من التعارضات الإرجونومية!",
+                                    text = stringResource(R.string.ergo_all_clear_title),
                                     fontWeight = FontWeight.Bold,
                                     color = AppColors.SuccessDark
                                 )
                                 Text(
-                                    text = "جميع مسافات مثلث العمل (الحوض - الموقد - الثلاجة) وخلوص فتح أبواب الخزائن والممرات مطابقة للمعايير القياسية.",
+                                    text = stringResource(R.string.ergo_all_clear_text),
                                     style = MaterialTheme.typography.bodySmall
                                 )
                             }
@@ -339,12 +341,12 @@ private fun WorkTriangleSummaryCard(triangle: WorkTriangleMetrics) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "قياسات مثلث العمل (Work Triangle)",
+                    text = stringResource(R.string.ergo_triangle_title),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = if (isOptimal) "ضمن النطاق القياسي ✓" else "يتطلب مراجعة ⚠",
+                    text = if (isOptimal) stringResource(R.string.ergo_in_range) else stringResource(R.string.ergo_needs_review),
                     color = borderColor,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
@@ -356,24 +358,24 @@ private fun WorkTriangleSummaryCard(triangle: WorkTriangleMetrics) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 MetricColumn(
-                    label = "الحوض ↔ الموقد",
-                    value = "$sinkStoveCm سم (${triangle.sinkToStoveCenterMm.roundToInt()} ملم)",
-                    sub = "القياسي: 120–270 سم",
+                    label = stringResource(R.string.ergo_sink_stove),
+                    value = stringResource(R.string.ergo_sink_stove_fmt, sinkStoveCm, triangle.sinkToStoveCenterMm.roundToInt()),
+                    sub = stringResource(R.string.ergo_std_120_270),
                     isOk = triangle.isSinkStoveOptimal
                 )
                 triangle.sinkToFridgeCenterMm?.let { s2f ->
                     MetricColumn(
-                        label = "الحوض ↔ الثلاجة",
-                        value = "${(s2f / 10f).roundToInt()} سم",
-                        sub = "القياسي: 120–270 سم",
+                        label = stringResource(R.string.ergo_sink_fridge),
+                        value = stringResource(R.string.ergo_sink_fridge_fmt, (s2f / 10f).roundToInt()),
+                        sub = stringResource(R.string.ergo_std_120_270),
                         isOk = s2f in 1000f..2900f
                     )
                 }
                 triangle.totalPerimeterMm?.let { perim ->
                     MetricColumn(
-                        label = "محيط المثلث الكلي",
-                        value = "${String.format(java.util.Locale.US, "%.2f", perim / 1000f)} م",
-                        sub = "القياسي: 3.4–7.9 م",
+                        label = stringResource(R.string.ergo_perimeter),
+                        value = stringResource(R.string.ergo_perim_fmt, String.format(java.util.Locale.US, "%.2f", perim / 1000f)),
+                        sub = stringResource(R.string.ergo_std_perim),
                         isOk = triangle.isTriangleOptimal
                     )
                 }
@@ -511,7 +513,7 @@ private fun ErgonomicIssueCard(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "💡 التوصية: ${issue.recommendationAr}",
+                text = stringResource(R.string.ergo_recommendation_fmt, issue.recommendationAr),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
                 color = accentColor
@@ -537,7 +539,7 @@ private fun ErgonomicIssueCard(
                         modifier = Modifier.size(15.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("تحديد الخزانة", fontSize = 11.sp)
+                    Text(stringResource(R.string.ergo_focus), fontSize = 11.sp)
                 }
 
                 Spacer(modifier = Modifier.width(8.dp))
@@ -562,7 +564,7 @@ private fun ErgonomicIssueCard(
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("تصحيح تلقائي", fontSize = 11.sp)
+                        Text(stringResource(R.string.ergo_autofix), fontSize = 11.sp)
                     }
                 }
             }

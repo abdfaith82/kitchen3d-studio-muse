@@ -24,10 +24,12 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.camera.CameraMode
 import com.example.core.camera.CameraNavigationPreset
 import com.example.core.camera.VrCameraNavSubMode
@@ -61,11 +63,11 @@ import kotlin.math.*
  * recessed ceiling spotlights, linear LED channels, glossy floor reflections, and Section 1 Direct
  * Element 3D Gizmo Menus (التحكم المباشر على العنصر - Gizmo Menus).
  */
-enum class Viewport3DInteractionMode(val labelAr: String) {
-    AUTO_SMART("تلقائي 3D"),
-    MOVE_MODEL_XZ("تحريك النماذج ✥"),
-    MOVE_ELEVATION_Y("الارتفاع Y ↕"),
-    CAMERA_ORBIT_ONLY("تدوير الكاميرا 🎥")
+enum class Viewport3DInteractionMode(val labelRes: Int) {
+    AUTO_SMART(R.string.vp3_mode_auto),
+    MOVE_MODEL_XZ(R.string.vp3_mode_move),
+    MOVE_ELEVATION_Y(R.string.vp3_mode_elev),
+    CAMERA_ORBIT_ONLY(R.string.vp3_mode_camera)
 }
 
 private class Viewport3DHitTestCache {
@@ -1279,7 +1281,7 @@ fun Viewport3D(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "${singleSelected.name} (${(singleSelected.dimensions.x / 10f).toInt()}×${(singleSelected.dimensions.y / 10f).toInt()}×${(singleSelected.dimensions.z / 10f).toInt()} سم)",
+                            text = stringResource(R.string.vp3_selected_dims_fmt, singleSelected.name, (singleSelected.dimensions.x / 10f).toInt(), (singleSelected.dimensions.y / 10f).toInt(), (singleSelected.dimensions.z / 10f).toInt()),
                             color = if (isSelectedColliding) AppColors.ErrorPale else AppColors.Accent,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
@@ -1291,7 +1293,7 @@ fun Viewport3D(
                         ) {
                             Icon(
                                 if (isGizmoCardCollapsed) Icons.Default.ExpandMore else Icons.Default.ExpandLess,
-                                contentDescription = "طي/توسيع",
+                                contentDescription = stringResource(R.string.vp3_collapse_desc),
                                 tint = Color.White,
                                 modifier = Modifier.size(14.dp)
                             )
@@ -1300,7 +1302,7 @@ fun Viewport3D(
                     if (isSelectedColliding) {
                         Text(
                             text = state.collisionResult?.message?.takeIf { it.isNotBlank() }
-                                ?: "⛔ مؤشر التصادم: تداخل مادي بين عنصرين",
+                                ?: stringResource(R.string.vp3_collision_fallback),
                             color = AppColors.ErrorSoft,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
@@ -1310,7 +1312,7 @@ fun Viewport3D(
                     }
                     if (!isGizmoCardCollapsed) {
                         Text(
-                            text = "الموضع X:${(singleSelected.position.x / 10f).toInt()} | Z:${(singleSelected.position.z / 10f).toInt()} | الارتفاع Y:${(singleSelected.position.y / 10f).toInt()} سم",
+                            text = stringResource(R.string.vp3_position_fmt, (singleSelected.position.x / 10f).toInt(), (singleSelected.position.z / 10f).toInt(), (singleSelected.position.y / 10f).toInt()),
                             color = AppColors.SuccessLight,
                             fontSize = 11.sp
                         )
@@ -1359,7 +1361,7 @@ fun Viewport3D(
                             }
                             // Width +/- 5cm
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("عرض:", color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.vp3_width_label), color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 IconButton(
                                     onClick = {
                                         val minAllowedW = if (singleSelected.type.isFillerStrip) 10f else 100f
@@ -1420,7 +1422,7 @@ fun Viewport3D(
                                 .testTag("mode_3d_${mode.name.lowercase()}")
                         ) {
                             Text(
-                                text = mode.labelAr,
+                                text = stringResource(mode.labelRes),
                                 color = if (isSel) Color.White else AppColors.TextSecondary,
                                 fontSize = 11.sp,
                                 fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal
@@ -1441,7 +1443,7 @@ fun Viewport3D(
                                 .testTag("viewport_3d_open_filler_btn")
                         ) {
                             Text(
-                                text = "📏 فيلر 1مم",
+                                text = stringResource(R.string.vp3_filler),
                                 color = AppColors.WarningPale,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
@@ -1505,7 +1507,7 @@ fun Viewport3D(
                                 .testTag("viewport_3d_open_render_studio_btn")
                         ) {
                             Text(
-                                text = "🎬 رندر 4K/8K",
+                                text = stringResource(R.string.vp3_render),
                                 color = AppColors.PurpleBg,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
@@ -1532,10 +1534,10 @@ fun Viewport3D(
                 ) {
                     // Sunlight & Artificial Lighting Presets
                     val lightingPresets = listOf(
-                        Triple("☀️ صباح", 65f to 35f, 0.85f),
-                        Triple("🌞 ظهيرة", 15f to 75f, 1.0f),
-                        Triple("🌅 غروب", -55f to 22f, 1.18f),
-                        Triple("🌙 ليلي LED", 0f to 10f, 1.38f)
+                        Triple(R.string.vp3_light_morning, 65f to 35f, 0.85f),
+                        Triple(R.string.vp3_light_noon, 15f to 75f, 1.0f),
+                        Triple(R.string.vp3_light_sunset, -55f to 22f, 1.18f),
+                        Triple(R.string.vp3_light_night, 0f to 10f, 1.38f)
                     )
                     lightingPresets.forEach { (label, sunAngles, ledIntensity) ->
                         val isActiveLight = abs(state.sunAzimuthDeg - sunAngles.first) < 8f &&
@@ -1572,7 +1574,7 @@ fun Viewport3D(
                                 }
                         ) {
                             Text(
-                                text = label,
+                                text = stringResource(label),
                                 color = if (isActiveLight) Color.White else AppColors.TextBright,
                                 fontSize = 11.sp,
                                 fontWeight = if (isActiveLight) FontWeight.Bold else FontWeight.Normal
@@ -1598,7 +1600,7 @@ fun Viewport3D(
                                 .testTag("toggle_vr_360_gyro_btn")
                         ) {
                             Text(
-                                text = if (state.isVrGyroModeEnabled) "🕶️ VR 360° نشط" else "🕶️ جولة VR 360°",
+                                text = if (state.isVrGyroModeEnabled) stringResource(R.string.vp3_vr_on) else stringResource(R.string.vp3_vr_off),
                                 color = if (state.isVrGyroModeEnabled) Color.White else AppColors.AccentSoft,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
@@ -1624,7 +1626,7 @@ fun Viewport3D(
                                 .testTag("toggle_vr_camera_sensor_btn")
                         ) {
                             Text(
-                                text = if (state.isVrCameraSensorEnabled) "📷 ملاحة كاميرا VR نشطة" else "📷 ملاحة VR بالكاميرا",
+                                text = if (state.isVrCameraSensorEnabled) stringResource(R.string.vp3_vr_cam_on) else stringResource(R.string.vp3_vr_cam_off),
                                 color = if (state.isVrCameraSensorEnabled) Color.White else AppColors.SuccessPale,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
@@ -1646,7 +1648,7 @@ fun Viewport3D(
                                     .testTag("toggle_vr_auto_walk_btn")
                             ) {
                                 Text(
-                                    text = if (state.isVrAutoWalkEnabled) "🚶 إيقاف المشي" else "🚶 مشي تلقائي",
+                                    text = if (state.isVrAutoWalkEnabled) stringResource(R.string.vp3_walk_stop) else stringResource(R.string.vp3_walk_auto),
                                     color = Color.White,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
@@ -1666,7 +1668,7 @@ fun Viewport3D(
                                     .testTag("toggle_vr_split_btn")
                             ) {
                                 Text(
-                                    text = "🥽 نظارة VR",
+                                    text = stringResource(R.string.vp3_vr_glasses),
                                     color = Color.White,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
@@ -1692,7 +1694,7 @@ fun Viewport3D(
                             .testTag("toggle_wall_floor_harmony_btn")
                     ) {
                         Text(
-                            text = "🎨 ألوان الحوائط والأرضيات",
+                            text = stringResource(R.string.vp3_harmony_toggle),
                             color = if (isWallFloorHarmonyOpen) Color.White else AppColors.WarningPale,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -1735,13 +1737,13 @@ fun Viewport3D(
                         ) {
                             Column {
                                 Text(
-                                    text = "🎨 معاينة التناسق البصري للحوائط والأرضيات 3D",
+                                    text = stringResource(R.string.vp3_harmony_title),
                                     color = AppColors.Accent,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "مؤشر التناغم اللوني مع المطبخ: $harmonyScore% متناسق",
+                                    text = stringResource(R.string.vp3_harmony_score_fmt, harmonyScore),
                                     color = AppColors.SuccessLight,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold
@@ -1749,7 +1751,7 @@ fun Viewport3D(
                             }
                             Icon(
                                 Icons.Default.Close,
-                                contentDescription = "إغلاق",
+                                contentDescription = stringResource(R.string.vp3_close),
                                 tint = AppColors.TextSecondary,
                                 modifier = Modifier
                                     .size(16.dp)
@@ -1758,7 +1760,7 @@ fun Viewport3D(
                         }
 
                         // 1. Curated Harmony Presets (حائط + أرضية بضغطة واحدة)
-                        Text("ثنائيات التناسق المقترحة (حائط + أرضية + خزائن):", color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.vp3_harmony_duos), color = AppColors.WarningLight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1816,7 +1818,7 @@ fun Viewport3D(
                         }
 
                         // 2. Direct Wall Colors Row
-                        Text("ألوان الحوائط: ${room.wallFinish.name}", color = Color.White, fontSize = 11.sp)
+                        Text(stringResource(R.string.vp3_wall_colors_fmt, room.wallFinish.name), color = Color.White, fontSize = 11.sp)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1842,7 +1844,7 @@ fun Viewport3D(
                         }
 
                         // 3. Direct Floor Colors Row
-                        Text("ألوان وخامات الأرضيات: ${room.floorMaterial.name}", color = Color.White, fontSize = 11.sp)
+                        Text(stringResource(R.string.vp3_floor_colors_fmt, room.floorMaterial.name), color = Color.White, fontSize = 11.sp)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
