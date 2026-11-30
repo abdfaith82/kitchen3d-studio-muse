@@ -22,10 +22,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.cam.DoorStyle
 import com.example.core.cam.HandleStyle
 import com.example.core.cam.ParametricCabinet
@@ -153,7 +155,7 @@ internal fun ParametricCabinetDialogContent(
                         FilterChip(
                             selected = selectedArchetype == arch,
                             onClick = { selectedArchetype = arch },
-                            label = { Text(arch.titleAr, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
+                            label = { Text(stringResource(arch.titleRes), fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = AppColors.AccentDark,
                                 selectedLabelColor = Color.White,

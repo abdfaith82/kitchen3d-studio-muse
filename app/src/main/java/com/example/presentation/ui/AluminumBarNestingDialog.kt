@@ -29,10 +29,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.core.cam.*
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -64,7 +66,7 @@ internal fun AluminumBarNestingDialogContent(
     // Unit toggle: false = mm (مم), true = cm (سم)
     var useCentimeters by rememberSaveable { mutableStateOf(false) }
     val unitFactor = if (useCentimeters) 10f else 1f
-    val unitLabel = if (useCentimeters) "سم" else "مم"
+    val unitLabel = if (useCentimeters) stringResource(R.string.nest_unit_cm) else stringResource(R.string.nest_unit_mm)
 
     // Standard Aluminum Bar Length inputs
     var primaryBarLengthMm by rememberSaveable(initialPrimaryBarLengthMm) {
@@ -92,7 +94,9 @@ internal fun AluminumBarNestingDialogContent(
 
     // Custom user-added profile cuts
     var customCuts by remember { mutableStateOf(initialCustomCuts) }
-    var newCutNameText by rememberSaveable { mutableStateOf("قائم/عارضة ألمنيوم مخصصة") }
+    val defaultCutName = stringResource(R.string.nest_default_cut_name)
+    val manualCabinetName = stringResource(R.string.nest_manual_cabinet)
+    var newCutNameText by rememberSaveable { mutableStateOf(defaultCutName) }
     var newCutLengthText by rememberSaveable(useCentimeters) { mutableStateOf(if (useCentimeters) "85" else "850") }
     var newCutQuantityText by rememberSaveable { mutableStateOf("4") }
     var newCutTypeCode by rememberSaveable { mutableStateOf("ALU_POST_V") }
@@ -147,7 +151,7 @@ internal fun AluminumBarNestingDialogContent(
                     .fillMaxSize()
                     .padding(14.dp)) {
             Text(
-                        text = "أدخل أطوال القضبان القياسية واحسب كشف القص الأمثل لبروفايلات الخزائن مع نسب الهدر والقطع الفردية",
+                        text = stringResource(R.string.nest_intro),
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -159,13 +163,13 @@ internal fun AluminumBarNestingDialogContent(
                         FilterChip(
                             selected = !useCentimeters,
                             onClick = { useCentimeters = false },
-                            label = { Text("مليمتر (مم)", fontSize = 10.sp) },
+                            label = { Text(stringResource(R.string.nest_unit_mm_chip), fontSize = 10.sp) },
                             modifier = Modifier.testTag("nesting_unit_mm_chip")
                         )
                         FilterChip(
                             selected = useCentimeters,
                             onClick = { useCentimeters = true },
-                            label = { Text("سنتيمتر (سم)", fontSize = 10.sp) },
+                            label = { Text(stringResource(R.string.nest_unit_cm_chip), fontSize = 10.sp) },
                             modifier = Modifier.testTag("nesting_unit_cm_chip")
                         )
                     }
@@ -183,32 +187,32 @@ internal fun AluminumBarNestingDialogContent(
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
                     NestingKpiMetric(
-                        title = "إجمالي القضبان القياسية",
-                        value = "${nestingResult.totalBarsCount} قضيب",
-                        subValue = "إجمالي الخام: ${String.format(Locale.US, "%.2f", nestingResult.totalStockMeters)} م.ط",
+                        title = stringResource(R.string.nest_kpi_bars_title),
+                        value = stringResource(R.string.nest_kpi_bars_value_fmt, nestingResult.totalBarsCount),
+                        subValue = stringResource(R.string.nest_kpi_bars_sub_fmt, String.format(Locale.US, "%.2f", nestingResult.totalStockMeters)),
                         color = AppColors.Accent,
                         tag = "kpi_total_bars"
                     )
                     NestingKpiMetric(
-                        title = "إجمالي القطع الفردية المقصوصة",
-                        value = "${nestingResult.totalIndividualCutPiecesCount} قطعة",
-                        subValue = "الصافي: ${String.format(Locale.US, "%.2f", nestingResult.totalNetCutMeters)} م.ط",
+                        title = stringResource(R.string.nest_kpi_pieces_title),
+                        value = stringResource(R.string.nest_kpi_pieces_value_fmt, nestingResult.totalIndividualCutPiecesCount),
+                        subValue = stringResource(R.string.nest_kpi_pieces_sub_fmt, String.format(Locale.US, "%.2f", nestingResult.totalNetCutMeters)),
                         color = AppColors.Success,
                         tag = "kpi_total_cut_pieces"
                     )
                     NestingKpiMetric(
-                        title = "نسبة الاستغلال (Yield)",
-                        value = "${String.format(Locale.US, "%.1f", nestingResult.overallUtilizationPercentage)}%",
+                        title = stringResource(R.string.nest_kpi_yield_title),
+                        value = stringResource(R.string.nest_pct_value_fmt, String.format(Locale.US, "%.1f", nestingResult.overallUtilizationPercentage)),
                         subValue = if (nestingResult.savedBarsCount > 0)
-                            "وفّر ${nestingResult.savedBarsCount} قضيب مقارنة بالقص العشوائي"
-                        else "توزيع مثالي بأعلى كفاءة",
+                            stringResource(R.string.nest_kpi_saved_fmt, nestingResult.savedBarsCount)
+                        else stringResource(R.string.nest_kpi_perfect),
                         color = AppColors.SuccessLight,
                         tag = "kpi_utilization_pct"
                     )
                     NestingKpiMetric(
-                        title = "نسبة الهدر الكلية (Waste %)",
-                        value = "${String.format(Locale.US, "%.1f", nestingResult.overallWastePercentage)}%",
-                        subValue = "فضلات: ${(nestingResult.totalRemnantOffcutMm / unitFactor).roundToInt()} $unitLabel | منشار: ${((nestingResult.totalKerfLossMm + nestingResult.totalEndTrimLossMm) / unitFactor).roundToInt()} $unitLabel",
+                        title = stringResource(R.string.nest_kpi_waste_title, "%"),
+                        value = stringResource(R.string.nest_pct_value_fmt, String.format(Locale.US, "%.1f", nestingResult.overallWastePercentage)),
+                        subValue = stringResource(R.string.nest_kpi_waste_sub_fmt, (nestingResult.totalRemnantOffcutMm / unitFactor).roundToInt(), unitLabel, ((nestingResult.totalKerfLossMm + nestingResult.totalEndTrimLossMm) / unitFactor).roundToInt()),
                         color = if (nestingResult.overallWastePercentage <= 12f) AppColors.WarningLight else AppColors.Error,
                         tag = "kpi_waste_pct"
                     )
@@ -230,13 +234,13 @@ internal fun AluminumBarNestingDialogContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "إعدادات أطوال قضبان الألمنيوم القياسية وخوارزمية التعشيق (Standard Bar Lengths & Nesting):",
+                                text = stringResource(R.string.nest_config_title),
                                 color = AppColors.Accent,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("فرز حسب نوع القطاع:", color = AppColors.TextSecondary, fontSize = 10.sp)
+                                Text(stringResource(R.string.nest_group_by_profile), color = AppColors.TextSecondary, fontSize = 10.sp)
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Switch(
                                     checked = groupByProfileType,
@@ -277,7 +281,7 @@ internal fun AluminumBarNestingDialogContent(
                                         },
                                         label = {
                                             Text(
-                                                text = "${barLenMm.roundToInt()} مم (${String.format(Locale.US, "%.1f", barLenMm / 1000f)}م)",
+                                                text = stringResource(R.string.nest_bar_len_fmt, barLenMm.roundToInt(), String.format(Locale.US, "%.1f", barLenMm / 1000f)),
                                                 fontSize = 10.sp,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                             )
@@ -302,7 +306,7 @@ internal fun AluminumBarNestingDialogContent(
                                         onUpdatePrimaryBarLengthMm(mm)
                                     }
                                 },
-                                label = { Text("طول القضيب القياسي ($unitLabel)", fontSize = 11.sp) },
+                                label = { Text(stringResource(R.string.nest_std_bar_len_fmt, unitLabel), fontSize = 11.sp) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 singleLine = true,
                                 modifier = Modifier
@@ -328,7 +332,7 @@ internal fun AluminumBarNestingDialogContent(
                             ) {
                                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(3.dp))
-                                Text("اعتماد الطول", fontSize = 10.sp)
+                                Text(stringResource(R.string.nest_apply_length), fontSize = 10.sp)
                             }
                         }
 
@@ -361,7 +365,7 @@ internal fun AluminumBarNestingDialogContent(
                             OutlinedTextField(
                                 value = sawKerfText,
                                 onValueChange = { sawKerfText = it },
-                                label = { Text("شفرة المنشار Kerf (مم)", fontSize = 11.sp) },
+                                label = { Text(stringResource(R.string.nest_kerf_label), fontSize = 11.sp) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 singleLine = true,
                                 modifier = Modifier
@@ -372,7 +376,7 @@ internal fun AluminumBarNestingDialogContent(
                             OutlinedTextField(
                                 value = endTrimText,
                                 onValueChange = { endTrimText = it },
-                                label = { Text("تهذيب الطرف Trim (مم)", fontSize = 11.sp) },
+                                label = { Text(stringResource(R.string.nest_trim_label), fontSize = 11.sp) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 singleLine = true,
                                 modifier = Modifier
@@ -397,7 +401,7 @@ internal fun AluminumBarNestingDialogContent(
                         modifier = Modifier.testTag("alu_nesting_tab_bars"),
                         text = {
                             Text(
-                                "مخططات القص والقطع الفردية (${nestingResult.totalBarsCount} قضيب | هدر ${String.format(Locale.US, "%.1f", nestingResult.overallWastePercentage)}%)",
+                                stringResource(R.string.nest_tab_bars_fmt, nestingResult.totalBarsCount, String.format(Locale.US, "%.1f", nestingResult.overallWastePercentage)),
                                 fontSize = 11.sp
                             )
                         }
@@ -408,7 +412,7 @@ internal fun AluminumBarNestingDialogContent(
                         modifier = Modifier.testTag("alu_nesting_tab_inputs"),
                         text = {
                             Text(
-                                "إدخال وتعديل القطع المطلوبة (${allCutInputs.sumOf { it.quantity }} قطعة)",
+                                stringResource(R.string.nest_tab_inputs_fmt, allCutInputs.sumOf { it.quantity }),
                                 fontSize = 11.sp
                             )
                         }
@@ -419,7 +423,7 @@ internal fun AluminumBarNestingDialogContent(
                         modifier = Modifier.testTag("alu_nesting_tab_summary"),
                         text = {
                             Text(
-                                "تحليل الهدر وتقرير الورشة",
+                                stringResource(R.string.nest_tab_summary),
                                 fontSize = 11.sp
                             )
                         }
@@ -465,7 +469,7 @@ internal fun AluminumBarNestingDialogContent(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            text = "لا توجد قطع قص مطلوبة حالياً. أضف خزائن أو أدخل مقاسات قطع مخصصة من التبويب الثاني.",
+                                            text = stringResource(R.string.nest_empty),
                                             color = AppColors.TextSecondary,
                                             fontSize = 13.sp
                                         )
@@ -507,14 +511,14 @@ internal fun AluminumBarNestingDialogContent(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "إضافة مقاسات قطع ألمنيوم مطلوبة يدوياً لقائمة القص:",
+                                            text = stringResource(R.string.nest_add_cuts_title),
                                             color = AppColors.SuccessLight,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 12.sp
                                         )
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
-                                                text = "تضمين خزائن المشهد 3D (${sceneCabinets.size} خزانة):",
+                                                text = stringResource(R.string.nest_include_scene_fmt, sceneCabinets.size),
                                                 color = AppColors.TextSecondary,
                                                 fontSize = 10.sp
                                             )
@@ -539,7 +543,7 @@ internal fun AluminumBarNestingDialogContent(
                                         OutlinedTextField(
                                             value = newCutNameText,
                                             onValueChange = { newCutNameText = it },
-                                            label = { Text("وصف القطعة / الخزانة", fontSize = 10.sp) },
+                                            label = { Text(stringResource(R.string.nest_cut_name_label), fontSize = 10.sp) },
                                             singleLine = true,
                                             modifier = Modifier
                                                 .weight(1.4f)
@@ -548,7 +552,7 @@ internal fun AluminumBarNestingDialogContent(
                                         OutlinedTextField(
                                             value = newCutLengthText,
                                             onValueChange = { newCutLengthText = it },
-                                            label = { Text("طول القطعة ($unitLabel)", fontSize = 10.sp) },
+                                            label = { Text(stringResource(R.string.nest_cut_len_fmt, unitLabel), fontSize = 10.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                             singleLine = true,
                                             modifier = Modifier
@@ -558,7 +562,7 @@ internal fun AluminumBarNestingDialogContent(
                                         OutlinedTextField(
                                             value = newCutQuantityText,
                                             onValueChange = { newCutQuantityText = it },
-                                            label = { Text("العدد", fontSize = 10.sp) },
+                                            label = { Text(stringResource(R.string.nest_cut_qty), fontSize = 10.sp) },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                             singleLine = true,
                                             modifier = Modifier
@@ -572,8 +576,8 @@ internal fun AluminumBarNestingDialogContent(
                                                 val qty = (newCutQuantityText.toIntOrNull() ?: 1).coerceIn(1, 200)
                                                 val added = CabinetryAluminumCutInput(
                                                     id = "custom_cut_${System.currentTimeMillis()}_${customCuts.size}",
-                                                    profileName = newCutNameText.ifBlank { "قطاع ألمنيوم مخصص" },
-                                                    cabinetName = "إدخال يدوي مخصص",
+                                                    profileName = newCutNameText.ifBlank { defaultCutName },
+                                                    cabinetName = manualCabinetName,
                                                     lengthMm = lenMm,
                                                     quantity = qty,
                                                     profileTypeCode = newCutTypeCode,
@@ -589,7 +593,7 @@ internal fun AluminumBarNestingDialogContent(
                                         ) {
                                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("إضافة للقائمة", fontSize = 11.sp)
+                                            Text(stringResource(R.string.nest_add_to_list), fontSize = 11.sp)
                                         }
                                     }
 
@@ -597,14 +601,14 @@ internal fun AluminumBarNestingDialogContent(
 
                                     // Profile Category Quick Selector for Custom Cuts
                                     val profileTypeOptions = listOf(
-                                        "ALU_POST_V" to "قائم عمودي هيكلي",
-                                        "ALU_CROSS_H" to "عارضة أفقية",
-                                        "GOLA_L" to "مقبض غولا L",
-                                        "GOLA_C" to "مقبض غولا C",
-                                        "GLASS_FRAME_V" to "إطار درفة زجاج"
+                                        "ALU_POST_V" to R.string.nest_profile_post_v,
+                                        "ALU_CROSS_H" to R.string.nest_profile_cross_h,
+                                        "GOLA_L" to R.string.nest_profile_gola_l,
+                                        "GOLA_C" to R.string.nest_profile_gola_c,
+                                        "GLASS_FRAME_V" to R.string.nest_profile_glass_v
                                     )
                                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        items(profileTypeOptions) { (code, label) ->
+                                        items(profileTypeOptions) { (code, labelRes) ->
                                             FilterChip(
                                                 selected = newCutTypeCode == code,
                                                 onClick = {
@@ -615,7 +619,7 @@ internal fun AluminumBarNestingDialogContent(
                                                         AluminumBarOrientation.HORIZONTAL
                                                     }
                                                 },
-                                                label = { Text(label, fontSize = 10.sp) }
+                                                label = { Text(stringResource(labelRes), fontSize = 10.sp) }
                                             )
                                         }
                                     }
@@ -666,7 +670,7 @@ internal fun AluminumBarNestingDialogContent(
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Text(
-                                                    text = "${item.quantity} قطعة × ${item.lengthMm.roundToInt()} مم (${String.format(Locale.US, "%.1f", item.lengthMm / 10f)} سم)",
+                                                    text = stringResource(R.string.nest_cut_item_fmt, item.quantity, item.lengthMm.roundToInt(), String.format(Locale.US, "%.1f", item.lengthMm / 10f)),
                                                     color = AppColors.Accent,
                                                     fontSize = 12.sp,
                                                     fontWeight = FontWeight.Bold
@@ -682,7 +686,7 @@ internal fun AluminumBarNestingDialogContent(
                                                     ) {
                                                         Icon(
                                                             Icons.Default.Delete,
-                                                            contentDescription = "حذف القطعة",
+                                                            contentDescription = stringResource(R.string.nest_delete_piece),
                                                             tint = AppColors.Error,
                                                             modifier = Modifier.size(16.dp)
                                                         )
@@ -714,7 +718,7 @@ internal fun AluminumBarNestingDialogContent(
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
                                         Text(
-                                            text = "تحليل الهدر والأطوال القياسية المستخدمة (Waste & Yield Analytics):",
+                                            text = stringResource(R.string.nest_waste_title),
                                             color = AppColors.Accent,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 13.sp
@@ -722,33 +726,33 @@ internal fun AluminumBarNestingDialogContent(
                                         Spacer(modifier = Modifier.height(6.dp))
                                         nestingResult.barCountsByLengthMm.forEach { (lenMm, count) ->
                                             SummaryMetricRow(
-                                                label = "قضبان قياسية بطول $lenMm مم (${String.format(Locale.US, "%.2f", lenMm / 1000f)} متر)",
-                                                value = "$count قضيب"
+                                                label = stringResource(R.string.nest_bars_by_len_fmt, lenMm, String.format(Locale.US, "%.2f", lenMm / 1000f)),
+                                                value = stringResource(R.string.nest_bars_count_fmt, count)
                                             )
                                         }
                                         SummaryMetricRow(
-                                            label = "إجمالي الطول الخام للقضبان",
-                                            value = "${nestingResult.totalStockLengthMm.roundToInt()} مم (${String.format(Locale.US, "%.2f", nestingResult.totalStockMeters)} م.ط)"
+                                            label = stringResource(R.string.nest_total_stock_label),
+                                            value = stringResource(R.string.nest_total_stock_fmt, nestingResult.totalStockLengthMm.roundToInt(), String.format(Locale.US, "%.2f", nestingResult.totalStockMeters))
                                         )
                                         SummaryMetricRow(
-                                            label = "إجمالي الطول الصافي للقطع المقصوصة",
-                                            value = "${nestingResult.totalNetCutLengthMm.roundToInt()} مم (${String.format(Locale.US, "%.2f", nestingResult.totalNetCutMeters)} م.ط)"
+                                            label = stringResource(R.string.nest_total_net_label),
+                                            value = stringResource(R.string.nest_total_stock_fmt, nestingResult.totalNetCutLengthMm.roundToInt(), String.format(Locale.US, "%.2f", nestingResult.totalNetCutMeters))
                                         )
                                         SummaryMetricRow(
-                                            label = "إجمالي الفضلات المتبقية في نهاية القضبان (Offcuts)",
-                                            value = "${nestingResult.totalRemnantOffcutMm.roundToInt()} مم (${String.format(Locale.US, "%.2f", nestingResult.totalRemnantOffcutMeters)} م.ط)"
+                                            label = stringResource(R.string.nest_total_offcut_label),
+                                            value = stringResource(R.string.nest_total_stock_fmt, nestingResult.totalRemnantOffcutMm.roundToInt(), String.format(Locale.US, "%.2f", nestingResult.totalRemnantOffcutMeters))
                                         )
                                         SummaryMetricRow(
-                                            label = "إجمالي فاقد شفرة المنشار وتهذيب الأطراف (Kerf + Trim)",
-                                            value = "${(nestingResult.totalKerfLossMm + nestingResult.totalEndTrimLossMm).roundToInt()} مم"
+                                            label = stringResource(R.string.nest_kerf_trim_label),
+                                            value = stringResource(R.string.nest_mm_fmt, (nestingResult.totalKerfLossMm + nestingResult.totalEndTrimLossMm).roundToInt())
                                         )
                                         SummaryMetricRow(
-                                            label = "فضلات صالحة لإعادة الاستخدام (أطول من ${nestingConfig.minReusableOffcutMm.roundToInt()} مم)",
-                                            value = "${nestingResult.reusableOffcutsCount} فضلة (بإجمالي ${nestingResult.reusableOffcutsTotalMm.roundToInt()} مم)"
+                                            label = stringResource(R.string.nest_reusable_label_fmt, nestingConfig.minReusableOffcutMm.roundToInt()),
+                                            value = stringResource(R.string.nest_reusable_fmt, nestingResult.reusableOffcutsCount, nestingResult.reusableOffcutsTotalMm.roundToInt())
                                         )
                                         SummaryMetricRow(
-                                            label = "نسبة الهدر الكلية مقابل نسبة الاستغلال",
-                                            value = "هدر ${String.format(Locale.US, "%.1f", nestingResult.overallWastePercentage)}% | استغلال ${String.format(Locale.US, "%.1f", nestingResult.overallUtilizationPercentage)}%",
+                                            label = stringResource(R.string.nest_waste_yield_label),
+                                            value = stringResource(R.string.nest_waste_yield_fmt, String.format(Locale.US, "%.1f", nestingResult.overallWastePercentage), String.format(Locale.US, "%.1f", nestingResult.overallUtilizationPercentage)),
                                             highlight = true
                                         )
                                     }
@@ -774,7 +778,7 @@ internal fun AluminumBarNestingDialogContent(
                                                 fontSize = 12.sp
                                             )
                                             Text(
-                                                text = "${cat.barsCount} قضيب | ${cat.cutPiecesCount} قطعة",
+                                                text = stringResource(R.string.nest_cat_summary_fmt, cat.barsCount, cat.cutPiecesCount),
                                                 color = AppColors.Accent,
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 12.sp
@@ -782,7 +786,7 @@ internal fun AluminumBarNestingDialogContent(
                                         }
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Text(
-                                            text = "صافي القص: ${String.format(Locale.US, "%.2f", cat.totalNetCutMeters)} م.ط من أصل ${String.format(Locale.US, "%.2f", cat.totalStockMeters)} م.ط | استغلال: ${String.format(Locale.US, "%.1f", cat.utilizationPercentage)}% | هدر: ${String.format(Locale.US, "%.1f", cat.wastePercentage)}%",
+                                            text = stringResource(R.string.nest_cat_net_fmt, String.format(Locale.US, "%.2f", cat.totalNetCutMeters), String.format(Locale.US, "%.2f", cat.totalStockMeters), String.format(Locale.US, "%.1f", cat.utilizationPercentage), String.format(Locale.US, "%.1f", cat.wastePercentage)),
                                             color = AppColors.TextSecondary,
                                             fontSize = 11.sp
                                         )
@@ -823,14 +827,14 @@ internal fun AluminumBarNestingDialogContent(
                             val reportText = AluminumBarNestingOptimizer.generateWorkshopCutListReport(nestingResult)
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                             clipboard?.setPrimaryClip(ClipData.newPlainText("Aluminum Nesting Cut List", reportText))
-                            copiedReportBanner = "تم نسخ كشف قص وتعشيق قضبان الألمنيوم (${nestingResult.totalBarsCount} قضيب / ${nestingResult.totalIndividualCutPiecesCount} قطعة) إلى الحافظة بنجاح."
+                            copiedReportBanner = context.getString(R.string.nest_copied_fmt, nestingResult.totalBarsCount, nestingResult.totalIndividualCutPiecesCount)
                         },
                         border = BorderStroke(1.dp, AppColors.Accent),
                         modifier = Modifier.testTag("copy_alu_cut_list_btn")
                     ) {
                         Icon(Icons.Default.ContentCopy, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("نسخ كشف القص للورشة", color = AppColors.Accent, fontSize = 11.sp)
+                        Text(stringResource(R.string.nest_copy_report), color = AppColors.Accent, fontSize = 11.sp)
                     }
 
                     Button(
@@ -840,7 +844,7 @@ internal fun AluminumBarNestingDialogContent(
                     ) {
                         Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("تم", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.nest_done), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -861,7 +865,7 @@ fun OptimizedAluminumBarCard(
     minReusableOffcutMm: Float = 250f
 ) {
     val unitFactor = if (useCentimeters) 10f else 1f
-    val unitLabel = if (useCentimeters) "سم" else "مم"
+    val unitLabel = if (useCentimeters) stringResource(R.string.nest_unit_cm) else stringResource(R.string.nest_unit_mm)
     val isReusable = bar.isReusableOffcut(minReusableOffcutMm)
 
     Surface(
@@ -882,7 +886,7 @@ fun OptimizedAluminumBarCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "قضيب ألمنيوم #${bar.barIndex} — طول قياسي ${bar.stockLengthMm.roundToInt()} مم (${String.format(Locale.US, "%.2f", bar.stockLengthMm / 1000f)} م)",
+                            text = stringResource(R.string.nest_bar_title_fmt, bar.barIndex, bar.stockLengthMm.roundToInt(), String.format(Locale.US, "%.2f", bar.stockLengthMm / 1000f)),
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
                             fontSize = 13.sp
@@ -893,7 +897,7 @@ fun OptimizedAluminumBarCard(
                             shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
-                                text = "${bar.cutPieces.size} قطع مقصوصة",
+                                text = stringResource(R.string.nest_bar_pieces_fmt, bar.cutPieces.size),
                                 color = AppColors.Accent,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
@@ -915,7 +919,7 @@ fun OptimizedAluminumBarCard(
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
-                            text = "استغلال ${String.format(Locale.US, "%.1f", bar.utilizationPercentage)}%",
+                            text = stringResource(R.string.nest_bar_yield_fmt, String.format(Locale.US, "%.1f", bar.utilizationPercentage)),
                             color = AppColors.SuccessPale,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
@@ -927,7 +931,7 @@ fun OptimizedAluminumBarCard(
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
-                            text = "هدر ${String.format(Locale.US, "%.1f", bar.wastePercentage)}%",
+                            text = stringResource(R.string.nest_bar_waste_fmt, String.format(Locale.US, "%.1f", bar.wastePercentage)),
                             color = if (bar.wastePercentage <= 12f) AppColors.WarningPale else AppColors.ErrorSoft,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
@@ -946,7 +950,7 @@ fun OptimizedAluminumBarCard(
 
             // Individual Cut Pieces List
             Text(
-                text = "تفصيل القطع الفردية المقصوصة من هذا القضيب (Individual Cut Pieces):",
+                text = stringResource(R.string.nest_pieces_detail),
                 color = AppColors.Accent,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold
@@ -988,7 +992,7 @@ fun OptimizedAluminumBarCard(
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "موقع القص على القضيب: ${piece.startOffsetMm.roundToInt()} مم ← ${piece.endOffsetMm.roundToInt()} مم (شفرة ${String.format(Locale.US, "%.1f", piece.kerfAfterMm)} مم)",
+                                text = stringResource(R.string.nest_piece_pos_fmt, piece.startOffsetMm.roundToInt(), piece.endOffsetMm.roundToInt(), String.format(Locale.US, "%.1f", piece.kerfAfterMm)),
                                 color = AppColors.TextSecondary,
                                 fontSize = 11.sp
                             )
@@ -996,7 +1000,7 @@ fun OptimizedAluminumBarCard(
                     }
 
                     Text(
-                        text = "${piece.lengthMm.roundToInt()} مم (${String.format(Locale.US, "%.1f", piece.lengthCm)} سم)",
+                        text = stringResource(R.string.nest_piece_len_fmt, piece.lengthMm.roundToInt(), String.format(Locale.US, "%.1f", piece.lengthCm)),
                         color = AppColors.Accent,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
@@ -1013,15 +1017,15 @@ fun OptimizedAluminumBarCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "الصافي المقصوص: ${(bar.netCutLengthMm / unitFactor).roundToInt()} $unitLabel | فاقد المنشار والتهذيب: ${((bar.totalKerfLossMm + bar.endTrimMm) / unitFactor).roundToInt()} $unitLabel",
+                    text = stringResource(R.string.nest_bar_net_fmt, (bar.netCutLengthMm / unitFactor).roundToInt(), unitLabel, ((bar.totalKerfLossMm + bar.endTrimMm) / unitFactor).roundToInt()),
                     color = AppColors.TextSecondary,
                     fontSize = 10.sp
                 )
                 Text(
                     text = if (isReusable) {
-                        "الفضلة المتبقية (Offcut): ${(bar.remnantOffcutMm / unitFactor).roundToInt()} $unitLabel (صالحة للاستخدام)"
+                        stringResource(R.string.nest_offcut_ok_fmt, (bar.remnantOffcutMm / unitFactor).roundToInt(), unitLabel)
                     } else {
-                        "الفضلة الهالكة (Scrap): ${(bar.remnantOffcutMm / unitFactor).roundToInt()} $unitLabel"
+                        stringResource(R.string.nest_offcut_scrap_fmt, (bar.remnantOffcutMm / unitFactor).roundToInt(), unitLabel)
                     },
                     color = if (isReusable) AppColors.WarningLight else AppColors.ErrorLight,
                     fontSize = 10.sp,
@@ -1044,6 +1048,7 @@ fun AluminumBarVisualStrip(
     bar: OptimizedAluminumBar,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val textPaint = remember {
         android.graphics.Paint().apply {
             isAntiAlias = true
@@ -1114,7 +1119,7 @@ fun AluminumBarVisualStrip(
             // Label inside piece if wide enough
             if (pieceWidthPx >= 46f) {
                 val label = if (pieceWidthPx >= 90f) {
-                    "#${piece.pieceNumberOnBar}: ${piece.lengthMm.roundToInt()}مم"
+                    context.getString(R.string.nest_visual_piece_fmt, piece.pieceNumberOnBar, piece.lengthMm.roundToInt())
                 } else {
                     "${piece.lengthMm.roundToInt()}"
                 }
@@ -1150,7 +1155,7 @@ fun AluminumBarVisualStrip(
                 }
                 if (wasteWidthPx >= 55f) {
                     drawContext.canvas.nativeCanvas.drawText(
-                        "فضلة ${bar.remnantOffcutMm.roundToInt()}مم",
+                        context.getString(R.string.nest_visual_offcut_fmt, bar.remnantOffcutMm.roundToInt()),
                         wasteStartX + wasteWidthPx * 0.5f,
                         (h * 0.5f) + 8f,
                         textPaint

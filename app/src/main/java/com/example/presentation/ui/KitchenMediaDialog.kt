@@ -49,11 +49,13 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.R
 import com.example.core.ai.KitchenAiStylePreference
 import com.example.core.media.KitchenVisualPrompt
 import com.example.core.media.MagicHourClient
@@ -70,7 +72,7 @@ private data class FreeImageSite(
     val id: String,
     val titleAr: String,
     val url: String,
-    val noteAr: String
+    val noteRes: Int
 )
 
 /**
@@ -84,25 +86,25 @@ private val FREE_IMAGE_SITES = listOf(
         id = "raphael",
         titleAr = "Raphael AI",
         url = "https://raphael.app",
-        noteAr = "بلا حدود على النموذج الأساسي وبلا تسجيل — لكن الصور المجانية بعلامة مائية وللاستخدام غير التجاري فقط."
+        noteRes = R.string.media_site_raphael_note
     ),
     FreeImageSite(
         id = "leonardo",
         titleAr = "Leonardo.ai",
         url = "https://leonardo.ai",
-        noteAr = "150 نقطة مجانية كل يوم تتجدد (نحو 18 صورة يومياً)، بلا علامة مائية — لكن الصور الناتجة عامة."
+        noteRes = R.string.media_site_leonardo_note
     ),
     FreeImageSite(
         id = "bingimage",
         titleAr = "Bing Image Creator",
         url = "https://www.bing.com/images/create",
-        noteAr = "من مايكروسوفت — 15 إنشاءً سريعاً كل يوم بحساب شخصي، ثم سرعة عادية حتى 200 موجّه يومياً، بلا علامة مائية."
+        noteRes = R.string.media_site_bing_note
     ),
     FreeImageSite(
         id = "metaai",
         titleAr = "Meta AI",
         url = "https://meta.ai",
-        noteAr = "من ميتا — صور بلا حدود تقريباً مجاناً وبدون علامة مائية، لكن تحتاج تسجيل دخول بحساب فيسبوك أو إنستغرام."
+        noteRes = R.string.media_site_meta_note
     )
 )
 
@@ -177,12 +179,12 @@ internal fun KitchenMediaDialogContent(
             referenceBitmap = bmp.asImageBitmap()
             referenceSource = source
             cameraStatus = if (source == "camera") {
-                "تم التقاط صورة مطبخك ✓ — ستكون الإطار الأول للفيديو."
+                context.getString(R.string.media_photo_captured)
             } else {
-                "تم اختيار الصورة من المعرض ✓ — ستكون الإطار الأول للفيديو."
+                context.getString(R.string.media_photo_picked)
             }
         } else {
-            cameraStatus = "تعذر حفظ الصورة — جرّب مرة أخرى."
+            cameraStatus = context.getString(R.string.media_photo_save_failed)
         }
     }
     val cameraLauncher = rememberLauncherForActivityResult(
@@ -199,7 +201,7 @@ internal fun KitchenMediaDialogContent(
                     }
                 }
             } catch (_: Exception) {
-                cameraStatus = "تعذر قراءة الصورة المختارة."
+                cameraStatus = context.getString(R.string.media_photo_read_failed)
             }
         }
     }
@@ -208,7 +210,7 @@ internal fun KitchenMediaDialogContent(
     ) { granted ->
         hasCameraPermission = granted
         if (granted) cameraLauncher.launch(null)
-        else cameraStatus = "الكاميرا تحتاج إذناً — اسمح به من إعدادات التطبيق."
+        else cameraStatus = context.getString(R.string.media_camera_permission)
     }
     // WebView file chooser (sites tab): lets the user upload the camera
     // photo to Raphael/Leonardo from inside the site.
@@ -219,7 +221,7 @@ internal fun KitchenMediaDialogContent(
         webFileChooserCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
         webFileChooserCallback = null
     }
-    val tabs = listOf("🖼️ صورة واقعية", "🎬 فيديو متحرك", "🌐 مواقع مجانية")
+    val tabs = listOf(stringResource(R.string.media_tab_image), stringResource(R.string.media_tab_video), stringResource(R.string.media_tab_sites))
 
     // --- Shared chain state: the prompt and the generated image ---
     var style by remember { mutableStateOf(KitchenAiStylePreference.ROYAL_OAK_AND_CHARCOAL) }
@@ -241,11 +243,11 @@ internal fun KitchenMediaDialogContent(
 
     fun generateImage() {
         if (promptText.isBlank()) {
-            imageStatus = "اكتب الوصف أولاً."
+            imageStatus = context.getString(R.string.media_prompt_empty)
             return
         }
         imageLoading = true
-        imageStatus = "جاري توليد الصورة الواقعية (بلا مفتاح)..."
+        imageStatus = context.getString(R.string.media_image_generating)
         scope.launch {
             val result = PollinationsImageClient.generateImage(
                 prompt = promptText,
@@ -256,9 +258,9 @@ internal fun KitchenMediaDialogContent(
                 imageFile = file
                 imageSaved = false
                 imageBitmap = BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
-                imageStatus = "تم توليد الصورة ✓ — يمكنك حفظها أو تحريكها كفيديو من التبويب التالي."
+                imageStatus = context.getString(R.string.media_image_done)
             }.onFailure { err ->
-                imageStatus = "تعذر توليد الصورة (${err.message ?: "خطأ شبكة"}) — الخدمة المجانية قد تكون بطيئة؛ جرّب مرة أخرى أو استخدم تبويب المواقع المجانية."
+                imageStatus = context.getString(R.string.media_image_failed_fmt, err.message ?: context.getString(R.string.media_error_network))
             }
         }
     }
@@ -270,6 +272,7 @@ internal fun KitchenMediaDialogContent(
     var videoModel by rememberSaveable { mutableStateOf(MagicHourClient.FREE_MODELS.first()) }
     var videoBusy by remember { mutableStateOf(false) }
     var videoStatus by remember { mutableStateOf<String?>(null) }
+    var videoFailed by remember { mutableStateOf(false) }
     var videoProjectId by rememberSaveable { mutableStateOf<String?>(null) }
     var videoFile by remember { mutableStateOf<File?>(null) }
     // v1.11: polling progress (attempts of 60) + a nonce to resume polling
@@ -288,7 +291,8 @@ internal fun KitchenMediaDialogContent(
             videoPollAttempts = attempts
             val res = MagicHourClient.projectStatus(id, key)
             res.onSuccess { (status, url) ->
-                videoStatus = "حالة الفيديو: ${arabicVideoStatus(status)} (تحقق $attempts)"
+                videoStatus = context.getString(R.string.media_video_polling_fmt, arabicVideoStatus(context, status), attempts)
+                videoFailed = false
                 when (status) {
                     "complete" -> {
                         if (url != null) {
@@ -296,51 +300,61 @@ internal fun KitchenMediaDialogContent(
                             MagicHourClient.downloadUrl(url, target).onSuccess { file ->
                                 videoFile = file
                                 videoBusy = false
-                                videoStatus = "اكتمل الفيديو ✓ — شغّله بالأسفل أو احفظه في المعرض."
+                                videoStatus = context.getString(R.string.media_video_done)
+                                videoFailed = false
                             }.onFailure {
                                 videoBusy = false
-                                videoStatus = "اكتمل الفيديو لكن تعذر تنزيله — جرّب مرة أخرى."
+                                videoStatus = context.getString(R.string.media_video_download_failed)
+                                videoFailed = true
                             }
                         } else {
                             videoBusy = false
-                            videoStatus = "اكتمل الفيديو لكن بلا رابط تنزيل."
+                            videoStatus = context.getString(R.string.media_video_no_url)
+                            videoFailed = false
                         }
                         return@LaunchedEffect
                     }
                     "error", "canceled" -> {
                         videoBusy = false
                         videoProjectId = null
-                        videoStatus = "فشل توليد الفيديو (${arabicVideoStatus(status)}) — جرّب نموذجاً آخر أو أعد المحاولة."
+                        videoStatus = context.getString(R.string.media_video_failed_fmt, arabicVideoStatus(context, status))
+                        videoFailed = true
                         return@LaunchedEffect
                     }
                 }
             }.onFailure { err ->
-                videoStatus = "تعذر التحقق من الحالة: ${err.message}"
+                videoStatus = context.getString(R.string.media_video_check_failed_fmt, err.message)
+                videoFailed = true
             }
         }
         videoBusy = false
-        videoStatus = "انتهت مهلة الانتظار (5 دقائق) — الفيديو قد يكتمل لاحقاً؛ أعد فتح النافذة والمحاولة."
+        videoStatus = context.getString(R.string.media_video_timeout)
+        videoFailed = false
     }
 
     fun startVideo() {
         val file = chooseVideoSourceFile(referenceFile, imageFile)
         if (file == null) {
-            videoStatus = "صوّر مطبخك بالكاميرا أو ولّد صورة أولاً من تبويب «صورة واقعية»."
+            videoStatus = context.getString(R.string.media_no_source)
+        videoFailed = false
             return
         }
         val key = MagicHourKeyStore.loadApiKey(context)
         if (key.isNullOrBlank()) {
-            videoStatus = "احفظ مفتاح Magic Hour المجاني أولاً (من magichour.ai)."
+            videoStatus = context.getString(R.string.media_no_key)
+        videoFailed = false
             return
         }
         videoBusy = true
         videoFile = null
-        videoStatus = "جاري رفع الصورة وتحويلها إلى فيديو..."
+        videoStatus = context.getString(R.string.media_uploading)
+        videoFailed = false
         scope.launch {
             val uploaded = MagicHourClient.uploadImage(file, key)
             uploaded.onFailure { err ->
                 videoBusy = false
-                videoStatus = "تعذر رفع الصورة: ${err.message}"
+                videoStatus = context.getString(R.string.media_upload_failed_fmt, err.message)
+                videoFailed = true
                 return@launch
             }
             val submitted = MagicHourClient.submitImageToVideo(
@@ -352,10 +366,12 @@ internal fun KitchenMediaDialogContent(
             )
             submitted.onSuccess { id ->
                 videoProjectId = id
-                videoStatus = "بدأ توليد الفيديو — سأتحقق من حالته كل 5 ثوانٍ..."
+                videoStatus = context.getString(R.string.media_video_started)
+                videoFailed = false
             }.onFailure { err ->
                 videoBusy = false
-                videoStatus = "تعذر بدء الفيديو: ${err.message}"
+                videoStatus = context.getString(R.string.media_video_start_failed_fmt, err.message)
+                videoFailed = true
             }
         }
     }
@@ -372,7 +388,7 @@ internal fun KitchenMediaDialogContent(
 
     Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                        text = "السلسلة: وصف نصي من مشروعك ← صورة واقعية ← فيديو متحرك",
+                        text = stringResource(R.string.media_chain_intro),
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -406,7 +422,7 @@ internal fun KitchenMediaDialogContent(
                     ) {
                     // ===== FREE SITES TAB =====
                         Text(
-                            text = "مواقع توليد الصور المجانية من لقطتك — افتح أياً منها، وسجّل دخولك إن طلب، ثم الصق الوصف المنسوخ من زر النسخ بالأسفل.",
+                            text = stringResource(R.string.media_sites_intro),
                             color = AppColors.TextSecondary,
                             fontSize = 11.sp
                         )
@@ -421,7 +437,7 @@ internal fun KitchenMediaDialogContent(
                             Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                if (promptCopied) "تم نسخ الوصف ✓ — الصقه في الموقع" else "📋 نسخ وصف الصورة",
+                                if (promptCopied) stringResource(R.string.media_prompt_copied) else stringResource(R.string.media_copy_prompt),
                                 fontSize = 12.sp
                             )
                         }
@@ -465,7 +481,7 @@ internal fun KitchenMediaDialogContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = FREE_IMAGE_SITES[selectedSite].noteAr,
+                                text = stringResource(FREE_IMAGE_SITES[selectedSite].noteRes),
                                 color = AppColors.Warning,
                                 fontSize = 11.sp,
                                 modifier = Modifier.weight(1f)
@@ -475,7 +491,7 @@ internal fun KitchenMediaDialogContent(
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                 modifier = Modifier.testTag("reload_free_site_button")
                             ) {
-                                Text("تحديث ⟳", fontSize = 11.sp)
+                                Text(stringResource(R.string.media_reload), fontSize = 11.sp)
                             }
                         }
                         AndroidView(
@@ -545,13 +561,13 @@ internal fun KitchenMediaDialogContent(
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Text(
-                                            text = "📷 صورة مرجعية من كاميرتك (اختياري)",
+                                            text = stringResource(R.string.media_ref_title),
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 12.sp,
                                             color = Color.White
                                         )
                                         Text(
-                                            text = "صوّر مطبخك الحقيقي — الصورة تصبح الإطار الأول للفيديو في التبويب التالي، ويمكنك رفعها لمواقع الصور من تبويب المواقع.",
+                                            text = stringResource(R.string.media_ref_hint),
                                             fontSize = 10.sp,
                                             color = AppColors.TextSecondary
                                         )
@@ -566,7 +582,7 @@ internal fun KitchenMediaDialogContent(
                                             ) {
                                                 Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                                                 Spacer(modifier = Modifier.width(4.dp))
-                                                Text("الكاميرا", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                                Text(stringResource(R.string.media_camera), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                             }
                                             OutlinedButton(
                                                 onClick = {
@@ -578,7 +594,7 @@ internal fun KitchenMediaDialogContent(
                                             ) {
                                                 Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
                                                 Spacer(modifier = Modifier.width(4.dp))
-                                                Text("من المعرض", fontSize = 11.sp)
+                                                Text(stringResource(R.string.media_from_gallery), fontSize = 11.sp)
                                             }
                                         }
                                         if (cameraStatus != null) {
@@ -588,7 +604,7 @@ internal fun KitchenMediaDialogContent(
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 androidx.compose.foundation.Image(
                                                     bitmap = referenceBitmap!!,
-                                                    contentDescription = "صورة مطبخك المرجعية",
+                                                    contentDescription = stringResource(R.string.media_ref_photo_desc),
                                                     contentScale = ContentScale.Crop,
                                                     modifier = Modifier
                                                         .size(72.dp)
@@ -597,7 +613,7 @@ internal fun KitchenMediaDialogContent(
                                                 )
                                                 Spacer(modifier = Modifier.width(8.dp))
                                                 Text(
-                                                    text = "صورتك المرجعية جاهزة ✓",
+                                                    text = stringResource(R.string.media_ref_ready),
                                                     color = AppColors.SuccessLight,
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.Bold,
@@ -612,7 +628,7 @@ internal fun KitchenMediaDialogContent(
                                                     },
                                                     modifier = Modifier.testTag("remove_camera_reference_button")
                                                 ) {
-                                                    Icon(Icons.Default.Delete, contentDescription = "إزالة الصورة", tint = AppColors.ErrorPale)
+                                                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.media_remove_photo), tint = AppColors.ErrorPale)
                                                 }
                                             }
                                         }
@@ -621,7 +637,7 @@ internal fun KitchenMediaDialogContent(
                             }
                             item {
                                 Text(
-                                    text = "النمط (يُبنى منه الوصف تلقائياً):",
+                                    text = stringResource(R.string.media_style_label),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
                                     color = AppColors.PurpleMist
@@ -661,7 +677,7 @@ internal fun KitchenMediaDialogContent(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Text(
-                                        text = "جزيرة وسطية",
+                                        text = stringResource(R.string.media_island),
                                         color = Color.White,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
@@ -675,7 +691,7 @@ internal fun KitchenMediaDialogContent(
                                         modifier = Modifier.testTag("media_island_switch")
                                     )
                                     Text(
-                                        text = "أبعاد الغرفة: ${(currentRoom.widthMm / 1000f)}م × ${(currentRoom.depthMm / 1000f)}م",
+                                        text = stringResource(R.string.media_room_dims_fmt, currentRoom.widthMm / 1000f, currentRoom.depthMm / 1000f),
                                         color = AppColors.TextSecondary,
                                         fontSize = 11.sp
                                     )
@@ -685,7 +701,7 @@ internal fun KitchenMediaDialogContent(
                                 OutlinedTextField(
                                     value = promptText,
                                     onValueChange = { promptText = it },
-                                    label = { Text("الوصف الإنجليزي للصورة (قابل للتعديل)", fontSize = 11.sp) },
+                                    label = { Text(stringResource(R.string.media_prompt_label), fontSize = 11.sp) },
                                     minLines = 3,
                                     maxLines = 6,
                                     modifier = Modifier.fillMaxWidth().testTag("media_prompt_input")
@@ -706,7 +722,7 @@ internal fun KitchenMediaDialogContent(
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                     }
-                                    Text("🎨 توليد صورة واقعية (مجاني — بلا مفتاح)", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text(stringResource(R.string.media_generate_image), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 }
                             }
                             if (imageStatus != null) {
@@ -718,7 +734,7 @@ internal fun KitchenMediaDialogContent(
                                 item {
                                     androidx.compose.foundation.Image(
                                         bitmap = imageBitmap!!,
-                                        contentDescription = "صورة المطبخ المولدة",
+                                        contentDescription = stringResource(R.string.media_generated_desc),
                                         contentScale = ContentScale.FillWidth,
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -739,14 +755,14 @@ internal fun KitchenMediaDialogContent(
                                                         folder = "Pictures/Kitchen3DStudio",
                                                         isVideo = false
                                                     )
-                                                    imageStatus = if (imageSaved) "تم الحفظ في المعرض ✓" else "تعذر الحفظ في المعرض."
+                                                    imageStatus = if (imageSaved) context.getString(R.string.media_image_saved) else context.getString(R.string.media_image_save_failed)
                                                 }
                                             },
                                             modifier = Modifier.weight(1f).testTag("save_kitchen_image_button")
                                         ) {
                                             Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("حفظ في المعرض", fontSize = 11.sp)
+                                            Text(stringResource(R.string.media_save_to_gallery), fontSize = 11.sp)
                                         }
                                         OutlinedButton(
                                             onClick = { generateImage() },
@@ -755,7 +771,7 @@ internal fun KitchenMediaDialogContent(
                                         ) {
                                             Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("صورة أخرى", fontSize = 11.sp)
+                                            Text(stringResource(R.string.media_another_image), fontSize = 11.sp)
                                         }
                                     }
                                 }
@@ -765,7 +781,7 @@ internal fun KitchenMediaDialogContent(
                             // ===== VIDEO TAB =====
                             item {
                                 Text(
-                                    text = "يُحرَّك الإطار المولّد من تبويب الصورة عبر Magic Hour — مفتاح مجاني بلا بطاقة، لكن الرصيد محدود (نحو 15 مقطعاً قصيراً إجمالاً).",
+                                    text = stringResource(R.string.media_video_intro),
                                     color = AppColors.TextSecondary,
                                     fontSize = 11.sp
                                 )
@@ -785,13 +801,13 @@ internal fun KitchenMediaDialogContent(
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Text(
-                                            text = if (hasMagicHourKey) "🔑 مفتاح Magic Hour محفوظ ✓" else "🔑 مفتاح Magic Hour المجاني (مطلوب للفيديو)",
+                                            text = if (hasMagicHourKey) stringResource(R.string.media_key_saved) else stringResource(R.string.media_key_required),
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 12.sp,
                                             color = Color.White
                                         )
                                         Text(
-                                            text = "من magichour.ai ← سجّل مجاناً ← API Keys ← انسخ المفتاح. يُحفظ مشفّراً على جهازك فقط.",
+                                            text = stringResource(R.string.media_key_hint),
                                             fontSize = 10.sp,
                                             color = AppColors.TextSecondary
                                         )
@@ -800,7 +816,7 @@ internal fun KitchenMediaDialogContent(
                                                 OutlinedButton(
                                                     onClick = { showMagicHourKeyField = true },
                                                     modifier = Modifier.weight(1f).testTag("change_magichour_key_button")
-                                                ) { Text("تغيير المفتاح", fontSize = 11.sp) }
+                                                ) { Text(stringResource(R.string.media_change_key), fontSize = 11.sp) }
                                                 OutlinedButton(
                                                     onClick = {
                                                         MagicHourKeyStore.clearApiKey(context)
@@ -808,13 +824,13 @@ internal fun KitchenMediaDialogContent(
                                                         showMagicHourKeyField = true
                                                     },
                                                     modifier = Modifier.weight(1f).testTag("clear_magichour_key_button")
-                                                ) { Text("مسح المفتاح", fontSize = 11.sp) }
+                                                ) { Text(stringResource(R.string.media_clear_key), fontSize = 11.sp) }
                                             }
                                         } else {
                                             OutlinedTextField(
                                                 value = magicHourKeyInput,
                                                 onValueChange = { magicHourKeyInput = it.trim() },
-                                                label = { Text("الصق مفتاح Magic Hour هنا", fontSize = 11.sp) },
+                                                label = { Text(stringResource(R.string.media_key_input), fontSize = 11.sp) },
                                                 singleLine = true,
                                                 visualTransformation = PasswordVisualTransformation(),
                                                 modifier = Modifier.fillMaxWidth().testTag("magichour_key_input")
@@ -829,7 +845,8 @@ internal fun KitchenMediaDialogContent(
                                                             hasMagicHourKey = true
                                                             showMagicHourKeyField = false
                                                         } else {
-                                                            videoStatus = "تعذّر حفظ المفتاح على هذا الجهاز — حاول مجدداً."
+                                                            videoStatus = context.getString(R.string.media_key_save_failed)
+                                                            videoFailed = false
                                                         }
                                                     }
                                                 },
@@ -837,7 +854,7 @@ internal fun KitchenMediaDialogContent(
                                                 colors = ButtonDefaults.buttonColors(containerColor = AppColors.Purple),
                                                 modifier = Modifier.fillMaxWidth().testTag("save_magichour_key_button")
                                             ) {
-                                                Text("حفظ المفتاح", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                                Text(stringResource(R.string.media_save_key), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                             }
                                         }
                                     }
@@ -847,9 +864,9 @@ internal fun KitchenMediaDialogContent(
                                 val videoSource = chooseVideoSourceFile(referenceFile, imageFile)
                                 Text(
                                     text = when {
-                                        referenceFile != null -> "🎬 مصدر الفيديو: صورتك من ${if (referenceSource == "camera") "الكاميرا" else "المعرض"} — ستتحرك كما هي."
-                                        videoSource != null -> "🎬 مصدر الفيديو: الصورة المولّدة."
-                                        else -> "🎬 لا يوجد مصدر بعد — صوّر مطبخك أو ولّد صورة من التبويب الأول."
+                                        referenceFile != null -> stringResource(R.string.media_source_camera_fmt, stringResource(if (referenceSource == "camera") R.string.media_source_camera else R.string.media_source_gallery))
+                                        videoSource != null -> stringResource(R.string.media_source_generated)
+                                        else -> stringResource(R.string.media_source_none)
                                     },
                                     color = AppColors.Warning,
                                     fontSize = 11.sp,
@@ -858,7 +875,7 @@ internal fun KitchenMediaDialogContent(
                             }
                             item {
                                 Text(
-                                    text = "نموذج الفيديو (مجاني — 480p):",
+                                    text = stringResource(R.string.media_video_model),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
                                     color = AppColors.PurpleMist
@@ -906,7 +923,7 @@ internal fun KitchenMediaDialogContent(
                                     }
                                     Icon(Icons.Default.Movie, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("🎬 تحويل الصورة إلى فيديو (5 ثوانٍ)", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text(stringResource(R.string.media_generate_video), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 }
                             }
                             if (videoStatus != null) {
@@ -925,7 +942,7 @@ internal fun KitchenMediaDialogContent(
                                             modifier = Modifier.fillMaxWidth().height(6.dp)
                                         )
                                         Text(
-                                            text = "أتحقق من حالة الفيديو… ($videoPollAttempts من 60) — عادة يجهز خلال دقيقة.",
+                                            text = stringResource(R.string.media_polling_fmt, videoPollAttempts),
                                             color = AppColors.TextSecondary,
                                             fontSize = 10.sp
                                         )
@@ -940,13 +957,11 @@ internal fun KitchenMediaDialogContent(
                                     ) {
                                         Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("متابعة حالة المشروع (دون إعادة الرفع)", fontSize = 11.sp)
+                                        Text(stringResource(R.string.media_resume_poll), fontSize = 11.sp)
                                     }
                                 }
                             }
-                            if (!videoBusy && videoFile == null && videoProjectId == null &&
-                                (videoStatus?.contains("تعذر") == true || videoStatus?.contains("فشل") == true)
-                            ) {
+                            if (!videoBusy && videoFile == null && videoProjectId == null && videoFailed) {
                                 item {
                                     OutlinedButton(
                                         onClick = { startVideo() },
@@ -954,7 +969,7 @@ internal fun KitchenMediaDialogContent(
                                     ) {
                                         Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("إعادة المحاولة", fontSize = 11.sp)
+                                        Text(stringResource(R.string.media_retry), fontSize = 11.sp)
                                     }
                                 }
                             }
@@ -993,14 +1008,15 @@ internal fun KitchenMediaDialogContent(
                                                         folder = "Movies/Kitchen3DStudio",
                                                         isVideo = true
                                                     )
-                                                    videoStatus = if (saved) "تم حفظ الفيديو في المعرض ✓" else "تعذر حفظ الفيديو."
+                                                    videoStatus = if (saved) context.getString(R.string.media_video_saved) else context.getString(R.string.media_video_save_failed)
+                                                    videoFailed = !saved
                                                 }
                                             },
                                             modifier = Modifier.weight(1f).testTag("save_kitchen_video_button")
                                         ) {
                                             Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("حفظ في المعرض", fontSize = 11.sp)
+                                            Text(stringResource(R.string.media_save_to_gallery), fontSize = 11.sp)
                                         }
                                         OutlinedButton(
                                             onClick = { startVideo() },
@@ -1009,7 +1025,7 @@ internal fun KitchenMediaDialogContent(
                                         ) {
                                             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("فيديو آخر", fontSize = 11.sp)
+                                            Text(stringResource(R.string.media_another_video), fontSize = 11.sp)
                                         }
                                     }
                                 }
@@ -1072,11 +1088,11 @@ private suspend fun saveFileToGallery(
 
 /** v1.12 (P1-10) — Magic Hour returns English statuses ("processing",
  * "queued", "error"...); the user sees Arabic. Unknown values pass through. */
-private fun arabicVideoStatus(status: String): String = when (status) {
-    "complete" -> "مكتمل"
-    "processing" -> "قيد المعالجة"
-    "queued" -> "في الانتظار"
-    "error" -> "فشل"
-    "canceled" -> "أُلغي"
+private fun arabicVideoStatus(context: Context, status: String): String = when (status) {
+    "complete" -> context.getString(R.string.media_status_complete)
+    "processing" -> context.getString(R.string.media_status_processing)
+    "queued" -> context.getString(R.string.media_status_queued)
+    "error" -> context.getString(R.string.media_status_error)
+    "canceled" -> context.getString(R.string.media_status_canceled)
     else -> status
 }

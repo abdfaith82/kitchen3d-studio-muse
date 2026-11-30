@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.R
 import com.example.core.export.JsonProjectExporter
 import com.example.core.export.ShareExportHelper
 import com.example.core.math.Vector3
@@ -84,13 +86,13 @@ import kotlin.math.roundToInt
  * 4. IMAGE_TO_IMAGE_RENDER (محرك الرندر والتوليد الواقعي: لمعان الألمنيوم، انعكاس الزجاج الأسود، والظلال الطبيعية)
  * 5. JSON_OBJECT_EDITOR (استيراد وتعديل كائنات المطبخ بصيغة JSON مباشرة على الكاميرا)
  */
-enum class OverlayMode(val arabicTitle: String) {
-    CALIBRATE_PERSPECTIVE("1. معايرة المنظور"),
-    SMART_INPAINTING("2. مسح الحائط الذكي"),
-    PLACE_CABINETS("3. تصميم الكاميرا الفوري 3D"),
-    IMAGE_TO_IMAGE_RENDER("4. رندر واقعي Image-to-Image"),
-    JSON_OBJECT_EDITOR("5. استيراد وتعديل JSON"),
-    AR_MATERIAL_SWAPPER("6. تعديل الخامة بالواقع المعزز")
+enum class OverlayMode(val titleRes: Int) {
+    CALIBRATE_PERSPECTIVE(R.string.persp_mode_calibrate),
+    SMART_INPAINTING(R.string.persp_mode_inpaint),
+    PLACE_CABINETS(R.string.persp_mode_place),
+    IMAGE_TO_IMAGE_RENDER(R.string.persp_mode_render),
+    JSON_OBJECT_EDITOR(R.string.persp_mode_json),
+    AR_MATERIAL_SWAPPER(R.string.persp_mode_ar)
 }
 
 data class InpaintCleanRegion(
@@ -286,10 +288,10 @@ internal fun PerspectiveOverlayDialogContent(
                     jsonEditorText = rawJson
                     val count = onImportOrUpdateJson(rawJson)
                     mode = OverlayMode.JSON_OBJECT_EDITOR
-                    jsonStatusMessage = "تم استيراد وتحميل $count كائن من ملف JSON بنجاح — يمكنك تعديله مباشرة الآن"
+                    jsonStatusMessage = context.getString(R.string.persp_import_success_fmt, count)
                 }
             } catch (e: Exception) {
-                jsonStatusMessage = "خطأ أثناء قراءة ملف JSON: ${e.localizedMessage}"
+                jsonStatusMessage = context.getString(R.string.persp_import_error_fmt, e.localizedMessage)
             }
         }
     }
@@ -298,7 +300,7 @@ internal fun PerspectiveOverlayDialogContent(
                     .fillMaxSize()
                     .padding(10.dp)) {
             Text(
-                        text = "افتح البث المباشر للكاميرا أو صوّر المطبخ، صمّم خزائن 3D بالوقت الفعلي مع المقاسات الفورية، واستورد وعدّل كائنات JSON مباشرة",
+                        text = stringResource(R.string.persp_intro),
                         fontSize = 11.sp,
                         color = AppColors.TextSecondary
                     )
@@ -322,7 +324,7 @@ internal fun PerspectiveOverlayDialogContent(
                                     modifier = Modifier.size(12.dp)
                                 )
                                 Text(
-                                    text = "Room Auto-Save (${state.autoSaveState.secondsUntilNextSave}ث)",
+                                    text = stringResource(R.string.persp_autosave_fmt, state.autoSaveState.secondsUntilNextSave),
                                     color = AppColors.SuccessPalest,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
@@ -335,13 +337,13 @@ internal fun PerspectiveOverlayDialogContent(
                         ) {
                             Icon(
                                 if (isTopControlsCollapsed) Icons.Default.ExpandMore else Icons.Default.ExpandLess,
-                                contentDescription = "طي أو توسيع عناصر التحكم",
+                                contentDescription = stringResource(R.string.persp_collapse_desc),
                                 tint = AppColors.Accent,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(3.dp))
                             Text(
-                                if (isTopControlsCollapsed) "إظهار الأدوات" else "إخفاء الأدوات",
+                                if (isTopControlsCollapsed) stringResource(R.string.persp_show_tools) else stringResource(R.string.persp_hide_tools),
                                 color = AppColors.Accent,
                                 fontSize = 10.sp
                             )
@@ -389,12 +391,12 @@ internal fun PerspectiveOverlayDialogContent(
                         ) {
                             Icon(
                                 if (isLiveCameraStreamActive) Icons.Default.VideocamOff else Icons.Default.Videocam,
-                                contentDescription = "تشغيل أو إيقاف بث الكاميرا الحي",
+                                contentDescription = stringResource(R.string.persp_camera_toggle_desc),
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                if (isLiveCameraStreamActive) "إيقاف البث المباشر ●" else "بث الكاميرا الفوري AR",
+                                if (isLiveCameraStreamActive) stringResource(R.string.persp_stop_stream) else stringResource(R.string.persp_start_stream),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -423,7 +425,7 @@ internal fun PerspectiveOverlayDialogContent(
                         ) {
                             Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("تصوير لقطة", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.persp_capture_photo), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
 
                         // Gallery Photo Picker Button
@@ -440,7 +442,7 @@ internal fun PerspectiveOverlayDialogContent(
                         ) {
                             Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(if (roomPhotoBitmap == null) "صورة من المعرض" else "تغيير الصورة", fontSize = 10.sp)
+                            Text(if (roomPhotoBitmap == null) stringResource(R.string.persp_photo_from_gallery) else stringResource(R.string.persp_change_photo), fontSize = 10.sp)
                         }
 
                         // Quick Import JSON Object Button (File or Camera Choice)
@@ -455,7 +457,7 @@ internal fun PerspectiveOverlayDialogContent(
                         ) {
                             Icon(Icons.Default.DataObject, contentDescription = null, tint = AppColors.Accent, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("استيراد كائن JSON", fontSize = 10.sp, color = AppColors.Accent, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.persp_import_json_obj), fontSize = 10.sp, color = AppColors.Accent, fontWeight = FontWeight.Bold)
                         }
 
                         // Import Object via Camera Scan Button (analyzes live camera frame into Professional CAD/BIM & PBR JSON)
@@ -484,7 +486,7 @@ internal fun PerspectiveOverlayDialogContent(
                                 jsonEditorText = proJson
                                 onImportOrUpdateJson(proJson)
                                 mode = OverlayMode.JSON_OBJECT_EDITOR
-                                jsonStatusMessage = "${scan.summaryAr} • JSON احترافي (CAD/BIM v2.0)"
+                                jsonStatusMessage = context.getString(R.string.persp_scan_imported_fmt, scan.summaryAr)
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = AppColors.Teal),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
@@ -494,27 +496,27 @@ internal fun PerspectiveOverlayDialogContent(
                         ) {
                             Icon(Icons.Default.QrCodeScanner, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("استيراد كائن عبر الكاميرا ➔ JSON احترافي 📷", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.persp_import_via_camera), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
 
                         FilterChip(
                             selected = showAllCameraDimensions,
                             onClick = { showAllCameraDimensions = !showAllCameraDimensions },
-                            label = { Text(if (showAllCameraDimensions) "📏 الأبعاد الفورية: مفعلة" else "📏 الأبعاد: المحدد", fontSize = 10.sp) },
+                            label = { Text(if (showAllCameraDimensions) stringResource(R.string.persp_dims_live_on) else stringResource(R.string.persp_dims_selected), fontSize = 10.sp) },
                             modifier = Modifier.testTag("camera_dimensions_toggle_chip")
                         )
 
                         FilterChip(
                             selected = isBackgroundCanvasLocked,
                             onClick = { isBackgroundCanvasLocked = !isBackgroundCanvasLocked },
-                            label = { Text(if (isBackgroundCanvasLocked) "الخلفية ثابتة 🔒" else "خلفية حرة", fontSize = 10.sp) },
+                            label = { Text(if (isBackgroundCanvasLocked) stringResource(R.string.persp_bg_locked) else stringResource(R.string.persp_bg_free), fontSize = 10.sp) },
                             modifier = Modifier.testTag("background_canvas_lock_chip")
                         )
 
                         FilterChip(
                             selected = showPerspectiveEngineeringGrid,
                             onClick = { showPerspectiveEngineeringGrid = !showPerspectiveEngineeringGrid },
-                            label = { Text("شبكة المنظور", fontSize = 10.sp) },
+                            label = { Text(stringResource(R.string.persp_grid), fontSize = 10.sp) },
                             modifier = Modifier.testTag("perspective_grid_toggle_chip")
                         )
 
@@ -522,7 +524,7 @@ internal fun PerspectiveOverlayDialogContent(
                             FilterChip(
                                 selected = mode == m,
                                 onClick = { mode = m },
-                                label = { Text(m.arabicTitle, fontSize = 10.sp) },
+                                label = { Text(stringResource(m.titleRes), fontSize = 10.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = when (m) {
                                         OverlayMode.CALIBRATE_PERSPECTIVE -> AppColors.AccentDark
@@ -542,14 +544,14 @@ internal fun PerspectiveOverlayDialogContent(
                     // Row 2: Live Camera Visual 3D Cabinet & Template Catalog Strip (tap or drag directly onto Live Camera view)
                     val liveCatalogItems = remember {
                         listOf(
-                            KitchenElementType.BASE_DOUBLE_DOOR to "خزانة سفلية",
-                            KitchenElementType.BASE_3_DRAWERS to "وحدة أدراج",
-                            KitchenElementType.BASE_SINK_UNIT to "وحدة حوض",
-                            KitchenElementType.BASE_UNDER_OVEN to "وحدة فرن/بوتاجاز",
-                            KitchenElementType.WALL_GLASS_BLACK_FRAME to "علوية ألمنيوم",
-                            KitchenElementType.TALL_GLASS_VITRINE_LED to "دولاب فيترينة",
-                            KitchenElementType.ISLAND_COUNTER to "جزيرة مطبخ",
-                            KitchenElementType.REFRIGERATOR_FROST to "ثلاجة ذكية"
+                            KitchenElementType.BASE_DOUBLE_DOOR to R.string.persp_catalog_base_door,
+                            KitchenElementType.BASE_3_DRAWERS to R.string.persp_catalog_drawers,
+                            KitchenElementType.BASE_SINK_UNIT to R.string.persp_catalog_sink,
+                            KitchenElementType.BASE_UNDER_OVEN to R.string.persp_catalog_oven,
+                            KitchenElementType.WALL_GLASS_BLACK_FRAME to R.string.persp_catalog_wall_alu,
+                            KitchenElementType.TALL_GLASS_VITRINE_LED to R.string.persp_catalog_vitrine,
+                            KitchenElementType.ISLAND_COUNTER to R.string.persp_catalog_island,
+                            KitchenElementType.REFRIGERATOR_FROST to R.string.persp_catalog_fridge
                         )
                     }
                     Row(
@@ -564,7 +566,7 @@ internal fun PerspectiveOverlayDialogContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "تصميم مباشر على الكاميرا (Live Mode):",
+                            text = stringResource(R.string.persp_live_design_title),
                             color = AppColors.Accent,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
@@ -574,23 +576,23 @@ internal fun PerspectiveOverlayDialogContent(
                                 onLoadTemplate("template_l_shape")
                                 mode = OverlayMode.PLACE_CABINETS
                             },
-                            label = { Text("مطبخ L-Shape كامل", fontSize = 10.sp, color = Color.White) }
+                            label = { Text(stringResource(R.string.persp_template_lshape), fontSize = 10.sp, color = Color.White) }
                         )
                         AssistChip(
                             onClick = {
                                 onLoadTemplate("template_luxury_vitrine")
                                 mode = OverlayMode.PLACE_CABINETS
                             },
-                            label = { Text("مطبخ ألمنيوم وفيترينة LED", fontSize = 10.sp, color = Color.White) }
+                            label = { Text(stringResource(R.string.persp_template_luxury), fontSize = 10.sp, color = Color.White) }
                         )
                         AssistChip(
                             onClick = {
                                 onLoadTemplate("template_island")
                                 mode = OverlayMode.PLACE_CABINETS
                             },
-                            label = { Text("مطبخ جزيرة", fontSize = 10.sp, color = Color.White) }
+                            label = { Text(stringResource(R.string.persp_template_island), fontSize = 10.sp, color = Color.White) }
                         )
-                        liveCatalogItems.forEach { (elemType, shortTitle) ->
+                        liveCatalogItems.forEach { (elemType, shortTitleRes) ->
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
                                 color = AppColors.Background,
@@ -613,13 +615,13 @@ internal fun PerspectiveOverlayDialogContent(
                                     )
                                     Column {
                                         Text(
-                                            text = "+ $shortTitle",
+                                            text = stringResource(R.string.persp_catalog_add_fmt, stringResource(shortTitleRes)),
                                             color = AppColors.SuccessLight,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
-                                            text = "${elemType.defaultDimensions.x.toInt() / 10}×${elemType.defaultDimensions.y.toInt() / 10} سم",
+                                            text = stringResource(R.string.persp_dim_cm_fmt, elemType.defaultDimensions.x.toInt() / 10, elemType.defaultDimensions.y.toInt() / 10),
                                             color = AppColors.TextSecondary,
                                             fontSize = 11.sp
                                         )
@@ -641,7 +643,7 @@ internal fun PerspectiveOverlayDialogContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "التعديل الإحلالي الذكي (Inpainting): اسحب فوق أي خزانة قديمة بالصورة لمسحها وتنظيف الحائط تلقائياً (${inpaintRegions.size} منطقة منظفة)",
+                                text = stringResource(R.string.persp_inpaint_hint_fmt, inpaintRegions.size),
                                 color = AppColors.WarningPale,
                                 fontSize = 10.sp
                             )
@@ -649,13 +651,13 @@ internal fun PerspectiveOverlayDialogContent(
                                 TextButton(
                                     onClick = { if (inpaintRegions.isNotEmpty()) inpaintRegions.removeAt(inpaintRegions.lastIndex) }
                                 ) {
-                                    Text("تراجع مسح", color = AppColors.Accent, fontSize = 10.sp)
+                                    Text(stringResource(R.string.persp_undo_inpaint), color = AppColors.Accent, fontSize = 10.sp)
                                 }
                                 TextButton(
                                     onClick = { inpaintRegions.clear() },
                                     modifier = Modifier.testTag("clear_inpaint_regions_btn")
                                 ) {
-                                    Text("استعادة الأصل", color = AppColors.Error, fontSize = 10.sp)
+                                    Text(stringResource(R.string.persp_restore_original), color = AppColors.Error, fontSize = 10.sp)
                                 }
                             }
                         }
@@ -670,13 +672,13 @@ internal fun PerspectiveOverlayDialogContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "محرك Image-to-Image نشط: قراءة الضوء الطبيعي + لمعان بروفايلات الألمنيوم + انعكاس الزجاج الأسود المدخن + الظلال الواقعية",
+                                text = stringResource(R.string.persp_img2img_active),
                                 color = AppColors.PurpleFaint,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "الأسلوب: PBR واقعي",
+                                text = stringResource(R.string.persp_style_pbr),
                                 color = AppColors.SuccessLight,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
@@ -1086,9 +1088,9 @@ internal fun PerspectiveOverlayDialogContent(
                                     val dMm = elem.dimensions.z.roundToInt()
                                     val hMm = elem.dimensions.y.roundToInt()
                                     val labelText = if (isSelected) {
-                                        "${elem.name}: ${wMm}×${dMm}×${hMm} مم (${wMm / 10}×${dMm / 10}×${hMm / 10} سم)"
+                                        context.getString(R.string.persp_dim_label_selected_fmt, elem.name, wMm, dMm, hMm, wMm / 10, dMm / 10, hMm / 10)
                                     } else {
-                                        "${wMm / 10}×${dMm / 10}×${hMm / 10} سم"
+                                        context.getString(R.string.persp_dim_label_fmt, wMm / 10, dMm / 10, hMm / 10)
                                     }
                                     dimLabelPaint.textSize = if (isSelected) 18f else 14f
                                     val tw = dimLabelPaint.measureText(labelText)
@@ -1140,7 +1142,7 @@ internal fun PerspectiveOverlayDialogContent(
                                             .background(AppColors.Success)
                                     )
                                     Text(
-                                        text = "وضع التصميم المباشر بالكاميرا نشط (Live Camera Design Mode • 1mm CAD)",
+                                        text = stringResource(R.string.persp_live_badge),
                                         color = Color.White,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold
@@ -1167,7 +1169,7 @@ internal fun PerspectiveOverlayDialogContent(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "${selectedElement.name} (${selectedElement.dimensions.x.roundToInt()}×${selectedElement.dimensions.z.roundToInt()}×${selectedElement.dimensions.y.roundToInt()} مم)",
+                                        text = stringResource(R.string.persp_selected_dims_fmt, selectedElement.name, selectedElement.dimensions.x.roundToInt(), selectedElement.dimensions.z.roundToInt(), selectedElement.dimensions.y.roundToInt()),
                                         color = AppColors.SuccessLight,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
@@ -1225,7 +1227,7 @@ internal fun PerspectiveOverlayDialogContent(
                                     ) {
                                         Icon(Icons.Default.RotateRight, contentDescription = null, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(3.dp))
-                                        Text("تدوير 90°", fontSize = 10.sp)
+                                        Text(stringResource(R.string.persp_rotate_90), fontSize = 10.sp)
                                     }
                                     OutlinedButton(
                                         onClick = {
@@ -1239,7 +1241,7 @@ internal fun PerspectiveOverlayDialogContent(
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                         modifier = Modifier.height(28.dp)
                                     ) {
-                                        Text("+10سم عرض", fontSize = 10.sp)
+                                        Text(stringResource(R.string.persp_wider_10), fontSize = 10.sp)
                                     }
                                     OutlinedButton(
                                         onClick = {
@@ -1253,7 +1255,7 @@ internal fun PerspectiveOverlayDialogContent(
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                         modifier = Modifier.height(28.dp)
                                     ) {
-                                        Text("-10سم عرض", fontSize = 10.sp)
+                                        Text(stringResource(R.string.persp_narrower_10), fontSize = 10.sp)
                                     }
                                     OutlinedButton(
                                         onClick = onCycleSelectedMaterial,
@@ -1262,7 +1264,7 @@ internal fun PerspectiveOverlayDialogContent(
                                     ) {
                                         Icon(Icons.Default.Palette, contentDescription = null, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(3.dp))
-                                        Text("تغيير الخامة", fontSize = 10.sp)
+                                        Text(stringResource(R.string.persp_change_material), fontSize = 10.sp)
                                     }
                                     Button(
                                         onClick = {
@@ -1281,7 +1283,7 @@ internal fun PerspectiveOverlayDialogContent(
                                     ) {
                                         Icon(Icons.Default.DataObject, contentDescription = null, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(3.dp))
-                                        Text("تحويل وتعديل JSON", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(R.string.persp_convert_json), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
                                     Button(
                                         onClick = { mode = OverlayMode.AR_MATERIAL_SWAPPER },
@@ -1293,13 +1295,13 @@ internal fun PerspectiveOverlayDialogContent(
                                     ) {
                                         Icon(Icons.Default.Palette, contentDescription = null, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(3.dp))
-                                        Text("خامات AR + JSON", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(R.string.persp_ar_materials), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
                                     IconButton(
                                         onClick = onDeleteSelected,
                                         modifier = Modifier.size(28.dp)
                                     ) {
-                                        Icon(Icons.Default.Delete, contentDescription = "حذف", tint = AppColors.Error, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_delete), tint = AppColors.Error, modifier = Modifier.size(16.dp))
                                     }
                                 }
                             }
@@ -1329,9 +1331,9 @@ internal fun PerspectiveOverlayDialogContent(
                                     ) {
                                         Text(
                                             text = if (targetElem != null) {
-                                                "🎨 تعديل الخامة بالواقع المعزز للوحدة: ${targetElem.name} (يحدّث JSON فوراً)"
+                                                stringResource(R.string.persp_ar_swap_target_fmt, targetElem.name)
                                             } else {
-                                                "🎨 وجّه الكاميرا واضغط على أي خزانة لتغيير الخشب أو الرخام فوراً"
+                                                stringResource(R.string.persp_ar_swap_hint)
                                             },
                                             color = AppColors.PurpleFaint,
                                             fontSize = 11.sp,
@@ -1356,7 +1358,7 @@ internal fun PerspectiveOverlayDialogContent(
                                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Text("الخشب/الواجهة:", color = AppColors.TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            Text(stringResource(R.string.persp_wood_label), color = AppColors.TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                             val woodFinishes = listOf(
                                                 MaterialFinish.NATURAL_OAK,
                                                 MaterialFinish.WALNUT_DARK,
@@ -1390,7 +1392,7 @@ internal fun PerspectiveOverlayDialogContent(
                                                                 val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
                                                                 File(exportDir, "AR_Cabinet_${targetElem.id}.json").writeText(syncedJson, Charsets.UTF_8)
                                                             } catch (_: Exception) {}
-                                                            jsonStatusMessage = "✓ تم تطبيق (${finish.name}) وتحديث ملف JSON فوراً"
+                                                            jsonStatusMessage = context.getString(R.string.persp_ar_applied_fmt, finish.name)
                                                         }
                                                         .testTag("ar_swap_wood_${finish.id}")
                                                 ) {
@@ -1423,7 +1425,7 @@ internal fun PerspectiveOverlayDialogContent(
                                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Text("الرخام/الجرانيت:", color = AppColors.TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            Text(stringResource(R.string.persp_marble_label), color = AppColors.TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                             val marbleFinishes = listOf(
                                                 MaterialFinish.CARRARA_MARBLE,
                                                 MaterialFinish.BLACK_GRANITE,
@@ -1453,7 +1455,7 @@ internal fun PerspectiveOverlayDialogContent(
                                                                 val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
                                                                 File(exportDir, "AR_Cabinet_${targetElem.id}.json").writeText(syncedJson, Charsets.UTF_8)
                                                             } catch (_: Exception) {}
-                                                            jsonStatusMessage = "✓ تم تطبيق رخام (${counterFinish.name}) وتحديث ملف JSON فوراً"
+                                                            jsonStatusMessage = context.getString(R.string.persp_ar_marble_applied_fmt, counterFinish.name)
                                                         }
                                                         .testTag("ar_swap_marble_${counterFinish.id}")
                                                 ) {
@@ -1507,7 +1509,7 @@ internal fun PerspectiveOverlayDialogContent(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "استيراد وتعديل كائنات JSON بالوقت الفعلي",
+                                        text = stringResource(R.string.persp_json_editor_title),
                                         color = AppColors.TealLight,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
@@ -1537,7 +1539,7 @@ internal fun PerspectiveOverlayDialogContent(
                                                 )
                                                 jsonEditorText = proJson
                                                 onImportOrUpdateJson(proJson)
-                                                jsonStatusMessage = "${scan.summaryAr} • JSON احترافي (CAD/BIM v2.0)"
+                                                jsonStatusMessage = context.getString(R.string.persp_scan_imported_fmt, scan.summaryAr)
                                             },
                                             colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
@@ -1547,7 +1549,7 @@ internal fun PerspectiveOverlayDialogContent(
                                         ) {
                                             Icon(Icons.Default.PhotoCamera, contentDescription = null, modifier = Modifier.size(13.dp))
                                             Spacer(modifier = Modifier.width(3.dp))
-                                            Text("عبر الكاميرا", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            Text(stringResource(R.string.persp_via_camera), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                         }
                                         OutlinedButton(
                                             onClick = {
@@ -1558,7 +1560,7 @@ internal fun PerspectiveOverlayDialogContent(
                                         ) {
                                             Icon(Icons.Default.FileOpen, contentDescription = null, modifier = Modifier.size(13.dp))
                                             Spacer(modifier = Modifier.width(3.dp))
-                                            Text("ملف JSON", fontSize = 10.sp)
+                                            Text(stringResource(R.string.persp_json_file), fontSize = 10.sp)
                                         }
                                         OutlinedButton(
                                             onClick = {
@@ -1567,12 +1569,12 @@ internal fun PerspectiveOverlayDialogContent(
                                                     includeBoundingBoxes = true,
                                                     prettyPrint = true
                                                 )
-                                                jsonStatusMessage = "تم استخراج جميع كائنات التصميم (${state.project.elements.size}) بصيغة JSON"
+                                                jsonStatusMessage = context.getString(R.string.persp_export_all_fmt, state.project.elements.size)
                                             },
                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                             modifier = Modifier.height(28.dp)
                                         ) {
-                                            Text("كل العناصر (${state.project.elements.size})", fontSize = 10.sp)
+                                            Text(stringResource(R.string.persp_all_elements_fmt, state.project.elements.size), fontSize = 10.sp)
                                         }
                                     }
                                 }
@@ -1589,7 +1591,7 @@ internal fun PerspectiveOverlayDialogContent(
                                             verticalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
                                             Text(
-                                                text = "تعديل سريع للكائن المحدد (${selectedElement.name}) وتوليد JSON:",
+                                                text = stringResource(R.string.persp_quick_edit_fmt, selectedElement.name),
                                                 color = AppColors.Accent,
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.Bold
@@ -1601,21 +1603,21 @@ internal fun PerspectiveOverlayDialogContent(
                                                 OutlinedTextField(
                                                     value = editWidthMmText,
                                                     onValueChange = { editWidthMmText = it },
-                                                    label = { Text("العرض W (مم)", fontSize = 11.sp) },
+                                                    label = { Text(stringResource(R.string.persp_width_mm), fontSize = 11.sp) },
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 OutlinedTextField(
                                                     value = editDepthMmText,
                                                     onValueChange = { editDepthMmText = it },
-                                                    label = { Text("العمق D (مم)", fontSize = 11.sp) },
+                                                    label = { Text(stringResource(R.string.persp_depth_mm), fontSize = 11.sp) },
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 OutlinedTextField(
                                                     value = editHeightMmText,
                                                     onValueChange = { editHeightMmText = it },
-                                                    label = { Text("الارتفاع H (مم)", fontSize = 11.sp) },
+                                                    label = { Text(stringResource(R.string.persp_height_mm), fontSize = 11.sp) },
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
@@ -1627,21 +1629,21 @@ internal fun PerspectiveOverlayDialogContent(
                                                 OutlinedTextField(
                                                     value = editPosXMmText,
                                                     onValueChange = { editPosXMmText = it },
-                                                    label = { Text("الموضع X (مم)", fontSize = 11.sp) },
+                                                    label = { Text(stringResource(R.string.persp_pos_x_mm), fontSize = 11.sp) },
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 OutlinedTextField(
                                                     value = editPosYMmText,
                                                     onValueChange = { editPosYMmText = it },
-                                                    label = { Text("الارتفاع Y (مم)", fontSize = 11.sp) },
+                                                    label = { Text(stringResource(R.string.persp_pos_y_mm), fontSize = 11.sp) },
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 OutlinedTextField(
                                                     value = editPosZMmText,
                                                     onValueChange = { editPosZMmText = it },
-                                                    label = { Text("الموضع Z (مم)", fontSize = 11.sp) },
+                                                    label = { Text(stringResource(R.string.persp_pos_z_mm), fontSize = 11.sp) },
                                                     singleLine = true,
                                                     modifier = Modifier.weight(1f)
                                                 )
@@ -1670,7 +1672,7 @@ internal fun PerspectiveOverlayDialogContent(
                                                     )
                                                     jsonEditorText = newJson
                                                     onImportOrUpdateJson(newJson)
-                                                    jsonStatusMessage = "تم تحديث أبعاد وموضع الكائن وتوليد كود JSON فوراً"
+                                                    jsonStatusMessage = context.getString(R.string.persp_dims_updated)
                                                 },
                                                 colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark),
                                                 modifier = Modifier
@@ -1678,7 +1680,7 @@ internal fun PerspectiveOverlayDialogContent(
                                                     .height(32.dp),
                                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                                             ) {
-                                                Text("تحديث المقاسات وتوليد JSON فوري", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                                Text(stringResource(R.string.persp_update_dims), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                             }
                                         }
                                     }
@@ -1688,7 +1690,7 @@ internal fun PerspectiveOverlayDialogContent(
                                 OutlinedTextField(
                                     value = jsonEditorText,
                                     onValueChange = { jsonEditorText = it },
-                                    label = { Text("كود الكائن بصيغة JSON (قابل للتعديل المباشر)", fontSize = 10.sp) },
+                                    label = { Text(stringResource(R.string.persp_json_code_label), fontSize = 10.sp) },
                                     textStyle = LocalTextStyle.current.copy(
                                         fontFamily = FontFamily.Monospace,
                                         fontSize = 10.sp,
@@ -1718,10 +1720,10 @@ internal fun PerspectiveOverlayDialogContent(
                                         onClick = {
                                             try {
                                                 val updatedCount = onImportOrUpdateJson(jsonEditorText)
-                                                jsonStatusMessage = "تم تطبيق تعديلات JSON على $updatedCount عنصر في مشهد الكاميرا"
-                                                Toast.makeText(context, "تم تحديث عناصر التصميم من JSON ($updatedCount)", Toast.LENGTH_SHORT).show()
+                                                jsonStatusMessage = context.getString(R.string.persp_json_applied_fmt, updatedCount)
+                                                Toast.makeText(context, context.getString(R.string.persp_json_updated_toast_fmt, updatedCount), Toast.LENGTH_SHORT).show()
                                             } catch (e: Exception) {
-                                                jsonStatusMessage = "خطأ في صيغة JSON: ${e.localizedMessage}"
+                                                jsonStatusMessage = context.getString(R.string.persp_json_error_fmt, e.localizedMessage)
                                             }
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success),
@@ -1733,14 +1735,14 @@ internal fun PerspectiveOverlayDialogContent(
                                     ) {
                                         Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("تطبيق JSON على التصميم", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(R.string.persp_apply_json), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
 
                                     OutlinedButton(
                                         onClick = {
                                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                             clipboard?.setPrimaryClip(ClipData.newPlainText("KitchenObjectJSON", jsonEditorText))
-                                            jsonStatusMessage = "تم نسخ كود JSON إلى الحافظة"
+                                            jsonStatusMessage = context.getString(R.string.persp_copied_json)
                                         },
                                         modifier = Modifier
                                             .weight(0.8f)
@@ -1749,7 +1751,7 @@ internal fun PerspectiveOverlayDialogContent(
                                     ) {
                                         Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(13.dp))
                                         Spacer(modifier = Modifier.width(3.dp))
-                                        Text("نسخ", fontSize = 10.sp)
+                                        Text(stringResource(R.string.persp_copy), fontSize = 10.sp)
                                     }
 
                                     OutlinedButton(
@@ -1763,10 +1765,10 @@ internal fun PerspectiveOverlayDialogContent(
                                                     context = context,
                                                     file = outFile,
                                                     mimeType = ShareExportHelper.MIME_JSON,
-                                                    dialogTitle = "مشاركة ملف كائن المطبخ JSON"
+                                                    dialogTitle = context.getString(R.string.persp_share_title)
                                                 )
                                             } catch (e: Exception) {
-                                                jsonStatusMessage = "تعذر تصدير الملف: ${e.localizedMessage}"
+                                                jsonStatusMessage = context.getString(R.string.persp_export_failed_fmt, e.localizedMessage)
                                             }
                                         },
                                         modifier = Modifier
@@ -1776,7 +1778,7 @@ internal fun PerspectiveOverlayDialogContent(
                                     ) {
                                         Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(13.dp))
                                         Spacer(modifier = Modifier.width(3.dp))
-                                        Text("حفظ JSON", fontSize = 10.sp)
+                                        Text(stringResource(R.string.persp_save_json), fontSize = 10.sp)
                                     }
                                 }
                             }
@@ -1795,17 +1797,17 @@ internal fun PerspectiveOverlayDialogContent(
                     Text(
                         text = when (mode) {
                             OverlayMode.CALIBRATE_PERSPECTIVE ->
-                                "حرّك النقاط الأربع لتطابق زوايا الأرضية وخط الأفق في الكاميرا المباشرة أو صورة المطبخ"
+                                stringResource(R.string.persp_hint_calibrate)
                             OverlayMode.SMART_INPAINTING ->
-                                "امسح فوق أي خزانة قديمة أو عيب بالحائط ليقوم النظام بتنظيف الجدار وتجهيزه للتصميم"
+                                stringResource(R.string.persp_hint_inpaint)
                             OverlayMode.PLACE_CABINETS ->
-                                "صمّم بالوقت الفعلي فوق الكاميرا: اضغط أو اسحب أي خزانة 3D لمشاهدة مقاساتها الفورية وتعديلها"
+                                stringResource(R.string.persp_hint_place)
                             OverlayMode.IMAGE_TO_IMAGE_RENDER ->
-                                "رندر Image-to-Image: دمج واقعي يبرز لمعان الألمنيوم وانعكاس الزجاج الأسود والظلال الطبيعية"
+                                stringResource(R.string.persp_hint_render)
                             OverlayMode.JSON_OBJECT_EDITOR ->
-                                "استورد كائنات بصيغة JSON أو حوّل أي خزانة في المشهد إلى كود JSON وعدّل أبعادها وخصائصها مباشرة"
+                                stringResource(R.string.persp_hint_json)
                             OverlayMode.AR_MATERIAL_SWAPPER ->
-                                "وجّه الكاميرا نحو أي خزانة مصممة واضغط لتبديل الخشب أو الرخام فوراً وتحديث ملف JSON الخاص بها تلقائياً"
+                                stringResource(R.string.persp_hint_ar)
                         },
                         color = AppColors.Accent,
                         fontSize = 11.sp,
@@ -1816,7 +1818,7 @@ internal fun PerspectiveOverlayDialogContent(
                         onClick = onDismiss,
                         colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentDark)
                     ) {
-                        Text("تم / حفظ التعديلات")
+                        Text(stringResource(R.string.persp_done))
                     }
                 }
             }

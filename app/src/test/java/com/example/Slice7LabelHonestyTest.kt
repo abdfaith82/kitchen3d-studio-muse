@@ -43,6 +43,34 @@ class Slice7LabelHonestyTest {
 
     private val forbidden = listOf("v-ray", "vray", "corona", "في-راي", "كورونا")
 
+
+    // Slice 2b — OverlayMode titles moved to resources (persp_mode_*); resolve
+    // the Arabic default from res/values/strings.xml, like StringsParityTest.
+    private fun overlayModeTitleAr(mode: OverlayMode): String {
+        val key = when (mode) {
+            OverlayMode.CALIBRATE_PERSPECTIVE -> "persp_mode_calibrate"
+            OverlayMode.SMART_INPAINTING -> "persp_mode_inpaint"
+            OverlayMode.PLACE_CABINETS -> "persp_mode_place"
+            OverlayMode.IMAGE_TO_IMAGE_RENDER -> "persp_mode_render"
+            OverlayMode.JSON_OBJECT_EDITOR -> "persp_mode_json"
+            OverlayMode.AR_MATERIAL_SWAPPER -> "persp_mode_ar"
+        }
+        val candidates = listOf(
+            java.io.File("src/main/res/values/strings.xml"),
+            java.io.File("app/src/main/res/values/strings.xml")
+        )
+        val file = candidates.firstOrNull { it.exists() }
+            ?: error("strings.xml not found under test working dir")
+        val doc = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+            .newDocumentBuilder().parse(file)
+        val nodes = doc.getElementsByTagName("string")
+        for (i in 0 until nodes.length) {
+            val el = nodes.item(i)
+            if (el.attributes.getNamedItem("name").nodeValue == key) return el.textContent
+        }
+        error("key $key not found in strings.xml")
+    }
+
     /** Every user-facing title/subtitle/description in the render pipeline. */
     private fun userFacingCopy(): List<Pair<String, String>> {
         val out = mutableListOf<Pair<String, String>>()
@@ -85,7 +113,7 @@ class Slice7LabelHonestyTest {
             out += "archviz ${it.name} badge" to it.badgeAr
         }
         OverlayMode.entries.forEach {
-            out += "overlay ${it.name}" to it.arabicTitle
+            out += "overlay ${it.name}" to overlayModeTitleAr(it)
         }
         RenderQuality.entries.forEach {
             out += "quality ${it.name} Ar" to it.titleAr
@@ -112,8 +140,8 @@ class Slice7LabelHonestyTest {
         // The photo-overlay mode renders nothing at 8K: its title must not say so.
         for (mode in OverlayMode.entries) {
             assertFalse(
-                "overlay mode '${mode.name}' still claims 8K: ${mode.arabicTitle}",
-                mode.arabicTitle.contains("8K", ignoreCase = true)
+                "overlay mode '${mode.name}' still claims 8K: ${overlayModeTitleAr(mode)}",
+                overlayModeTitleAr(mode).contains("8K", ignoreCase = true)
             )
         }
         // The live-view style badges must not claim 8K either.

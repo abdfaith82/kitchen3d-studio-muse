@@ -1,5 +1,6 @@
 package com.example.core.filament
 
+import com.example.R
 import com.example.core.cam.DoorStyle
 import com.example.core.cam.HandleStyle
 import com.example.core.cam.PanelMaterial
@@ -19,12 +20,12 @@ import kotlin.math.sin
  */
 enum class CabinetStyleArchetype(
     val id: String,
-    val titleAr: String,
+    val titleRes: Int,
     val titleEn: String
 ) {
-    MODERN_SLAB("modern", "مودرن مسطح وغولا (Modern Slab)", "Modern Minimalist Slab"),
-    CLASSIC_SHAKER("classic", "كلاسيك شيكر وإطار بارز (Classic Shaker)", "Classic Shaker & Raised Panel"),
-    GLASS_VITRINE("glass_door", "واجهات زجاج وألومنيوم LED (Glass-Door)", "Aluminum-Framed Glass Vitrine")
+    MODERN_SLAB("modern", R.string.asset_archetype_modern, "Modern Minimalist Slab"),
+    CLASSIC_SHAKER("classic", R.string.asset_archetype_classic, "Classic Shaker & Raised Panel"),
+    GLASS_VITRINE("glass_door", R.string.asset_archetype_glass, "Aluminum-Framed Glass Vitrine")
 }
 
 /**

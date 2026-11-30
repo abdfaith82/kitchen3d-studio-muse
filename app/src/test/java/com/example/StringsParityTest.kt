@@ -10,6 +10,10 @@ import javax.xml.parsers.DocumentBuilderFactory
  * Slice 7 — strings migration pass 1 (Phase A).
  * Slice 2 — strings migration pass 2 (Phase D): ExportStudioDialog
  * (156 export_* keys) + AluminumMelamineCalculatorDialog (81 calc_* keys).
+ * Slice 2b — strings migration pass 3 (Phase D): PerspectiveOverlayScreen
+ * (93 persp_* keys) + AluminumBarNestingDialog (73 nest_* keys) +
+ * KitchenMediaDialog (79 media_* keys) + CabinetAssetLibrary archetypes
+ * (3 asset_* keys).
  *
  * Pure-JVM guard: every string key in the default (Arabic) strings.xml must
  * exist in values-en/strings.xml and vice versa (except app_name, which the
@@ -20,7 +24,8 @@ import javax.xml.parsers.DocumentBuilderFactory
  *
  * Pass 2 adds: every MIGRATED key (export_* / calc_*) must exist in all 8
  * locale files (values + values-en/fr/es/pt/tr/de/it), with identical
- * placeholders and no empty value. Phase A keys (main_*, materials_*,
+ * placeholders and no empty value. Pass 3 (Slice 2b) adds persp_* / nest_* /
+ * media_* / asset_* to the same 8-locale requirement. Phase A keys (main_*, materials_*,
  * room_*, projects_*, options_*) are only required in ar + en — the other
  * six locales fall back to the Arabic default for them until a later pass
  * migrates them. The 36-key AppLocale.kt dictionary is NOT duplicated here:
@@ -57,7 +62,7 @@ class StringsParityTest {
         "values-pt", "values-tr", "values-de", "values-it"
     )
 
-    private val migratedPrefixes = listOf("export_", "calc_")
+    private val migratedPrefixes = listOf("export_", "calc_", "persp_", "nest_", "media_", "asset_")
 
     private fun loadAllLocales(): Map<String, Map<String, String>> =
         locales.associateWith { loadStrings(resFile("src/main/res/$it/strings.xml")) }
@@ -100,8 +105,9 @@ class StringsParityTest {
         val all = loadAllLocales()
         val ar = all.getValue("values")
         val migrated = migratedKeys(ar)
-        // 156 export_* + 81 calc_* keys.
-        assertEquals(237, migrated.size)
+        // 156 export_* + 81 calc_* keys + 248 Slice 2b keys
+        // (93 persp_* + 73 nest_* + 79 media_* + 3 asset_*).
+        assertEquals(485, migrated.size)
         for ((locale, map) in all) {
             val missing = migrated - map.keys
             assertTrue("locale $locale is missing migrated keys: $missing", missing.isEmpty())
