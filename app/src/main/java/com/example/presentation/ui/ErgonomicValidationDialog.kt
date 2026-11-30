@@ -511,7 +511,7 @@ private fun ErgonomicIssueCard(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "التوصية: ${issue.recommendationAr}",
+                text = "💡 التوصية: ${issue.recommendationAr}",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
                 color = accentColor

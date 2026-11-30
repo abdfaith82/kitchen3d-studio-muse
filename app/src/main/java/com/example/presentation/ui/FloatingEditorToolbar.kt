@@ -73,13 +73,10 @@ fun FloatingEditorToolbar(
     onStartExternalDrag: ((KitchenElementType, Offset) -> Unit)? = null,
     onUpdateExternalDrag: ((Offset) -> Unit)? = null,
     onEndExternalDrag: (() -> Unit)? = null,
-    // Phase D Slice 1 (audit F19) — the hide-all-panels switch hides this
-    // toolbar along with the other floating panels.
-    panelsHidden: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     // When Clean Canvas mode is active, hide the floating toolbar completely
-    if (state.isCleanCanvasMode || panelsHidden) return
+    if (state.isCleanCanvasMode) return
 
     Column(
         modifier = modifier

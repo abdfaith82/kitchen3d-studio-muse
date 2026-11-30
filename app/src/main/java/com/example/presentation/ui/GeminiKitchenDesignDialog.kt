@@ -60,7 +60,7 @@ internal fun GeminiKitchenDesignDialogContent(
     var depthInput by rememberSaveable(currentRoom.depthMm) { mutableStateOf(currentRoom.depthMm.toInt().toString()) }
     var heightInput by rememberSaveable(currentRoom.heightMm) { mutableStateOf(currentRoom.heightMm.toInt().toString()) }
     var selectedShape by remember(currentRoom.layoutShape) { mutableStateOf(currentRoom.layoutShape) }
-    var selectedStyle by rememberSaveable(stateSaver = enumStateSaver(KitchenAiStylePreference.entries)) { mutableStateOf(KitchenAiStylePreference.ROYAL_OAK_AND_CHARCOAL) }
+    var selectedStyle by remember { mutableStateOf(KitchenAiStylePreference.ROYAL_OAK_AND_CHARCOAL) }
     var includeIsland by rememberSaveable { mutableStateOf(currentRoom.widthMm >= 4200f && currentRoom.depthMm >= 3600f) }
     var customNotes by rememberSaveable { mutableStateOf("") }
     // v1.7/v1.8 — free provider key (Gemini or Groq), encrypted on-device.
@@ -153,7 +153,7 @@ internal fun GeminiKitchenDesignDialogContent(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = if (hasApiKey) "مفتاح ${aiProvider.arabicTitle} محفوظ ✓" else "مفتاح ${aiProvider.arabicTitle} المجاني (مطلوب ليعمل التوليد)",
+                            text = if (hasApiKey) "🔑 مفتاح ${aiProvider.arabicTitle} محفوظ ✓" else "🔑 مفتاح ${aiProvider.arabicTitle} المجاني (مطلوب ليعمل التوليد)",
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp,
                             color = Color.White
@@ -393,7 +393,7 @@ internal fun GeminiKitchenDesignDialogContent(
                 }
                 if (!hasApiKey) {
                     Text(
-                        text = "⚠ أدخل مفتاح ${aiProvider.arabicTitle} المجاني أعلاه أولاً — زر التوليد يعمل بعد حفظ المفتاح.",
+                        text = "⚠️ أدخل مفتاح ${aiProvider.arabicTitle} المجاني أعلاه أولاً — زر التوليد يعمل بعد حفظ المفتاح.",
                         fontSize = 11.sp,
                         color = AppColors.WarningLight,
                         modifier = Modifier.fillMaxWidth()
@@ -438,7 +438,7 @@ internal fun GeminiKitchenDesignDialogContent(
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
-                                    text = "التصميم المقترح: ${aiState.proposalTitle}",
+                                    text = "✨ التصميم المقترح: ${aiState.proposalTitle}",
                                     color = AppColors.SuccessLight,
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 14.sp
@@ -450,21 +450,21 @@ internal fun GeminiKitchenDesignDialogContent(
                                 )
                                 if (aiState.ergonomicNotesAr.isNotBlank()) {
                                     Text(
-                                        text = "مثلث العمل ومعايير التركيب: ${aiState.ergonomicNotesAr}",
+                                        text = "📐 مثلث العمل ومعايير التركيب: ${aiState.ergonomicNotesAr}",
                                         color = AppColors.AccentPale,
                                         fontSize = 11.sp
                                     )
                                 }
                                 if (aiState.lightingRecommendationAr.isNotBlank()) {
                                     Text(
-                                        text = "توصيات الإضاءة: ${aiState.lightingRecommendationAr}",
+                                        text = "💡 توصيات الإضاءة: ${aiState.lightingRecommendationAr}",
                                         color = AppColors.WarningPale,
                                         fontSize = 11.sp
                                     )
                                 }
                                 if (aiState.suggestedAccessoriesAr.isNotEmpty()) {
                                     Text(
-                                        text = "الإكسسوارات الداخلية المقترحة: ${aiState.suggestedAccessoriesAr.joinToString(" • ")}",
+                                        text = "🔩 الإكسسوارات الداخلية المقترحة: ${aiState.suggestedAccessoriesAr.joinToString(" • ")}",
                                         color = AppColors.PurpleMist,
                                         fontSize = 10.sp
                                     )
