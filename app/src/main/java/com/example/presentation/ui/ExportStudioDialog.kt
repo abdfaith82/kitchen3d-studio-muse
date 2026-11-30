@@ -291,7 +291,8 @@ fun ExportStudioDialog(
                                             bom = bom,
                                             cabinets = cabinets,
                                             region = state.kitchenRegion,
-                                            config = currentPdfConfig.copy(previewBitmap = rendered3DBitmap)
+                                            config = currentPdfConfig.copy(previewBitmap = rendered3DBitmap),
+                                            resolve = { res, args -> context.getString(res, *args) }
                                         )
 
                                         exportStatusMessage = context.getString(R.string.export_pdf_report_fmt, pdfFile.length() / 1024)
@@ -313,7 +314,8 @@ fun ExportStudioDialog(
                                     try {
                                         val highResBmp = PdfBlueprintExporter.renderHighResBlueprintBitmap(
                                             project = state.project,
-                                            config = currentPdfConfig
+                                            config = currentPdfConfig,
+                                            resolve = { res, args -> context.getString(res, *args) }
                                         )
                                         val jpgFile = ImageExporter.exportBitmapToJpgFile(
                                             context = context,
@@ -351,7 +353,8 @@ fun ExportStudioDialog(
                                             bom = bom,
                                             cabinets = cabinets,
                                             region = state.kitchenRegion,
-                                            config = currentPdfConfig.copy(previewBitmap = rendered3DBitmap)
+                                            config = currentPdfConfig.copy(previewBitmap = rendered3DBitmap),
+                                            resolve = { res, args -> context.getString(res, *args) }
                                         )
                                         val r = state.project.room
                                         val dimsText = context.getString(R.string.export_room_dims_text_fmt, (r.widthMm / 10f).toInt(), (r.depthMm / 10f).toInt(), (r.heightMm / 10f).toInt())
@@ -389,7 +392,8 @@ fun ExportStudioDialog(
                                             bom = bom,
                                             cabinets = cabinets,
                                             region = state.kitchenRegion,
-                                            config = currentPdfConfig.copy(previewBitmap = rendered3DBitmap)
+                                            config = currentPdfConfig.copy(previewBitmap = rendered3DBitmap),
+                                            resolve = { res, args -> context.getString(res, *args) }
                                         )
                                         val r = state.project.room
                                         val dimsText = context.getString(R.string.export_room_dims_text_fmt, (r.widthMm / 10f).toInt(), (r.depthMm / 10f).toInt(), (r.heightMm / 10f).toInt())
@@ -529,7 +533,8 @@ fun ExportStudioDialog(
                                     try {
                                         val highResBmp = PdfBlueprintExporter.renderHighResBlueprintBitmap(
                                             project = state.project,
-                                            config = currentPdfConfig
+                                            config = currentPdfConfig,
+                                            resolve = { res, args -> context.getString(res, *args) }
                                         )
                                         val jpgFile = ImageExporter.exportBitmapToJpgFile(
                                             context = context,

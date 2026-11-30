@@ -332,13 +332,13 @@ internal fun GeminiKitchenDesignDialogContent(
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = style.arabicTitle,
+                                        text = stringResource(style.titleRes),
                                         color = Color.White,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 12.sp
                                     )
                                     Text(
-                                        text = style.subtitleAr,
+                                        text = stringResource(style.subtitleRes),
                                         color = AppColors.TextSecondary,
                                         fontSize = 10.sp
                                     )

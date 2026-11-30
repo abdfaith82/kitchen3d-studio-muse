@@ -64,7 +64,7 @@ class StringsParityTest {
         "values-zh", "values-ja", "values-ko"
     )
 
-    private val migratedPrefixes = listOf("export_", "calc_", "persp_", "nest_", "media_", "asset_", "render_", "nestopt_", "modelimp_", "photocab_", "cinepro_", "vp2_", "tcb_", "fet_", "fill_", "pcab_", "sketch_", "cut_", "bom_", "ergo_", "vp3_", "gem_", "we_", "cat_", "sl_", "cam_", "til_", "asv_", "matctl_", "lay_", "elcat_", "eltype_", "fincat_", "fin_", "harm_", "sev_", "rule_", "ergox_", "gstyle_", "cine_", "acc_", "pbrcat_", "pbr_", "ref_")
+    private val migratedPrefixes = listOf("export_", "calc_", "persp_", "nest_", "media_", "asset_", "render_", "nestopt_", "modelimp_", "photocab_", "cinepro_", "vp2_", "tcb_", "fet_", "fill_", "pcab_", "sketch_", "cut_", "bom_", "ergo_", "vp3_", "gem_", "we_", "cat_", "sl_", "cam_", "til_", "asv_", "matctl_", "lay_", "elcat_", "eltype_", "fincat_", "fin_", "harm_", "sev_", "rule_", "ergox_", "gstyle_", "cine_", "acc_", "pbrcat_", "pbr_", "ref_", "vm_", "pdf_", "repo_")
 
     private fun loadAllLocales(): Map<String, Map<String, String>> =
         locales.associateWith { loadStrings(resFile("src/main/res/$it/strings.xml")) }
@@ -121,7 +121,8 @@ class StringsParityTest {
         // keys (Phase E Batch 10: GeminiKitchenDesignDialog, WaterElectricDialog, CatalogBottomSheet, SmartLayoutDialog, CameraControlPanel, SmartTilingDialog, AutoSaveStatusDialog, MaterialsController, LayersPanelDialog)
         // keys (Phase E Batch 11: KitchenElementType 78 + MaterialFinish 48 + ErgonomicValidationEngine 51 + GlobalKitchenStyle 41 + CinematicRealismEngine 41 + InternalAccessory 33 + RealisticMaterialLibrary 30 + ReferenceKitchenPreset 25).
         // keys (Phase E Batch 12: ParametricCabinetEngine 70 + AutomaticFillerEngine 38 + AluminumBarNestingOptimizer 33 + CabinetAssetLibrary 19).
-        assertEquals(1784, migrated.size)
+        // keys (Phase E Batch 13: KitchenEditorViewModel 59 + PdfBlueprintExporter 64 + GeminiKitchenDesignService 21 + KitchenProjectRepositoryImpl 3).
+        assertEquals(1931, migrated.size)
         for ((locale, map) in all) {
             val missing = migrated - map.keys
             assertTrue("locale $locale is missing migrated keys: $missing", missing.isEmpty())

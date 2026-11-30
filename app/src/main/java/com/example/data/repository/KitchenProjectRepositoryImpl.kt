@@ -1,5 +1,7 @@
 package com.example.data.repository
 
+import androidx.annotation.StringRes
+import com.example.R
 import com.example.core.math.Vector3
 import com.example.domain.model.*
 import com.example.domain.repository.BillOfMaterials
@@ -26,8 +28,22 @@ import java.util.*
 
 class KitchenProjectRepositoryImpl(
     private val dao: KitchenProjectDao? = null,
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    private val resolve: ((Int, Array<out Any>) -> String)? = null
 ) : KitchenProjectRepository, Closeable {
+    /**
+     * Optional locale-aware resolver helper (Phase E Batch 13): resolves a
+     * string resource when a resolver is supplied, else formats the Arabic
+     * fallback literal (AppContainer wires the application resolver; direct
+     * constructions keep the Arabic fallback).
+     */
+    private fun repoFmt(
+        @StringRes resId: Int,
+        fallback: String,
+        vararg args: Any
+    ): String =
+        resolve?.invoke(resId, args) ?: String.format(Locale.US, fallback, *args)
+
 
     private val initialTemplate = createLShapedTemplate()
 
@@ -199,7 +215,7 @@ class KitchenProjectRepositoryImpl(
 
     override suspend fun saveProjectAs(name: String, project: KitchenProject): KitchenProject {
         val newId = UUID.randomUUID().toString()
-        val safeName = name.trim().ifEmpty { "مشروع مطبخ ${SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.getDefault()).format(Date())}" }
+        val safeName = name.trim().ifEmpty { repoFmt(R.string.repo_default_project_fmt, "مشروع مطبخ %1${'$'}s", SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.getDefault()).format(Date())) }
         val updatedProject = project.copy(
             id = newId,
             name = safeName,
@@ -219,7 +235,7 @@ class KitchenProjectRepositoryImpl(
     }
 
     override suspend fun createNewProject(name: String, room: RoomStructure): KitchenProject {
-        val safeName = name.trim().ifEmpty { "تصميم جديد ${SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.getDefault()).format(Date())}" }
+        val safeName = name.trim().ifEmpty { repoFmt(R.string.repo_default_design_fmt, "تصميم جديد %1${'$'}s", SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.getDefault()).format(Date())) }
         val newProject = KitchenProject(
             id = UUID.randomUUID().toString(),
             name = safeName,
@@ -270,7 +286,7 @@ class KitchenProjectRepositoryImpl(
                 name = first.name,
                 typeCode = first.type.code,
                 quantity = list.size,
-                dimensionsMm = "${first.dimensions.x.toInt()} × ${first.dimensions.y.toInt()} × ${first.dimensions.z.toInt()} مم",
+                dimensionsMm = repoFmt(R.string.repo_dimensions_fmt, "%1${'$'}d × %2${'$'}d × %3${'$'}d مم", first.dimensions.x.toInt(), first.dimensions.y.toInt(), first.dimensions.z.toInt()),
                 finishName = first.material.name,
                 categoryName = first.type.category.displayName,
                 widthMm = first.dimensions.x,

@@ -52,7 +52,7 @@ class AppContainer(
 
     /** Project repository backed by [database]'s DAO (or the test override). */
     val repository: KitchenProjectRepository by lazy {
-        overrideRepository ?: KitchenProjectRepositoryImpl(dao = database.kitchenProjectDao())
+        overrideRepository ?: KitchenProjectRepositoryImpl(dao = database.kitchenProjectDao(), resolve = { res, args -> application.getString(res, *args) })
     }
 
     /** DataStore-backed global settings repository (or the test override). */

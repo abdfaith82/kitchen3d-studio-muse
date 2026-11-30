@@ -110,7 +110,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         _sketchBackgroundBitmap.value = null
     }
 
-    private val geminiKitchenDesignService = GeminiKitchenDesignService()
+    private val geminiKitchenDesignService = GeminiKitchenDesignService(resolve = { res, args -> str(res, *args) })
 
     private val firestoreRepository: FirestoreKitchenRepository? by lazy {
         try {
@@ -349,7 +349,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             )
             if (elevConstraint.wasClampedByLowerSafetyLimit) {
                 safetyBannerMsg = elevConstraint.safetyMessageAr
-                    ?: "قيد حد الأمان السفلي: يُمنع نزول الخزانة العلوية لأقل من 60 سم فوق الخزانة السفلية (حرية كاملة للأعلى)"
+                    ?: str(R.string.vm_safety_lower_long)
             }
 
             val preResolvedElement = snappedElement.copy(
@@ -374,7 +374,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                             SnapGuideLine(
                                 start = finalElement.position + Vector3(0f, finalElement.dimensions.y * 0.5f, 0f),
                                 end = blockElem.position + Vector3(0f, blockElem.dimensions.y * 0.5f, 0f),
-                                labelMm = "🛡️ منع تداخل (0 mm)",
+                                labelMm = str(R.string.vm_safety_overlap_block),
                                 isWallGuide = false,
                                 isCollisionWarning = false
                             )
@@ -477,7 +477,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         )
         if (elevConstraint.wasClampedByLowerSafetyLimit) {
             safetyBannerMsg = elevConstraint.safetyMessageAr
-                ?: "قيد حد الأمان السفلي: يُمنع نزول الخزانة العلوية لأقل من 60 سم فوق الخزانة السفلية"
+                ?: str(R.string.vm_safety_lower_short)
         }
 
         val preResolvedElement = snappedElement.copy(
@@ -501,7 +501,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                         SnapGuideLine(
                             start = finalElement.position + Vector3(0f, finalElement.dimensions.y * 0.5f, 0f),
                             end = blockElem.position + Vector3(0f, blockElem.dimensions.y * 0.5f, 0f),
-                            labelMm = "🛡️ منع تداخل (0 mm)",
+                            labelMm = str(R.string.vm_safety_overlap_block),
                             isWallGuide = false,
                             isCollisionWarning = false
                         )
@@ -642,7 +642,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             )
             val shiftedCount = updatedElements.count { (beforeYMap[it.id] ?: it.position.y) != it.position.y }
             if (shiftedCount > 0) {
-                dynamicLinkMsg = "الارتباط الديناميكي: تم تحريك $shiftedCount خزانة علوية تلقائياً للحفاظ على مسافة الـ 60 سم الثابتة"
+                dynamicLinkMsg = str(R.string.vm_dynamic_link_fmt, shiftedCount)
             }
         }
 
@@ -660,7 +660,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             antiOverlap.wasOverlapPrevented && antiOverlap.messageAr != null -> antiOverlap.messageAr
             dynamicLinkMsg != null -> dynamicLinkMsg
             elevConstraint.wasClampedByLowerSafetyLimit ->
-                elevConstraint.safetyMessageAr ?: "قيد حد الأمان السفلي: تم تثبيت الخزانة العلوية على مسافة 60 سم كحد أدنى فوق الخزانة السفلية"
+                elevConstraint.safetyMessageAr ?: str(R.string.vm_safety_lower_fixed)
             colCheck?.hasCollision == true && colCheck.message.isNotBlank() -> colCheck.message
             else -> _uiState.value.safetyConstraintBanner
         }
@@ -790,7 +790,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         if (selectedIds.size < 2) return
 
         val groupId = "group_${UUID.randomUUID().toString().take(8)}"
-        val groupName = customName ?: "مجموعة خزائن (${selectedIds.size})"
+        val groupName = customName ?: str(R.string.vm_group_default_fmt, selectedIds.size)
         val newGroup = KitchenGroup(id = groupId, name = groupName, elementIds = selectedIds)
 
         val cmd = GroupElementsCommand(
@@ -858,8 +858,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         val cmd = ModifyRoomLayoutCommand(
             oldRoom = oldRoom,
             newRoom = updatedRoom,
-            title = "تعديل أبعاد الغرفة (${updatedRoom.widthMm.toInt()}×${updatedRoom.depthMm.toInt()} مم)",
-            description = "العرض: ${updatedRoom.widthMm.toInt()} مم | العمق: ${updatedRoom.depthMm.toInt()} مم | الارتفاع: ${updatedRoom.heightMm.toInt()} مم",
+            title = str(R.string.vm_cmd_room_dims_title_fmt, updatedRoom.widthMm.toInt(), updatedRoom.depthMm.toInt()),
+            description = str(R.string.vm_cmd_room_dims_desc_fmt, updatedRoom.widthMm.toInt(), updatedRoom.depthMm.toInt(), updatedRoom.heightMm.toInt()),
             onApplyRoom = { room ->
                 _uiState.update { it.copy(project = it.project.copy(room = room)) }
             }
@@ -889,8 +889,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         val cmd = ModifyWallCommand(
             oldWall = wall,
             newWall = updatedWall,
-            customTitle = "إضافة ${type.title} (${wall.side.title})",
-            customDescription = "إزاحة: ${offsetMm.toInt()} مم | عرض: ${widthMm.toInt()} مم",
+            customTitle = str(R.string.vm_cmd_add_element_fmt, type.title, wall.side.title),
+            customDescription = str(R.string.vm_cmd_add_element_desc_fmt, offsetMm.toInt(), widthMm.toInt()),
             onApply = { w ->
                 val newRoom = _uiState.value.project.room.updateWall(w)
                 _uiState.update { it.copy(project = it.project.copy(room = newRoom)) }
@@ -907,7 +907,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         val cmd = ModifyWallCommand(
             oldWall = wall,
             newWall = updatedWall,
-            customTitle = "حذف ${removedOpening?.type?.title ?: "فتحة"} (${wall.side.title})",
+            customTitle = str(R.string.vm_cmd_delete_opening_fmt, removedOpening?.type?.title ?: str(R.string.vm_opening_word), wall.side.title),
             onApply = { w ->
                 val newRoom = _uiState.value.project.room.updateWall(w)
                 _uiState.update { it.copy(project = it.project.copy(room = newRoom)) }
@@ -988,7 +988,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         _uiState.update {
             it.copy(
                 appliedReferencePresetId = preset.name,
-                safetyConstraintBanner = "تم تطبيق: ${preset.titleAr} — ${preset.dimensionsText(it.unitSystem)}"
+                safetyConstraintBanner = str(R.string.vm_cmd_apply_preset_banner_fmt, str(preset.titleRes), preset.dimensionsText(it.unitSystem))
             )
         }
     }
@@ -1067,8 +1067,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         val cmd = ModifyRoomLayoutCommand(
             oldRoom = oldRoom,
             newRoom = updatedRoom,
-            title = "تعديل جدار (${targetWall?.side?.title ?: wallId})",
-            description = "طول: ${lengthMm.toInt()} مم | زاوية: ${(cornerAngleDegrees ?: targetWall?.cornerAngleDegrees ?: 90f).toInt()}°",
+            title = str(R.string.vm_cmd_wall_title_fmt, targetWall?.side?.title ?: wallId),
+            description = str(R.string.vm_cmd_wall_desc_fmt, lengthMm.toInt(), (cornerAngleDegrees ?: targetWall?.cornerAngleDegrees ?: 90f).toInt()),
             onApplyRoom = { room ->
                 _uiState.update { it.copy(project = it.project.copy(room = room)) }
             }
@@ -1084,8 +1084,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         val cmd = ModifyRoomLayoutCommand(
             oldRoom = oldRoom,
             newRoom = updatedRoom,
-            title = "تغيير شكل المخطط (${shape.titleAr})",
-            description = "تحويل تخطيط الغرفة إلى ${shape.titleAr}",
+            title = str(R.string.vm_cmd_shape_title_fmt, shape.titleAr),
+            description = str(R.string.vm_cmd_shape_desc_fmt, shape.titleAr),
             onApplyRoom = { room ->
                 _uiState.update { it.copy(project = it.project.copy(room = room)) }
             }
@@ -1120,8 +1120,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         val cmd = ModifyWallCommand(
             oldWall = wall,
             newWall = updatedWall,
-            customTitle = "إضافة نقطة خدمة (${type.titleAr})",
-            customDescription = "جدار ${wall.side.title} | إزاحة: ${offsetMm.toInt()} مم | ارتفاع: ${finalElevationMm.toInt()} مم",
+            customTitle = str(R.string.vm_cmd_add_service_fmt, type.titleAr),
+            customDescription = str(R.string.vm_cmd_add_service_desc_fmt, wall.side.title, offsetMm.toInt(), finalElevationMm.toInt()),
             onApply = { w ->
                 val newRoom = _uiState.value.project.room.updateWall(w)
                 _uiState.update { it.copy(project = it.project.copy(room = newRoom)) }
@@ -1137,7 +1137,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         val cmd = ModifyWallCommand(
             oldWall = wall,
             newWall = updatedWall,
-            customTitle = "حذف نقطة خدمة (${removed?.label ?: ""})",
+            customTitle = str(R.string.vm_cmd_delete_service_fmt, removed?.label ?: ""),
             onApply = { w ->
                 val newRoom = _uiState.value.project.room.updateWall(w)
                 _uiState.update { it.copy(project = it.project.copy(room = newRoom)) }
@@ -1231,7 +1231,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                         selectedElementIds = setOf(safeElem.id),
                         collisionResult = null,
                         safetyConstraintBanner = if (safeElem.position != elevCandidate.position) {
-                            "🛡️ منع تداخل الخزائن: تم وضع «${safeElem.name}» تلقائياً في أقرب موضع متاح بدون تداخل"
+                            str(R.string.vm_auto_place_fmt, safeElem.name)
                         } else null
                     )
                 }
@@ -1365,7 +1365,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             val (effW, _) = CollisionDetector.getEffectiveFootprint(orig)
             val rawDuplicated = orig.copy(
                 id = "elem_${UUID.randomUUID().toString().take(8)}",
-                name = "${orig.name} (نسخة)",
+                name = str(R.string.vm_copy_suffix_fmt, orig.name),
                 position = orig.position + Vector3(effW, 0f, 0f)
             )
             val duplicated = CollisionDetector.findNearestFreePosition(
@@ -1501,8 +1501,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         val cmd = ModifyRoomLayoutCommand(
             oldRoom = currentRoom,
             newRoom = updatedRoom,
-            title = "تعديل سماكة الجدران (${clamped.toInt()} مم)",
-            description = "تغيير سماكة جدران الغرفة من ${currentRoom.wallThicknessMm.toInt()} إلى ${clamped.toInt()} مم",
+            title = str(R.string.vm_cmd_wall_thick_title_fmt, clamped.toInt()),
+            description = str(R.string.vm_cmd_wall_thick_desc_fmt, currentRoom.wallThicknessMm.toInt(), clamped.toInt()),
             onApplyRoom = { room ->
                 _uiState.update { it.copy(project = it.project.copy(room = room)) }
             }
@@ -1588,7 +1588,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             _uiState.update {
                 it.copy(
                     safetyConstraintBanner = safetyCheck.safetyNoticeAr
-                        ?: "منطقة أمان النافذة: يُمنع تركيب خزانة علوية مصمتة فوق الشباك (يُسمح بوضع المجلى أسفله)"
+                        ?: str(R.string.vm_window_safety)
                 )
             }
             return
@@ -1619,7 +1619,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                 val safeElem = CollisionDetector.findNearestFreePosition(elem, currentList, _uiState.value.project.room)
                 val updated = currentList + safeElem
                 val bannerMsg = when {
-                    wasRelocatedForOverlap -> "🛡️ منع تداخل الخزائن: تم وضع الخزانة بمحاذاة الوحدة المجاورة تلقائياً (0 مم)"
+                    wasRelocatedForOverlap -> str(R.string.vm_relocated_adjacent)
                     placementColCheck.hasCollision -> placementColCheck.message
                     else -> safetyCheck.safetyNoticeAr
                 }
@@ -1823,8 +1823,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                     ModifyRoomLayoutCommand(
                         oldRoom = oldProject.room,
                         newRoom = safeTemplate.room,
-                        title = "تطبيق نموذج جاهز (الغرفة)",
-                        description = "${safeTemplate.room.widthMm.toInt()}×${safeTemplate.room.depthMm.toInt()} مم (${safeTemplate.room.layoutShape.titleAr})",
+                        title = str(R.string.vm_cmd_template_room_title),
+                        description = str(R.string.vm_cmd_room_size_shape_fmt, safeTemplate.room.widthMm.toInt(), safeTemplate.room.depthMm.toInt(), safeTemplate.room.layoutShape.titleAr),
                         onApplyRoom = { room ->
                             _uiState.update { it.copy(project = it.project.copy(room = room)) }
                         }
@@ -1837,8 +1837,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                     afterElements = safeTemplate.elements,
                     beforeSelection = oldSelection,
                     afterSelection = emptySet(),
-                    title = "تطبيق نموذج جاهز (${safeTemplate.elements.size} وحدة)",
-                    description = "استبدال ${oldProject.elements.size} وحدة بنموذج «${safeTemplate.name}»",
+                    title = str(R.string.vm_cmd_template_units_title_fmt, safeTemplate.elements.size),
+                    description = str(R.string.vm_cmd_template_units_desc_fmt, oldProject.elements.size, safeTemplate.name),
                     category = CommandCategory.FLOORPLAN_TRANSFORM,
                     onApplyElements = { elems, sel ->
                         _uiState.update { it.copy(project = it.project.copy(elements = elems), selectedElementIds = sel) }
@@ -1871,8 +1871,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                     afterElements = safeElements,
                     beforeSelection = oldSelection,
                     afterSelection = emptySet(),
-                    title = "تخطيط ذكي ($shapeTitle — ${safeElements.size} وحدة)",
-                    description = "استبدال ${oldProject.elements.size} وحدة بتخطيط ذكي «$shapeTitle»",
+                    title = str(R.string.vm_cmd_smart_layout_title_fmt, shapeTitle, safeElements.size),
+                    description = str(R.string.vm_cmd_smart_layout_desc_fmt, oldProject.elements.size, shapeTitle),
                     category = CommandCategory.FLOORPLAN_TRANSFORM,
                     onApplyElements = { elems, sel ->
                         _uiState.update { it.copy(project = it.project.copy(elements = elems), selectedElementIds = sel) }
@@ -1888,8 +1888,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         val cmd = ModifyRoomLayoutCommand(
             oldRoom = oldRoom,
             newRoom = newRoom,
-            title = "تطبيق مخطط غرفة مخصص",
-            description = "${newRoom.widthMm.toInt()}×${newRoom.depthMm.toInt()} مم",
+            title = str(R.string.vm_cmd_custom_room_title),
+            description = str(R.string.vm_cmd_custom_room_desc_fmt, newRoom.widthMm.toInt(), newRoom.depthMm.toInt()),
             onApplyRoom = { room ->
                 val updatedProject = _uiState.value.project.copy(room = room)
                 _uiState.update { it.copy(project = updatedProject) }
@@ -1944,7 +1944,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             return listOf(
                 ParametricCabinet(
                     id = "cab_def_1",
-                    name = "خزانة قياسية 60 سم",
+                    name = str(R.string.vm_default_cabinet_60),
                     widthMm = 600f,
                     heightMm = 850f,
                     depthMm = 600f,
@@ -2321,8 +2321,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                     ModifyRoomLayoutCommand(
                         oldRoom = oldProject.room,
                         newRoom = safeProject.room,
-                        title = "استيراد مشروع (الغرفة)",
-                        description = "${safeProject.room.widthMm.toInt()}×${safeProject.room.depthMm.toInt()} مم (${safeProject.room.layoutShape.titleAr})",
+                        title = str(R.string.vm_cmd_import_room_title),
+                        description = str(R.string.vm_cmd_room_size_shape_fmt, safeProject.room.widthMm.toInt(), safeProject.room.depthMm.toInt(), safeProject.room.layoutShape.titleAr),
                         onApplyRoom = { room ->
                             _uiState.update { it.copy(project = it.project.copy(room = room)) }
                         }
@@ -2335,8 +2335,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                     afterElements = safeProject.elements,
                     beforeSelection = oldSelection,
                     afterSelection = emptySet(),
-                    title = "استيراد مشروع (${safeProject.elements.size} وحدة)",
-                    description = "استبدال ${oldProject.elements.size} وحدة بـ ${safeProject.elements.size} وحدة مستوردة",
+                    title = str(R.string.vm_cmd_import_units_title_fmt, safeProject.elements.size),
+                    description = str(R.string.vm_cmd_import_units_desc_fmt, oldProject.elements.size, safeProject.elements.size),
                     category = CommandCategory.FLOORPLAN_TRANSFORM,
                     onApplyElements = { elems, sel ->
                         _uiState.update { it.copy(project = it.project.copy(elements = elems), selectedElementIds = sel) }
@@ -2482,7 +2482,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             afterElements = afterElements,
             beforeSelection = beforeSelection,
             afterSelection = afterSelection,
-            title = "تصحيح هندسي تلقائي (${issue.code.name})",
+            title = str(R.string.vm_cmd_auto_fix_title_fmt, issue.code.name),
             description = issue.titleAr,
             category = CommandCategory.LAYOUT_MODIFICATION,
             onApplyElements = { elems, sel ->
@@ -2596,12 +2596,13 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         }
     }
 
-    fun createNewBlankProject(name: String = "تصميم مطبخ جديد") {
+    fun createNewBlankProject(name: String? = null) {
         viewModelScope.launch {
+            val projectName = name?.takeIf { it.isNotBlank() } ?: str(R.string.vm_default_project_name)
             // Phase D Slice 4 — a new blank project adopts the active
             // region's countertop height (room size/walls/finishes kept).
             val created = repository.createNewProject(
-                name,
+                projectName,
                 _uiState.value.kitchenRegion.applyToRoom(_uiState.value.project.room)
             )
             commandHistory.clear()
@@ -2674,12 +2675,12 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                         context = context,
                         file = file,
                         mimeType = com.example.core.export.ShareExportHelper.MIME_JSON,
-                        dialogTitle = "مشاركة ملف المشروع بصيغة JSON"
+                        dialogTitle = str(R.string.vm_share_json_title)
                     )
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
-                onFailure?.invoke("تعذّر تصدير ملف JSON — تحقق من مساحة التخزين وحاول مجدداً.")
+                onFailure?.invoke(str(R.string.vm_export_json_failed))
             }
         }
     }
@@ -2727,7 +2728,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                 afterElements = afterElements,
                 beforeSelection = beforeSelection,
                 afterSelection = afterSelection,
-                title = "فيلر تلقائي 1 مم (${config.wallSide.title})",
+                title = str(R.string.vm_filler_auto_title_fmt, config.wallSide.title),
                 description = result.summaryAr,
                 category = CommandCategory.LAYOUT_MODIFICATION,
                 onApplyElements = { elems, sel ->
@@ -2759,7 +2760,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         val removedCount = beforeElements.size - afterElements.size
         if (removedCount <= 0) {
             _uiState.update {
-                it.copy(safetyConstraintBanner = "لا توجد شرائح فيلر على ${wallSide.title} لإزالتها")
+                it.copy(safetyConstraintBanner = str(R.string.vm_filler_none_banner_fmt, wallSide.title))
             }
             return
         }
@@ -2772,15 +2773,15 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             afterElements = afterElements,
             beforeSelection = beforeSelection,
             afterSelection = validSelection,
-            title = "إزالة شرائح الفيلر (${wallSide.title})",
-            description = "تمت إزالة $removedCount شريحة فيلر من ${wallSide.title}",
+            title = str(R.string.vm_filler_remove_title_fmt, wallSide.title),
+            description = str(R.string.vm_filler_remove_desc_fmt, removedCount, wallSide.title),
             category = CommandCategory.ELEMENT_DELETION,
             onApplyElements = { elems, sel ->
                 _uiState.update {
                     it.copy(
                         project = it.project.copy(elements = elems),
                         selectedElementIds = sel,
-                        safetyConstraintBanner = "تمت إزالة $removedCount شريحة فيلر من ${wallSide.title}"
+                        safetyConstraintBanner = str(R.string.vm_filler_remove_desc_fmt, removedCount, wallSide.title)
                     )
                 }
             }
@@ -2841,7 +2842,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                 hasGeminiApiKey = if (provider == AiProvider.GEMINI) saved else it.hasGeminiApiKey,
                 hasGroqApiKey = if (provider == AiProvider.GROQ) saved else it.hasGroqApiKey,
                 aiDesignState = if (saved) AiDesignUiState.Idle
-                else AiDesignUiState.Error("تعذّر حفظ المفتاح على هذا الجهاز. حاول مجدداً.")
+                else AiDesignUiState.Error(str(R.string.vm_ai_key_save_failed))
             )
         }
     }
@@ -2956,7 +2957,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                 isGuestMode = true,
                 guestId = guestId,
                 currentUserUid = null,
-                currentUserDisplayName = "ضيف",
+                currentUserDisplayName = str(R.string.vm_guest_name),
                 currentUserEmail = null,
                 cloudDesigns = emptyList(),
                 cloudComponents = emptyList(),
@@ -3003,7 +3004,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                     _uiState.update { it.copy(cloudDesigns = list) }
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(cloudSyncStatusMessage = "تنبيه مزامنة السحابة: ${e.localizedMessage ?: "تعذر الاتصال"}") }
+                _uiState.update { it.copy(cloudSyncStatusMessage = str(R.string.vm_cloud_sync_warn_fmt, e.localizedMessage ?: str(R.string.vm_cloud_no_connection))) }
             }
         }
 
@@ -3020,7 +3021,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     fun saveCurrentDesignToFirestore(customTitle: String? = null) {
         val uid = _uiState.value.currentUserUid
         if (uid.isNullOrBlank()) {
-            _uiState.update { it.copy(cloudSyncStatusMessage = "يرجى تسجيل الدخول بحساب Google أولاً للمزامنة السحابية") }
+            _uiState.update { it.copy(cloudSyncStatusMessage = str(R.string.vm_cloud_signin_first)) }
             return
         }
         val repo = firestoreRepository ?: return
@@ -3031,7 +3032,7 @@ class KitchenEditorViewModel @JvmOverloads constructor(
         }
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isCloudSyncing = true, cloudSyncStatusMessage = "جاري حفظ التصميم ومكونات المطبخ في سحابة Firestore...") }
+            _uiState.update { it.copy(isCloudSyncing = true, cloudSyncStatusMessage = str(R.string.vm_cloud_saving)) }
             try {
                 val updatedProject = currentProj.copy(name = titleToSave)
                 val costDist = _uiState.value.costDistribution
@@ -3144,14 +3145,14 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                     it.copy(
                         project = updatedProject,
                         isCloudSyncing = false,
-                        cloudSyncStatusMessage = "تم حفظ المطبخ '${updatedProject.name}' ومكوناته (${updatedProject.elements.size}) في Firestore بنجاح ✓"
+                        cloudSyncStatusMessage = str(R.string.vm_cloud_saved_fmt, updatedProject.name, updatedProject.elements.size)
                     )
                 }
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
                         isCloudSyncing = false,
-                        cloudSyncStatusMessage = "فشل الحفظ السحابي: ${e.localizedMessage ?: "خطأ في الشبكة"}"
+                        cloudSyncStatusMessage = str(R.string.vm_cloud_save_failed_fmt, e.localizedMessage ?: str(R.string.vm_cloud_network_error))
                     )
                 }
             }
@@ -3174,12 +3175,12 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                     it.copy(
                         project = restored,
                         selectedElementIds = emptySet(),
-                        cloudSyncStatusMessage = "تم استرجاع التصميم '${cloudDesign.title}' من حسابك السحابي بنجاح ✓"
+                        cloudSyncStatusMessage = str(R.string.vm_cloud_restored_fmt, cloudDesign.title)
                     )
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(cloudSyncStatusMessage = "تعذر قراءة بيانات التصميم السحابي: ${e.localizedMessage}")
+                    it.copy(cloudSyncStatusMessage = str(R.string.vm_cloud_read_failed_fmt, e.localizedMessage))
                 }
             }
         }
@@ -3192,11 +3193,11 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             try {
                 repo.deleteKitchenDesign(uid, designId)
                 _uiState.update {
-                    it.copy(cloudSyncStatusMessage = "تم حذف التصميم من السحابة بنجاح")
+                    it.copy(cloudSyncStatusMessage = str(R.string.vm_cloud_deleted))
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(cloudSyncStatusMessage = "تعذر حذف التصميم السحابي: ${e.localizedMessage}")
+                    it.copy(cloudSyncStatusMessage = str(R.string.vm_cloud_delete_failed_fmt, e.localizedMessage))
                 }
             }
         }

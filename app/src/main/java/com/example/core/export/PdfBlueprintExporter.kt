@@ -8,6 +8,8 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.pdf.PdfDocument
+import androidx.annotation.StringRes
+import com.example.R
 import com.example.core.cam.ManufacturingBOMReport
 import com.example.core.cam.NestingEngine
 import com.example.core.cam.ParametricCabinet
@@ -40,6 +42,20 @@ object PdfBlueprintExporter {
     private const val PAGE_HEIGHT = 842
     private const val MARGIN = 36f
 
+    /**
+     * Optional locale-aware resolver helper (Phase E Batch 13): resolves a
+     * string resource when a resolver is supplied, else formats the Arabic
+     * fallback literal (ExportStudioDialog passes a resolver; direct callers
+     * keep the Arabic fallback — the PDF keeps Arabic when unresolved).
+     */
+    private fun pdfFmt(
+        resolve: ((Int, Array<out Any>) -> String)?,
+        @StringRes resId: Int,
+        fallback: String,
+        vararg args: Any
+    ): String =
+        resolve?.invoke(resId, args) ?: String.format(Locale.US, fallback, *args)
+
     private data class CadPoint(val x: Float, val y: Float)
 
     data class PdfExportConfig(
@@ -69,7 +85,8 @@ object PdfBlueprintExporter {
         bom: BillOfMaterials,
         cabinets: List<ParametricCabinet>,
         region: KitchenRegion = KitchenRegion.MENA_GULF,
-        config: PdfExportConfig = PdfExportConfig()
+        config: PdfExportConfig = PdfExportConfig(),
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         val document = PdfDocument()
         var pageNumber = 1
@@ -82,7 +99,7 @@ object PdfBlueprintExporter {
         if (config.includeBlueprint) {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create()
             val page = document.startPage(pageInfo)
-            drawBlueprintPage(page.canvas, project, config, pageNumber)
+            drawBlueprintPage(page.canvas, project, config, pageNumber, resolve)
             document.finishPage(page)
             pageNumber++
         }
@@ -91,7 +108,7 @@ object PdfBlueprintExporter {
         if (config.includeBom) {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create()
             val page = document.startPage(pageInfo)
-            drawBomPage(page.canvas, project, bom, manufacturingReport, config, pageNumber, region)
+            drawBomPage(page.canvas, project, bom, manufacturingReport, config, pageNumber, region, resolve)
             document.finishPage(page)
             pageNumber++
         }
@@ -100,7 +117,7 @@ object PdfBlueprintExporter {
         if (config.includeCutList && manufacturingReport != null) {
             val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create()
             val page = document.startPage(pageInfo)
-            drawCutListPage(page.canvas, project, cabinets, manufacturingReport, config, pageNumber)
+            drawCutListPage(page.canvas, project, cabinets, manufacturingReport, config, pageNumber, resolve)
             document.finishPage(page)
             pageNumber++
         }
@@ -118,6 +135,7 @@ object PdfBlueprintExporter {
     fun renderHighResBlueprintBitmap(
         project: KitchenProject,
         config: PdfExportConfig = PdfExportConfig(),
+        resolve: ((Int, Array<out Any>) -> String)? = null,
         widthPx: Int = 1785,  // 3x A4 print resolution
         heightPx: Int = 2526
     ): Bitmap {
@@ -126,7 +144,7 @@ object PdfBlueprintExporter {
         val scaleFactor = widthPx.toFloat() / PAGE_WIDTH.toFloat()
         canvas.save()
         canvas.scale(scaleFactor, scaleFactor)
-        drawBlueprintPage(canvas, project, config, pageNumber = 1)
+        drawBlueprintPage(canvas, project, config, pageNumber = 1, resolve = resolve)
         canvas.restore()
         return bitmap
     }
@@ -231,12 +249,16 @@ object PdfBlueprintExporter {
         return bitmap
     }
 
-    private fun formatLengthUnit(mm: Float, useCm: Boolean): String {
+    private fun formatLengthUnit(
+        mm: Float,
+        useCm: Boolean,
+        resolve: ((Int, Array<out Any>) -> String)? = null
+    ): String {
         return if (useCm) {
             val cm = mm / 10f
-            if (cm % 1f == 0f) "${cm.toInt()} سم" else String.format(Locale.US, "%.1f سم", cm)
+            if (cm % 1f == 0f) pdfFmt(resolve, R.string.pdf_cm_int_fmt, "%1${'$'}d سم", cm.toInt()) else pdfFmt(resolve, R.string.pdf_cm_dec_fmt, "%1${'$'}s سم", String.format(Locale.US, "%.1f", cm))
         } else {
-            "${mm.toInt()} مم"
+            pdfFmt(resolve, R.string.pdf_mm_fmt, "%1${'$'}d مم", mm.toInt())
         }
     }
 
@@ -247,7 +269,8 @@ object PdfBlueprintExporter {
         canvas: Canvas,
         project: KitchenProject,
         config: PdfExportConfig,
-        pageNumber: Int
+        pageNumber: Int,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         canvas.drawColor(Color.WHITE)
 
@@ -268,17 +291,18 @@ object PdfBlueprintExporter {
         canvas.drawRect(MARGIN + 4f, MARGIN + 4f, PAGE_WIDTH - MARGIN - 4f, PAGE_HEIGHT - MARGIN - 4f, innerBorderPaint)
 
         val activeLayersDesc = buildList {
-            if (config.includeStructuralAndOpeningsLayer) add("الطبقة الإنشائية والفتحات")
-            if (config.includeMepUtilitiesLayer) add("طبقة تمديدات الكهرباء والسباكة والغاز (سم)")
-            if (config.includeCabinetsLayer) add("طبقة الخزائن")
+            if (config.includeStructuralAndOpeningsLayer) add(pdfFmt(resolve, R.string.pdf_layer_structural, "الطبقة الإنشائية والفتحات"))
+            if (config.includeMepUtilitiesLayer) add(pdfFmt(resolve, R.string.pdf_layer_mep, "طبقة تمديدات الكهرباء والسباكة والغاز (سم)"))
+            if (config.includeCabinetsLayer) add(pdfFmt(resolve, R.string.pdf_layer_cabinets, "طبقة الخزائن"))
         }.joinToString(" + ")
 
         drawHeaderTitleBlock(
             canvas = canvas,
-            title = "المخطط الهندسي والتنفيذي للموقع (2D Blueprint - بالسنتمتر)",
-            subtitle = "${project.name} | الطبقات المفعّلة: $activeLayersDesc",
+            title = pdfFmt(resolve, R.string.pdf_blueprint_title, "المخطط الهندسي والتنفيذي للموقع (2D Blueprint - بالسنتمتر)"),
+            subtitle = pdfFmt(resolve, R.string.pdf_blueprint_subtitle_fmt, "%1${'$'}s | الطبقات المفعّلة: %2${'$'}s", project.name, activeLayersDesc),
             config = config,
-            pageNumber = pageNumber
+            pageNumber = pageNumber,
+            resolve = resolve
         )
 
         val blueprintRect = RectF(
@@ -288,25 +312,27 @@ object PdfBlueprintExporter {
             PAGE_HEIGHT - MARGIN - 165f
         )
 
-        drawCadFloorplan(canvas, project, config, blueprintRect)
+        drawCadFloorplan(canvas, project, config, blueprintRect, resolve)
 
         // Draw MEP Utilities Site Guide Table (دليل عمل تمديدات الخدمات للموقع بالسنتمتر)
         if (config.includeMepUtilitiesLayer) {
             drawMepUtilitiesSiteGuideBox(
                 canvas = canvas,
                 project = project,
-                topY = PAGE_HEIGHT - MARGIN - 155f
+                topY = PAGE_HEIGHT - MARGIN - 155f,
+                resolve = resolve
             )
         }
 
-        drawBottomTitleBlock(canvas, project, config)
+        drawBottomTitleBlock(canvas, project, config, resolve)
     }
 
     private fun drawCadFloorplan(
         canvas: Canvas,
         project: KitchenProject,
         config: PdfExportConfig,
-        viewport: RectF
+        viewport: RectF,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         val room = project.room
         val roomW = room.widthMm
@@ -432,7 +458,7 @@ object PdfBlueprintExporter {
 
             room.walls.forEach { wall ->
                 wall.openings.forEach { op ->
-                    val labelTxt = "${op.type.title} (${formatLengthUnit(op.widthMm, config.useCentimeters)})"
+                    val labelTxt = "${op.type.title} (${formatLengthUnit(op.widthMm, config.useCentimeters, resolve)})"
                     when (wall.side) {
                         WallSide.NORTH -> {
                             val (x1, y1) = cadToScreen(op.offsetMm, -wallThick)
@@ -557,7 +583,7 @@ object PdfBlueprintExporter {
                     val cx = (screenPts[0].x + screenPts[2].x) * 0.5f
                     val cy = (screenPts[0].y + screenPts[2].y) * 0.5f
                     canvas.drawText(
-                        formatLengthUnit(elem.dimensions.x, config.useCentimeters),
+                        formatLengthUnit(elem.dimensions.x, config.useCentimeters, resolve),
                         cx,
                         cy + 2.5f,
                         cabinetTextPaint
@@ -599,7 +625,7 @@ object PdfBlueprintExporter {
                     canvas.drawCircle(screenPt.x, screenPt.y, 6.5f, utilMarkerPaint)
                     canvas.drawCircle(screenPt.x, screenPt.y, 6.5f, utilStrokePaint)
                     canvas.drawText(
-                        "${pt.type.codeBadge} (${pt.offsetCm.toInt()}سم | ع:${pt.elevationCm.toInt()}سم)",
+                        pdfFmt(resolve, R.string.pdf_mep_marker_fmt, "%1${'$'}s (%2${'$'}dسم | ع:%3${'$'}dسم)", pt.type.codeBadge, pt.offsetCm.toInt(), pt.elevationCm.toInt()),
                         screenPt.x,
                         screenPt.y - 9f,
                         utilLabelPaint
@@ -632,7 +658,7 @@ object PdfBlueprintExporter {
         canvas.drawLine(sw1X, dimY, sw2X, dimY, dimLinePaint)
         canvas.drawLine(sw1X - 3f, dimY - 3f, sw1X + 3f, dimY + 3f, dimLinePaint)
         canvas.drawLine(sw2X - 3f, dimY - 3f, sw2X + 3f, dimY + 3f, dimLinePaint)
-        canvas.drawText(formatLengthUnit(roomW, config.useCentimeters), (sw1X + sw2X) * 0.5f, dimY - 4f, dimTextPaint)
+        canvas.drawText(formatLengthUnit(roomW, config.useCentimeters, resolve), (sw1X + sw2X) * 0.5f, dimY - 4f, dimTextPaint)
 
         val (dw1X, dw1Y) = cadToScreen(0f, 0f)
         val (_, dw2Y) = cadToScreen(0f, roomD)
@@ -646,16 +672,17 @@ object PdfBlueprintExporter {
 
         canvas.save()
         canvas.rotate(-90f, dimX - 6f, (dw1Y + dw2Y) * 0.5f)
-        canvas.drawText(formatLengthUnit(roomD, config.useCentimeters), dimX - 6f, (dw1Y + dw2Y) * 0.5f, dimTextPaint)
+        canvas.drawText(formatLengthUnit(roomD, config.useCentimeters, resolve), dimX - 6f, (dw1Y + dw2Y) * 0.5f, dimTextPaint)
         canvas.restore()
 
-        drawNorthArrow(canvas, viewport.right - 45f, viewport.top + 30f)
+        drawNorthArrow(canvas, viewport.right - 45f, viewport.top + 30f, resolve)
     }
 
     private fun drawMepUtilitiesSiteGuideBox(
         canvas: Canvas,
         project: KitchenProject,
-        topY: Float
+        topY: Float,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         val left = MARGIN + 12f
         val right = PAGE_WIDTH - MARGIN - 12f
@@ -670,7 +697,7 @@ object PdfBlueprintExporter {
         val itemP = Paint().apply { color = Color.rgb(15, 23, 42); textSize = 7.4f; isAntiAlias = true }
 
         canvas.drawText(
-            "جدول تمديدات الخدمات التنفيذي للموقع بالسنتمتر (الكهرباء والفيش بمنطقة الـ 60 سم، السباكة، الغاز، والتهوية):",
+            pdfFmt(resolve, R.string.pdf_mep_guide_title, "جدول تمديدات الخدمات التنفيذي للموقع بالسنتمتر (الكهرباء والفيش بمنطقة الـ 60 سم، السباكة، الغاز، والتهوية):"),
             left + 8f,
             topY + 14f,
             titleP
@@ -681,16 +708,16 @@ object PdfBlueprintExporter {
         }
 
         if (allUtilities.isEmpty()) {
-            canvas.drawText("لا توجد نقاط خدمات مضافة حالياً.", left + 8f, topY + 30f, itemP)
+            canvas.drawText(pdfFmt(resolve, R.string.pdf_mep_guide_empty, "لا توجد نقاط خدمات مضافة حالياً."), left + 8f, topY + 30f, itemP)
         } else {
             allUtilities.take(6).forEachIndexed { idx, (wallTitle, pt) ->
                 val col = idx % 2
                 val row = idx / 2
                 val x = left + 8f + col * 255f
                 val y = topY + 29f + row * 16f
-                val zoneNote = if (pt.isInBacksplash60cmZone) "[منطقة 60سم]" else ""
+                val zoneNote = if (pt.isInBacksplash60cmZone) pdfFmt(resolve, R.string.pdf_mep_zone_60, "[منطقة 60سم]") else ""
                 canvas.drawText(
-                    "• [$wallTitle] ${pt.type.arabicTitle}: بُعد ${pt.offsetCm.toInt()} سم | ارتفاع ${pt.elevationCm.toInt()} سم $zoneNote",
+                    pdfFmt(resolve, R.string.pdf_mep_item_fmt, "• [%1${'$'}s] %2${'$'}s: بُعد %3${'$'}d سم | ارتفاع %4${'$'}d سم %5${'$'}s", wallTitle, pt.type.arabicTitle, pt.offsetCm.toInt(), pt.elevationCm.toInt(), zoneNote),
                     x,
                     y,
                     itemP
@@ -699,7 +726,12 @@ object PdfBlueprintExporter {
         }
     }
 
-    private fun drawNorthArrow(canvas: Canvas, x: Float, y: Float) {
+    private fun drawNorthArrow(
+        canvas: Canvas,
+        x: Float,
+        y: Float,
+        resolve: ((Int, Array<out Any>) -> String)? = null
+    ) {
         val arrowPaint = Paint().apply {
             color = Color.rgb(30, 41, 59)
             style = Paint.Style.FILL
@@ -732,13 +764,14 @@ object PdfBlueprintExporter {
             isAntiAlias = true
         }
         canvas.drawPath(rightPath, rightPaint)
-        canvas.drawText("N (شمال)", x, y + 18f, textPaint)
+        canvas.drawText(pdfFmt(resolve, R.string.pdf_north, "N (شمال)"), x, y + 18f, textPaint)
     }
 
     private fun drawBottomTitleBlock(
         canvas: Canvas,
         project: KitchenProject,
-        config: PdfExportConfig
+        config: PdfExportConfig,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         val tbTop = PAGE_HEIGHT - MARGIN - 65f
         val tbLeft = MARGIN + 12f
@@ -770,26 +803,26 @@ object PdfBlueprintExporter {
         }
 
         // Column 1: Legend
-        canvas.drawText("دليل الرموز (Legend):", tbLeft + 8f, tbTop + 14f, labelPaint)
+        canvas.drawText(pdfFmt(resolve, R.string.pdf_legend_title, "دليل الرموز (Legend):"), tbLeft + 8f, tbTop + 14f, labelPaint)
         val legendBasePaint = Paint().apply { color = Color.rgb(22, 101, 52); style = Paint.Style.FILL }
         canvas.drawRect(tbLeft + 8f, tbTop + 22f, tbLeft + 16f, tbTop + 30f, legendBasePaint)
-        canvas.drawText("وحدة سفلية (Base)", tbLeft + 20f, tbTop + 29f, valuePaint)
+        canvas.drawText(pdfFmt(resolve, R.string.pdf_legend_base, "وحدة سفلية (Base)"), tbLeft + 20f, tbTop + 29f, valuePaint)
 
         val legendWallPaint = Paint().apply { color = Color.rgb(3, 105, 161); style = Paint.Style.FILL }
         canvas.drawRect(tbLeft + 8f, tbTop + 36f, tbLeft + 16f, tbTop + 44f, legendWallPaint)
-        canvas.drawText("وحدة علوية (+60سم)", tbLeft + 20f, tbTop + 43f, valuePaint)
+        canvas.drawText(pdfFmt(resolve, R.string.pdf_legend_wall, "وحدة علوية (+60سم)"), tbLeft + 20f, tbTop + 43f, valuePaint)
 
         // Column 2: Dimensions in cm
         val col2X = tbLeft + 155f
-        canvas.drawText("أبعاد الغرفة بالسنتمتر:", col2X, tbTop + 14f, labelPaint)
+        canvas.drawText(pdfFmt(resolve, R.string.pdf_room_dims_title, "أبعاد الغرفة بالسنتمتر:"), col2X, tbTop + 14f, labelPaint)
         canvas.drawText(
-            "العرض: ${(project.room.widthMm / 10f).toInt()} سم × العمق: ${(project.room.depthMm / 10f).toInt()} سم",
+            pdfFmt(resolve, R.string.pdf_room_dims_fmt, "العرض: %1${'$'}d سم × العمق: %2${'$'}d سم", (project.room.widthMm / 10f).toInt(), (project.room.depthMm / 10f).toInt()),
             col2X,
             tbTop + 29f,
             valuePaint
         )
         canvas.drawText(
-            "الارتفاع: ${(project.room.heightMm / 10f).toInt()} سم | الشكل: ${project.room.layoutShape.arabicTitle}",
+            pdfFmt(resolve, R.string.pdf_room_height_fmt, "الارتفاع: %1${'$'}d سم | الشكل: %2${'$'}s", (project.room.heightMm / 10f).toInt(), project.room.layoutShape.arabicTitle),
             col2X,
             tbTop + 43f,
             valuePaint
@@ -797,10 +830,10 @@ object PdfBlueprintExporter {
 
         // Column 3: Workshop Branding & Date
         val col3X = tbLeft + 345f
-        canvas.drawText("الجهة المنفذة / الورشة:", col3X, tbTop + 14f, labelPaint)
+        canvas.drawText(pdfFmt(resolve, R.string.pdf_workshop_label, "الجهة المنفذة / الورشة:"), col3X, tbTop + 14f, labelPaint)
         canvas.drawText(config.workshopName, col3X, tbTop + 29f, valuePaint)
         val dateStr = SimpleDateFormat("yyyy/MM/dd", Locale.getDefault()).format(Date(project.createdAt))
-        canvas.drawText("تاريخ الإصدار: $dateStr | الوحدات: ${project.elements.size}", col3X, tbTop + 43f, valuePaint)
+        canvas.drawText(pdfFmt(resolve, R.string.pdf_issue_date_fmt, "تاريخ الإصدار: %1${'$'}s | الوحدات: %2${'$'}d", dateStr, project.elements.size), col3X, tbTop + 43f, valuePaint)
     }
 
     // ==========================================
@@ -813,7 +846,8 @@ object PdfBlueprintExporter {
         report: ManufacturingBOMReport?,
         config: PdfExportConfig,
         pageNumber: Int,
-        region: KitchenRegion = KitchenRegion.MENA_GULF
+        region: KitchenRegion = KitchenRegion.MENA_GULF,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         canvas.drawColor(Color.WHITE)
         val borderPaint = Paint().apply {
@@ -825,10 +859,11 @@ object PdfBlueprintExporter {
 
         drawHeaderTitleBlock(
             canvas = canvas,
-            title = "جدول حصر الكميات والمواد (Bill of Materials - BOM)",
-            subtitle = "${project.name} - تفصيل البنود، الأبعاد والخامات ومؤشرات القياس",
+            title = pdfFmt(resolve, R.string.pdf_bom_title, "جدول حصر الكميات والمواد (Bill of Materials - BOM)"),
+            subtitle = pdfFmt(resolve, R.string.pdf_bom_subtitle_fmt, "%1${'$'}s - تفصيل البنود، الأبعاد والخامات ومؤشرات القياس", project.name),
             config = config,
-            pageNumber = pageNumber
+            pageNumber = pageNumber,
+            resolve = resolve
         )
 
         var curY = MARGIN + 62f
@@ -853,7 +888,8 @@ object PdfBlueprintExporter {
                 width = (PAGE_WIDTH - MARGIN - 12f) - (MARGIN + 12f + imgW + 12f),
                 height = imgH,
                 bom = bom,
-                report = report
+                report = report,
+                resolve = resolve
             )
             curY += imgH + 16f
         } else {
@@ -864,7 +900,8 @@ object PdfBlueprintExporter {
                 width = PAGE_WIDTH - (MARGIN * 2f) - 24f,
                 height = 70f,
                 bom = bom,
-                report = report
+                report = report,
+                resolve = resolve
             )
             curY += 84f
         }
@@ -875,7 +912,7 @@ object PdfBlueprintExporter {
             isFakeBoldText = true
             isAntiAlias = true
         }
-        canvas.drawText("قائمة بنود الوحدات والخزائن في المشروع:", MARGIN + 12f, curY, sectionTitlePaint)
+        canvas.drawText(pdfFmt(resolve, R.string.pdf_bom_section, "قائمة بنود الوحدات والخزائن في المشروع:"), MARGIN + 12f, curY, sectionTitlePaint)
         curY += 12f
 
         val tableLeft = MARGIN + 12f
@@ -892,7 +929,7 @@ object PdfBlueprintExporter {
             isFakeBoldText = true
             isAntiAlias = true
         }
-        val headers = listOf("م", "اسم العنصر / الوحدة", "الكود", "العدد", "الأبعاد (عرض×ارتفاع×عمق)", "الخامة / التشطيب", "الفئة")
+        val headers = listOf(pdfFmt(resolve, R.string.pdf_col_index, "م"), pdfFmt(resolve, R.string.pdf_col_item_name, "اسم العنصر / الوحدة"), pdfFmt(resolve, R.string.pdf_col_code, "الكود"), pdfFmt(resolve, R.string.pdf_col_count, "العدد"), pdfFmt(resolve, R.string.pdf_col_dims, "الأبعاد (عرض×ارتفاع×عمق)"), pdfFmt(resolve, R.string.pdf_col_finish, "الخامة / التشطيب"), pdfFmt(resolve, R.string.pdf_col_category, "الفئة"))
 
         var cX = tableLeft
         headers.forEachIndexed { i, title ->
@@ -937,14 +974,14 @@ object PdfBlueprintExporter {
         if (bom.matchedAccessories.isNotEmpty()) {
             curY += 14f
             canvas.drawText(
-                "مكتبة الإكسسوارات الداخلية الذكية المرتبطة بالوحدات (${bom.totalAccessoriesCount} قطعة):",
+                pdfFmt(resolve, R.string.pdf_acc_title_fmt, "مكتبة الإكسسوارات الداخلية الذكية المرتبطة بالوحدات (%1${'$'}d قطعة):", bom.totalAccessoriesCount),
                 tableLeft,
                 curY,
                 sectionTitlePaint
             )
             curY += 8f
             canvas.drawRect(tableLeft, curY, tableLeft + tableWidth, curY + rowHeight, headerFill)
-            val accHeaders = listOf("م", "اسم الإكسسوار الداخلي الذكي", "الكود", "العدد", "المقاس (مم)", "الوحدات المتوافقة", "التكلفة")
+            val accHeaders = listOf(pdfFmt(resolve, R.string.pdf_col_index, "م"), pdfFmt(resolve, R.string.pdf_acc_col_name, "اسم الإكسسوار الداخلي الذكي"), pdfFmt(resolve, R.string.pdf_col_code, "الكود"), pdfFmt(resolve, R.string.pdf_col_count, "العدد"), pdfFmt(resolve, R.string.pdf_acc_col_size, "المقاس (مم)"), pdfFmt(resolve, R.string.pdf_acc_col_units, "الوحدات المتوافقة"), pdfFmt(resolve, R.string.pdf_acc_col_cost, "التكلفة"))
             var accX = tableLeft
             accHeaders.forEachIndexed { i, t ->
                 canvas.drawText(t, accX + 4f, curY + 12f, headerTextPaint)
@@ -978,7 +1015,7 @@ object PdfBlueprintExporter {
 
         if (report != null) {
             curY += 12f
-            drawCostBreakdownBox(canvas, tableLeft, curY, tableWidth, report, region)
+            drawCostBreakdownBox(canvas, tableLeft, curY, tableWidth, report, region, resolve)
         }
     }
 
@@ -989,18 +1026,19 @@ object PdfBlueprintExporter {
         width: Float,
         height: Float,
         bom: BillOfMaterials,
-        report: ManufacturingBOMReport?
+        report: ManufacturingBOMReport?,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         val cardCount = 4
         val gap = 6f
         val cardW = (width - (gap * (cardCount - 1))) / cardCount
 
         val kpis = listOf(
-            Pair("إجمالي الوحدات", "${bom.totalCabinetsCount} خزانة"),
-            Pair("الأمتار الطولية", String.format(Locale.US, "%.1f م طولي", bom.totalLinearMeters)),
-            Pair("مسطح الرخام", String.format(Locale.US, "%.2f م²", bom.countertopAreaSquareMeters)),
+            Pair(pdfFmt(resolve, R.string.pdf_kpi_total_units, "إجمالي الوحدات"), pdfFmt(resolve, R.string.pdf_kpi_total_cabinets_fmt, "%1${'$'}d خزانة", bom.totalCabinetsCount)),
+            Pair(pdfFmt(resolve, R.string.pdf_kpi_linear_meters, "الأمتار الطولية"), pdfFmt(resolve, R.string.pdf_kpi_meters_fmt, "%1${'$'}s م طولي", String.format(Locale.US, "%.1f", bom.totalLinearMeters))),
+            Pair(pdfFmt(resolve, R.string.pdf_kpi_countertop, "مسطح الرخام"), pdfFmt(resolve, R.string.pdf_kpi_area_fmt, "%1${'$'}s م²", String.format(Locale.US, "%.2f", bom.countertopAreaSquareMeters))),
             Pair(
-                "استغلال الخشب",
+                pdfFmt(resolve, R.string.pdf_kpi_wood_use, "استغلال الخشب"),
                 if (report != null) String.format(Locale.US, "%.1f%%", report.overallWoodUtilizationPct) else "92.4%"
             )
         )
@@ -1027,7 +1065,8 @@ object PdfBlueprintExporter {
         top: Float,
         width: Float,
         report: ManufacturingBOMReport,
-        region: KitchenRegion = KitchenRegion.MENA_GULF
+        region: KitchenRegion = KitchenRegion.MENA_GULF,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         val boxH = 50f
         val boxPaint = Paint().apply { color = Color.rgb(240, 253, 250); style = Paint.Style.FILL }
@@ -1039,15 +1078,12 @@ object PdfBlueprintExporter {
         val bodyP = Paint().apply { color = Color.rgb(19, 78, 74); textSize = 8f; isAntiAlias = true }
         val totalP = Paint().apply { color = Color.rgb(15, 118, 110); textSize = 11f; isFakeBoldText = true; isAntiAlias = true }
 
-        canvas.drawText("ملخص التكاليف التقديرية للتصنيع:", left + 10f, top + 16f, titleP)
-        val details = "الألواح: ${RegionCurrency.formatCost(report.estimatedWoodCost, region)} | " +
-            "الألمنيوم: ${RegionCurrency.formatCost(report.estimatedAluminumCost, region)} | " +
-            "شريط الحواف: ${RegionCurrency.formatCost(report.estimatedEdgeBandingCost, region)} | " +
-            "الإكسسوارات والمفصلات: ${RegionCurrency.formatCost(report.estimatedHardwareCost, region)}"
+        canvas.drawText(pdfFmt(resolve, R.string.pdf_cost_title, "ملخص التكاليف التقديرية للتصنيع:"), left + 10f, top + 16f, titleP)
+        val details = pdfFmt(resolve, R.string.pdf_cost_details_fmt, "الألواح: %1${'$'}s | الألمنيوم: %2${'$'}s | شريط الحواف: %3${'$'}s | الإكسسوارات والمفصلات: %4${'$'}s", RegionCurrency.formatCost(report.estimatedWoodCost, region), RegionCurrency.formatCost(report.estimatedAluminumCost, region), RegionCurrency.formatCost(report.estimatedEdgeBandingCost, region), RegionCurrency.formatCost(report.estimatedHardwareCost, region))
         canvas.drawText(details, left + 10f, top + 34f, bodyP)
 
         canvas.drawText(
-            "الإجمالي التقديري: ${RegionCurrency.formatCost(report.estimatedTotalCost, region)}",
+            pdfFmt(resolve, R.string.pdf_cost_total_fmt, "الإجمالي التقديري: %1${'$'}s", RegionCurrency.formatCost(report.estimatedTotalCost, region)),
             left + width - 180f, top + 30f, totalP
         )
     }
@@ -1061,7 +1097,8 @@ object PdfBlueprintExporter {
         cabinets: List<ParametricCabinet>,
         report: ManufacturingBOMReport,
         config: PdfExportConfig,
-        pageNumber: Int
+        pageNumber: Int,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         canvas.drawColor(Color.WHITE)
         val borderPaint = Paint().apply {
@@ -1073,10 +1110,11 @@ object PdfBlueprintExporter {
 
         drawHeaderTitleBlock(
             canvas = canvas,
-            title = "قائمة القص والتعشيق الصناعي (CAM Cutting List)",
-            subtitle = "${project.name} - تفصيل جوانب وأرضيات وسخات الميلامين ومقاسات الألمنيوم",
+            title = pdfFmt(resolve, R.string.pdf_cut_title, "قائمة القص والتعشيق الصناعي (CAM Cutting List)"),
+            subtitle = pdfFmt(resolve, R.string.pdf_cut_subtitle_fmt, "%1${'$'}s - تفصيل جوانب وأرضيات وسخات الميلامين ومقاسات الألمنيوم", project.name),
             config = config,
-            pageNumber = pageNumber
+            pageNumber = pageNumber,
+            resolve = resolve
         )
 
         var curY = MARGIN + 62f
@@ -1092,22 +1130,22 @@ object PdfBlueprintExporter {
         val camTitleP = Paint().apply { color = Color.rgb(67, 56, 202); textSize = 8.5f; isFakeBoldText = true; isAntiAlias = true }
         val camBodyP = Paint().apply { color = Color.rgb(49, 46, 129); textSize = 8f; isAntiAlias = true }
 
-        canvas.drawText("مؤشرات القص وتوفير الخامات (2D Guillotine Nesting):", contentLeft + 10f, curY + 16f, camTitleP)
-        val line1 = "ألواح الميلامين: ${report.totalMdf18Sheets} لوح (2440×1220 مم) | ألواح الظهر: ${report.totalMdf8Sheets} لوح | بروفيل ألمنيوم 6م: ${report.totalAluminumBarsCount} قضيب"
-        val line2 = "نسبة الاستغلال: ${String.format(Locale.US, "%.1f%%", report.overallWoodUtilizationPct)} | نسبة الهدر: ${String.format(Locale.US, "%.1f%%", report.overallWoodWastePct)} | ألمنيوم بالمتر الطولي: ${String.format(Locale.US, "%.2f م.ط", report.aluminumSummary.totalMetersWithWaste)}"
+        canvas.drawText(pdfFmt(resolve, R.string.pdf_cam_card_title, "مؤشرات القص وتوفير الخامات (2D Guillotine Nesting):"), contentLeft + 10f, curY + 16f, camTitleP)
+        val line1 = pdfFmt(resolve, R.string.pdf_cam_line1_fmt, "ألواح الميلامين: %1${'$'}d لوح (2440×1220 مم) | ألواح الظهر: %2${'$'}d لوح | بروفيل ألمنيوم 6م: %3${'$'}d قضيب", report.totalMdf18Sheets, report.totalMdf8Sheets, report.totalAluminumBarsCount)
+        val line2 = pdfFmt(resolve, R.string.pdf_cam_line2_fmt, "نسبة الاستغلال: %1${'$'}s | نسبة الهدر: %2${'$'}s | ألمنيوم بالمتر الطولي: %3${'$'}s", String.format(Locale.US, "%.1f%%", report.overallWoodUtilizationPct), String.format(Locale.US, "%.1f%%", report.overallWoodWastePct), String.format(Locale.US, "%.2f م.ط", report.aluminumSummary.totalMetersWithWaste))
         canvas.drawText(line1, contentLeft + 10f, curY + 30f, camBodyP)
         canvas.drawText(line2, contentLeft + 10f, curY + 41f, camBodyP)
         curY += camCardH + 14f
 
-        val allParts = cabinets.flatMap { it.generateCarcassCutParts() }
+        val allParts = cabinets.flatMap { it.generateCarcassCutParts(resolve) }
 
         val sectionTitleP = Paint().apply { color = Color.rgb(15, 23, 42); textSize = 10f; isFakeBoldText = true; isAntiAlias = true }
-        canvas.drawText("جدول تفصيل القطع والألواح المستطيلة (الجوانب، الأرضيات، السخات، والظهر):", contentLeft, curY, sectionTitleP)
+        canvas.drawText(pdfFmt(resolve, R.string.pdf_cut_section, "جدول تفصيل القطع والألواح المستطيلة (الجوانب، الأرضيات، السخات، والظهر):"), contentLeft, curY, sectionTitleP)
         curY += 10f
 
         val rowH = 17f
         val colWidths = floatArrayOf(24f, 160f, 60f, 60f, 45f, 32f, 75f, 40f)
-        val headers = listOf("م", "اسم القطعة الهيكلية", "الطول مم", "العرض مم", "السماكة", "العدد", "شريط الحواف", "الثمرة")
+        val headers = listOf(pdfFmt(resolve, R.string.pdf_col_index, "م"), pdfFmt(resolve, R.string.pdf_cut_col_part, "اسم القطعة الهيكلية"), pdfFmt(resolve, R.string.pdf_cut_col_length, "الطول مم"), pdfFmt(resolve, R.string.pdf_cut_col_width, "العرض مم"), pdfFmt(resolve, R.string.pdf_cut_col_thickness, "السماكة"), pdfFmt(resolve, R.string.pdf_col_count, "العدد"), pdfFmt(resolve, R.string.pdf_cut_col_edge, "شريط الحواف"), pdfFmt(resolve, R.string.pdf_cut_col_grain, "الثمرة"))
 
         val headerFill = Paint().apply { color = Color.rgb(241, 245, 249); style = Paint.Style.FILL }
         canvas.drawRect(contentLeft, curY, contentLeft + contentWidth, curY + rowH, headerFill)
@@ -1136,10 +1174,10 @@ object PdfBlueprintExporter {
                 part.partName,
                 "${part.lengthMm.toInt()}",
                 "${part.widthMm.toInt()}",
-                "${part.thicknessMm.toInt()} مم",
+                pdfFmt(resolve, R.string.pdf_mm_fmt, "%1${'$'}d مم", part.thicknessMm.toInt()),
                 "${part.quantity}",
-                "${part.edgeBandingSides} أضلاع",
-                if (part.isGrainDirectionMatters) "طولي" else "حر"
+                pdfFmt(resolve, R.string.pdf_cut_edges_fmt, "%1${'$'}d أضلاع", part.edgeBandingSides),
+                if (part.isGrainDirectionMatters) pdfFmt(resolve, R.string.pdf_cut_grain_long, "طولي") else pdfFmt(resolve, R.string.pdf_cut_grain_free, "حر")
             )
             values.forEachIndexed { cI, v ->
                 canvas.drawText(v, cX + 4f, curY + 11.5f, cellP)
@@ -1150,7 +1188,7 @@ object PdfBlueprintExporter {
         canvas.drawLine(contentLeft, curY, contentLeft + contentWidth, curY, gridP)
 
         curY += 12f
-        drawHardwareSummaryBox(canvas, contentLeft, curY, contentWidth, report.hardwareList)
+        drawHardwareSummaryBox(canvas, contentLeft, curY, contentWidth, report.hardwareList, resolve)
     }
 
     private fun drawHardwareSummaryBox(
@@ -1158,7 +1196,8 @@ object PdfBlueprintExporter {
         left: Float,
         top: Float,
         width: Float,
-        hardwareList: Map<String, Int>
+        hardwareList: Map<String, Int>,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         val boxH = 46f
         val boxFill = Paint().apply { color = Color.rgb(254, 242, 242); style = Paint.Style.FILL }
@@ -1169,7 +1208,7 @@ object PdfBlueprintExporter {
         val titleP = Paint().apply { color = Color.rgb(159, 18, 57); textSize = 8.5f; isFakeBoldText = true; isAntiAlias = true }
         val bodyP = Paint().apply { color = Color.rgb(136, 19, 55); textSize = 7.5f; isAntiAlias = true }
 
-        canvas.drawText("قائمة الإكسسوارات والمفصلات المطلوبة للتجميع:", left + 10f, top + 15f, titleP)
+        canvas.drawText(pdfFmt(resolve, R.string.pdf_hw_title, "قائمة الإكسسوارات والمفصلات المطلوبة للتجميع:"), left + 10f, top + 15f, titleP)
         val itemsStr = hardwareList.entries.take(4).joinToString("  •  ") { "${it.key}: ${it.value}" }
         canvas.drawText(itemsStr, left + 10f, top + 31f, bodyP)
     }
@@ -1179,7 +1218,8 @@ object PdfBlueprintExporter {
         title: String,
         subtitle: String,
         config: PdfExportConfig,
-        pageNumber: Int
+        pageNumber: Int,
+        resolve: ((Int, Array<out Any>) -> String)? = null
     ) {
         val titlePaint = Paint().apply {
             color = Color.rgb(15, 23, 42)
@@ -1219,7 +1259,7 @@ object PdfBlueprintExporter {
         canvas.drawText(title, textStartX, MARGIN + 24f, titlePaint)
         canvas.drawText(subtitle, textStartX, MARGIN + 39f, subtitlePaint)
         canvas.drawText(config.workshopName, PAGE_WIDTH - MARGIN - 12f, MARGIN + 24f, workshopPaint)
-        canvas.drawText("صفحة $pageNumber من 3", PAGE_WIDTH - MARGIN - 12f, MARGIN + 39f, pageNumPaint)
+        canvas.drawText(pdfFmt(resolve, R.string.pdf_page_fmt, "صفحة %1${'$'}d من 3", pageNumber), PAGE_WIDTH - MARGIN - 12f, MARGIN + 39f, pageNumPaint)
 
         val linePaint = Paint().apply {
             color = Color.rgb(226, 232, 240)

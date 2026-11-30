@@ -1,6 +1,8 @@
 package com.example.core.ai
 
 import android.util.Log
+import androidx.annotation.StringRes
+import com.example.R
 import com.example.core.math.Vector3
 import com.example.domain.model.KitchenElement
 import com.example.domain.model.KitchenElementType
@@ -23,6 +25,8 @@ enum class KitchenAiStylePreference(
     val id: String,
     val arabicTitle: String,
     val subtitleAr: String,
+    val titleRes: Int,
+    val subtitleRes: Int,
     val defaultCabinetMaterial: MaterialFinish,
     val defaultUpperMaterial: MaterialFinish,
     val defaultCountertop: MaterialFinish,
@@ -33,6 +37,8 @@ enum class KitchenAiStylePreference(
         id = "ROYAL_OAK",
         arabicTitle = "ملكي خشب بلوط طبيعي ورمادي أنثراسايت",
         subtitleAr = "خزائن تاج مزدوجة للسقف مع فيترينة زجاج مدخن وإضاءة 3000K",
+        titleRes = R.string.gem_style_royal_title,
+        subtitleRes = R.string.gem_style_royal_sub,
         defaultCabinetMaterial = MaterialFinish.NATURAL_OAK,
         defaultUpperMaterial = MaterialFinish.CHARCOAL_MATTE,
         defaultCountertop = MaterialFinish.BLACK_GRANITE,
@@ -43,6 +49,8 @@ enum class KitchenAiStylePreference(
         id = "CHAMPAGNE_LUXURY",
         arabicTitle = "شامبين أكريليك فاخر وذهبي مصقول",
         subtitleAr = "واجهات لامعة شامبين وكابوتشينو مع بار إفطار مضاء",
+        titleRes = R.string.gem_style_champagne_title,
+        subtitleRes = R.string.gem_style_champagne_sub,
         defaultCabinetMaterial = MaterialFinish.CHAMPAGNE_GLOSS,
         defaultUpperMaterial = MaterialFinish.CAPPUCCINO_MATTE,
         defaultCountertop = MaterialFinish.CARRARA_MARBLE,
@@ -53,6 +61,8 @@ enum class KitchenAiStylePreference(
         id = "MINIMALIST_WHITE",
         arabicTitle = "مودرن مينيمال أبيض لامع ورخام كرارا",
         subtitleAr = "تصميم عصري مشرق بدون مقابض بارزة ومثلث عمل مثالي",
+        titleRes = R.string.gem_style_minimal_title,
+        subtitleRes = R.string.gem_style_minimal_sub,
         defaultCabinetMaterial = MaterialFinish.WHITE_HIGH_GLOSS,
         defaultUpperMaterial = MaterialFinish.WHITE_HIGH_GLOSS,
         defaultCountertop = MaterialFinish.CARRARA_MARBLE,
@@ -63,6 +73,8 @@ enum class KitchenAiStylePreference(
         id = "INDUSTRIAL_WALNUT",
         arabicTitle = "كلاسيك عصري جوز داكن وستانلس ستيل",
         subtitleAr = "فخامة خشب الجوز الأمريكي مع جزيرة عمل احترافية",
+        titleRes = R.string.gem_style_walnut_title,
+        subtitleRes = R.string.gem_style_walnut_sub,
         defaultCabinetMaterial = MaterialFinish.WALNUT_DARK,
         defaultUpperMaterial = MaterialFinish.SMOKED_GLASS_ALU,
         defaultCountertop = MaterialFinish.BLACK_GRANITE,
@@ -73,12 +85,22 @@ enum class KitchenAiStylePreference(
         id = "SAGE_GREEN",
         arabicTitle = "أخضر ميرمية هادئ (Sage Green) ورخام أبيض",
         subtitleAr = "طابع أوروبي دافئ مريح للعين مع إضاءة طبيعية",
+        titleRes = R.string.gem_style_sage_title,
+        subtitleRes = R.string.gem_style_sage_sub,
         defaultCabinetMaterial = MaterialFinish.SAGE_GREEN,
         defaultUpperMaterial = MaterialFinish.WHITE_HIGH_GLOSS,
         defaultCountertop = MaterialFinish.CARRARA_MARBLE,
         defaultFloor = MaterialFinish.PARQUET_OAK_FLOOR,
         promptGuidance = "Soft Mediterranean Sage Green base units, crisp White upper units, Carrara Marble countertops, ergonomic work triangle."
     )
+
+    /**
+     * Locale-aware title: resolves [titleRes] when a resolver is supplied,
+     * else the Arabic [arabicTitle] (the AI prompt keeps the Arabic title —
+     * prompts are model instructions, never migrated).
+     */
+    fun title(resolve: ((Int, Array<out Any>) -> String)? = null): String =
+        resolve?.invoke(titleRes, emptyArray<Any>()) ?: arabicTitle
 }
 
 /**
@@ -119,7 +141,21 @@ sealed interface AiDesignUiState {
  * (responseMimeType application/json) and the parser tolerates markdown
  * fences around it, via [GeminiDirectClient.extractJsonObject].
  */
-class GeminiKitchenDesignService {
+class GeminiKitchenDesignService(
+    private val resolve: ((Int, Array<out Any>) -> String)? = null
+) {
+    /**
+     * Optional locale-aware resolver helper (Phase E Batch 13): resolves a
+     * string resource when a resolver is supplied, else formats the Arabic
+     * fallback literal (the ViewModel passes a resolver; direct callers keep
+     * the Arabic fallback).
+     */
+    private fun gemFmt(
+        @StringRes resId: Int,
+        fallback: String,
+        vararg args: Any
+    ): String =
+        resolve?.invoke(resId, args) ?: String.format(java.util.Locale.US, fallback, *args)
 
     suspend fun generateKitchenDesign(
         roomWidthMm: Float,
@@ -140,7 +176,7 @@ class GeminiKitchenDesignService {
         // surfacing a raw English exception (the old Firebase error).
         if (apiKey.isBlank()) {
             return AiDesignUiState.Error(
-                "التوليد عبر ${provider.arabicTitle} يحتاج مفتاحاً مجانياً: ${provider.keySourceAr} ثم اضغط توليد."
+                gemFmt(R.string.gem_generate_needs_key_fmt, "التوليد عبر %1${'$'}s يحتاج مفتاحاً مجانياً: %2${'$'}s ثم اضغط توليد.", provider.arabicTitle, provider.keySourceAr)
             )
         }
 
@@ -178,7 +214,7 @@ class GeminiKitchenDesignService {
                 is AiDirectResult.Failure -> mapFailureToError(result, provider)
                 is AiDirectResult.Success -> {
                     if (result.jsonText.isBlank()) {
-                        AiDesignUiState.Error("أرجع النموذج استجابة فارغة. يرجى المحاولة مرة أخرى.")
+                        AiDesignUiState.Error(gemFmt(R.string.gem_empty_response, "أرجع النموذج استجابة فارغة. يرجى المحاولة مرة أخرى."))
                     } else {
                         parseStructuredKitchenResponse(
                             jsonString = result.jsonText,
@@ -193,12 +229,12 @@ class GeminiKitchenDesignService {
             }
         } catch (e: TimeoutCancellationException) {
             Log.e(TAG, "Gemini kitchen design generation timed out", e)
-            AiDesignUiState.Error("انتهت مهلة توليد التصميم عبر الذكاء الاصطناعي (60 ثانية). يرجى المحاولة مجدداً.")
+            AiDesignUiState.Error(gemFmt(R.string.gem_timeout, "انتهت مهلة توليد التصميم عبر الذكاء الاصطناعي (60 ثانية). يرجى المحاولة مجدداً."))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Gemini kitchen design generation failed", e)
-            AiDesignUiState.Error("تعذر الاتصال بخدمة Gemini AI لتوليد تصميم المطبخ. تحقق من الإنترنت والمفتاح ثم حاول مجدداً.")
+            AiDesignUiState.Error(gemFmt(R.string.gem_connect_failed, "تعذر الاتصال بخدمة Gemini AI لتوليد تصميم المطبخ. تحقق من الإنترنت والمفتاح ثم حاول مجدداً."))
         }
     }
 
@@ -206,19 +242,19 @@ class GeminiKitchenDesignService {
     private fun mapFailureToError(failure: AiDirectResult.Failure, provider: AiProvider): AiDesignUiState.Error {
         val message = when (failure.kind) {
             AiDirectFailure.INVALID_KEY ->
-                "المفتاح غير صحيح أو غير مفعّل. تأكد من نسخه كاملاً من ${provider.keySourceShort} والصقه مجدداً."
+                gemFmt(R.string.gem_invalid_key_fmt, "المفتاح غير صحيح أو غير مفعّل. تأكد من نسخه كاملاً من %1${'$'}s والصقه مجدداً.", provider.keySourceShort)
             AiDirectFailure.QUOTA_EXCEEDED ->
-                "انتهت حصة المفتاح المجاني لهذه الدقيقة/اليوم. انتظر قليلاً ثم حاول مجدداً."
+                gemFmt(R.string.gem_quota, "انتهت حصة المفتاح المجاني لهذه الدقيقة/اليوم. انتظر قليلاً ثم حاول مجدداً.")
             AiDirectFailure.MODEL_UNAVAILABLE ->
-                "نماذج Gemini المجانية غير متاحة حالياً. حاول مجدداً بعد قليل."
+                gemFmt(R.string.gem_models_unavailable, "نماذج Gemini المجانية غير متاحة حالياً. حاول مجدداً بعد قليل.")
             AiDirectFailure.NETWORK ->
-                "تعذّر الاتصال بالإنترنت. تحقق من الاتصال ثم حاول مجدداً."
+                gemFmt(R.string.gem_no_internet, "تعذّر الاتصال بالإنترنت. تحقق من الاتصال ثم حاول مجدداً.")
             AiDirectFailure.TIMEOUT ->
-                "انتهت مهلة توليد التصميم عبر الذكاء الاصطناعي (60 ثانية). يرجى المحاولة مجدداً."
+                gemFmt(R.string.gem_timeout, "انتهت مهلة توليد التصميم عبر الذكاء الاصطناعي (60 ثانية). يرجى المحاولة مجدداً.")
             AiDirectFailure.EMPTY_RESPONSE ->
-                "أرجع النموذج استجابة فارغة. يرجى المحاولة مرة أخرى."
+                gemFmt(R.string.gem_empty_response, "أرجع النموذج استجابة فارغة. يرجى المحاولة مرة أخرى.")
             AiDirectFailure.SERVER_ERROR ->
-                "تعذّر توليد التصميم حالياً (خطأ من الخدمة). حاول مجدداً."
+                gemFmt(R.string.gem_service_error, "تعذّر توليد التصميم حالياً (خطأ من الخدمة). حاول مجدداً.")
         }
         return AiDesignUiState.Error(message)
     }
@@ -232,7 +268,7 @@ class GeminiKitchenDesignService {
         stylePreference: KitchenAiStylePreference
     ): AiDesignUiState {
         val json = JSONObject(jsonString)
-        val proposalTitle = json.optString("proposalTitleAr", "تصميم مطبخ ذكي - ${stylePreference.arabicTitle}")
+        val proposalTitle = json.optString("proposalTitleAr", gemFmt(R.string.gem_fallback_title_fmt, "تصميم مطبخ ذكي - %1${'$'}s", stylePreference.title(resolve)))
         val architecturalSummary = json.optString("architecturalSummaryAr", "")
         val ergonomicNotes = json.optString("ergonomicNotesAr", "")
         val lightingRecommendation = json.optString("lightingRecommendationAr", "")
@@ -318,7 +354,7 @@ class GeminiKitchenDesignService {
         // back. An empty design is an error, not a success.
         if (parsedElements.isEmpty()) {
             return AiDesignUiState.Error(
-                "الذكاء الاصطناعي لم يولّد أي وحدة — جرّب وصفاً أدق للمطبخ (المقاسات والأسلوب) أو أعد المحاولة."
+                gemFmt(R.string.gem_no_units, "الذكاء الاصطناعي لم يولّد أي وحدة — جرّب وصفاً أدق للمطبخ (المقاسات والأسلوب) أو أعد المحاولة.")
             )
         }
 
