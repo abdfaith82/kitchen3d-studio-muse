@@ -80,7 +80,26 @@ class GlobalSettingsController(
         markSettingsTouched()
         holder.stateFlow.update { it.copy(appLanguage = language) }
         // Slice 6 — persist so the choice survives a restart.
-        scope.launch { settingsRepository.setLanguage(language) }
+        // Phase D Slice 3 — only AFTER the write lands, raise the one-shot
+        // recreate request: MainActivity recreates the Activity and
+        // attachBaseContext re-reads the persisted language, so the new
+        // resources are guaranteed to be in effect. The guard keeps a
+        // superseded pick (user tapped twice fast) from requesting a
+        // recreate for the stale language.
+        scope.launch {
+            settingsRepository.setLanguage(language)
+            if (holder.stateFlow.value.appLanguage == language) {
+                holder.stateFlow.update { it.copy(localeRecreateRequest = language) }
+            }
+        }
+    }
+
+    /**
+     * Phase D Slice 3 — MainActivity clears the one-shot recreate request
+     * before calling `Activity.recreate()`, so the switch cannot loop.
+     */
+    fun consumeLocaleRecreateRequest() {
+        holder.stateFlow.update { it.copy(localeRecreateRequest = null) }
     }
 
     fun setKitchenRegion(region: KitchenRegion) {
@@ -97,7 +116,15 @@ class GlobalSettingsController(
             )
         }
         // Slice 6 — persist region + its implied language/units/currency atomically.
-        scope.launch { settingsRepository.setRegion(region) }
+        // Phase D Slice 3 — a region pick also changes the language, so it
+        // raises the same one-shot recreate request once the write lands
+        // (same guard as setAppLanguage: skip if a newer pick superseded it).
+        scope.launch {
+            settingsRepository.setRegion(region)
+            if (holder.stateFlow.value.appLanguage == region.defaultLanguage) {
+                holder.stateFlow.update { it.copy(localeRecreateRequest = region.defaultLanguage) }
+            }
+        }
     }
 
     /**

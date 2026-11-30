@@ -925,6 +925,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
 
     fun setAppLanguage(language: AppLanguage) = settingsController.setAppLanguage(language)
 
+    /** Phase D Slice 3 — clear the one-shot locale recreate request (MainActivity calls this before Activity.recreate()). */
+    fun consumeLocaleRecreateRequest() = settingsController.consumeLocaleRecreateRequest()
+
     /** Phase B Slice 3 — delegate the Filament live-view flag toggle. */
     fun setFilamentLiveEnabled(enabled: Boolean) = settingsController.setFilamentLiveEnabled(enabled)
 

@@ -43,6 +43,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import com.example.core.ai.configureAppCheck
+import com.example.core.i18n.AppLocaleSwitcher
 import com.example.core.auth.GuestAuthPolicy
 import com.example.core.auth.GuestSession
 import com.example.di.AppContainer
@@ -183,6 +184,16 @@ class MainActivity : ComponentActivity() {
         appContainer.editorViewModelFactory()
     }
 
+    // Phase D Slice 3 — apply the persisted language BEFORE any UI is
+    // shown, so a restart keeps the chosen language (not the device
+    // locale). The DataStore read is a single tiny local file read; any
+    // failure falls back to Arabic inside AppLocaleSwitcher.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(
+            AppLocaleSwitcher.wrap(newBase, AppLocaleSwitcher.readPersistedLanguage(newBase))
+        )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -221,6 +232,21 @@ fun KitchenAppRoot(viewModel: KitchenEditorViewModel) {
     var isSigningIn by remember { mutableStateOf(false) }
     var showExitConfirm by remember { mutableStateOf(false) }
     val studioState by viewModel.uiState.collectAsState()
+
+    // Phase D Slice 3 — runtime locale switch: the ViewModel raises the
+    // one-shot request only after the new language is persisted. Clear it
+    // FIRST, then recreate: the Activity-scoped ViewModel (and its
+    // Room-backed project) survives the recreation, and attachBaseContext
+    // re-applies the persisted language so resources re-resolve. The
+    // Global Studio dialog reopens afterwards (activeDialog lives in the
+    // ViewModel) in the new language.
+    val localeRecreateRequest = studioState.localeRecreateRequest
+    LaunchedEffect(localeRecreateRequest) {
+        if (localeRecreateRequest != null) {
+            viewModel.consumeLocaleRecreateRequest()
+            context.findActivity().recreate()
+        }
+    }
 
     // v1.4 — the system back button never exits the app silently (the #1
     // complaint from the videos: one accidental back press lost the session).

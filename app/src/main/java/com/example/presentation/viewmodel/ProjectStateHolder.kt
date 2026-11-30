@@ -179,6 +179,13 @@ data class KitchenEditorUiState(
     val unitSystem: MeasurementUnitSystem = MeasurementUnitSystem.METRIC,
     // Global Studio v2.0 — language / region / photorealism state.
     val appLanguage: AppLanguage = AppLanguage.ARABIC,
+    // Phase D Slice 3 — one-shot locale-switch request: raised only AFTER
+    // the new language has been PERSISTED (never before), consumed by
+    // MainActivity which clears it and recreates the Activity so resources
+    // re-resolve in the new language. Null = no switch pending. The
+    // ViewModel survives the recreate, so the current project (Room-backed
+    // uiState.project) is untouched by the switch.
+    val localeRecreateRequest: AppLanguage? = null,
     val kitchenRegion: KitchenRegion = KitchenRegion.MENA_GULF,
     // Slice 6 (v2.0 Phase A) — currency persisted in DataStore alongside the
     // region; today it always equals the region's currency (no separate
