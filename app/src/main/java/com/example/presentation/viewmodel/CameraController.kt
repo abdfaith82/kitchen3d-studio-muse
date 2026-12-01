@@ -170,6 +170,18 @@ class CameraController(
         holder.stateFlow.update { it.copy(cameraPanX = 0f, cameraPanY = 0f) }
     }
 
+    /**
+     * v2.0 viewport fix — full camera reset (yaw/pitch/zoom/pan/mode) to
+     * the default framing. The animated PERSPECTIVE preset already IS
+     * exactly that pose (yaw 35, pitch 30, zoom 1.0, pan 0, ORBIT mode),
+     * so the reset reuses it instead of duplicating the numbers. This is
+     * the recovery action for a camera stranded small/off-centre: zoom
+     * alone cannot re-centre a panned-away view.
+     */
+    fun resetCameraView() {
+        animateCameraToPreset(CameraNavigationPreset.PERSPECTIVE)
+    }
+
     fun updateCameraZoom(factor: Float, fromAutoRotate: Boolean = false) {
         // v1.6 — same as updateCameraOrbit: a pinch arriving mid-tween
         // cancels the tween instead of being dropped for 320 ms.

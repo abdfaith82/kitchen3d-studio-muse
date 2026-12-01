@@ -22,8 +22,8 @@ import com.example.presentation.viewmodel.ViewMode
  * file is the single source of truth for ALL top-bar actions: the screen
  * renders its core buttons and its overflow menu from [buildTopBarActions],
  * and [com.example.TopBarActionsTest] asserts the hard invariant —
- * old distinct count (34) == core (4) + menu (30) — so no feature can
- * become unreachable.
+ * old distinct count (34) + the v2.0 camera-reset action (1) == core (4) +
+ * menu (31) — so no feature can become unreachable.
  *
  * Nothing here calls the ViewModel directly: each descriptor dispatches its
  * [TopBarActionIds] id through `onAction`, and KitchenStudioScreen maps the
@@ -47,6 +47,7 @@ object TopBarActionIds {
     const val VIEW_MODE_3D = "view_mode_3d"
     const val VIEW_MODE_2D = "view_mode_2d"
     const val VIEW_MODE_SPLIT = "view_mode_split"
+    const val RESET_CAMERA_VIEW = "reset_camera_view"
     const val SKETCH_CANVAS = "sketch_canvas"
     const val PERSPECTIVE_OVERLAY = "perspective_overlay"
     const val MODEL_IMPORTER = "model_importer"
@@ -66,7 +67,7 @@ object TopBarActionIds {
     const val EXPORT_STUDIO = "export_studio"
 
     /** Distinct actions in the OLD top bar (see file header). */
-    const val TOTAL_ACTION_COUNT = 34
+    const val TOTAL_ACTION_COUNT = 35
 
     /** The 4 core controls that stay visible in the bar (badge included). */
     val CORE_IDS: List<String> = listOf(UNDO, REDO, CLEAN_CANVAS, LIVE_COST_BADGE)
@@ -90,6 +91,10 @@ object TopBarActionIds {
         VIEW_MODE_3D,
         VIEW_MODE_2D,
         VIEW_MODE_SPLIT,
+        // v2.0 viewport fix — full camera reset ("fit to screen"), added
+        // after the view-mode actions it belongs with. This is the 35th
+        // action: the old bar's 34 + this recovery action.
+        RESET_CAMERA_VIEW,
         SKETCH_CANVAS,
         PERSPECTIVE_OVERLAY,
         MODEL_IMPORTER,
@@ -304,6 +309,14 @@ fun buildTopBarActions(
             selected = input.viewMode == ViewMode.SPLIT_VIEW,
             testTag = "top_bar_view_mode_split",
             onClick = click(TopBarActionIds.VIEW_MODE_SPLIT)
+        ),
+        TopBarActionDescriptor(
+            id = TopBarActionIds.RESET_CAMERA_VIEW,
+            labelRes = R.string.cam_reset,
+            icon = Icons.Default.RestartAlt,
+            tint = AppColors.WarningLight,
+            testTag = "top_bar_reset_camera_view_btn",
+            onClick = click(TopBarActionIds.RESET_CAMERA_VIEW)
         ),
         TopBarActionDescriptor(
             id = TopBarActionIds.SKETCH_CANVAS,

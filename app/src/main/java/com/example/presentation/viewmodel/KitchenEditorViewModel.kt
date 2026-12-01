@@ -174,6 +174,13 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     // settings controller below needs the flag at construction time).
     private var settingsTouchedByUser = false
 
+    // v2.0 viewport fix — the project id whose saved camera was already
+    // restored once (see restoreSavedCamera). The old continuous restore
+    // collector re-applied the stored camera on EVERY Room emission, so a
+    // pinch-zoom was fought by a stale re-emission of the pre-pinch value
+    // until the persist write landed.
+    private var cameraRestoredProjectId: String? = null
+
     private val materialsController = MaterialsController(stateHolder, commandHistory, application)
     private val cameraController = CameraController(stateHolder, viewModelScope)
     private val settingsController = GlobalSettingsController(
@@ -266,25 +273,20 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                         else -> cur
                     }
                 }
-            }
-        }
-        viewModelScope.launch {
-            repository.getSavedCameraState(_uiState.value.project.id).collect { savedCam ->
-                if (savedCam != null) {
-                    val mode = try { CameraMode.valueOf(savedCam.mode) } catch (e: Exception) { CameraMode.ORBIT }
-                    _uiState.update {
-                        it.copy(
-                            cameraMode = mode,
-                            cameraYaw = savedCam.yaw,
-                            cameraPitch = savedCam.pitch,
-                            cameraZoom = savedCam.zoom,
-                            cameraPanX = savedCam.panX,
-                            cameraPanY = savedCam.panY,
-                            walkCameraPosition = Vector3(savedCam.walkPosX, savedCam.walkPosY, savedCam.walkPosZ),
-                            walkLookYaw = savedCam.walkLookYaw,
-                            walkLookPitch = savedCam.walkLookPitch
-                        )
-                    }
+                // v2.0 viewport fix — one-shot saved-camera restore per
+                // project, hooked to the project adoption above (see
+                // restoreSavedCamera). The old continuous collector is
+                // gone: it re-applied the stored camera on EVERY Room
+                // emission, fighting the user's pinch, and it restored a
+                // degenerate saved camera wholesale with no validation.
+                // The marker makes the restore run once per project id;
+                // switching projects (A → B → A) restores each one again.
+                val adoptedId = _uiState.value.project.id
+                if (cameraRestoredProjectId != adoptedId) {
+                    // The marker is set inside restoreSavedCamera only
+                    // after a successful apply, so a failed read retries
+                    // on the next emission instead of stranding the view.
+                    restoreSavedCamera(adoptedId, cleanProj.room)
                 }
             }
         }
@@ -1089,12 +1091,17 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     ) {
         if (_uiState.value.isCameraTweening) return
         _uiState.update {
+            // v2.0 viewport fix — yaw/pitch/zoom were clamped here, but
+            // pan passed through raw: a pose with a huge pan could still
+            // strand the room off-screen. Same ±maxPan bound as the live
+            // two-finger pan (CameraController.updateCameraPan).
+            val maxPan = CameraFraming.maxPanMm(it.project.room.widthMm, it.project.room.depthMm)
             it.copy(
                 cameraYaw = (((yawDegrees % 360f) + 360f) % 360f),
                 cameraPitch = pitchDegrees.coerceIn(5f, 89.8f),
                 cameraZoom = zoomFactor.coerceIn(0.35f, 4.0f),
-                cameraPanX = panX ?: it.cameraPanX,
-                cameraPanY = panY ?: it.cameraPanY
+                cameraPanX = (panX ?: it.cameraPanX).coerceIn(-maxPan, maxPan),
+                cameraPanY = (panY ?: it.cameraPanY).coerceIn(-maxPan, maxPan)
             )
         }
     }
@@ -1714,6 +1721,70 @@ class KitchenEditorViewModel @JvmOverloads constructor(
     fun updateCameraPan(deltaX: Float, deltaY: Float) = cameraController.updateCameraPan(deltaX, deltaY)
 
     fun resetCameraPan() = cameraController.resetCameraPan()
+
+    /** v2.0 viewport fix — full camera reset to the default framing (see CameraController.resetCameraView). */
+    fun resetCameraView() = cameraController.resetCameraView()
+
+    /**
+     * v2.0 viewport fix — restores ONE saved camera, once, sanitized.
+     * Called once per project id from the project collector (see
+     * cameraRestoredProjectId). The stored pose is hard-clamped and its
+     * framing is checked against the real projector math
+     * (CameraFraming.sanitizeCamera): a degenerate saved camera — the
+     * reported zoom ~0.5 + pan at the clamp — falls back to the default
+     * framing instead of stranding the kitchen small in a corner. A good
+     * saved camera is kept untouched. The marker is set only after a
+     * successful apply, so a failed read retries on the next emission.
+     */
+    private suspend fun restoreSavedCamera(projectId: String, room: RoomStructure) {
+        val saved = try {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                repository.getSavedCameraState(projectId).firstOrNull()
+            }
+        } catch (e: Exception) {
+            null
+        } ?: return
+        val mode = try { CameraMode.valueOf(saved.mode) } catch (e: Exception) { CameraMode.ORBIT }
+        val clean = CameraFraming.sanitizeCamera(
+            yawDeg = saved.yaw,
+            pitchDeg = saved.pitch,
+            zoom = saved.zoom,
+            panX = saved.panX,
+            panY = saved.panY,
+            roomWidthMm = room.widthMm,
+            roomDepthMm = room.depthMm,
+            roomHeightMm = room.heightMm,
+            checkFraming = mode != CameraMode.FIRST_PERSON_WALK
+        )
+        _uiState.update {
+            it.copy(
+                cameraMode = mode,
+                cameraYaw = clean.yawDeg,
+                cameraPitch = clean.pitchDeg,
+                cameraZoom = clean.zoom,
+                cameraPanX = clean.panX,
+                cameraPanY = clean.panY,
+                walkCameraPosition = Vector3(saved.walkPosX, saved.walkPosY, saved.walkPosZ),
+                walkLookYaw = saved.walkLookYaw,
+                walkLookPitch = saved.walkLookPitch
+            )
+        }
+        cameraRestoredProjectId = projectId
+    }
+
+    /** v2.0 viewport fix — a brand-new project always opens on the default framing. */
+    private fun resetCameraToDefaults() {
+        _uiState.update {
+            it.copy(
+                cameraMode = CameraMode.ORBIT,
+                cameraYaw = CameraFraming.DEFAULT_YAW_DEG,
+                cameraPitch = CameraFraming.DEFAULT_PITCH_DEG,
+                cameraZoom = CameraFraming.DEFAULT_ZOOM,
+                cameraPanX = 0f,
+                cameraPanY = 0f
+            )
+        }
+    }
 
     fun updateCameraZoom(factor: Float, fromAutoRotate: Boolean = false) = cameraController.updateCameraZoom(factor, fromAutoRotate)
 
@@ -2596,21 +2667,38 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                 resolve = { res, args -> str(res, *args) }
             )
 
-            _uiState.update { current ->
-                val mode = restoredCam?.let {
-                    try { CameraMode.valueOf(it.mode) } catch (e: Exception) { current.cameraMode }
-                } ?: current.cameraMode
+            // v2.0 viewport fix — a snapshot can carry the same degenerate
+            // camera as the stored row (zoom ~0.5 + pan at the clamp);
+            // sanitize it before applying, same as the startup restore.
+            val currentMode = _uiState.value.cameraMode
+            val restoredMode = restoredCam?.let {
+                try { CameraMode.valueOf(it.mode) } catch (e: Exception) { currentMode }
+            } ?: currentMode
+            val cleanCam = restoredCam?.let {
+                CameraFraming.sanitizeCamera(
+                    yawDeg = it.yaw,
+                    pitchDeg = it.pitch,
+                    zoom = it.zoom,
+                    panX = it.panX,
+                    panY = it.panY,
+                    roomWidthMm = restoredProject.room.widthMm,
+                    roomDepthMm = restoredProject.room.depthMm,
+                    roomHeightMm = restoredProject.room.heightMm,
+                    checkFraming = restoredMode != CameraMode.FIRST_PERSON_WALK
+                )
+            }
 
+            _uiState.update { current ->
                 current.copy(
                     project = restoredProject,
                     validationReport = report,
                     selectedElementIds = emptySet(),
-                    cameraMode = mode,
-                    cameraYaw = restoredCam?.yaw ?: current.cameraYaw,
-                    cameraPitch = restoredCam?.pitch ?: current.cameraPitch,
-                    cameraZoom = restoredCam?.zoom ?: current.cameraZoom,
-                    cameraPanX = restoredCam?.panX ?: current.cameraPanX,
-                    cameraPanY = restoredCam?.panY ?: current.cameraPanY,
+                    cameraMode = restoredMode,
+                    cameraYaw = cleanCam?.yawDeg ?: current.cameraYaw,
+                    cameraPitch = cleanCam?.pitchDeg ?: current.cameraPitch,
+                    cameraZoom = cleanCam?.zoom ?: current.cameraZoom,
+                    cameraPanX = cleanCam?.panX ?: current.cameraPanX,
+                    cameraPanY = cleanCam?.panY ?: current.cameraPanY,
                     walkCameraPosition = restoredCam?.let {
                         Vector3(it.walkPosX, it.walkPosY, it.walkPosZ)
                     } ?: current.walkCameraPosition,
@@ -2660,6 +2748,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
             )
             commandHistory.clear()
             _uiState.update { it.copy(project = created, selectedElementIds = emptySet(), activeDialog = null) }
+            // v2.0 viewport fix — a new project opens on the default
+            // framing, never on the previous project's camera.
+            resetCameraToDefaults()
         }
     }
 

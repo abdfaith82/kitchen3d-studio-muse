@@ -106,6 +106,10 @@ fun Viewport3D(
     onToggleSprint: (() -> Unit)? = null,
     onExitWalk: (() -> Unit)? = null,
     onResetPan: (() -> Unit)? = null,
+    // v2.0 viewport fix — full camera reset ("fit to screen"), the
+    // recovery action for a stranded view (zoom alone cannot re-centre
+    // a panned-away camera). Wired to the overlay's fit button.
+    onResetView: (() -> Unit)? = null,
     onOpenFillerTool: (() -> Unit)? = null,
     onOpenRenderStudio: (() -> Unit)? = null,
     onToggleVrGyro: (() -> Unit)? = null,
@@ -1948,7 +1952,8 @@ fun Viewport3D(
             onWalkMovement = { fwd, strafe -> onWalkMovement?.invoke(fwd, strafe) },
             onToggleSprint = { onToggleSprint?.invoke() },
             onExitWalk = { onExitWalk?.invoke() },
-            onResetPan = { onResetPan?.invoke() }
+            onResetPan = { onResetPan?.invoke() },
+            onResetView = { onResetView?.invoke() }
         )
     }
 }

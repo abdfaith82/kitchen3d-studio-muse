@@ -43,6 +43,8 @@ fun CameraNavigationOverlay(
     onToggleSprint: () -> Unit,
     onExitWalk: () -> Unit,
     onResetPan: () -> Unit,
+    // v2.0 viewport fix — full camera reset ("fit to screen").
+    onResetView: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     if (isCleanCanvasMode) return
@@ -119,6 +121,29 @@ fun CameraNavigationOverlay(
                         Icons.Default.Refresh,
                         contentDescription = "إعادة ضبط الإزاحة",
                         tint = AppColors.TextSecondary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+
+            // v2.0 viewport fix — full "fit to screen" reset, shown when
+            // the view is off the default framing (panned, or zoomed far
+            // from 1.0). Zoom alone cannot re-centre a panned-away
+            // camera, so this is the recovery action; it stays hidden on
+            // a good view so the preset bar does not grow.
+            if (cameraState.cameraPanX != 0f || cameraState.cameraPanY != 0f ||
+                cameraState.cameraZoom < 0.9f || cameraState.cameraZoom > 1.5f
+            ) {
+                IconButton(
+                    onClick = onResetView,
+                    modifier = Modifier
+                        .size(32.dp)
+                        .testTag("btn_reset_view")
+                ) {
+                    Icon(
+                        Icons.Default.RestartAlt,
+                        contentDescription = "إعادة ضبط العرض",
+                        tint = AppColors.WarningLight,
                         modifier = Modifier.size(16.dp)
                     )
                 }

@@ -103,6 +103,9 @@ fun KitchenStudioScreen(
             TopBarActionIds.UNDO -> viewModel.undo()
             TopBarActionIds.REDO -> viewModel.redo()
             TopBarActionIds.CLEAN_CANVAS -> viewModel.toggleCleanCanvasMode()
+            // v2.0 viewport fix — full camera reset to the default
+            // framing ("fit to screen"), reachable from the ⋮ menu.
+            TopBarActionIds.RESET_CAMERA_VIEW -> viewModel.resetCameraView()
             TopBarActionIds.LIVE_COST_BADGE, TopBarActionIds.BILL_OF_MATERIALS -> viewModel.openDialog(ActiveDialog.MaterialsHub(MaterialsHubTab.BILL_OF_MATERIALS))
             TopBarActionIds.PROJECTS_MANAGER -> viewModel.openProjectsManager()
             TopBarActionIds.UPGRADE_TO_ACCOUNT -> onUpgradeToAccount?.invoke()
@@ -191,20 +194,15 @@ fun KitchenStudioScreen(
                                 text = "Kitchen3D Studio",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp,
-                                color = Color.White
+                                color = Color.White,
+                                // v2.0 viewport fix — the title wrapped
+                                // into two lines ("Kitchen3" / "D Studio")
+                                // on a portrait phone: one line + ellipsis.
+                                // The "100% Offline CAD" chip lived in this
+                                // row and squeezed the title; removed.
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Surface(
-                                shape = RoundedCornerShape(4.dp),
-                                color = AppColors.AccentDark.copy(alpha = 0.25f)
-                            ) {
-                                Text(
-                                    text = "100% Offline CAD",
-                                    color = AppColors.Accent,
-                                    fontSize = 10.sp,
-                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
-                                )
-                            }
                         }
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -219,7 +217,11 @@ fun KitchenStudioScreen(
                             Text(
                                 text = state.project.name,
                                 fontSize = 11.sp,
-                                color = AppColors.TextSecondary
+                                color = AppColors.TextSecondary,
+                                // v2.0 viewport fix — same wrap guard as
+                                // the app title above: one line + ellipsis.
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Icon(
                                 Icons.Default.ArrowDropDown,
@@ -461,6 +463,7 @@ fun KitchenStudioScreen(
                         onToggleSprint = { viewModel.toggleWalkSprint() },
                         onExitWalk = { viewModel.setCameraMode(CameraMode.ORBIT) },
                         onResetPan = { viewModel.resetCameraPan() },
+                        onResetView = { viewModel.resetCameraView() },
                         onOpenFillerTool = { viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.FILLER)) },
                         onOpenRenderStudio = { viewModel.openDialog(ActiveDialog.RenderHub(RenderHubTab.RENDER_STUDIO)) },
                         onToggleVrGyro = { viewModel.toggleVrGyroMode() },
@@ -574,6 +577,7 @@ fun KitchenStudioScreen(
                             onToggleSprint = { viewModel.toggleWalkSprint() },
                             onExitWalk = { viewModel.setCameraMode(CameraMode.ORBIT) },
                             onResetPan = { viewModel.resetCameraPan() },
+                            onResetView = { viewModel.resetCameraView() },
                             onOpenFillerTool = { viewModel.openDialog(ActiveDialog.AccessoriesHub(AccessoriesHubTab.FILLER)) },
                             onOpenRenderStudio = { viewModel.openDialog(ActiveDialog.RenderHub(RenderHubTab.RENDER_STUDIO)) },
                             onToggleVrGyro = { viewModel.toggleVrGyroMode() },
