@@ -20,6 +20,7 @@ import com.example.core.cam.ParametricCabinet
 import com.example.core.cam.StandardMaterialDimensionsConfig
 import com.example.core.cam.StandardMelamineSheetSize
 import com.example.core.command.*
+import com.example.core.filament.live.PhotorealQuality
 import com.example.core.geometry.*
 import com.example.core.math.MathUtils
 import com.example.core.math.Vector3
@@ -151,6 +152,9 @@ data class KitchenEditorUiState(
     // Phase B Slice 3 — Filament live view flag (persisted in DataStore,
     // default false = old Canvas view). Flipped by the "Filament" chip.
     val isFilamentLiveEnabled: Boolean = false,
+    // Phase F Slice 1 — photoreal quality tier (persisted in DataStore,
+    // default MEDIUM). Cycled by the quality chip in Viewport3D.
+    val photorealQuality: PhotorealQuality = PhotorealQuality.MEDIUM,
     val activeCameraPreset: CameraNavigationPreset? = null,
     val activeDialog: ActiveDialog? = null,
     val undoRedoState: UndoRedoState = UndoRedoState(),

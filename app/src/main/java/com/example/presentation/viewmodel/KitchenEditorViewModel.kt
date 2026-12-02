@@ -225,6 +225,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                         currencyCode = saved.currencyCode,
                         // Phase B Slice 3 — restore the Filament live-view flag.
                         isFilamentLiveEnabled = saved.filamentLiveEnabled,
+                        // Phase F Slice 1 — restore the photoreal quality tier.
+                        photorealQuality = saved.photorealQuality,
                         // Phase B Slice 5 — restore the persisted sun location.
                         sunLatitudeDeg = saved.latitudeDeg,
                         sunLongitudeDeg = saved.longitudeDeg
@@ -996,6 +998,9 @@ class KitchenEditorViewModel @JvmOverloads constructor(
 
     /** Phase B Slice 3 — delegate the Filament live-view flag toggle. */
     fun setFilamentLiveEnabled(enabled: Boolean) = settingsController.setFilamentLiveEnabled(enabled)
+
+    /** Phase F Slice 1 — delegate the photoreal quality tier cycle. */
+    fun cyclePhotorealQuality() = settingsController.cyclePhotorealQuality()
 
     /** Picking a region also adopts its default language + units; either can be overridden after. */
     fun setKitchenRegion(region: KitchenRegion) = settingsController.setKitchenRegion(region)

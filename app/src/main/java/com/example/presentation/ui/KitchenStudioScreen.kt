@@ -481,6 +481,7 @@ fun KitchenStudioScreen(
                         filamentLiveEnabled = state.isFilamentLiveEnabled,
                         panelsHidden = panelsHidden,
                         onToggleFilamentLive = { viewModel.setFilamentLiveEnabled(!state.isFilamentLiveEnabled) },
+                        onCyclePhotorealQuality = { viewModel.cyclePhotorealQuality() },
                         externalDragType = draggingCatalogType,
                         externalDragRootOffset = dragFingerRootOffset,
                         onExternalDragWorldUpdate = { xMm, zMm ->
@@ -595,6 +596,7 @@ fun KitchenStudioScreen(
                             filamentLiveEnabled = state.isFilamentLiveEnabled,
                         panelsHidden = panelsHidden,
                             onToggleFilamentLive = { viewModel.setFilamentLiveEnabled(!state.isFilamentLiveEnabled) },
+                            onCyclePhotorealQuality = { viewModel.cyclePhotorealQuality() },
                             externalDragType = draggingCatalogType,
                             externalDragRootOffset = dragFingerRootOffset,
                             onExternalDragWorldUpdate = { xMm, zMm ->
