@@ -147,7 +147,6 @@ class FilamentKitchenRenderer(
 
     /** Phase F Slice 1 — HDRI IBL objects (null while the procedural IBL is active). */
     private var prefilterContext: IBLPrefilterContext? = null
-    private var equirectTexture: Texture? = null
     private var iblCubemap: Texture? = null
     private var iblPrefiltered: Texture? = null
 
@@ -336,7 +335,6 @@ class FilamentKitchenRenderer(
                 textureCache.clear()
                 flatNormalTexture = null
                 // Phase F Slice 1 — HDRI IBL objects (null on the procedural path).
-                equirectTexture?.let { engine.destroyTexture(it) }
                 iblCubemap?.let { engine.destroyTexture(it) }
                 iblPrefiltered?.let { engine.destroyTexture(it) }
                 try {
@@ -568,7 +566,7 @@ class FilamentKitchenRenderer(
 
     /**
      * Phase F Slice 1 — loads one bundled 512 px PBR map from assets and
-     * uploads it with mipmaps. Albedo is sRGB ([Texture.InternalFormat.SRGB8_ALPHA8],
+     * uploads it with mipmaps. Albedo is sRGB ([Texture.InternalFormat.SRGB8_A8],
      * so the shader linearises it); normal and roughness are linear data.
      *
      * The pixels are converted by hand from the Bitmap's 0xAARRGGBB ints
@@ -612,7 +610,7 @@ class FilamentKitchenRenderer(
             .levels(levels)
             .sampler(Texture.Sampler.SAMPLER_2D)
             .format(
-                if (srgb) Texture.InternalFormat.SRGB8_ALPHA8 else Texture.InternalFormat.RGBA8
+                if (srgb) Texture.InternalFormat.SRGB8_A8 else Texture.InternalFormat.RGBA8
             )
             .build(engine)
         texture.setImage(
@@ -646,9 +644,13 @@ class FilamentKitchenRenderer(
      * Phase F Slice 1 — loads the bundled HDRI and builds the IBL from
      * it at runtime: [HDRLoader] decodes the .hdr equirect, the
      * [IBLPrefilterContext] reprojects it to a cubemap and prefilters
-     * the specular mipmaps (the gltf-viewer sample pattern). Returns
-     * false on ANY failure — the caller keeps the procedural IBL, so a
-     * bad asset can never black out the view.
+     * the specular mipmaps (the gltf-viewer sample pattern). The two
+     * helper classes are STATIC nested classes, so they are constructed
+     * as `IBLPrefilterContext.EquirectangularToCubemap(prefilter)` — not
+     * off the context instance — and destroyed right after use; the
+     * equirect texture is freed once reprojected. Returns false on ANY
+     * failure — the caller keeps the procedural IBL, so a bad asset can
+     * never black out the view.
      */
     private fun loadHdriEnvironment(engine: Engine): Boolean {
         return try {
@@ -659,9 +661,14 @@ class FilamentKitchenRenderer(
             val equirect = HDRLoader.createTexture(engine, buffer)
             val prefilter = IBLPrefilterContext(engine)
             prefilterContext = prefilter
-            val cubemap = prefilter.EquirectangularToCubemap().run(equirect)
-            val prefiltered = prefilter.SpecularFilter().run(cubemap)
-            equirectTexture = equirect
+            val equirectHelper = IBLPrefilterContext.EquirectangularToCubemap(prefilter)
+            val cubemap = equirectHelper.run(equirect)
+            equirectHelper.destroy()
+            val specularFilter = IBLPrefilterContext.SpecularFilter(prefilter)
+            val prefiltered = specularFilter.run(cubemap)
+            specularFilter.destroy()
+            // The equirect is consumed by the reprojection; free it now.
+            engine.destroyTexture(equirect)
             iblCubemap = cubemap
             iblPrefiltered = prefiltered
             skybox = Skybox.Builder().environment(cubemap).showSun(false).build(engine)
