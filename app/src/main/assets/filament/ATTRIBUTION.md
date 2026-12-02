@@ -14,3 +14,21 @@ License: https://polyhaven.com/license ("CC0 means absolute freedom").
 
 Normal maps use the OpenGL convention (`nor_gl`), which is what Filament expects.
 Downloaded 2026-12-02; textures downscaled 1024 → 512 px (LANCZOS) to keep the APK small.
+
+## Phase F Slice 2 — glTF models (CC BY 4.0, attribution REQUIRED)
+
+The four models in `models/` are from **vinish.dev** — "Free 3D Models:
+Bar Stools and Counters" (https://vinish.dev/free-3d-models/bar-stools-and-counters),
+licensed **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/) — free to use,
+including commercially, provided credit is given. Files are hosted at
+https://vinish-models.pages.dev/bar-stools-and-counters/ and were downloaded
+2026-12-02, unmodified (GLB, embedded textures).
+
+| File | Model | Source |
+|---|---|---|
+| `models/kitchen-island.glb` | Kitchen Island (sage shaker island, marble top) | https://vinish-models.pages.dev/bar-stools-and-counters/kitchen-island.glb |
+| `models/breakfast-bar.glb` | Breakfast Bar | https://vinish-models.pages.dev/bar-stools-and-counters/breakfast-bar.glb |
+| `models/swivel-bar-stool.glb` | Swivel Bar Stool | https://vinish-models.pages.dev/bar-stools-and-counters/swivel-bar-stool.glb |
+| `models/upholstered-counter-stool.glb` | Upholstered Counter Stool | https://vinish-models.pages.dev/bar-stools-and-counters/upholstered-counter-stool.glb |
+
+Credit: 3D models by vinish.dev (https://vinish.dev), CC BY 4.0.
