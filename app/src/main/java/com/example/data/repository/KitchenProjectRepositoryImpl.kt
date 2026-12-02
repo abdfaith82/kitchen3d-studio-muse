@@ -339,6 +339,7 @@ class KitchenProjectRepositoryImpl(
                 widthMm = 4400f,
                 depthMm = 3800f,
                 heightMm = 2700f,
+                walls = RoomStructure.createDefaultWalls(4400f, 3800f, 2700f, 150f),
                 wallThicknessMm = 150f,
                 floorMaterial = MaterialFinish.MARBLE_WHITE_FLOOR,
                 wallFinish = MaterialFinish.WHITE_HIGH_GLOSS
@@ -519,6 +520,7 @@ class KitchenProjectRepositoryImpl(
                 widthMm = 4600f,
                 depthMm = 4000f,
                 heightMm = 2700f,
+                walls = RoomStructure.createDefaultWalls(4600f, 4000f, 2700f, 150f),
                 wallThicknessMm = 150f,
                 floorMaterial = MaterialFinish.MARBLE_WHITE_FLOOR,
                 wallFinish = MaterialFinish.CHAMPAGNE_GLOSS
@@ -707,6 +709,7 @@ class KitchenProjectRepositoryImpl(
                 widthMm = 3800f,
                 depthMm = 3400f,
                 heightMm = 2600f,
+                walls = RoomStructure.createDefaultWalls(3800f, 3400f, 2600f, 150f),
                 floorMaterial = MaterialFinish.PARQUET_OAK_FLOOR,
                 wallFinish = MaterialFinish.WHITE_HIGH_GLOSS
             )
@@ -790,6 +793,7 @@ class KitchenProjectRepositoryImpl(
                 widthMm = 3600f,
                 depthMm = 2600f,
                 heightMm = 2600f,
+                walls = RoomStructure.createDefaultWalls(3600f, 2600f, 2600f, 150f),
                 floorMaterial = MaterialFinish.MARBLE_WHITE_FLOOR,
                 wallFinish = MaterialFinish.WHITE_HIGH_GLOSS
             )

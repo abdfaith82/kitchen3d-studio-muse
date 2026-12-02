@@ -511,4 +511,42 @@ class GltfCloudExportTest {
             .map { doc.getJSONArray("nodes").getJSONObject(it).optString("name") }
         assertFalse(names.any { it.startsWith("wall_south:") })
     }
+
+    @Test
+    fun allTemplatesWallsMatchRoomBox() {
+        // The island template got its walls in the cloud-export
+        // follow-up; the other four templates still carried the
+        // 4200x3600x2700 default walls while their rooms differ — the
+        // true end-to-end render of the Linear template (2026-12-02)
+        // proved it: floor ending 1 m short of the walls' south ends,
+        // wall extensions intruding as grey slabs at the frame edges.
+        // Each template's walls must match its own room box.
+        val templates = listOf(
+            KitchenProjectRepositoryImpl.createLShapedTemplate(),
+            KitchenProjectRepositoryImpl.createLuxuryDoubleTierVitrineTemplate(),
+            KitchenProjectRepositoryImpl.createUShapedTemplate(),
+            KitchenProjectRepositoryImpl.createLinearTemplate()
+        )
+        for (template in templates) {
+            val room = template.room
+            val bySide = room.walls.associateBy { it.side }
+            assertEquals(room.widthMm, bySide.getValue(WallSide.NORTH).lengthMm, 0.001f)
+            assertEquals(room.widthMm, bySide.getValue(WallSide.SOUTH).lengthMm, 0.001f)
+            assertEquals(room.depthMm, bySide.getValue(WallSide.EAST).lengthMm, 0.001f)
+            assertEquals(room.depthMm, bySide.getValue(WallSide.WEST).lengthMm, 0.001f)
+            for (wall in room.walls) {
+                assertEquals(room.heightMm, wall.heightMm, 0.001f)
+                assertEquals(room.wallThicknessMm, wall.thicknessMm, 0.001f)
+            }
+        }
+        assertEquals(4400f, templates[0].room.widthMm, 0.001f)
+        assertEquals(3800f, templates[0].room.depthMm, 0.001f)
+        assertEquals(4600f, templates[1].room.widthMm, 0.001f)
+        assertEquals(4000f, templates[1].room.depthMm, 0.001f)
+        assertEquals(3800f, templates[2].room.widthMm, 0.001f)
+        assertEquals(3400f, templates[2].room.depthMm, 0.001f)
+        assertEquals(3600f, templates[3].room.widthMm, 0.001f)
+        assertEquals(2600f, templates[3].room.depthMm, 0.001f)
+        assertEquals(2600f, templates[3].room.heightMm, 0.001f)
+    }
 }

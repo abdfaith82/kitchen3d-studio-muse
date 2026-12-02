@@ -3,6 +3,7 @@ package com.example.core.filament.live
 import com.example.core.camera.CameraMode
 import com.example.core.filament.ProceduralTexture
 import com.example.core.filament.ProceduralTextureKind
+import com.example.core.geometry.CornerCabinetGeometry
 import com.example.core.math.Vector3
 import com.example.domain.model.ElementCategory
 import com.example.domain.model.KitchenElement
@@ -489,29 +490,71 @@ object FilamentLiveSceneMapper {
             element.position.y + h * 0.5f,
             element.position.z,
         )
-        parts.add(partFromFinish(element.material, centerMm, Vector3(w, h, d), element.rotationY, true, true, "${element.id}:carcass"))
+        // Corner-cabinet L-shape (2026-12-02): an L-Corner unit is two
+        // wings at 90 degrees, not one box. The carcass, countertop and
+        // doors below all split along the same wings; the glTF cloud
+        // export reuses these parts, so it gets the L for free.
+        val cornerWings = CornerCabinetGeometry.wingBoxes(element)
+        if (cornerWings != null) {
+            for ((index, wing) in cornerWings.withIndex()) {
+                val wingCenterMm = CornerCabinetGeometry.wingWorldCenterMm(element, wing)
+                parts.add(
+                    partFromFinish(
+                        element.material, wingCenterMm, wing.size, element.rotationY, true, true,
+                        "${element.id}:carcass-${if (index == 0) "a" else "b"}"
+                    )
+                )
+            }
+        } else {
+            parts.add(partFromFinish(element.material, centerMm, Vector3(w, h, d), element.rotationY, true, true, "${element.id}:carcass"))
+        }
 
         // Countertop slab on top of the carcass (38 mm, 20 mm overhang).
+        // An L-corner gets one slab per wing, so the top follows the L
+        // instead of covering the empty inner corner.
         element.countertopMaterial?.let { topMat ->
-            val slabCenterMm = Vector3(
-                element.position.x,
-                element.position.y + h + COUNTERTOP_THICKNESS_MM * 0.5f,
-                element.position.z,
-            )
-            val slabSizeMm = Vector3(
-                w + COUNTERTOP_OVERHANG_MM * 2f,
-                COUNTERTOP_THICKNESS_MM,
-                d + COUNTERTOP_OVERHANG_MM * 2f,
-            )
-            parts.add(
-                partFromFinish(
-                    topMat, slabCenterMm, slabSizeMm, element.rotationY, true, true,
-                    "${element.id}:countertop",
-                    // Phase F Slice 3 — polished-stone clear-coat on
-                    // MEDIUM/HIGH; LOW keeps the plain Phase B slab.
-                    clearCoat = if (glossEnabled(quality)) COUNTERTOP_CLEAR_COAT else 0f,
+            val slabYmm = element.position.y + h + COUNTERTOP_THICKNESS_MM * 0.5f
+            val clearCoat = if (glossEnabled(quality)) COUNTERTOP_CLEAR_COAT else 0f
+            if (cornerWings != null) {
+                for ((index, wing) in cornerWings.withIndex()) {
+                    val wingCenterMm = CornerCabinetGeometry.wingWorldCenterMm(element, wing)
+                    val slabCenterMm = Vector3(wingCenterMm.x, slabYmm, wingCenterMm.z)
+                    val slabSizeMm = Vector3(
+                        wing.size.x + COUNTERTOP_OVERHANG_MM * 2f,
+                        COUNTERTOP_THICKNESS_MM,
+                        wing.size.z + COUNTERTOP_OVERHANG_MM * 2f,
+                    )
+                    parts.add(
+                        partFromFinish(
+                            topMat, slabCenterMm, slabSizeMm, element.rotationY, true, true,
+                            "${element.id}:countertop-${if (index == 0) "a" else "b"}",
+                            // Phase F Slice 3 — polished-stone clear-coat on
+                            // MEDIUM/HIGH; LOW keeps the plain Phase B slab.
+                            clearCoat = clearCoat,
+                        )
+                    )
+                }
+            } else {
+                val slabCenterMm = Vector3(
+                    element.position.x,
+                    slabYmm,
+                    element.position.z,
                 )
-            )
+                val slabSizeMm = Vector3(
+                    w + COUNTERTOP_OVERHANG_MM * 2f,
+                    COUNTERTOP_THICKNESS_MM,
+                    d + COUNTERTOP_OVERHANG_MM * 2f,
+                )
+                parts.add(
+                    partFromFinish(
+                        topMat, slabCenterMm, slabSizeMm, element.rotationY, true, true,
+                        "${element.id}:countertop",
+                        // Phase F Slice 3 — polished-stone clear-coat on
+                        // MEDIUM/HIGH; LOW keeps the plain Phase B slab.
+                        clearCoat = clearCoat,
+                    )
+                )
+            }
         }
 
         // Cabinet front: a separate door/drawer panel, 18 mm proud of the
@@ -524,7 +567,86 @@ object FilamentLiveSceneMapper {
         // 5-piece recessed shaker door (2 stiles + 2 rails + inset
         // panel) instead of one flat slab. Drawer units keep the single
         // flat front — a drawer bank has no door to frame.
-        if (element.type.category in CABINET_CATEGORIES && w - 30f >= 100f && h - 40f >= 100f) {
+        if (element.type.category in CABINET_CATEGORIES && h - 40f >= 100f) {
+            if (cornerWings != null) {
+                // L-corner doors: one flat door on each exposed front —
+                // door A on wing A's front (local +Z face), door B on
+                // wing B's exposed east face (local +X face, hence the
+                // +90-degree panel). Flat panels at every tier: a 300 mm
+                // exposed front is too narrow for the 5-piece shaker
+                // frame. A door is skipped when its exposed front is
+                // under 100 mm, the same guard the single door uses.
+                val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
+                val frontDir = Vector3(sin(theta), 0f, cos(theta))
+                val rightDir = Vector3(cos(theta), 0f, -sin(theta))
+                val wd = CornerCabinetGeometry.wingDepthMm(element.type)
+                val doorFinish = if (element.type.isGlassFront) {
+                    GLASS_FRONT_FINISH
+                } else {
+                    element.material
+                }
+                val handleYmm = when (element.type.category) {
+                    ElementCategory.BASE_CABINET -> element.position.y + h - 90f
+                    ElementCategory.WALL_CABINET, ElementCategory.BRIDGE_CABINET -> element.position.y + 90f
+                    else -> element.position.y + h * 0.55f
+                }
+                val wingACenterMm = CornerCabinetGeometry.wingWorldCenterMm(element, cornerWings[0])
+                val wingBCenterMm = CornerCabinetGeometry.wingWorldCenterMm(element, cornerWings[1])
+                if (w - wd - 30f >= 100f) {
+                    val doorACenterMm = wingACenterMm + (frontDir * (wd * 0.5f + DOOR_PANEL_THICKNESS_MM * 0.5f))
+                    parts.add(
+                        partFromFinish(
+                            doorFinish,
+                            doorACenterMm,
+                            Vector3(w - wd - 30f, h - 40f, DOOR_PANEL_THICKNESS_MM),
+                            element.rotationY,
+                            true,
+                            true,
+                            "${element.id}:door-a",
+                        )
+                    )
+                    val handleACenterMm = Vector3(doorACenterMm.x, handleYmm, doorACenterMm.z) +
+                        (frontDir * (DOOR_PANEL_THICKNESS_MM * 0.5f + 9f))
+                    parts.add(
+                        partFromFinish(
+                            MaterialFinish.STAINLESS_STEEL,
+                            handleACenterMm,
+                            Vector3(minOf((w - wd - 30f) * 0.5f, 320f), 14f, 18f),
+                            element.rotationY,
+                            true,
+                            true,
+                            "${element.id}:handle-a",
+                        )
+                    )
+                }
+                if (d - wd - 30f >= 100f) {
+                    val doorBCenterMm = wingBCenterMm + (rightDir * (wd * 0.5f + DOOR_PANEL_THICKNESS_MM * 0.5f))
+                    parts.add(
+                        partFromFinish(
+                            doorFinish,
+                            doorBCenterMm,
+                            Vector3(DOOR_PANEL_THICKNESS_MM, h - 40f, d - wd - 30f),
+                            element.rotationY + 90f,
+                            true,
+                            true,
+                            "${element.id}:door-b",
+                        )
+                    )
+                    val handleBCenterMm = Vector3(doorBCenterMm.x, handleYmm, doorBCenterMm.z) +
+                        (rightDir * (DOOR_PANEL_THICKNESS_MM * 0.5f + 9f))
+                    parts.add(
+                        partFromFinish(
+                            MaterialFinish.STAINLESS_STEEL,
+                            handleBCenterMm,
+                            Vector3(18f, 14f, minOf((d - wd - 30f) * 0.5f, 320f)),
+                            element.rotationY + 90f,
+                            true,
+                            true,
+                            "${element.id}:handle-b",
+                        )
+                    )
+                }
+            } else if (w - 30f >= 100f) {
             val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
             val frontDir = Vector3(sin(theta), 0f, cos(theta))
             val panelCenterMm = centerMm + (frontDir * (d * 0.5f + DOOR_PANEL_THICKNESS_MM * 0.5f))
@@ -581,6 +703,7 @@ object FilamentLiveSceneMapper {
                     "${element.id}:handle",
                 )
             )
+            }
         }
 
         // Phase F Slice 2 — appliance / fixture detail (MEDIUM/HIGH,

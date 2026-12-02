@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import com.example.core.geometry.CornerCabinetGeometry
 import com.example.core.math.NearPlaneClipper
 import com.example.core.math.OBB
 import com.example.core.math.Vector3
@@ -703,6 +704,31 @@ object RealisticKitchenRenderer3D {
         // Phase B Slice 6 — near-plane clipping for the cabinet quads.
         cameraSpace: CameraSpaceProjector? = null
     ) {
+        // Corner-cabinet L-shape (2026-12-02, Abd: "خزانة الزاوية يجب ان
+        // تكون كورنر"): an L-Corner unit renders as its two wing boxes,
+        // not one plain box — the L footprint is what makes it read as a
+        // corner. Each wing goes through this same function, so the
+        // carcass, countertop, toe-kick, doors and props all follow the
+        // L, and the selection / collision outlines wrap both wings.
+        // A wing copy is degenerate for wingBoxes (one side equals the
+        // wing depth), so the split never recurses. This also fixes the
+        // Render Studio preview and the AR overlay, which call this
+        // same function.
+        CornerCabinetGeometry.wingElements(elem)?.let { wings ->
+            wings.forEach { wing ->
+                renderCabinetRealisticDetails(
+                    elem = wing,
+                    cameraEye = cameraEye,
+                    lightDir = lightDir,
+                    isSelected = isSelected,
+                    project = project,
+                    isColliding = isColliding,
+                    archVizMode = archVizMode,
+                    cameraSpace = cameraSpace
+                )
+            }
+            return
+        }
         val obb = elem.getOBB()
         val rawColor = when (archVizMode) {
             ArchVizRenderMode.ARCHITECTURAL_CLAY -> Color(0xFFE6E1D7)
