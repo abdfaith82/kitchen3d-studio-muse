@@ -77,9 +77,7 @@ fun FilamentLiveView(
     // ceiling-less cutaway.
     val sceneParts = remember(
         elements, room,
-        state.sunAzimuthDeg, state.sunElevationDeg, state.sunIntensityLux, state.cameraMode,
-        // Phase F Slice 2 — the tier decides boxes vs detailed models.
-        state.photorealQuality,
+        state.sunAzimuthDeg, state.sunElevationDeg, state.sunIntensityLux, state.cameraMode
     ) {
         FilamentLiveSceneMapper.buildSceneParts(
             room = room,
@@ -88,7 +86,6 @@ fun FilamentLiveView(
             sunElevationDeg = state.sunElevationDeg,
             sunIntensityLux = state.sunIntensityLux,
             includeCeiling = state.cameraMode == CameraMode.FIRST_PERSON_WALK,
-            quality = state.photorealQuality,
         )
     }
     val camera = remember(
@@ -147,7 +144,7 @@ fun FilamentLiveView(
             text = when (val s = status) {
                 is FilamentKitchenRenderer.Status.Initializing -> "جارٍ تهيئة Filament…"
                 is FilamentKitchenRenderer.Status.Running ->
-                    "Filament • ${s.framesRendered} إطار • تهيئة ${s.initMs}ms • ${sceneParts.parts.size} جزء • ${sceneParts.models.size} نموذج"
+                    "Filament • ${s.framesRendered} إطار • تهيئة ${s.initMs}ms • ${sceneParts.parts.size} جزء"
                 is FilamentKitchenRenderer.Status.Failed -> "فشل Filament — عودة للعرض القديم"
             },
             color = when (status) {
