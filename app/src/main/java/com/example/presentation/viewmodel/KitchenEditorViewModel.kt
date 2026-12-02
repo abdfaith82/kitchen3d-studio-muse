@@ -227,6 +227,8 @@ class KitchenEditorViewModel @JvmOverloads constructor(
                         isFilamentLiveEnabled = saved.filamentLiveEnabled,
                         // Phase F Slice 1 — restore the photoreal quality tier.
                         photorealQuality = saved.photorealQuality,
+                        // Phase F Slice 4 — restore the DOF toggle.
+                        dofEnabled = saved.dofEnabled,
                         // Phase B Slice 5 — restore the persisted sun location.
                         sunLatitudeDeg = saved.latitudeDeg,
                         sunLongitudeDeg = saved.longitudeDeg
@@ -1001,6 +1003,12 @@ class KitchenEditorViewModel @JvmOverloads constructor(
 
     /** Phase F Slice 1 — delegate the photoreal quality tier cycle. */
     fun cyclePhotorealQuality() = settingsController.cyclePhotorealQuality()
+
+    /** Phase F Slice 4 — delegate the DOF toggle. */
+    fun toggleDofEnabled() = settingsController.toggleDofEnabled()
+
+    /** Phase F Slice 4 — delegate the cinematic preset (HIGH + DOF on). */
+    fun applyCinematicPreset() = settingsController.applyCinematicPreset()
 
     /** Picking a region also adopts its default language + units; either can be overridden after. */
     fun setKitchenRegion(region: KitchenRegion) = settingsController.setKitchenRegion(region)

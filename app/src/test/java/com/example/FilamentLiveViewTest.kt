@@ -322,8 +322,11 @@ class FilamentLiveViewTest {
         assertEquals(2.1f, camera.eyeM[0], 0.001f)
         assertEquals(1.6f, camera.eyeM[1], 0.001f)
         assertEquals(1.8f, camera.eyeM[2], 0.001f)
-        // Looking yaw 180 (level): target is 1 m behind the eye in Z.
-        assertEquals(1.8f - 1.0f, camera.targetM[2], 0.01f)
+        // Looking yaw 180 (level): target is 4 m behind the eye in Z
+        // (Phase F Slice 4: the target is also the DOF focus point —
+        // 1 m would blur the whole room in walk mode; the rendered
+        // view is unchanged, lookAt only uses the direction).
+        assertEquals(1.8f - 4.0f, camera.targetM[2], 0.01f)
     }
 
     // -- Transform / geometry ----------------------------------------------------

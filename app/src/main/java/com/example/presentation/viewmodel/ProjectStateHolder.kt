@@ -155,6 +155,10 @@ data class KitchenEditorUiState(
     // Phase F Slice 1 — photoreal quality tier (persisted in DataStore,
     // default MEDIUM). Cycled by the quality chip in Viewport3D.
     val photorealQuality: PhotorealQuality = PhotorealQuality.MEDIUM,
+    // Phase F Slice 4 — DOF user toggle (persisted in DataStore,
+    // default true). Flipped by the DOF chip in Viewport3D; DOF is
+    // really on only on HIGH with this true.
+    val dofEnabled: Boolean = true,
     val activeCameraPreset: CameraNavigationPreset? = null,
     val activeDialog: ActiveDialog? = null,
     val undoRedoState: UndoRedoState = UndoRedoState(),

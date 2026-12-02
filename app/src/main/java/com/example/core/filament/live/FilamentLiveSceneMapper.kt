@@ -216,6 +216,14 @@ object FilamentLiveSceneMapper {
     /** Vertical field of view — the old projector's "~48° architectural lens". */
     const val CAMERA_FOV_DEG: Float = 48f
 
+    /**
+     * Phase F Slice 4 — walk-mode look target distance (4 m). The
+     * target is also the DOF focus point: 1 m would blur the whole
+     * room in walk mode, while 4 m keeps it in focus. The rendered
+     * view is unchanged — lookAt only uses the target's direction.
+     */
+    const val WALK_TARGET_DISTANCE_MM: Float = 4000f
+
     /** At most this many shadow-casting LED point lights (each costs a cubemap shadow pass). */
     const val MAX_LED_LIGHTS: Int = 2
 
@@ -420,7 +428,7 @@ object FilamentLiveSceneMapper {
                 y = sin(pitchRad),
                 z = cos(pitchRad) * cos(yawRad),
             ).normalized()
-            val target = eye + (forward * 1000f)
+            val target = eye + (forward * WALK_TARGET_DISTANCE_MM)
             LiveCamera(
                 eyeM = toMeters(eye),
                 targetM = toMeters(target),

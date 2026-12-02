@@ -122,7 +122,14 @@ fun FilamentLiveView(
     LaunchedEffect(sceneParts) { renderer.setSceneParts(sceneParts) }
     LaunchedEffect(camera) { renderer.setCamera(camera) }
     // Phase F Slice 1 — photoreal quality tier (SSAO / bloom / MSAA).
-    LaunchedEffect(state.photorealQuality) { renderer.setQuality(state.photorealQuality) }
+    // Phase F Slice 4 — the DOF toggle rides along: setDofEnabled
+    // first, so applyQuality sees the fresh toggle when setQuality
+    // applies it (both call applyQuality; the second call applies the
+    // final consistent state).
+    LaunchedEffect(state.photorealQuality, state.dofEnabled) {
+        renderer.setDofEnabled(state.dofEnabled)
+        renderer.setQuality(state.photorealQuality)
+    }
     LaunchedEffect(status) {
         val failed = status as? FilamentKitchenRenderer.Status.Failed
         if (failed != null) onFilamentFailed(failed.message)

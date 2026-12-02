@@ -129,6 +129,9 @@ fun Viewport3D(
     onToggleFilamentLive: (() -> Unit)? = null,
     // Phase F Slice 1 — cycles the photoreal quality tier (LOW/MEDIUM/HIGH).
     onCyclePhotorealQuality: (() -> Unit)? = null,
+    // Phase F Slice 4 — DOF toggle + cinematic preset (HIGH + DOF on).
+    onToggleDof: (() -> Unit)? = null,
+    onApplyCinematicPreset: (() -> Unit)? = null,
     externalDragType: KitchenElementType? = null,
     externalDragRootOffset: Offset? = null,
     onExternalDragWorldUpdate: ((Float, Float) -> Unit)? = null,
@@ -1323,6 +1326,66 @@ fun Viewport3D(
                 ) {
                     Text(
                         text = "جودة: ${state.photorealQuality.labelAr}",
+                        color = AppColors.TextSecondary,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+
+        // Phase F Slice 4 — DOF toggle chip, under the quality chip and
+        // only while the Filament view is on. One tap flips the toggle
+        // (persisted); DOF is really on only on HIGH with this on.
+        if (useFilamentLive) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = AppColors.Background.copy(alpha = 0.84f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant),
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(top = 132.dp, start = 10.dp)
+                    .testTag("dof_toggle_chip")
+            ) {
+                Row(
+                    modifier = Modifier
+                        .clickable { onToggleDof?.invoke() }
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "عمق الميدان: ${if (state.dofEnabled) "مفعّل" else "متوقف"}",
+                        color = if (state.dofEnabled) AppColors.SuccessMint else AppColors.TextSecondary,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+
+        // Phase F Slice 4 — cinematic preset chip, under the DOF chip
+        // and only while the Filament view is on. One tap sets HIGH +
+        // DOF on (SSR + bloom + MSAA + TAA + DOF).
+        if (useFilamentLive) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = AppColors.Background.copy(alpha = 0.84f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant),
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(top = 172.dp, start = 10.dp)
+                    .testTag("cinematic_preset_chip")
+            ) {
+                Row(
+                    modifier = Modifier
+                        .clickable { onApplyCinematicPreset?.invoke() }
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "سينمائي",
                         color = AppColors.TextSecondary,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold

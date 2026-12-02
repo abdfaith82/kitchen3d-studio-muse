@@ -155,6 +155,13 @@ class FilamentKitchenRenderer(
     /** Phase F Slice 1 — photoreal quality tier (applied in [applyQuality]). */
     private var pendingQuality: PhotorealQuality = FilamentLiveConfig.DEFAULT_QUALITY
 
+    /**
+     * Phase F Slice 4 — DOF user toggle (persisted in DataStore, default
+     * true). DOF is really on only when the tier is HIGH and this is
+     * true — see [dofActive]. Applied in [applyQuality] like the tier.
+     */
+    private var pendingDofEnabled: Boolean = true
+
     /** Phase F Slice 1 — HDRI IBL objects (null while the procedural IBL is active). */
     private var prefilterContext: IBLPrefilterContext? = null
     private var iblCubemap: Texture? = null
@@ -254,6 +261,16 @@ class FilamentKitchenRenderer(
         if (engineReady) applyQuality()
     }
 
+    /**
+     * Phase F Slice 4 — DOF user toggle. Safe to call before the engine
+     * exists: the toggle is stored and applied in [applyQuality].
+     * Turning it off leaves the view exactly as it was, minus DOF.
+     */
+    fun setDofEnabled(enabled: Boolean) {
+        pendingDofEnabled = enabled
+        if (engineReady) applyQuality()
+    }
+
     private fun applyQuality() {
         val view = view ?: return
         val s = settingsForQuality(pendingQuality)
@@ -277,8 +294,13 @@ class FilamentKitchenRenderer(
             // glints) — the white marble must not glow.
             threshold = true
         }
+        // Phase F Slice 4 — vignette shape per tier (MEDIUM uses the
+        // Filament defaults, HIGH a slightly stronger cinematic frame).
         view.vignetteOptions = View.VignetteOptions().apply {
             enabled = s.vignetteEnabled
+            midPoint = s.vignetteMidPoint
+            roundness = s.vignetteRoundness
+            feather = s.vignetteFeather
         }
         // Phase F Slice 3 — screen-space reflections (HIGH only: the
         // most expensive single effect) and screen-space refraction
@@ -292,6 +314,40 @@ class FilamentKitchenRenderer(
             stride = s.ssrStride
         }
         view.setScreenSpaceRefractionEnabled(s.refractionEnabled)
+        // Phase F Slice 4 — depth of field (HIGH + user toggle; the
+        // focus distance is set in applyCamera and follows the camera
+        // target) and temporal anti-aliasing (HIGH only; 1.81 has no
+        // AntiAliasing.TAA value — TAA comes from these options alone).
+        view.depthOfFieldOptions = View.DepthOfFieldOptions().apply {
+            enabled = dofActive(pendingQuality, pendingDofEnabled)
+            maxApertureDiameter = s.dofMaxApertureDiameter
+            cocScale = s.dofCocScale
+            filter = View.DepthOfFieldOptions.Filter.MEDIAN
+        }
+        view.temporalAntiAliasingOptions = View.TemporalAntiAliasingOptions().apply {
+            enabled = s.taaEnabled
+        }
+        // Phase F Slice 4 — exposure follows the sun (day/night) and
+        // the tier; see applyExposure.
+        applyExposure()
+    }
+
+    /**
+     * Phase F Slice 4 — exposure from the live sun: Filament's default
+     * camera at day, a one-notch ISO lift at night on MEDIUM/HIGH so
+     * the LED strips still read. Called from [applyQuality] (tier
+     * changed) and [rebuildSceneParts] (sun changed — the time-of-day
+     * slider). Safe before the engine exists (no camera yet).
+     */
+    private fun applyExposure() {
+        val camera = camera ?: return
+        val sunLux = pendingParts?.sun?.intensity ?: Float.MAX_VALUE
+        val exposure = exposureFor(sunLux, pendingQuality)
+        camera.setExposure(
+            exposure.aperture,
+            exposure.shutterSpeed,
+            exposure.sensitivity,
+        )
     }
 
     // -- Lifecycle --------------------------------------------------------------
@@ -516,6 +572,9 @@ class FilamentKitchenRenderer(
             scene.addEntity(ledEntity)
             sceneEntities.add(ledEntity)
         }
+        // Phase F Slice 4 — the sun just changed (time-of-day slider),
+        // so the exposure follows it (day defaults / night ISO lift).
+        applyExposure()
     }
 
     /**
@@ -921,6 +980,12 @@ class FilamentKitchenRenderer(
             live.targetM[0].toDouble(), live.targetM[1].toDouble(), live.targetM[2].toDouble(),
             0.0, 1.0, 0.0,
         )
+        // Phase F Slice 4 — DOF focus follows the camera target: the
+        // eye→target distance, recomputed on every orbit/pinch frame,
+        // so zooming in pulls the focus with it. Harmless while DOF is
+        // off (the value is only read by the DOF pass), and already
+        // correct the moment the user turns DOF on.
+        camera.setFocusDistance(focusDistanceMeters(live.eyeM, live.targetM))
         updateViewportAndCamera()
     }
 

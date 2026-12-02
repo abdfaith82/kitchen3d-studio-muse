@@ -52,7 +52,11 @@ data class AppSettings(
     val longitudeDeg: Float = AppSettingsDefaults.LONGITUDE_DEG,
     // Phase F Slice 1 — photoreal quality tier for the Filament live
     // view (LOW/MEDIUM/HIGH). Default MEDIUM: SSAO + bloom, no MSAA.
-    val photorealQualityName: String = AppSettingsDefaults.PHOTOREAL_QUALITY_NAME
+    val photorealQualityName: String = AppSettingsDefaults.PHOTOREAL_QUALITY_NAME,
+    // Phase F Slice 4 — depth-of-field user toggle for the Filament
+    // live view. Default true: HIGH gets DOF; the user can turn it
+    // off from the chip in Viewport3D.
+    val dofEnabled: Boolean = AppSettingsDefaults.DOF_ENABLED
 ) {
     /** Unknown codes fall back to Arabic — same as [AppLanguage.fromCode]. */
     val appLanguage: AppLanguage get() = AppLanguage.fromCode(languageCode)
@@ -83,6 +87,8 @@ object AppSettingsDefaults {
     const val FILAMENT_LIVE_ENABLED = false
     /** Phase F Slice 1 — default photoreal tier (MEDIUM). */
     const val PHOTOREAL_QUALITY_NAME = "MEDIUM"
+    /** Phase F Slice 4 — DOF on by default (HIGH tier only). */
+    const val DOF_ENABLED = true
     /** Amman, Jordan — the user's location (see SolarPosition). */
     const val LATITUDE_DEG = 31.95f
     const val LONGITUDE_DEG = 35.93f
@@ -113,6 +119,7 @@ class SettingsRepository(
         val KEY_CURRENCY = stringPreferencesKey("currency_code")
         val KEY_FILAMENT_LIVE = booleanPreferencesKey("filament_live_enabled")
         val KEY_PHOTOREAL_QUALITY = stringPreferencesKey("photoreal_quality")
+        val KEY_DOF_ENABLED = booleanPreferencesKey("dof_enabled")
         val KEY_LATITUDE = floatPreferencesKey("latitude_deg")
         val KEY_LONGITUDE = floatPreferencesKey("longitude_deg")
     }
@@ -132,6 +139,7 @@ class SettingsRepository(
                 currencyCode = prefs[KEY_CURRENCY] ?: AppSettingsDefaults.CURRENCY_CODE,
                 filamentLiveEnabled = prefs[KEY_FILAMENT_LIVE] ?: AppSettingsDefaults.FILAMENT_LIVE_ENABLED,
                 photorealQualityName = prefs[KEY_PHOTOREAL_QUALITY] ?: AppSettingsDefaults.PHOTOREAL_QUALITY_NAME,
+                dofEnabled = prefs[KEY_DOF_ENABLED] ?: AppSettingsDefaults.DOF_ENABLED,
                 latitudeDeg = prefs[KEY_LATITUDE]?.takeIf { it.isFinite() && it in -90f..90f }
                     ?: AppSettingsDefaults.LATITUDE_DEG,
                 longitudeDeg = prefs[KEY_LONGITUDE]?.takeIf { it.isFinite() && it in -180f..180f }
@@ -191,6 +199,11 @@ class SettingsRepository(
         dataStore.edit { prefs -> prefs[KEY_PHOTOREAL_QUALITY] = quality.name }
     }
 
+    /** Phase F Slice 4 — persist the DOF toggle. */
+    suspend fun setDofEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[KEY_DOF_ENABLED] = enabled }
+    }
+
     suspend fun setSettings(settings: AppSettings) {
         dataStore.edit { prefs ->
             prefs[KEY_LANGUAGE] = settings.languageCode
@@ -199,6 +212,7 @@ class SettingsRepository(
             prefs[KEY_CURRENCY] = settings.currencyCode
             prefs[KEY_FILAMENT_LIVE] = settings.filamentLiveEnabled
             prefs[KEY_PHOTOREAL_QUALITY] = settings.photorealQualityName
+            prefs[KEY_DOF_ENABLED] = settings.dofEnabled
             prefs[KEY_LATITUDE] = settings.latitudeDeg.coerceIn(-90f, 90f)
             prefs[KEY_LONGITUDE] = settings.longitudeDeg.coerceIn(-180f, 180f)
         }

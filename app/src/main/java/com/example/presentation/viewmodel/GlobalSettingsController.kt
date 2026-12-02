@@ -198,6 +198,31 @@ class GlobalSettingsController(
         setPhotorealQuality(holder.stateFlow.value.photorealQuality.next())
     }
 
+    /**
+     * Phase F Slice 4 — DOF user toggle: update state immediately and
+     * persist, like the quality tier. The DOF chip in Viewport3D flips
+     * it; DOF is really on only on HIGH with this true.
+     */
+    fun setDofEnabled(enabled: Boolean) {
+        markSettingsTouched()
+        holder.stateFlow.update { it.copy(dofEnabled = enabled) }
+        scope.launch { settingsRepository.setDofEnabled(enabled) }
+    }
+
+    fun toggleDofEnabled() {
+        setDofEnabled(!holder.stateFlow.value.dofEnabled)
+    }
+
+    /**
+     * Phase F Slice 4 — cinematic preset, one tap: HIGH tier (SSR +
+     * bloom + MSAA + TAA + DOF-capable) with the DOF toggle on. The
+     * "سينمائي" chip in Viewport3D calls this.
+     */
+    fun applyCinematicPreset() {
+        setPhotorealQuality(PhotorealQuality.HIGH)
+        setDofEnabled(true)
+    }
+
     fun setAutoSaveIntervalSeconds(seconds: Int) {
         autoSaveManager.setAutoSaveIntervalSeconds(seconds)
     }
