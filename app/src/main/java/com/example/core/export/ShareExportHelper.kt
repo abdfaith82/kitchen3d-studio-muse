@@ -17,6 +17,7 @@ object ShareExportHelper {
     const val MIME_PDF = "application/pdf"
     const val MIME_DXF = "application/dxf"
     const val MIME_JSON = "application/json"
+    const val MIME_GLTF = "model/gltf+json"
     const val MIME_JPEG = "image/jpeg"
     const val MIME_ROOM = "application/octet-stream"
     const val MIME_APK = "application/vnd.android.package-archive"

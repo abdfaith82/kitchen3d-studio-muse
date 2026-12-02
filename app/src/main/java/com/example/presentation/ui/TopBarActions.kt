@@ -22,8 +22,9 @@ import com.example.presentation.viewmodel.ViewMode
  * file is the single source of truth for ALL top-bar actions: the screen
  * renders its core buttons and its overflow menu from [buildTopBarActions],
  * and [com.example.TopBarActionsTest] asserts the hard invariant —
- * old distinct count (34) + the v2.0 camera-reset action (1) == core (4) +
- * menu (31) — so no feature can become unreachable.
+ * old distinct count (34) + the v2.0 camera-reset action (1) + the
+ * Phase B cloud-render glTF export (1) == core (4) + menu (32) — so no
+ * feature can become unreachable.
  *
  * Nothing here calls the ViewModel directly: each descriptor dispatches its
  * [TopBarActionIds] id through `onAction`, and KitchenStudioScreen maps the
@@ -65,9 +66,10 @@ object TopBarActionIds {
     const val BILL_OF_MATERIALS = "bill_of_materials"
     const val EXPORT_JSON = "export_json"
     const val EXPORT_STUDIO = "export_studio"
+    const val CLOUD_GLTF_EXPORT = "export_cloud_gltf"
 
     /** Distinct actions in the OLD top bar (see file header). */
-    const val TOTAL_ACTION_COUNT = 35
+    const val TOTAL_ACTION_COUNT = 36
 
     /** The 4 core controls that stay visible in the bar (badge included). */
     val CORE_IDS: List<String> = listOf(UNDO, REDO, CLEAN_CANVAS, LIVE_COST_BADGE)
@@ -111,7 +113,10 @@ object TopBarActionIds {
         GLOBAL_OPTIONS,
         BILL_OF_MATERIALS,
         EXPORT_JSON,
-        EXPORT_STUDIO
+        EXPORT_STUDIO,
+        // Phase B — cloud-render glTF export (36th action: the old 34 +
+        // the v2.0 camera-reset + this export).
+        CLOUD_GLTF_EXPORT
     )
 }
 
@@ -453,6 +458,17 @@ fun buildTopBarActions(
             tint = AppColors.Accent,
             testTag = "open_export_studio_button",
             onClick = click(TopBarActionIds.EXPORT_STUDIO)
+        ),
+        TopBarActionDescriptor(
+            id = TopBarActionIds.CLOUD_GLTF_EXPORT,
+            // No new string: adding one key needs all 11 locales for the
+            // parity test. The label is Arabic-first like the view-mode
+            // titles, which also use labelText.
+            labelText = "تصدير glTF للرندر السحابي",
+            icon = Icons.Default.CloudUpload,
+            tint = AppColors.CyanBright,
+            testTag = "top_bar_export_cloud_gltf_btn",
+            onClick = click(TopBarActionIds.CLOUD_GLTF_EXPORT)
         )
     )
 }

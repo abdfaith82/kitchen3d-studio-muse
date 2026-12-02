@@ -49,7 +49,16 @@ import com.example.core.i18n.RegionCurrency
 import com.example.domain.model.ElementCategory
 import com.example.domain.model.KitchenElement
 import com.example.domain.model.KitchenElementType
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
+import com.example.core.export.GltfCloudExporter
+import com.example.core.export.ShareExportHelper
+import com.example.core.filament.live.FilamentLiveSceneMapper
 import com.example.presentation.viewmodel.*
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,6 +71,7 @@ fun KitchenStudioScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val cameraState by viewModel.cameraState.collectAsState()
+    val context = LocalContext.current
     // v2.0 Phase C Slice 5 (audit F15) — the sidebar is anchored at
     // Alignment.CenterStart (right in RTL, left in LTR); its slide offset
     // sign follows the layout direction so it always enters from its own side.
@@ -141,6 +151,49 @@ fun KitchenStudioScreen(
             TopBarActionIds.EXPORT_STUDIO -> {
                 exportStudioInitialTab = ExportTab.PDF_BLUEPRINT
                 viewModel.openDialog(ActiveDialog.ExportStudio)
+            }
+            // Phase B — cloud-render glTF export: same camera the live
+            // view uses, same scene parts; writes a .gltf file to the
+            // exports cache dir and opens the share sheet (a Downloads
+            // copy is saved too, via ShareExportHelper).
+            TopBarActionIds.CLOUD_GLTF_EXPORT -> {
+                try {
+                    val liveCamera = FilamentLiveSceneMapper.buildCamera(
+                        room = state.project.room,
+                        cameraMode = cameraState.cameraMode,
+                        yawDeg = cameraState.cameraYaw,
+                        pitchDeg = cameraState.cameraPitch,
+                        zoom = cameraState.cameraZoom,
+                        panXMm = cameraState.cameraPanX,
+                        panYMm = cameraState.cameraPanY,
+                        walkPositionMm = cameraState.walkCameraPosition,
+                        walkLookYawDeg = cameraState.walkLookYaw,
+                        walkLookPitchDeg = cameraState.walkLookPitch,
+                        isTweening = cameraState.isCameraTweening
+                    )
+                    val gltf = GltfCloudExporter.exportScene(
+                        project = state.project,
+                        camera = liveCamera,
+                        cameraState = cameraState,
+                        sunAzimuthDeg = state.sunAzimuthDeg,
+                        sunElevationDeg = state.sunElevationDeg,
+                        sunIntensityLux = state.sunIntensityLux
+                    )
+                    val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
+                    val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+                    val cleanName = state.project.name.replace("\\s+".toRegex(), "_")
+                    val gltfFile = File(exportDir, "${cleanName}_CLOUD_RENDER_$timeStamp.gltf")
+                    gltfFile.writeText(gltf)
+                    ShareExportHelper.shareFile(
+                        context = context,
+                        file = gltfFile,
+                        mimeType = ShareExportHelper.MIME_GLTF,
+                        dialogTitle = "مشاركة ملف glTF للرندر السحابي"
+                    )
+                } catch (e: Exception) {
+                    android.util.Log.e("CloudGltfExport", "glTF export failed", e)
+                    Toast.makeText(context, "تعذّر تصدير ملف glTF للرندر السحابي", Toast.LENGTH_LONG).show()
+                }
             }
         }
     }

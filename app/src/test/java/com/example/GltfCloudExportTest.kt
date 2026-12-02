@@ -1,0 +1,426 @@
+package com.example
+
+import com.example.core.camera.CameraMode
+import com.example.core.export.GltfCloudExporter
+import com.example.core.filament.live.FilamentLiveSceneMapper
+import com.example.core.math.Vector3
+import com.example.domain.model.KitchenElement
+import com.example.domain.model.KitchenElementType
+import com.example.domain.model.MaterialFinish
+import com.example.domain.model.OpeningType
+import com.example.domain.model.RoomStructure
+import com.example.domain.model.Wall
+import com.example.domain.model.WallOpening
+import com.example.domain.model.WallSide
+import com.example.domain.repository.KitchenProject
+import com.example.presentation.viewmodel.CameraState
+import java.util.Base64
+import kotlin.math.sqrt
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * Phase B — cloud-render glTF export.
+ *
+ * Guards the contract the Blender side relies on: the file parses as
+ * glTF 2.0, the embedded buffer is a valid unit cube, every element in
+ * the project appears as a node with the right position / rotation /
+ * dimensions (in metres), the camera node matches the live view, the
+ * structured extras carry every element + the room, and an empty
+ * project exports without crashing.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class GltfCloudExportTest {
+
+    private fun cameraState(
+        yaw: Float = 35f,
+        pitch: Float = 30f,
+        zoom: Float = 1f
+    ) = CameraState(
+        cameraMode = CameraMode.ORBIT,
+        cameraYaw = yaw,
+        cameraPitch = pitch,
+        cameraZoom = zoom,
+        cameraPanX = 0f,
+        cameraPanY = 0f,
+        walkCameraPosition = Vector3(2500f, 1600f, 2500f),
+        walkLookYaw = 0f,
+        walkLookPitch = 0f,
+        isWalkSprinting = false,
+        walkCollisionFeedback = null,
+        isCameraTweening = false,
+        isCameraAutoRotate = false,
+        activeCameraPreset = null
+    )
+
+    private fun sampleProject(): KitchenProject {
+        val walls = listOf(
+            Wall(
+                id = "wall_north",
+                side = WallSide.NORTH,
+                lengthMm = 4200f,
+                heightMm = 2700f,
+                thicknessMm = 150f,
+                openings = listOf(
+                    WallOpening("win_1", OpeningType.WINDOW, 1500f, 1200f, 1100f, 1000f)
+                )
+            ),
+            Wall("wall_east", WallSide.EAST, 3600f, 2700f, 150f, openings = emptyList()),
+            Wall(
+                id = "wall_south",
+                side = WallSide.SOUTH,
+                lengthMm = 4200f,
+                heightMm = 2700f,
+                thicknessMm = 150f,
+                openings = listOf(
+                    WallOpening("door_1", OpeningType.DOOR, 600f, 900f, 2100f, 0f)
+                )
+            ),
+            Wall("wall_west", WallSide.WEST, 3600f, 2700f, 150f, openings = emptyList())
+        )
+        val room = RoomStructure(
+            widthMm = 4200f,
+            depthMm = 3600f,
+            heightMm = 2700f,
+            wallThicknessMm = 150f,
+            walls = walls
+        )
+        val elements = listOf(
+            KitchenElement(
+                id = "base_sink_1",
+                name = "Sink base 80",
+                type = KitchenElementType.BASE_SINK_UNIT,
+                position = Vector3(1000f, 0f, 600f),
+                rotationY = 0f,
+                dimensions = Vector3(800f, 850f, 600f),
+                material = MaterialFinish.NATURAL_OAK,
+                countertopMaterial = MaterialFinish.BLACK_GRANITE
+            ),
+            KitchenElement(
+                id = "wall_cab_1",
+                name = "Wall cabinet 60",
+                type = KitchenElementType.WALL_SINGLE_DOOR,
+                position = Vector3(2000f, 1450f, 300f),
+                rotationY = 90f,
+                dimensions = Vector3(600f, 720f, 350f),
+                material = MaterialFinish.WHITE_HIGH_GLOSS
+            ),
+            KitchenElement(
+                id = "tall_1",
+                name = "Tall unit",
+                type = KitchenElementType.TALL_PANTRY,
+                position = Vector3(3500f, 0f, 300f),
+                rotationY = 180f,
+                dimensions = Vector3(600f, 2100f, 600f),
+                material = MaterialFinish.CHARCOAL_MATTE
+            )
+        )
+        return KitchenProject(id = "proj-1", name = "Test kitchen", room = room, elements = elements)
+    }
+
+    private fun export(project: KitchenProject): JSONObject {
+        val state = cameraState()
+        val camera = FilamentLiveSceneMapper.buildCamera(
+            room = project.room,
+            cameraMode = state.cameraMode,
+            yawDeg = state.cameraYaw,
+            pitchDeg = state.cameraPitch,
+            zoom = state.cameraZoom,
+            panXMm = state.cameraPanX,
+            panYMm = state.cameraPanY,
+            walkPositionMm = state.walkCameraPosition,
+            walkLookYawDeg = state.walkLookYaw,
+            walkLookPitchDeg = state.walkLookPitch,
+            isTweening = state.isCameraTweening
+        )
+        val gltf = GltfCloudExporter.exportScene(
+            project = project,
+            camera = camera,
+            cameraState = state,
+            sunAzimuthDeg = 42f,
+            sunElevationDeg = 55f,
+            sunIntensityLux = 100_000f
+        )
+        return JSONObject(gltf)
+    }
+
+    /** Rotates vector [v] by unit quaternion [q] (x, y, z, w). */
+    private fun rotateByQuat(q: DoubleArray, v: DoubleArray): DoubleArray {
+        val (x, y, z, w) = q
+        val (vx, vy, vz) = v
+        // q * v * q^-1, expanded for a unit quaternion.
+        val tx = 2.0 * (y * vz - z * vy)
+        val ty = 2.0 * (z * vx - x * vz)
+        val tz = 2.0 * (x * vy - y * vx)
+        return doubleArrayOf(
+            vx + w * tx + (y * tz - z * ty),
+            vy + w * ty + (z * tx - x * tz),
+            vz + w * tz + (x * ty - y * tx)
+        )
+    }
+
+    private fun jsonArrayDoubles(obj: JSONObject, key: String): DoubleArray {
+        val arr = obj.getJSONArray(key)
+        return DoubleArray(arr.length()) { arr.getDouble(it) }
+    }
+
+    @Test
+    fun exportProducesValidGltfDocument() {
+        val doc = export(sampleProject())
+        assertEquals("2.0", doc.getJSONObject("asset").getString("version"))
+        assertTrue(doc.getJSONObject("asset").getString("generator").contains("Kitchen3D Studio"))
+        assertEquals(0, doc.getInt("scene"))
+
+        // One embedded buffer: the 648-byte unit cube.
+        val buffer = doc.getJSONArray("buffers").getJSONObject(0)
+        assertEquals(648, buffer.getInt("byteLength"))
+        val uri = buffer.getString("uri")
+        assertTrue(uri.startsWith("data:application/octet-stream;base64,"))
+        val bytes = Base64.getDecoder().decode(uri.substringAfter("base64,"))
+        assertEquals(648, bytes.size)
+
+        // Buffer views stay inside the buffer.
+        val views = doc.getJSONArray("bufferViews")
+        assertEquals(3, views.length())
+        for (i in 0 until views.length()) {
+            val view = views.getJSONObject(i)
+            assertTrue(view.getInt("byteOffset") + view.getInt("byteLength") <= 648)
+        }
+
+        // Accessors: 24 positions, 24 normals, 36 indices.
+        val accessors = doc.getJSONArray("accessors")
+        assertEquals(24, accessors.getJSONObject(0).getInt("count"))
+        assertEquals("VEC3", accessors.getJSONObject(0).getString("type"))
+        assertEquals(24, accessors.getJSONObject(1).getInt("count"))
+        assertEquals(36, accessors.getJSONObject(2).getInt("count"))
+        assertEquals("SCALAR", accessors.getJSONObject(2).getString("type"))
+
+        // Every mesh primitive points at the shared accessors + a material.
+        val meshes = doc.getJSONArray("meshes")
+        assertTrue(meshes.length() > 0)
+        for (i in 0 until meshes.length()) {
+            val prim = meshes.getJSONObject(i).getJSONArray("primitives").getJSONObject(0)
+            assertEquals(0, prim.getJSONObject("attributes").getInt("POSITION"))
+            assertEquals(1, prim.getJSONObject("attributes").getInt("NORMAL"))
+            assertEquals(2, prim.getInt("indices"))
+            assertTrue(prim.getInt("material") < doc.getJSONArray("materials").length())
+        }
+    }
+
+    @Test
+    fun exportContainsEveryElementWithCorrectTransform() {
+        val project = sampleProject()
+        val doc = export(project)
+        val nodes = doc.getJSONArray("nodes")
+
+        // Each element's carcass node, by label.
+        for (element in project.elements) {
+            val node = (0 until nodes.length())
+                .map { nodes.getJSONObject(it) }
+                .firstOrNull { it.optString("name") == "${element.id}:carcass" }
+            assertNotNull("missing carcass node for ${element.id}", node)
+            node!!
+            // Translation = centre in metres (position + half height).
+            val t = jsonArrayDoubles(node, "translation")
+            assertEquals(element.position.x / 1000.0, t[0], 0.001)
+            assertEquals((element.position.y + element.dimensions.y / 2f) / 1000.0, t[1], 0.001)
+            assertEquals(element.position.z / 1000.0, t[2], 0.001)
+            // Scale = dimensions in metres.
+            val s = jsonArrayDoubles(node, "scale")
+            assertEquals(element.dimensions.x / 1000.0, s[0], 0.001)
+            assertEquals(element.dimensions.y / 1000.0, s[1], 0.001)
+            assertEquals(element.dimensions.z / 1000.0, s[2], 0.001)
+            // Rotation quaternion matches the element's rotationY.
+            val q = jsonArrayDoubles(node, "rotation")
+            val expected = GltfCloudExporter.quatY(element.rotationY)
+            assertEquals(expected[0].toDouble(), q[0], 0.001)
+            assertEquals(expected[1].toDouble(), q[1], 0.001)
+            assertEquals(expected[2].toDouble(), q[2], 0.001)
+            assertEquals(expected[3].toDouble(), q[3], 0.001)
+        }
+
+        // The 90-degree wall cabinet: its quaternion rotates +X to (0,0,-1),
+        // the same right-handed Ry as the live view's composeTransform.
+        val wallNode = (0 until nodes.length())
+            .map { nodes.getJSONObject(it) }
+            .first { it.optString("name") == "wall_cab_1:carcass" }
+        val q = jsonArrayDoubles(wallNode, "rotation")
+        val rotated = rotateByQuat(q, doubleArrayOf(1.0, 0.0, 0.0))
+        assertEquals(0.0, rotated[0], 0.001)
+        assertEquals(0.0, rotated[1], 0.001)
+        assertEquals(-1.0, rotated[2], 0.001)
+    }
+
+    @Test
+    fun exportCarriesCameraMatchingLiveView() {
+        val project = sampleProject()
+        val state = cameraState()
+        val camera = FilamentLiveSceneMapper.buildCamera(
+            room = project.room,
+            cameraMode = state.cameraMode,
+            yawDeg = state.cameraYaw,
+            pitchDeg = state.cameraPitch,
+            zoom = state.cameraZoom,
+            panXMm = state.cameraPanX,
+            panYMm = state.cameraPanY,
+            walkPositionMm = state.walkCameraPosition,
+            walkLookYawDeg = state.walkLookYaw,
+            walkLookPitchDeg = state.walkLookPitch,
+            isTweening = state.isCameraTweening
+        )
+        val doc = export(project)
+        val nodes = doc.getJSONArray("nodes")
+        val cameraNode = (0 until nodes.length())
+            .map { nodes.getJSONObject(it) }
+            .firstOrNull { it.optString("name") == "kitchen_camera" }
+        assertNotNull(cameraNode)
+        cameraNode!!
+        assertEquals(0, cameraNode.getInt("camera"))
+        // Translation = live eye position in metres.
+        val t = jsonArrayDoubles(cameraNode, "translation")
+        assertEquals(camera.eyeM[0].toDouble(), t[0], 0.001)
+        assertEquals(camera.eyeM[1].toDouble(), t[1], 0.001)
+        assertEquals(camera.eyeM[2].toDouble(), t[2], 0.001)
+        // The camera looks down -Z: rotating (0,0,-1) gives eye->target.
+        val q = jsonArrayDoubles(cameraNode, "rotation")
+        val forward = rotateByQuat(q, doubleArrayOf(0.0, 0.0, -1.0))
+        val dx = camera.targetM[0] - camera.eyeM[0]
+        val dy = camera.targetM[1] - camera.eyeM[1]
+        val dz = camera.targetM[2] - camera.eyeM[2]
+        val len = sqrt((dx * dx + dy * dy + dz * dz).toDouble())
+        assertEquals(dx / len, forward[0], 0.001)
+        assertEquals(dy / len, forward[1], 0.001)
+        assertEquals(dz / len, forward[2], 0.001)
+        // Extras carry the app's camera parameters.
+        val extras = cameraNode.getJSONObject("extras")
+        assertEquals(35.0, extras.getDouble("yawDeg"), 0.001)
+        assertEquals(30.0, extras.getDouble("pitchDeg"), 0.001)
+        assertEquals(1.0, extras.getDouble("zoom"), 0.001)
+        // Perspective camera: 48-degree vertical FOV.
+        val perspective = doc.getJSONArray("cameras").getJSONObject(0)
+            .getJSONObject("perspective")
+        assertEquals(Math.toRadians(48.0), perspective.getDouble("yfov"), 0.001)
+        assertEquals(0.05, perspective.getDouble("znear"), 0.001)
+    }
+
+    @Test
+    fun exportHandlesEmptyProjectWithoutCrashing() {
+        val empty = KitchenProject(
+            id = "empty-1",
+            name = "Empty kitchen",
+            room = RoomStructure(),
+            elements = emptyList()
+        )
+        val doc = export(empty)
+        assertEquals("2.0", doc.getJSONObject("asset").getString("version"))
+        // Floor + wall segments + camera are still there.
+        val nodes = doc.getJSONArray("nodes")
+        assertTrue(nodes.length() >= 6)
+        assertTrue(
+            (0 until nodes.length()).any { nodes.getJSONObject(it).optString("name") == "floor" }
+        )
+        assertTrue(
+            (0 until nodes.length()).any { nodes.getJSONObject(it).optString("name") == "kitchen_camera" }
+        )
+        // No elements in extras, room data still present.
+        val extras = doc.getJSONObject("extras")
+        assertEquals(0, extras.getJSONArray("kitchenElements").length())
+        assertEquals(4200.0, extras.getJSONObject("room").getDouble("widthMm"), 0.001)
+        // The scene lists every node.
+        val sceneNodes = doc.getJSONArray("scenes").getJSONObject(0).getJSONArray("nodes")
+        assertEquals(nodes.length(), sceneNodes.length())
+    }
+
+    @Test
+    fun extrasCarryEveryElementAndRoomData() {
+        val project = sampleProject()
+        val doc = export(project)
+        val extras = doc.getJSONObject("extras")
+        assertEquals("meters", extras.getString("units"))
+        assertEquals("Test kitchen", extras.getString("projectName"))
+
+        val room = extras.getJSONObject("room")
+        assertEquals(4200.0, room.getDouble("widthMm"), 0.001)
+        assertEquals(3600.0, room.getDouble("depthMm"), 0.001)
+        assertEquals(2700.0, room.getDouble("heightMm"), 0.001)
+        assertEquals("RECTANGULAR", room.getString("layoutShape"))
+        assertEquals(4, room.getJSONArray("walls").length())
+        val north = room.getJSONArray("walls").getJSONObject(0)
+        assertEquals("NORTH", north.getString("side"))
+        assertEquals(1, north.getJSONArray("openings").length())
+        assertEquals("WINDOW", north.getJSONArray("openings").getJSONObject(0).getString("type"))
+
+        val sun = extras.getJSONObject("sun")
+        assertEquals(42.0, sun.getDouble("azimuthDeg"), 0.001)
+        assertEquals(55.0, sun.getDouble("elevationDeg"), 0.001)
+
+        val elements = extras.getJSONArray("kitchenElements")
+        assertEquals(3, elements.length())
+        val sink = elements.getJSONObject(0)
+        assertEquals("base_sink_1", sink.getString("id"))
+        assertEquals("BASE_SINK_UNIT", sink.getString("type"))
+        val pos = sink.getJSONArray("positionMm")
+        assertEquals(1000.0, pos.getDouble(0), 0.001)
+        assertEquals(0.0, pos.getDouble(1), 0.001)
+        assertEquals(600.0, pos.getDouble(2), 0.001)
+        val dims = sink.getJSONArray("dimensionsMm")
+        assertEquals(800.0, dims.getDouble(0), 0.001)
+        assertEquals(850.0, dims.getDouble(1), 0.001)
+        assertEquals(600.0, dims.getDouble(2), 0.001)
+        assertEquals("oak", sink.getString("materialId"))
+        assertTrue(sink.getString("materialName").contains("Oak"))
+        assertEquals("black_granite", sink.getString("countertopMaterialId"))
+        // Wall cabinet has no countertop: explicit JSON null.
+        assertTrue(elements.getJSONObject(1).isNull("countertopMaterialId"))
+    }
+
+    @Test
+    fun materialsCarryFinishColoursAndRoughness() {
+        val doc = export(sampleProject())
+        val materials = doc.getJSONArray("materials")
+        assertTrue(materials.length() > 0)
+        // Natural oak: roughness 0.55, metallic 0, linear base colour in 0..1.
+        val oak = (0 until materials.length())
+            .map { materials.getJSONObject(it) }
+            .firstOrNull { it.getString("name").startsWith("finish_c8a165") }
+        assertNotNull(oak)
+        oak!!
+        val pbr = oak.getJSONObject("pbrMetallicRoughness")
+        assertEquals(0.0, pbr.getDouble("metallicFactor"), 0.001)
+        assertEquals(0.55, pbr.getDouble("roughnessFactor"), 0.001)
+        val base = pbr.getJSONArray("baseColorFactor")
+        assertEquals(1.0, base.getDouble(3), 0.001) // opaque
+        for (i in 0..2) assertTrue(base.getDouble(i) in 0.0..1.0)
+        // Every material is a valid PBR triplet.
+        for (i in 0 until materials.length()) {
+            val m = materials.getJSONObject(i).getJSONObject("pbrMetallicRoughness")
+            assertTrue(m.getDouble("metallicFactor") in 0.0..1.0)
+            assertTrue(m.getDouble("roughnessFactor") in 0.0..1.0)
+        }
+    }
+
+    @Test
+    fun wallOpeningsStayHolesInExportedWalls() {
+        // The north wall has a 1200 mm window: its segments must not
+        // include a full-length, full-height box.
+        val doc = export(sampleProject())
+        val nodes = doc.getJSONArray("nodes")
+        val northSegments = (0 until nodes.length())
+            .map { nodes.getJSONObject(it) }
+            .filter { it.optString("name").startsWith("wall_north:seg-") }
+        assertTrue(northSegments.isNotEmpty())
+        for (node in northSegments) {
+            val scale = jsonArrayDoubles(node, "scale")
+            // No single segment spans the whole 4.2 m wall at full height.
+            assertFalse(scale[0] >= 4.19 && scale[1] >= 2.69)
+        }
+    }
+}

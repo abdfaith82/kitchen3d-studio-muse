@@ -20,7 +20,8 @@ import org.junit.Test
  * action, so the old bar held 34 DISTINCT actions.
  *
  * New bar: 4 core controls (Undo, Redo, Clean Canvas, live cost badge) +
- * 31 overflow-menu items = 35 (the old 34 + the v2.0 camera-reset action).
+ * 32 overflow-menu items = 36 (the old 34 + the v2.0 camera-reset action
+ * + the Phase B cloud-render glTF export).
  * These tests fail the build if any action is dropped, duplicated, or
  * moved out of the core/menu split.
  */
@@ -52,7 +53,7 @@ class TopBarActionsTest {
     fun totalActionCountEqualsOldCount() {
         val actions = buildTopBarActions(input())
         assertEquals(TopBarActionIds.TOTAL_ACTION_COUNT, actions.size)
-        assertEquals(35, actions.size)
+        assertEquals(36, actions.size)
     }
 
     @Test
@@ -84,7 +85,7 @@ class TopBarActionsTest {
         val actions = buildTopBarActions(input())
         val coreCount = actions.count { it.isCore }
         val menuCount = actions.count { !it.isCore }
-        assertEquals(31, menuCount)
+        assertEquals(32, menuCount)
         assertEquals("old count == core + menu", actions.size, coreCount + menuCount)
         assertEquals(TopBarActionIds.TOTAL_ACTION_COUNT, coreCount + menuCount)
     }
