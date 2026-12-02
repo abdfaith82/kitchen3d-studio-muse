@@ -475,7 +475,9 @@ class GltfCloudExportTest {
         val names = (0 until nodes.length())
             .map { nodes.getJSONObject(it).optString("name") }
         // 9 wall segments: north 4 (window), east 1, south 3 (door), west 1.
-        assertEquals(9, names.count { it.startsWith("wall_") })
+        // (":seg-" — the element "wall_cab_1" has carcass/door/handle
+        // nodes that also start with "wall_" and must not be counted.)
+        assertEquals(9, names.count { it.startsWith("wall_") && it.contains(":seg-") })
         assertTrue(names.any { it.startsWith("wall_south:") })
         assertEquals(
             0,

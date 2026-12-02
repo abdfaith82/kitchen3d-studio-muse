@@ -450,7 +450,10 @@ object GltfCloudExporter {
         ) return emptySet()
         val ids = HashSet<String>()
         for (part in parts) {
-            if (!part.label.startsWith("wall_")) continue
+            // Wall segments only: element labels like
+            // "wall_cab_1:carcass" also start with "wall_", and a ray
+            // crossing one must never omit the whole element.
+            if (!part.label.startsWith("wall_") || ":seg-" !in part.label) continue
             if (segmentIntersectsBox(camera.eyeM, camera.targetM, part.centerM, part.sizeM)) {
                 ids.add(part.label.substringBefore(':'))
             }
