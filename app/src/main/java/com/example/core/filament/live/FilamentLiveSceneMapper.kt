@@ -6,6 +6,7 @@ import com.example.core.filament.ProceduralTextureKind
 import com.example.core.math.Vector3
 import com.example.domain.model.ElementCategory
 import com.example.domain.model.KitchenElement
+import com.example.domain.model.KitchenElementType
 import com.example.domain.model.MaterialFinish
 import com.example.domain.model.RoomStructure
 import com.example.domain.model.Wall
@@ -207,6 +208,23 @@ object FilamentLiveSceneMapper {
         category = com.example.domain.model.FinishCategory.METAL,
         colorHex = 0xFFD7E3EA,
         roughness = 0.05f,
+        metallic = 0.0f,
+    )
+
+    /**
+     * Phase F Slice 2 — the finish for visible light sources (hood
+     * strip, chandelier bulbs, linear panel): a black body whose glow
+     * comes from the HDR emissive passed to [partFromFinish] — the same
+     * warm white [LED_STRIP_EMISSIVE] the LED strips use, so the bloom
+     * picks these up too. (Same construction as the strip finish in
+     * [mapLedStrips].)
+     */
+    val LED_LIGHT_FINISH: MaterialFinish = MaterialFinish(
+        id = "live_led_light",
+        name = "مصباح LED (عرض حي)",
+        category = com.example.domain.model.FinishCategory.SOLID_COLOR,
+        colorHex = 0xFF000000,
+        roughness = 0.4f,
         metallic = 0.0f,
     )
 
@@ -716,7 +734,7 @@ object FilamentLiveSceneMapper {
         )
         parts.add(
             partFromFinish(
-                EMISSIVE_LED_FINISH,
+                LED_LIGHT_FINISH,
                 Vector3(element.position.x, element.position.y + 4f, element.position.z) +
                     (frontDir * (d * 0.5f + 20f)),
                 Vector3(w * 0.8f, 8f, 12f),
@@ -724,6 +742,7 @@ object FilamentLiveSceneMapper {
                 true,
                 true,
                 "${element.id}:hood-light",
+                emissive = LED_STRIP_EMISSIVE,
             )
         )
         return parts
@@ -793,13 +812,14 @@ object FilamentLiveSceneMapper {
             )
             parts.add(
                 partFromFinish(
-                    EMISSIVE_LED_FINISH,
+                    LED_LIGHT_FINISH,
                     Vector3(element.position.x, barY - 140f, element.position.z) + (rightDir * xOff),
                     Vector3(60f, 40f, 60f),
                     element.rotationY,
                     true,
                     true,
                     "${element.id}:chandelier-bulb-$i",
+                    emissive = LED_STRIP_EMISSIVE,
                 )
             )
         }
@@ -819,13 +839,14 @@ object FilamentLiveSceneMapper {
         val d = element.dimensions.z
         return listOf(
             partFromFinish(
-                EMISSIVE_LED_FINISH,
+                LED_LIGHT_FINISH,
                 Vector3(element.position.x, element.position.y + 4f, element.position.z),
                 Vector3(w * 0.9f, 8f, d * 0.9f),
                 element.rotationY,
                 true,
                 true,
                 "${element.id}:panel-light",
+                emissive = LED_STRIP_EMISSIVE,
             )
         )
     }
