@@ -125,6 +125,35 @@ data class LiveSceneParts(
     val parts: List<LivePart>,
     val sun: LiveLight,
     val leds: List<LiveLight>,
+    /**
+     * Phase F Slice 2 — glTF model placements. The renderer instances
+     * these with gltfio; a model whose asset failed to load renders its
+     * [LiveModel.fallbackParts] instead — never a hole, never a crash.
+     */
+    val models: List<LiveModel> = emptyList(),
+)
+
+/**
+ * Phase F Slice 2 — one placed glTF model.
+ *
+ * The renderer fits the asset's AABB onto [fitSizeM] (per-axis scale)
+ * at [centerM] with [rotationYDeg] — see
+ * [GltfModelRegistry.fitTransform]. [fitSizeM] is null for props
+ * (stools): they keep their natural size and [centerM] is the AABB
+ * centre (floor + half height).
+ */
+data class LiveModel(
+    val modelId: GltfModelId,
+    /** Desired AABB centre in metres (room corner origin, Y up). */
+    val centerM: FloatArray,
+    /** Desired AABB size in metres; null = the model's natural size. */
+    val fitSizeM: FloatArray?,
+    /** Rotation about Y in degrees (same convention as [KitchenElement.rotationY]). */
+    val rotationYDeg: Float,
+    /** Box parts rendered if the asset fails to load. Empty for props (a missing stool is invisible). */
+    val fallbackParts: List<LivePart>,
+    /** Debug label, e.g. "island1:model" or "island1:stool-0". */
+    val label: String,
 )
 
 object FilamentLiveSceneMapper {
@@ -188,6 +217,23 @@ object FilamentLiveSceneMapper {
         ElementCategory.TALL_UNIT,
     )
 
+    /**
+     * Phase F Slice 2 — drawer-type cabinets keep the single flat
+     * front (a drawer bank has no door to frame as a shaker door).
+     * Broader than [KitchenElementType.isDrawerUnit] on purpose:
+     * BASE_2_DEEP_DRAWERS and the microwave/trash pullouts are
+     * drawer fronts too — the cut-list meaning of isDrawerUnit is
+     * untouched, this set is only about the door visual.
+     */
+    private val DRAWER_TYPES = setOf(
+        KitchenElementType.BASE_2_DEEP_DRAWERS,
+        KitchenElementType.BASE_3_DRAWERS,
+        KitchenElementType.BASE_3_DRAWERS_90,
+        KitchenElementType.BASE_4_DRAWERS,
+        KitchenElementType.BASE_MICROWAVE_DRAWER_60,
+        KitchenElementType.BASE_TRASH_PULLOUT,
+    )
+
     // -- Scene ------------------------------------------------------------------
 
     fun buildSceneParts(
@@ -204,12 +250,27 @@ object FilamentLiveSceneMapper {
         // sun in only via the wall openings. The orbit view stays a
         // ceiling-less cutaway so the camera can look in from above.
         includeCeiling: Boolean = false,
+        // Phase F Slice 2 — photoreal quality tier: LOW is exactly the
+        // Phase B look (plain boxes, no GLB, no extra parts); MEDIUM
+        // adds detailed doors + glTF hero models + stools; HIGH adds
+        // the faucet and a third stool on wide islands.
+        quality: PhotorealQuality = PhotorealQuality.LOW,
     ): LiveSceneParts {
         val parts = ArrayList<LivePart>()
+        val models = ArrayList<LiveModel>()
         parts.add(mapFloor(room))
         parts.addAll(mapWalls(room))
         if (includeCeiling) parts.add(mapCeiling(room))
-        for (element in elements) parts.addAll(mapElement(element))
+        for (element in elements) {
+            parts.addAll(mapElement(element, quality))
+            models.addAll(mapModelsForElement(element, quality))
+        }
+        // Phase F Slice 2 — bar stools along the seating overhang of
+        // islands and breakfast bars (props, no box fallback: a missing
+        // stool is invisible, not a hole).
+        for (element in elements) {
+            models.addAll(mapStoolModels(element, quality))
+        }
         // Phase F Slice 1 — emissive LED strips (under wall cabinets +
         // under the island countertop). They are parts, not lights: the
         // point lights in [mapLeds] do the illumination, the strips are
@@ -219,7 +280,81 @@ object FilamentLiveSceneMapper {
             parts = parts,
             sun = mapSun(sunAzimuthDeg, sunElevationDeg, sunIntensityLux),
             leds = mapLeds(room, elements),
+            models = models,
         )
+    }
+
+    /**
+     * Phase F Slice 2 — the glTF model for one element, if any. An
+     * island / breakfast bar is replaced wholesale by its model (the
+     * carcass + door + countertop become the model's [LiveModel.fallbackParts],
+     * rendered only if the asset fails to load); everything else keeps
+     * its box parts (detailed in [mapElement]) and has no model.
+     */
+    fun mapModelsForElement(element: KitchenElement, quality: PhotorealQuality): List<LiveModel> {
+        val modelId = GltfModelRegistry.modelForElementType(element.type) ?: return emptyList()
+        if (!GltfModelRegistry.modelsEnabled(quality)) return emptyList()
+        val w = element.dimensions.x
+        val h = element.dimensions.y
+        val d = element.dimensions.z
+        val fallback = ArrayList<LivePart>()
+        val centerMm = Vector3(
+            element.position.x,
+            element.position.y + h * 0.5f,
+            element.position.z,
+        )
+        fallback.add(
+            partFromFinish(
+                element.material, centerMm, Vector3(w, h, d),
+                element.rotationY, true, true, "${element.id}:carcass",
+            )
+        )
+        element.countertopMaterial?.let { topMat ->
+            fallback.add(
+                partFromFinish(
+                    topMat,
+                    Vector3(
+                        element.position.x,
+                        element.position.y + h + COUNTERTOP_THICKNESS_MM * 0.5f,
+                        element.position.z,
+                    ),
+                    Vector3(
+                        w + COUNTERTOP_OVERHANG_MM * 2f,
+                        COUNTERTOP_THICKNESS_MM,
+                        d + COUNTERTOP_OVERHANG_MM * 2f,
+                    ),
+                    element.rotationY, true, true, "${element.id}:countertop",
+                )
+            )
+        }
+        return listOf(
+            LiveModel(
+                modelId = modelId,
+                centerM = toMeters(centerMm),
+                fitSizeM = toMeters(Vector3(w, h, d)),
+                rotationYDeg = element.rotationY,
+                fallbackParts = fallback,
+                label = "${element.id}:model",
+            )
+        )
+    }
+
+    /**
+     * Phase F Slice 2 — stool props for one island / breakfast bar.
+     * Each stool is a natural-size [LiveModel] (no stretch, no box
+     * fallback) standing on the floor along the overhang side.
+     */
+    fun mapStoolModels(element: KitchenElement, quality: PhotorealQuality): List<LiveModel> {
+        return GltfModelRegistry.stoolPlacements(element, quality).mapIndexed { index, placement ->
+            LiveModel(
+                modelId = placement.modelId,
+                centerM = toMeters(placement.centerMm),
+                fitSizeM = null,
+                rotationYDeg = placement.rotationYDeg,
+                fallbackParts = emptyList(),
+                label = "${element.id}:stool-$index",
+            )
+        }
     }
 
     fun buildCamera(
@@ -280,7 +415,22 @@ object FilamentLiveSceneMapper {
 
     // -- Elements ---------------------------------------------------------------
 
-    fun mapElement(element: KitchenElement): List<LivePart> {
+    fun mapElement(
+        element: KitchenElement,
+        // Phase F Slice 2 — LOW is exactly the Phase B behaviour
+        // (single door panel + one handle); MEDIUM/HIGH add the
+        // detailed assemblies below.
+        quality: PhotorealQuality = PhotorealQuality.LOW,
+    ): List<LivePart> {
+        // Phase F Slice 2 — a model-backed element (island / breakfast
+        // bar) renders nothing here: the GLB is the whole element, and
+        // its box fallback lives in [mapModelsForElement]. (LOW keeps
+        // the boxes: modelsEnabled is false there.)
+        if (GltfModelRegistry.modelForElementType(element.type) != null &&
+            GltfModelRegistry.modelsEnabled(quality)
+        ) {
+            return emptyList()
+        }
         val parts = ArrayList<LivePart>()
         val w = element.dimensions.x
         val h = element.dimensions.y
@@ -313,6 +463,10 @@ object FilamentLiveSceneMapper {
         // Slice 4: a glass-front type (KitchenElementType.isGlassFront)
         // gets a bright, near-mirror door panel instead of a wood one —
         // the same explicit property the exporter uses, never the name.
+        // Phase F Slice 2 (MEDIUM/HIGH): a door-type cabinet gets a
+        // 5-piece recessed shaker door (2 stiles + 2 rails + inset
+        // panel) instead of one flat slab. Drawer units keep the single
+        // flat front — a drawer bank has no door to frame.
         if (element.type.category in CABINET_CATEGORIES && w - 30f >= 100f && h - 40f >= 100f) {
             val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
             val frontDir = Vector3(sin(theta), 0f, cos(theta))
@@ -323,22 +477,28 @@ object FilamentLiveSceneMapper {
             } else {
                 element.material
             }
-            parts.add(
-                partFromFinish(
-                    doorFinish,
-                    panelCenterMm,
-                    panelSizeMm,
-                    element.rotationY,
-                    true,
-                    true,
-                    "${element.id}:door",
-                    textureKindOverride = if (element.type.isGlassFront) {
-                        ProceduralTextureKind.PLAIN
-                    } else {
-                        null
-                    },
+            val detailedDoor = GltfModelRegistry.detailedPartsEnabled(quality) &&
+                !element.type.isGlassFront && element.type !in DRAWER_TYPES
+            if (detailedDoor) {
+                parts.addAll(shakerDoorParts(element, panelCenterMm, panelSizeMm))
+            } else {
+                parts.add(
+                    partFromFinish(
+                        doorFinish,
+                        panelCenterMm,
+                        panelSizeMm,
+                        element.rotationY,
+                        true,
+                        true,
+                        "${element.id}:door",
+                        textureKindOverride = if (element.type.isGlassFront) {
+                            ProceduralTextureKind.PLAIN
+                        } else {
+                            null
+                        },
+                    )
                 )
-            )
+            }
             val handleLengthMm = minOf(w * 0.5f, 320f)
             val handleYmm = when (element.type.category) {
                 ElementCategory.BASE_CABINET -> element.position.y + h - 90f
@@ -359,6 +519,383 @@ object FilamentLiveSceneMapper {
                 )
             )
         }
+
+        // Phase F Slice 2 — appliance / fixture detail (MEDIUM/HIGH,
+        // faucet HIGH-only). Each helper returns emptyList() when its
+        // type or tier does not apply, so the dispatch stays flat.
+        parts.addAll(fridgeDetailParts(element, quality))
+        parts.addAll(rangeHoodDetailParts(element, quality))
+        parts.addAll(chandelierDetailParts(element, quality))
+        parts.addAll(ceilingPanelDetailParts(element, quality))
+        parts.addAll(faucetParts(element, quality))
+        return parts
+    }
+
+    /**
+     * Phase F Slice 2 — 5-piece recessed shaker door: 2 stiles (left /
+     * right, full height) + 2 rails (top / bottom, between the stiles)
+     * + an inset panel recessed 10 mm behind the frame face. All five
+     * pieces sit in the same 18 mm door plane the flat panel used, so
+     * the door reads as one shaker front from the front and as real
+     * joinery from the side.
+     */
+    private fun shakerDoorParts(
+        element: KitchenElement,
+        panelCenterMm: Vector3,
+        panelSizeMm: Vector3,
+    ): List<LivePart> {
+        val parts = ArrayList<LivePart>()
+        val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
+        val frontDir = Vector3(sin(theta), 0f, cos(theta))
+        val rightDir = Vector3(cos(theta), 0f, -sin(theta))
+        val w = panelSizeMm.x
+        val h = panelSizeMm.y
+        val frameW = 70f
+        val halfW = w * 0.5f - frameW * 0.5f
+        val halfH = h * 0.5f - frameW * 0.5f
+        // Stiles: full height, 18 mm thick, same plane as the flat panel.
+        for ((label, sign) in listOf("stile-l" to -1f, "stile-r" to 1f)) {
+            parts.add(
+                partFromFinish(
+                    element.material,
+                    panelCenterMm + (rightDir * (halfW * sign)),
+                    Vector3(frameW, h, DOOR_PANEL_THICKNESS_MM),
+                    element.rotationY,
+                    true,
+                    true,
+                    "${element.id}:door-$label",
+                )
+            )
+        }
+        // Rails: between the stiles, 18 mm thick.
+        for ((label, sign) in listOf("rail-t" to 1f, "rail-b" to -1f)) {
+            parts.add(
+                partFromFinish(
+                    element.material,
+                    panelCenterMm + Vector3(0f, halfH * sign, 0f),
+                    Vector3(w - frameW * 2f, frameW, DOOR_PANEL_THICKNESS_MM),
+                    element.rotationY,
+                    true,
+                    true,
+                    "${element.id}:door-$label",
+                )
+            )
+        }
+        // Inset panel: 12 mm thick, its front face 10 mm behind the
+        // frame face (frame front is +9 mm from the panel centre, so
+        // the inset centre sits at −7 mm).
+        parts.add(
+            partFromFinish(
+                element.material,
+                panelCenterMm + (frontDir * -7f),
+                Vector3(w - frameW * 2f, h - frameW * 2f, 12f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:door-panel",
+            )
+        )
+        return parts
+    }
+
+    /**
+     * Phase F Slice 2 — fridge detail (MEDIUM/HIGH): split doors on
+     * the front face with long vertical handles. FROST (one column)
+     * gets 2 doors (freezer below, fridge above, split at 40% height);
+     * FRENCH_DOOR gets 2 x 2 (upper pair + lower pair). Handles sit on
+     * the opening edge of each door.
+     */
+    private fun fridgeDetailParts(element: KitchenElement, quality: PhotorealQuality): List<LivePart> {
+        if (!GltfModelRegistry.detailedPartsEnabled(quality)) return emptyList()
+        val french = element.type == KitchenElementType.REFRIGERATOR_FRENCH_DOOR
+        val frost = element.type == KitchenElementType.REFRIGERATOR_FROST
+        if (!french && !frost) return emptyList()
+        val parts = ArrayList<LivePart>()
+        val w = element.dimensions.x
+        val h = element.dimensions.y
+        val d = element.dimensions.z
+        val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
+        val frontDir = Vector3(sin(theta), 0f, cos(theta))
+        val rightDir = Vector3(cos(theta), 0f, -sin(theta))
+        val doorZ = d * 0.5f + 10f // 20 mm door panels, centred on the front face
+        val splitMm = h * 0.4f // lower (freezer) height
+        val columns = if (french) 2 else 1
+        val doorW = if (french) (w - 30f - 8f) / 2f else w - 30f
+        for (col in 0 until columns) {
+            val colCenterX = if (french) {
+                (col - 0.5f) * (doorW + 8f)
+            } else {
+                0f
+            }
+            for ((row, rowY, rowH) in listOf(
+                Triple(0, splitMm * 0.5f, splitMm),
+                Triple(1, splitMm + (h - splitMm) * 0.5f, h - splitMm),
+            )) {
+                val doorCenterMm = Vector3(element.position.x, element.position.y + rowY, element.position.z) +
+                    (rightDir * colCenterX) + (frontDir * doorZ)
+                parts.add(
+                    partFromFinish(
+                        element.material,
+                        doorCenterMm,
+                        Vector3(doorW, rowH - 8f, 20f),
+                        element.rotationY,
+                        true,
+                        true,
+                        "${element.id}:fridge-door-$col-$row",
+                    )
+                )
+                // Vertical handle on the opening edge: outer edge for a
+                // single column, centre gap for a French pair.
+                val handleX = when {
+                    !french -> doorW * 0.5f - 25f
+                    col == 0 -> doorW * 0.5f - 25f
+                    else -> -doorW * 0.5f + 25f
+                }
+                val handleCenterMm = Vector3(element.position.x, element.position.y + rowY, element.position.z) +
+                    (rightDir * (colCenterX + handleX)) + (frontDir * (doorZ + 10f + 7f))
+                parts.add(
+                    partFromFinish(
+                        MaterialFinish.STAINLESS_STEEL,
+                        handleCenterMm,
+                        Vector3(18f, (rowH - 8f) * 0.55f, 14f),
+                        element.rotationY,
+                        true,
+                        true,
+                        "${element.id}:fridge-handle-$col-$row",
+                    )
+                )
+            }
+        }
+        return parts
+    }
+
+    /**
+     * Phase F Slice 2 — range-hood detail (MEDIUM/HIGH): a canopy slab
+     * (wider than the body, 60 mm tall, jutting 40 mm towards the
+     * front) + a chimney rising to the ceiling + an emissive strip
+     * under the canopy (the visible light source the bloom picks up;
+     * the illumination itself comes from [mapLeds]).
+     */
+    private fun rangeHoodDetailParts(element: KitchenElement, quality: PhotorealQuality): List<LivePart> {
+        if (!GltfModelRegistry.detailedPartsEnabled(quality)) return emptyList()
+        if (element.type != KitchenElementType.RANGE_HOOD_BOX) return emptyList()
+        val parts = ArrayList<LivePart>()
+        val w = element.dimensions.x
+        val h = element.dimensions.y
+        val d = element.dimensions.z
+        val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
+        val frontDir = Vector3(sin(theta), 0f, cos(theta))
+        val canopyCenterMm = Vector3(
+            element.position.x,
+            element.position.y + 30f,
+            element.position.z,
+        ) + (frontDir * 40f)
+        parts.add(
+            partFromFinish(
+                MaterialFinish.STAINLESS_STEEL,
+                canopyCenterMm,
+                Vector3(w + 120f, 60f, d + 80f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:hood-canopy",
+            )
+        )
+        val topMm = element.position.y + h
+        val chimneyH = (2700f - topMm).coerceAtLeast(100f)
+        parts.add(
+            partFromFinish(
+                MaterialFinish.STAINLESS_STEEL,
+                Vector3(element.position.x, topMm + chimneyH * 0.5f, element.position.z),
+                Vector3(w * 0.5f, chimneyH, d * 0.5f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:hood-chimney",
+            )
+        )
+        parts.add(
+            partFromFinish(
+                EMISSIVE_LED_FINISH,
+                Vector3(element.position.x, element.position.y + 4f, element.position.z) +
+                    (frontDir * (d * 0.5f + 20f)),
+                Vector3(w * 0.8f, 8f, 12f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:hood-light",
+            )
+        )
+        return parts
+    }
+
+    /**
+     * Phase F Slice 2 — pendant/chandelier detail (MEDIUM/HIGH): a
+     * ceiling mount + a drop rod + a horizontal bar + 3 shades, each
+     * with an emissive bulb (the visible source; illumination comes
+     * from [mapLeds]).
+     */
+    private fun chandelierDetailParts(element: KitchenElement, quality: PhotorealQuality): List<LivePart> {
+        if (!GltfModelRegistry.detailedPartsEnabled(quality)) return emptyList()
+        if (element.type != KitchenElementType.CEILING_CHANDELIER_MODERN) return emptyList()
+        val parts = ArrayList<LivePart>()
+        val w = element.dimensions.x
+        val h = element.dimensions.y
+        val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
+        val rightDir = Vector3(cos(theta), 0f, -sin(theta))
+        val topMm = element.position.y + h
+        val barY = element.position.y + 120f
+        parts.add(
+            partFromFinish(
+                MaterialFinish.STAINLESS_STEEL,
+                Vector3(element.position.x, topMm - 20f, element.position.z),
+                Vector3(80f, 40f, 80f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:chandelier-mount",
+            )
+        )
+        parts.add(
+            partFromFinish(
+                MaterialFinish.STAINLESS_STEEL,
+                Vector3(element.position.x, (topMm + barY) * 0.5f, element.position.z),
+                Vector3(24f, topMm - barY, 24f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:chandelier-rod",
+            )
+        )
+        parts.add(
+            partFromFinish(
+                MaterialFinish.STAINLESS_STEEL,
+                Vector3(element.position.x, barY, element.position.z),
+                Vector3(w * 0.9f, 24f, 24f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:chandelier-bar",
+            )
+        )
+        for (i in -1..1) {
+            val xOff = i * (w * 0.3f)
+            parts.add(
+                partFromFinish(
+                    MaterialFinish.STAINLESS_STEEL,
+                    Vector3(element.position.x, barY - 70f, element.position.z) + (rightDir * xOff),
+                    Vector3(140f, 120f, 140f),
+                    element.rotationY,
+                    true,
+                    true,
+                    "${element.id}:chandelier-shade-$i",
+                )
+            )
+            parts.add(
+                partFromFinish(
+                    EMISSIVE_LED_FINISH,
+                    Vector3(element.position.x, barY - 140f, element.position.z) + (rightDir * xOff),
+                    Vector3(60f, 40f, 60f),
+                    element.rotationY,
+                    true,
+                    true,
+                    "${element.id}:chandelier-bulb-$i",
+                )
+            )
+        }
+        return parts
+    }
+
+    /**
+     * Phase F Slice 2 — linear LED ceiling panel (MEDIUM/HIGH): the
+     * carcass box is the housing; an emissive panel on its bottom face
+     * is the visible light source the bloom picks up (illumination
+     * comes from [mapLeds]).
+     */
+    private fun ceilingPanelDetailParts(element: KitchenElement, quality: PhotorealQuality): List<LivePart> {
+        if (!GltfModelRegistry.detailedPartsEnabled(quality)) return emptyList()
+        if (element.type != KitchenElementType.CEILING_LINEAR_LED_PANEL) return emptyList()
+        val w = element.dimensions.x
+        val d = element.dimensions.z
+        return listOf(
+            partFromFinish(
+                EMISSIVE_LED_FINISH,
+                Vector3(element.position.x, element.position.y + 4f, element.position.z),
+                Vector3(w * 0.9f, 8f, d * 0.9f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:panel-light",
+            )
+        )
+    }
+
+    /**
+     * Phase F Slice 2 — faucet (HIGH only): a gooseneck built from
+     * boxes — base + vertical riser + horizontal spout + down tip — on
+     * any sink unit. No cylinder mesh exists in the codebase, so the
+     * spout is a thin box; it still reads as a faucet at live-view
+     * distance, and HIGH is the only tier that pays for it.
+     */
+    private fun faucetParts(element: KitchenElement, quality: PhotorealQuality): List<LivePart> {
+        if (!GltfModelRegistry.faucetEnabled(quality)) return emptyList()
+        if (element.type != KitchenElementType.BASE_SINK_UNIT &&
+            element.type != KitchenElementType.BASE_SINK_VENTED_100 &&
+            element.type != KitchenElementType.BASE_CORNER_SINK_105
+        ) return emptyList()
+        val parts = ArrayList<LivePart>()
+        val h = element.dimensions.y
+        val d = element.dimensions.z
+        val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
+        val frontDir = Vector3(sin(theta), 0f, cos(theta))
+        val topY = element.position.y + h +
+            if (element.countertopMaterial != null) COUNTERTOP_THICKNESS_MM else 0f
+        val backMm = Vector3(element.position.x, topY, element.position.z) -
+            (frontDir * (d * 0.5f - 50f))
+        parts.add(
+            partFromFinish(
+                MaterialFinish.STAINLESS_STEEL,
+                backMm + Vector3(0f, 20f, 0f),
+                Vector3(70f, 40f, 70f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:faucet-base",
+            )
+        )
+        parts.add(
+            partFromFinish(
+                MaterialFinish.STAINLESS_STEEL,
+                backMm + Vector3(0f, 40f + 130f, 0f),
+                Vector3(46f, 260f, 46f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:faucet-riser",
+            )
+        )
+        parts.add(
+            partFromFinish(
+                MaterialFinish.STAINLESS_STEEL,
+                backMm + Vector3(0f, 40f + 260f - 23f, 0f) + (frontDir * 130f),
+                Vector3(46f, 46f, 300f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:faucet-spout",
+            )
+        )
+        parts.add(
+            partFromFinish(
+                MaterialFinish.STAINLESS_STEEL,
+                backMm + Vector3(0f, 40f + 260f - 23f - 60f, 0f) + (frontDir * 280f),
+                Vector3(40f, 120f, 40f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:faucet-tip",
+            )
+        )
         return parts
     }
 
