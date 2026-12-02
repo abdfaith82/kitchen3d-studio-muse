@@ -22,21 +22,6 @@ package com.example.core.filament.live
  *    The mesh carries tangents (see [FilamentLiveMesh]), which
  *    anisotropy needs.
  *
- * Phase F Slice 1 — real PBR sets + emissive:
- *  - `normalMap`: a tangent-space normal map. For kinds with a real
- *    Poly Haven set ([PhotorealAssets]) it is the real normal map; for
- *    procedural kinds it is a shared flat normal texture (no bump).
- *    The mesh already carries tangents, which normal mapping needs.
- *  - `emissive`: HDR emissive colour (0,0,0 for ordinary parts). The
- *    LED-strip parts carry a warm white HDR value, and the view's bloom
- *    (MEDIUM tier and up) turns it into the D5 glow. The base colour
- *    of an emissive part is black so the strip reads as light, not paint.
- *  - For real-texture parts the albedo map IS the material colour, so
- *    the renderer sets the `baseColor` parameter to white and the map
- *    shows true; procedural parts keep the finish-colour modulation.
- *    `useRealAlbedo` (float 0/1) selects which path the shader takes —
- *    one material, two behaviours, no second compile.
- *
  * Compiled at runtime by filamat (see [FilamentLiveConfig]: kept
  * deliberately — Slice 1 proved runtime compile works, and the renderer
  * reports its init time so the phone pass can judge whether build-time
@@ -56,10 +41,7 @@ object FilamentLiveMaterial {
                 { type : float, name : anisotropy },
                 { type : float2, name : uvScale },
                 { type : sampler2d, name : baseColorMap },
-                { type : sampler2d, name : roughnessMap },
-                { type : sampler2d, name : normalMap },
-                { type : float3, name : emissive },
-                { type : float, name : useRealAlbedo }
+                { type : sampler2d, name : roughnessMap }
             ]
         }
 
@@ -67,15 +49,10 @@ object FilamentLiveMaterial {
             void material(inout MaterialInputs material) {
                 prepareMaterial(material);
                 vec2 uv = getUV0() * materialParams.uvScale;
-                vec3 albedo = texture(materialParams.baseColorMap, uv).rgb;
-                // Real PBR sets carry their own colour (white tint); the
-                // procedural modulation map is multiplied by the finish colour.
-                material.baseColor = mix(albedo * materialParams.baseColor, albedo, materialParams.useRealAlbedo);
+                material.baseColor = texture(materialParams.baseColorMap, uv).rgb * materialParams.baseColor;
                 material.roughness = clamp(materialParams.roughness * texture(materialParams.roughnessMap, uv).g, 0.04, 1.0);
                 material.metallic = materialParams.metallic;
                 material.anisotropy = materialParams.anisotropy;
-                material.normal = texture(materialParams.normalMap, uv).rgb;
-                material.emissive = vec4(materialParams.emissive, 1.0);
             }
         }
     """
