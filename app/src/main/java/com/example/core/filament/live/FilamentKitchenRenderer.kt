@@ -1,5 +1,8 @@
 package com.example.core.filament.live
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.SystemClock
 import android.util.Log
 import android.view.Choreographer
@@ -26,6 +29,8 @@ import com.google.android.filament.VertexBuffer
 import com.google.android.filament.View
 import com.google.android.filament.Viewport
 import com.google.android.filament.filamat.MaterialBuilder
+import com.google.android.filament.utils.HDRLoader
+import com.google.android.filament.utils.IBLPrefilterContext
 import com.example.core.filament.ProceduralTexture
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -61,8 +66,18 @@ import java.nio.ShortBuffer
  * Failure is surfaced, never swallowed: any exception during engine
  * setup lands in [status] as [Status.Failed], and the viewport falls
  * back to the old Canvas view (see [FilamentLiveConfig.shouldUseFilamentLive]).
+ *
+ * Phase F Slice 1 — photoreal foundation: the procedural IBL is replaced
+ * by a real HDRI ([PhotorealAssets.HDRI_ASSET], loaded with [HDRLoader]
+ * and prefiltered at runtime by [IBLPrefilterContext], procedural
+ * fallback on any failure); parts whose finish maps to a real Poly Haven
+ * set get real albedo/normal/roughness textures with mipmaps; LED-strip
+ * parts carry an HDR emissive the bloom picks up; and the view applies
+ * the photoreal quality tier ([setQuality]: SSAO + bloom + MSAA).
  */
-class FilamentKitchenRenderer : SurfaceHolder.Callback {
+class FilamentKitchenRenderer(
+    private val appContext: Context,
+) : SurfaceHolder.Callback {
 
     sealed interface Status {
         data object Initializing : Status
@@ -95,8 +110,18 @@ class FilamentKitchenRenderer : SurfaceHolder.Callback {
      * cached beside the material instances (never per frame, never per
      * part). One entry holds the base-colour modulation map and the
      * roughness map for one finish.
+     *
+     * Phase F Slice 1 — a third slot, the normal map, joins them. Real
+     * PBR sets carry a real normal map; procedural kinds share one flat
+     * normal texture (no bump). [mipmapped] is true for the real sets
+     * (uploaded with mipmaps) and false for the procedural ones.
      */
-    private data class CachedTextures(val baseColor: Texture, val roughness: Texture)
+    private data class CachedTextures(
+        val baseColor: Texture,
+        val roughness: Texture,
+        val normal: Texture,
+        val mipmapped: Boolean,
+    )
 
     private val textureCache = mutableMapOf<String, CachedTextures>()
 
@@ -106,6 +131,24 @@ class FilamentKitchenRenderer : SurfaceHolder.Callback {
         TextureSampler.MagFilter.LINEAR,
         TextureSampler.WrapMode.REPEAT,
     )
+
+    /** Phase F Slice 1 — repeat-wrapped trilinear filtering for the real PBR sets. */
+    private val mipmapSampler = TextureSampler(
+        TextureSampler.MinFilter.LINEAR_MIPMAP_LINEAR,
+        TextureSampler.MagFilter.LINEAR,
+        TextureSampler.WrapMode.REPEAT,
+    )
+
+    /** Phase F Slice 1 — shared flat normal texture for procedural kinds (one 4×4 upload). */
+    private var flatNormalTexture: Texture? = null
+
+    /** Phase F Slice 1 — photoreal quality tier (applied in [applyQuality]). */
+    private var pendingQuality: PhotorealQuality = FilamentLiveConfig.DEFAULT_QUALITY
+
+    /** Phase F Slice 1 — HDRI IBL objects (null while the procedural IBL is active). */
+    private var prefilterContext: IBLPrefilterContext? = null
+    private var iblCubemap: Texture? = null
+    private var iblPrefiltered: Texture? = null
 
     /** Entities created by the last [rebuildSceneParts] (destroyed on rebuild). */
     private val sceneEntities = mutableListOf<Int>()
@@ -160,6 +203,44 @@ class FilamentKitchenRenderer : SurfaceHolder.Callback {
     fun setCamera(camera: LiveCamera) {
         pendingCamera = camera
         if (engineReady) applyCamera()
+    }
+
+    /**
+     * Phase F Slice 1 — applies the photoreal quality tier (SSAO, bloom,
+     * MSAA, vignette). Safe to call before the engine exists: the tier
+     * is stored and applied in [ensureEngine].
+     */
+    fun setQuality(quality: PhotorealQuality) {
+        pendingQuality = quality
+        if (engineReady) applyQuality()
+    }
+
+    private fun applyQuality() {
+        val view = view ?: return
+        val s = settingsForQuality(pendingQuality)
+        view.sampleCount = s.sampleCount
+        view.ambientOcclusion = if (s.ssaoEnabled) {
+            View.AmbientOcclusion.SSAO
+        } else {
+            View.AmbientOcclusion.NONE
+        }
+        if (s.ssaoEnabled) {
+            view.ambientOcclusionOptions = View.AmbientOcclusionOptions().apply {
+                radius = s.ssaoRadius
+                power = s.ssaoPower
+                intensity = s.ssaoIntensity
+            }
+        }
+        view.bloomOptions = View.BloomOptions().apply {
+            enabled = s.bloomEnabled
+            strength = s.bloomStrength
+            // Threshold on: only HDR-bright pixels bloom (LED strips, sun
+            // glints) — the white marble must not glow.
+            threshold = true
+        }
+        view.vignetteOptions = View.VignetteOptions().apply {
+            enabled = s.vignetteEnabled
+        }
     }
 
     // -- Lifecycle --------------------------------------------------------------
@@ -231,7 +312,10 @@ class FilamentKitchenRenderer : SurfaceHolder.Callback {
                     }
                 }
                 instanceCache.clear()
-                // Slice 4: destroy the cached procedural textures too.
+                // Slice 4: destroy the cached textures too (Phase F: the
+                // normal slot joins them; the shared flat normal is
+                // destroyed once, not once per cache entry).
+                val destroyedNormals = mutableSetOf<Texture>()
                 for (textures in textureCache.values) {
                     try {
                         engine.destroyTexture(textures.baseColor)
@@ -241,8 +325,23 @@ class FilamentKitchenRenderer : SurfaceHolder.Callback {
                         engine.destroyTexture(textures.roughness)
                     } catch (_: Exception) {
                     }
+                    if (destroyedNormals.add(textures.normal)) {
+                        try {
+                            engine.destroyTexture(textures.normal)
+                        } catch (_: Exception) {
+                        }
+                    }
                 }
                 textureCache.clear()
+                flatNormalTexture = null
+                // Phase F Slice 1 — HDRI IBL objects (null on the procedural path).
+                iblCubemap?.let { engine.destroyTexture(it) }
+                iblPrefiltered?.let { engine.destroyTexture(it) }
+                try {
+                    prefilterContext?.destroy()
+                } catch (_: Exception) {
+                }
+                prefilterContext = null
                 unitVertexBuffer?.let { engine.destroyVertexBuffer(it) }
                 unitIndexBuffer?.let { engine.destroyIndexBuffer(it) }
                 view?.let { engine.destroyView(it) }
@@ -368,19 +467,31 @@ class FilamentKitchenRenderer : SurfaceHolder.Callback {
 
     private fun materialInstanceFor(part: LivePart): MaterialInstance {
         val material = material ?: error("material not ready")
-        val key = "${part.colorHex}_${part.roughness}_${part.metallic}_${part.textureKind}_${part.anisotropy}_${part.bumpDepth}"
+        val key = "${part.colorHex}_${part.roughness}_${part.metallic}_${part.textureKind}_${part.anisotropy}_${part.bumpDepth}_${part.emissive.joinToString(",")}"
         return instanceCache.getOrPut(key) {
             material.createInstance().apply {
+                // Phase F Slice 1 — a real PBR set carries its own colour,
+                // so the tint is white and the albedo shows true; a
+                // procedural part keeps the finish-colour modulation.
+                val hasRealSet = PhotorealAssets.realTextureSetFor(part.textureKind) != null
                 val c = part.baseColorLinear
-                setParameter("baseColor", c[0], c[1], c[2])
+                if (hasRealSet) {
+                    setParameter("baseColor", 1f, 1f, 1f)
+                } else {
+                    setParameter("baseColor", c[0], c[1], c[2])
+                }
                 setParameter("roughness", part.roughness)
                 setParameter("metallic", part.metallic)
                 // Slice 4: brushed-metal anisotropy + per-part UV tiling.
                 setParameter("anisotropy", part.anisotropy)
                 setParameter("uvScale", uvScaleU(part), uvScaleV(part))
                 val textures = textureFor(part)
-                setParameter("baseColorMap", textures.baseColor, textureSampler)
-                setParameter("roughnessMap", textures.roughness, textureSampler)
+                val sampler = if (textures.mipmapped) mipmapSampler else textureSampler
+                setParameter("baseColorMap", textures.baseColor, sampler)
+                setParameter("roughnessMap", textures.roughness, sampler)
+                setParameter("normalMap", textures.normal, sampler)
+                setParameter("emissive", part.emissive[0], part.emissive[1], part.emissive[2])
+                setParameter("useRealAlbedo", if (hasRealSet) 1f else 0f)
             }
         }
     }
@@ -409,8 +520,25 @@ class FilamentKitchenRenderer : SurfaceHolder.Callback {
      * colour/roughness/metallic/anisotropy/bumpDepth (the mapper already
      * resolved the catalogue finish, so the renderer needs no model
      * access here).
+     *
+     * Phase F Slice 1 — kinds with a real Poly Haven set load the real
+     * albedo/normal/roughness maps from assets (cached per kind, shared
+     * by every part of that kind); other kinds keep the procedural path
+     * and share one flat normal texture (no bump).
      */
     private fun textureFor(part: LivePart): CachedTextures {
+        val realSet = PhotorealAssets.realTextureSetFor(part.textureKind)
+        if (realSet != null) {
+            return textureCache.getOrPut("real_${part.textureKind}") {
+                val engine = engine ?: error("engine not ready")
+                CachedTextures(
+                    baseColor = loadBitmapTexture(engine, realSet.albedoAsset, srgb = true),
+                    roughness = loadBitmapTexture(engine, realSet.roughnessAsset, srgb = false),
+                    normal = loadBitmapTexture(engine, realSet.normalAsset, srgb = false),
+                    mipmapped = true,
+                )
+            }
+        }
         val key = "${part.colorHex}_${part.textureKind}_${part.bumpDepth}"
         return textureCache.getOrPut(key) {
             val engine = engine ?: error("engine not ready")
@@ -430,7 +558,131 @@ class FilamentKitchenRenderer : SurfaceHolder.Callback {
             CachedTextures(
                 baseColor = uploadTexture(engine, baseBytes, size),
                 roughness = uploadTexture(engine, roughBytes, size),
+                normal = flatNormalTexture(engine),
+                mipmapped = false,
             )
+        }
+    }
+
+    /**
+     * Phase F Slice 1 — loads one bundled 512 px PBR map from assets and
+     * uploads it with mipmaps. Albedo is sRGB ([Texture.InternalFormat.SRGB8_A8],
+     * so the shader linearises it); normal and roughness are linear data.
+     *
+     * The pixels are converted by hand from the Bitmap's 0xAARRGGBB ints
+     * to explicit RGBA bytes: [Bitmap.copyPixelsToBuffer] hands back the
+     * platform's native byte order (BGRA on little-endian ARM), which
+     * would swap red and blue under [Texture.Format.RGBA].
+     */
+    private fun loadBitmapTexture(engine: Engine, assetPath: String, srgb: Boolean): Texture {
+        val bitmap = appContext.assets.open(assetPath).use { stream ->
+            BitmapFactory.decodeStream(
+                stream, null,
+                BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 },
+            )
+        } ?: error("could not decode $assetPath")
+        val w = bitmap.width
+        val h = bitmap.height
+        val pixels = IntArray(w * h)
+        bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+        if (!bitmap.isRecycled) bitmap.recycle()
+        val bytes = ByteArray(w * h * 4)
+        for (i in pixels.indices) {
+            val p = pixels[i]
+            bytes[i * 4] = ((p shr 16) and 0xFF).toByte()
+            bytes[i * 4 + 1] = ((p shr 8) and 0xFF).toByte()
+            bytes[i * 4 + 2] = (p and 0xFF).toByte()
+            bytes[i * 4 + 3] = ((p ushr 24) and 0xFF).toByte()
+        }
+        val buffer = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder())
+            .apply { put(bytes); flip() }
+        retainedBuffers.add(buffer)
+        // Mip levels for a square texture: log2(size) + 1 (512 px -> 10).
+        var levels = 1
+        var s = minOf(w, h)
+        while (s > 1) {
+            s /= 2
+            levels++
+        }
+        val texture = Texture.Builder()
+            .width(w)
+            .height(h)
+            .levels(levels)
+            .sampler(Texture.Sampler.SAMPLER_2D)
+            .format(
+                if (srgb) Texture.InternalFormat.SRGB8_A8 else Texture.InternalFormat.RGBA8
+            )
+            .build(engine)
+        texture.setImage(
+            engine, 0,
+            Texture.PixelBufferDescriptor(buffer, Texture.Format.RGBA, Texture.Type.UBYTE),
+        )
+        texture.generateMipmaps(engine)
+        return texture
+    }
+
+    /**
+     * Phase F Slice 1 — one shared 4×4 flat normal texture for the
+     * procedural kinds: every texel (128, 128, 255, 255) is tangent-space
+     * +Z, i.e. no bump at all.
+     */
+    private fun flatNormalTexture(engine: Engine): Texture {
+        flatNormalTexture?.let { return it }
+        val size = 4
+        val bytes = ByteArray(size * size * 4) { i ->
+            when (i % 4) {
+                0, 1 -> 128.toByte()
+                else -> 255.toByte()
+            }
+        }
+        val texture = uploadTexture(engine, bytes, size)
+        flatNormalTexture = texture
+        return texture
+    }
+
+    /**
+     * Phase F Slice 1 — loads the bundled HDRI and builds the IBL from
+     * it at runtime: [HDRLoader] decodes the .hdr equirect, the
+     * [IBLPrefilterContext] reprojects it to a cubemap and prefilters
+     * the specular mipmaps (the gltf-viewer sample pattern). The two
+     * helper classes are STATIC nested classes, so they are constructed
+     * as `IBLPrefilterContext.EquirectangularToCubemap(prefilter)` — not
+     * off the context instance — and destroyed right after use; the
+     * equirect texture is freed once reprojected. Returns false on ANY
+     * failure — the caller keeps the procedural IBL, so a bad asset can
+     * never black out the view.
+     */
+    private fun loadHdriEnvironment(engine: Engine): Boolean {
+        return try {
+            val bytes = appContext.assets.open(PhotorealAssets.HDRI_ASSET).use { it.readBytes() }
+            val buffer = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder())
+                .apply { put(bytes); flip() }
+            retainedBuffers.add(buffer)
+            val equirect = HDRLoader.createTexture(engine, buffer) ?: return false
+            val prefilter = IBLPrefilterContext(engine)
+            prefilterContext = prefilter
+            val equirectHelper = IBLPrefilterContext.EquirectangularToCubemap(prefilter)
+            val cubemap = equirectHelper.run(equirect)
+            equirectHelper.destroy()
+            val specularFilter = IBLPrefilterContext.SpecularFilter(prefilter)
+            val prefiltered = specularFilter.run(cubemap)
+            specularFilter.destroy()
+            // The equirect is consumed by the reprojection; free it now.
+            engine.destroyTexture(equirect)
+            iblCubemap = cubemap
+            iblPrefiltered = prefiltered
+            skybox = Skybox.Builder().environment(cubemap).showSun(false).build(engine)
+            scene?.skybox = skybox
+            indirectLight = IndirectLight.Builder()
+                .irradiance(cubemap)
+                .reflections(prefiltered)
+                .intensity(1.0f)
+                .build(engine)
+            scene?.indirectLight = indirectLight
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "HDRI IBL failed, keeping procedural IBL", e)
+            false
         }
     }
 
@@ -510,17 +762,20 @@ class FilamentKitchenRenderer : SurfaceHolder.Callback {
         indexBuffer.setBuffer(engine, indices)
         unitIndexBuffer = indexBuffer
 
-        // Procedural IBL: the same gradient cubemap as the spike — skybox
-        // + indirect (diffuse) light, no asset files needed.
-        val env = buildEnvironmentCubemap(engine)
-        envTexture = env
-        skybox = Skybox.Builder().environment(env).showSun(false).build(engine)
-        scene.skybox = skybox
-        indirectLight = IndirectLight.Builder()
-            .irradiance(env)
-            .intensity(1.2f)
-            .build(engine)
-        scene.indirectLight = indirectLight
+        // Phase F Slice 1 — real HDRI IBL first; the procedural gradient
+        // cubemap stays as the fallback if the asset is missing or the
+        // prefilter fails, so the view can never go black over an asset.
+        if (!loadHdriEnvironment(engine)) {
+            val env = buildEnvironmentCubemap(engine)
+            envTexture = env
+            skybox = Skybox.Builder().environment(env).showSun(false).build(engine)
+            scene.skybox = skybox
+            indirectLight = IndirectLight.Builder()
+                .irradiance(env)
+                .intensity(1.2f)
+                .build(engine)
+            scene.indirectLight = indirectLight
+        }
 
         val cameraEntity = EntityManager.get().create()
         val camera = engine.createCamera(cameraEntity)
@@ -534,6 +789,8 @@ class FilamentKitchenRenderer : SurfaceHolder.Callback {
         view.scene = scene
         view.camera = camera
         updateViewportAndCamera()
+        // Phase F Slice 1 — SSAO / bloom / MSAA / vignette for the tier.
+        applyQuality()
 
         // Apply anything Compose already asked for before the engine existed.
         if (pendingParts != null) rebuildSceneParts()

@@ -87,6 +87,13 @@ data class LivePart(
     val anisotropy: Float = 0f,
     /** Slice 4: relief depth, honoured by the live roughness texture. */
     val bumpDepth: Float = 0f,
+    /**
+     * Phase F Slice 1 — HDR emissive colour (linear RGB, may exceed 1.0).
+     * (0,0,0) for ordinary parts. The LED-strip parts carry a warm white
+     * HDR value; the view's bloom (MEDIUM tier and up) turns it into the
+     * D5 glow. The strip's base colour is black so it reads as light.
+     */
+    val emissive: FloatArray = floatArrayOf(0f, 0f, 0f),
 )
 
 enum class LiveLightKind { SUN, LED }
@@ -138,6 +145,17 @@ object FilamentLiveSceneMapper {
 
     /** LED point-light intensity in candela (a bright under-cabinet strip). */
     const val LED_INTENSITY_CANDELA: Float = 60f
+
+    /**
+     * Phase F Slice 1 — emissive LED strip: warm white HDR colour. Values
+     * above 1.0 are what the bloom threshold (MEDIUM tier and up) picks
+     * up, so the strip glows instead of just looking pale.
+     */
+    val LED_STRIP_EMISSIVE: FloatArray = floatArrayOf(2.5f, 2.0f, 1.4f)
+
+    /** LED strip cross-section: 8 mm tall, 12 mm deep (a real strip profile). */
+    const val LED_STRIP_HEIGHT_MM: Float = 8f
+    const val LED_STRIP_DEPTH_MM: Float = 12f
 
     /** LED falloff radius in metres. */
     const val LED_FALLOFF_M: Float = 6f
@@ -192,6 +210,11 @@ object FilamentLiveSceneMapper {
         parts.addAll(mapWalls(room))
         if (includeCeiling) parts.add(mapCeiling(room))
         for (element in elements) parts.addAll(mapElement(element))
+        // Phase F Slice 1 — emissive LED strips (under wall cabinets +
+        // under the island countertop). They are parts, not lights: the
+        // point lights in [mapLeds] do the illumination, the strips are
+        // the visible glowing source the bloom picks up.
+        parts.addAll(mapLedStrips(elements))
         return LiveSceneParts(
             parts = parts,
             sun = mapSun(sunAzimuthDeg, sunElevationDeg, sunIntensityLux),
@@ -505,6 +528,70 @@ object FilamentLiveSceneMapper {
         return leds
     }
 
+    /**
+     * Phase F Slice 1 — the visible LED strips: one thin emissive box
+     * under each wall/bridge cabinet (just below its bottom, recessed
+     * 8 mm from the front edge) and one under the island countertop's
+     * front overhang. The strip's base colour is black and it does not
+     * cast shadows — it IS the light source, and the matching point
+     * light from [mapLeds] does the illumination. A cabinet narrower
+     * than 100 mm gets no strip (the box would be degenerate).
+     */
+    fun mapLedStrips(elements: List<KitchenElement>): List<LivePart> {
+        val strips = ArrayList<LivePart>()
+        val stripFinish = MaterialFinish(
+            id = "live_led_strip",
+            name = "شريط LED (عرض حي)",
+            category = com.example.domain.model.FinishCategory.SOLID_COLOR,
+            colorHex = 0xFF000000,
+            roughness = 0.4f,
+            metallic = 0.0f,
+        )
+        for (element in elements) {
+            val w = element.dimensions.x
+            val h = element.dimensions.y
+            val d = element.dimensions.z
+            if (w - 40f < 100f) continue
+            val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
+            val frontDir = Vector3(sin(theta), 0f, cos(theta))
+            when (element.type.category) {
+                ElementCategory.WALL_CABINET, ElementCategory.BRIDGE_CABINET -> {
+                    val centerMm = Vector3(
+                        element.position.x,
+                        element.position.y - LED_STRIP_HEIGHT_MM * 0.5f,
+                        element.position.z,
+                    ) + (frontDir * (d * 0.5f - 8f))
+                    strips.add(
+                        partFromFinish(
+                            stripFinish, centerMm,
+                            Vector3(w - 40f, LED_STRIP_HEIGHT_MM, LED_STRIP_DEPTH_MM),
+                            element.rotationY, false, true, "${element.id}:ledstrip",
+                            emissive = LED_STRIP_EMISSIVE,
+                        )
+                    )
+                }
+                ElementCategory.ISLAND_AND_SURFACE -> {
+                    // Under the countertop slab (its bottom sits at y + h).
+                    val centerMm = Vector3(
+                        element.position.x,
+                        element.position.y + h - LED_STRIP_HEIGHT_MM * 0.5f,
+                        element.position.z,
+                    ) + (frontDir * (d * 0.5f + COUNTERTOP_OVERHANG_MM - 8f))
+                    strips.add(
+                        partFromFinish(
+                            stripFinish, centerMm,
+                            Vector3(w - 40f, LED_STRIP_HEIGHT_MM, LED_STRIP_DEPTH_MM),
+                            element.rotationY, false, true, "${element.id}:ledstrip",
+                            emissive = LED_STRIP_EMISSIVE,
+                        )
+                    )
+                }
+                else -> Unit
+            }
+        }
+        return strips
+    }
+
     // -- Colour / math helpers ---------------------------------------------------
 
     /** sRGB 0xAARRGGBB → linear RGB floats in 0..1 (Filament wants linear). */
@@ -547,6 +634,7 @@ object FilamentLiveSceneMapper {
         receiveShadows: Boolean,
         label: String,
         textureKindOverride: ProceduralTextureKind? = null,
+        emissive: FloatArray = floatArrayOf(0f, 0f, 0f),
     ): LivePart {
         return LivePart(
             centerM = toMeters(centerMm),
@@ -564,6 +652,7 @@ object FilamentLiveSceneMapper {
             textureKind = textureKindOverride ?: ProceduralTexture.textureKindForFinish(finish),
             anisotropy = finish.anisotropy.coerceIn(-1f, 1f),
             bumpDepth = finish.bumpDepth.coerceIn(0f, 1f),
+            emissive = emissive,
         )
     }
 

@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.core.filament.live.PhotorealQuality
 import com.example.core.i18n.AppLanguage
 import com.example.core.i18n.KitchenRegion
 import com.example.core.units.MeasurementUnitSystem
@@ -48,7 +49,10 @@ data class AppSettings(
     // Amman (the user's location); picking a region moves them to
     // that region's reference city, and setLocation overrides them.
     val latitudeDeg: Float = AppSettingsDefaults.LATITUDE_DEG,
-    val longitudeDeg: Float = AppSettingsDefaults.LONGITUDE_DEG
+    val longitudeDeg: Float = AppSettingsDefaults.LONGITUDE_DEG,
+    // Phase F Slice 1 — photoreal quality tier for the Filament live
+    // view (LOW/MEDIUM/HIGH). Default MEDIUM: SSAO + bloom, no MSAA.
+    val photorealQualityName: String = AppSettingsDefaults.PHOTOREAL_QUALITY_NAME
 ) {
     /** Unknown codes fall back to Arabic — same as [AppLanguage.fromCode]. */
     val appLanguage: AppLanguage get() = AppLanguage.fromCode(languageCode)
@@ -66,6 +70,9 @@ data class AppSettings(
         } catch (_: IllegalArgumentException) {
             KitchenRegion.MENA_GULF
         }
+
+    /** Unknown/corrupt stored names fall back to MEDIUM, never crash. */
+    val photorealQuality: PhotorealQuality get() = PhotorealQuality.fromName(photorealQualityName)
 }
 
 object AppSettingsDefaults {
@@ -74,6 +81,8 @@ object AppSettingsDefaults {
     const val REGION_NAME = "MENA_GULF"
     const val CURRENCY_CODE = "AED"
     const val FILAMENT_LIVE_ENABLED = false
+    /** Phase F Slice 1 — default photoreal tier (MEDIUM). */
+    const val PHOTOREAL_QUALITY_NAME = "MEDIUM"
     /** Amman, Jordan — the user's location (see SolarPosition). */
     const val LATITUDE_DEG = 31.95f
     const val LONGITUDE_DEG = 35.93f
@@ -103,6 +112,7 @@ class SettingsRepository(
         val KEY_REGION = stringPreferencesKey("region")
         val KEY_CURRENCY = stringPreferencesKey("currency_code")
         val KEY_FILAMENT_LIVE = booleanPreferencesKey("filament_live_enabled")
+        val KEY_PHOTOREAL_QUALITY = stringPreferencesKey("photoreal_quality")
         val KEY_LATITUDE = floatPreferencesKey("latitude_deg")
         val KEY_LONGITUDE = floatPreferencesKey("longitude_deg")
     }
@@ -121,6 +131,7 @@ class SettingsRepository(
                 regionName = prefs[KEY_REGION] ?: AppSettingsDefaults.REGION_NAME,
                 currencyCode = prefs[KEY_CURRENCY] ?: AppSettingsDefaults.CURRENCY_CODE,
                 filamentLiveEnabled = prefs[KEY_FILAMENT_LIVE] ?: AppSettingsDefaults.FILAMENT_LIVE_ENABLED,
+                photorealQualityName = prefs[KEY_PHOTOREAL_QUALITY] ?: AppSettingsDefaults.PHOTOREAL_QUALITY_NAME,
                 latitudeDeg = prefs[KEY_LATITUDE]?.takeIf { it.isFinite() && it in -90f..90f }
                     ?: AppSettingsDefaults.LATITUDE_DEG,
                 longitudeDeg = prefs[KEY_LONGITUDE]?.takeIf { it.isFinite() && it in -180f..180f }
@@ -175,6 +186,11 @@ class SettingsRepository(
         dataStore.edit { prefs -> prefs[KEY_FILAMENT_LIVE] = enabled }
     }
 
+    /** Phase F Slice 1 — persist the photoreal quality tier. */
+    suspend fun setPhotorealQuality(quality: PhotorealQuality) {
+        dataStore.edit { prefs -> prefs[KEY_PHOTOREAL_QUALITY] = quality.name }
+    }
+
     suspend fun setSettings(settings: AppSettings) {
         dataStore.edit { prefs ->
             prefs[KEY_LANGUAGE] = settings.languageCode
@@ -182,6 +198,7 @@ class SettingsRepository(
             prefs[KEY_REGION] = settings.regionName
             prefs[KEY_CURRENCY] = settings.currencyCode
             prefs[KEY_FILAMENT_LIVE] = settings.filamentLiveEnabled
+            prefs[KEY_PHOTOREAL_QUALITY] = settings.photorealQualityName
             prefs[KEY_LATITUDE] = settings.latitudeDeg.coerceIn(-90f, 90f)
             prefs[KEY_LONGITUDE] = settings.longitudeDeg.coerceIn(-180f, 180f)
         }

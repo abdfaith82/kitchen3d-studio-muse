@@ -127,6 +127,8 @@ fun Viewport3D(
     // default false = old Canvas view) + its toggle callback.
     filamentLiveEnabled: Boolean = false,
     onToggleFilamentLive: (() -> Unit)? = null,
+    // Phase F Slice 1 — cycles the photoreal quality tier (LOW/MEDIUM/HIGH).
+    onCyclePhotorealQuality: (() -> Unit)? = null,
     externalDragType: KitchenElementType? = null,
     externalDragRootOffset: Offset? = null,
     onExternalDragWorldUpdate: ((Float, Float) -> Unit)? = null,
@@ -1296,6 +1298,36 @@ fun Viewport3D(
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold
                 )
+            }
+        }
+
+        // Phase F Slice 1 — photoreal quality chip, directly under the
+        // Filament chip and only while the Filament view is on. One tap
+        // cycles LOW → MEDIUM → HIGH (the tier is persisted).
+        if (useFilamentLive) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = AppColors.Background.copy(alpha = 0.84f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, AppColors.SurfaceVariant),
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(top = 92.dp, start = 10.dp)
+                    .testTag("photoreal_quality_chip")
+            ) {
+                Row(
+                    modifier = Modifier
+                        .clickable { onCyclePhotorealQuality?.invoke() }
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "جودة: ${state.photorealQuality.labelAr}",
+                        color = AppColors.TextSecondary,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
 

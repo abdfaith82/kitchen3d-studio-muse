@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,7 +51,11 @@ fun FilamentLiveView(
     onFilamentFailed: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val renderer = remember { FilamentKitchenRenderer() }
+    // Phase F Slice 1 — the renderer needs the application context for
+    // the bundled HDRI + PBR texture assets (hoisted above remember:
+    // no @Composable calls inside a remember calculation).
+    val appContext = LocalContext.current.applicationContext
+    val renderer = remember { FilamentKitchenRenderer(appContext) }
     val status by renderer.status.collectAsState()
 
     DisposableEffect(renderer) {
@@ -113,6 +118,8 @@ fun FilamentLiveView(
 
     LaunchedEffect(sceneParts) { renderer.setSceneParts(sceneParts) }
     LaunchedEffect(camera) { renderer.setCamera(camera) }
+    // Phase F Slice 1 — photoreal quality tier (SSAO / bloom / MSAA).
+    LaunchedEffect(state.photorealQuality) { renderer.setQuality(state.photorealQuality) }
     LaunchedEffect(status) {
         val failed = status as? FilamentKitchenRenderer.Status.Failed
         if (failed != null) onFilamentFailed(failed.message)
