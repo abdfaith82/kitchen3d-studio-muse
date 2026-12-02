@@ -638,6 +638,7 @@ class KitchenProjectRepositoryImpl(
                 widthMm = 4800f,
                 depthMm = 4000f,
                 heightMm = 2800f,
+                walls = RoomStructure.createDefaultWalls(4800f, 4000f, 2800f, 150f),
                 floorMaterial = MaterialFinish.GREY_SLATE_FLOOR,
                 wallFinish = MaterialFinish.CHARCOAL_MATTE
             )

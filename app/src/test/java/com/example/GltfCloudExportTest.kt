@@ -4,6 +4,7 @@ import com.example.core.camera.CameraMode
 import com.example.core.export.GltfCloudExporter
 import com.example.core.filament.live.FilamentLiveSceneMapper
 import com.example.core.math.Vector3
+import com.example.data.repository.KitchenProjectRepositoryImpl
 import com.example.domain.model.KitchenElement
 import com.example.domain.model.KitchenElementType
 import com.example.domain.model.MaterialFinish
@@ -49,6 +50,24 @@ class GltfCloudExportTest {
         cameraYaw = yaw,
         cameraPitch = pitch,
         cameraZoom = zoom,
+        cameraPanX = 0f,
+        cameraPanY = 0f,
+        walkCameraPosition = Vector3(2500f, 1600f, 2500f),
+        walkLookYaw = 0f,
+        walkLookPitch = 0f,
+        isWalkSprinting = false,
+        walkCollisionFeedback = null,
+        isCameraTweening = false,
+        isCameraAutoRotate = false,
+        activeCameraPreset = null
+    )
+
+    /** Walk-mode camera standing inside the room, looking south. */
+    private fun walkCameraState() = CameraState(
+        cameraMode = CameraMode.FIRST_PERSON_WALK,
+        cameraYaw = 35f,
+        cameraPitch = 30f,
+        cameraZoom = 1f,
         cameraPanX = 0f,
         cameraPanY = 0f,
         walkCameraPosition = Vector3(2500f, 1600f, 2500f),
@@ -126,8 +145,7 @@ class GltfCloudExportTest {
         return KitchenProject(id = "proj-1", name = "Test kitchen", room = room, elements = elements)
     }
 
-    private fun export(project: KitchenProject): JSONObject {
-        val state = cameraState()
+    private fun export(project: KitchenProject, state: CameraState = cameraState()): JSONObject {
         val camera = FilamentLiveSceneMapper.buildCamera(
             room = project.room,
             cameraMode = state.cameraMode,
@@ -422,5 +440,73 @@ class GltfCloudExportTest {
             // No single segment spans the whole 4.2 m wall at full height.
             assertFalse(scale[0] >= 4.19 && scale[1] >= 2.69)
         }
+    }
+
+    @Test
+    fun cutawayOmitsNearWallForDefaultOrbitCamera() {
+        // The default orbit camera sits outside the room to the
+        // south-east: the south wall lies between eye and target, so
+        // all of its segments go — the dollhouse cutaway, derived
+        // from the camera, never hardcoded to one wall.
+        val doc = export(sampleProject())
+        val nodes = doc.getJSONArray("nodes")
+        val names = (0 until nodes.length())
+            .map { nodes.getJSONObject(it).optString("name") }
+        assertFalse(names.any { it.startsWith("wall_south:") })
+        // The far walls stay: north (window segments), east, west.
+        assertTrue(names.any { it.startsWith("wall_north:") })
+        assertTrue(names.any { it.startsWith("wall_east:") })
+        assertTrue(names.any { it.startsWith("wall_west:") })
+        // The cutaway is recorded in extras.
+        val extras = doc.getJSONObject("extras")
+        assertEquals("1.1", extras.getString("exporterVersion"))
+        val omitted = extras.getJSONArray("cutawayOmittedWalls")
+        assertEquals(1, omitted.length())
+        assertEquals("wall_south", omitted.getString(0))
+    }
+
+    @Test
+    fun cutawayKeepsAllWallsForCameraInsideRoom() {
+        // A walk-mode camera standing inside the room omits nothing:
+        // the walls are the room you stand in, even when you look
+        // straight at one of them.
+        val doc = export(sampleProject(), walkCameraState())
+        val nodes = doc.getJSONArray("nodes")
+        val names = (0 until nodes.length())
+            .map { nodes.getJSONObject(it).optString("name") }
+        // 9 wall segments: north 4 (window), east 1, south 3 (door), west 1.
+        assertEquals(9, names.count { it.startsWith("wall_") })
+        assertTrue(names.any { it.startsWith("wall_south:") })
+        assertEquals(
+            0,
+            doc.getJSONObject("extras").getJSONArray("cutawayOmittedWalls").length()
+        )
+    }
+
+    @Test
+    fun islandTemplateWallsMatchRoomBox() {
+        val template = KitchenProjectRepositoryImpl.createIslandTemplate()
+        val room = template.room
+        assertEquals(4800f, room.widthMm, 0.001f)
+        assertEquals(4000f, room.depthMm, 0.001f)
+        assertEquals(2800f, room.heightMm, 0.001f)
+        val bySide = room.walls.associateBy { it.side }
+        assertEquals(4800f, bySide.getValue(WallSide.NORTH).lengthMm, 0.001f)
+        assertEquals(4800f, bySide.getValue(WallSide.SOUTH).lengthMm, 0.001f)
+        assertEquals(4000f, bySide.getValue(WallSide.EAST).lengthMm, 0.001f)
+        assertEquals(4000f, bySide.getValue(WallSide.WEST).lengthMm, 0.001f)
+        for (wall in room.walls) {
+            assertEquals(2800f, wall.heightMm, 0.001f)
+            assertEquals(150f, wall.thicknessMm, 0.001f)
+        }
+        // And the export of the template shows no wall gap: the north
+        // wall spans the full 4.8 m room width in extras.
+        val doc = export(template)
+        val walls = doc.getJSONObject("extras").getJSONObject("room").getJSONArray("walls")
+        assertEquals(4800.0, walls.getJSONObject(0).getDouble("lengthMm"), 0.001)
+        // The default camera still gets its cutaway (south wall omitted).
+        val names = (0 until doc.getJSONArray("nodes").length())
+            .map { doc.getJSONArray("nodes").getJSONObject(it).optString("name") }
+        assertFalse(names.any { it.startsWith("wall_south:") })
     }
 }

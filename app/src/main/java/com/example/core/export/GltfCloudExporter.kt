@@ -4,11 +4,13 @@ import com.example.core.filament.live.FilamentLiveSceneMapper
 import com.example.core.filament.live.LiveCamera
 import com.example.core.filament.live.LivePart
 import com.example.core.filament.live.PhotorealQuality
+import com.example.domain.model.RoomStructure
 import com.example.domain.repository.KitchenProject
 import com.example.presentation.viewmodel.CameraState
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.Base64
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -49,6 +51,11 @@ import org.json.JSONObject
  * - The camera is a real glTF perspective camera at the live eye
  *   position looking at the live target, with the app's yaw / pitch /
  *   zoom / mode in `extras` so the Blender side can reproduce the view.
+ * - Dollhouse cutaway (Phase C follow-up): the walls on the camera
+ *   side are omitted — derived from the exported camera eye and
+ *   target, never hardcoded — and listed in `extras`
+ *   `cutawayOmittedWalls`, so the default orbit view is not blocked
+ *   by the near wall; a camera inside the room omits nothing.
  * - Structured data rides along in `extras`: every element (id, name,
  *   type, position / rotation / dimensions in mm, finish ids + names),
  *   the room (dimensions, layout shape, walls + openings) and the sun
@@ -64,7 +71,7 @@ import org.json.JSONObject
  */
 object GltfCloudExporter {
 
-    const val EXPORTER_VERSION = "1.0"
+    const val EXPORTER_VERSION = "1.1"
     const val GENERATOR = "Kitchen3D Studio 2.0 - cloud render export"
 
     // -- Unit cube (24 vertices, flat per-face normals) -----------------------
@@ -165,7 +172,15 @@ object GltfCloudExporter {
             includeCeiling = false,
             quality = PhotorealQuality.LOW
         )
-        val parts = sceneParts.parts
+        // Phase C follow-up — dollhouse cutaway: omit the wall segments
+        // on the camera side (the exported eye sits outside the room
+        // for the default orbit view, so the near walls would hide the
+        // island). Derived from the exported camera, never hardcoded
+        // to one wall; a camera inside the room omits nothing.
+        val cutawayWallIds = cutawayWallIds(sceneParts.parts, project.room, camera)
+        val parts = sceneParts.parts.filterNot { part ->
+            part.label.startsWith("wall_") && part.label.substringBefore(':') in cutawayWallIds
+        }
 
         // -- Materials: dedupe live parts by finish --------------------------
         val materialKeys = ArrayList<MaterialKey>()
@@ -339,6 +354,9 @@ object GltfCloudExporter {
         root.put("extras", JSONObject().apply {
             put("generator", GENERATOR)
             put("exporterVersion", EXPORTER_VERSION)
+            put("cutawayOmittedWalls", JSONArray().apply {
+                for (id in cutawayWallIds) put(id)
+            })
             put("units", "meters")
             put("projectName", project.name)
             put("room", JSONObject().apply {
@@ -400,6 +418,79 @@ object GltfCloudExporter {
         })
 
         return root.toString(2)
+    }
+
+    /**
+     * Phase C follow-up — dollhouse cutaway.
+     *
+     * Returns the ids of the walls whose segments lie between the
+     * exported camera [eyeM] and [targetM]: the eye→target segment is
+     * tested against each wall part's axis-aligned box (slab method).
+     * A wall is omitted whole when the ray crosses any of its segments
+     * — the same cutaway Phase A applied render-side — so the default
+     * orbit camera (outside the room to the south-east) no longer has
+     * the south wall hiding the island. Derived from the camera, never
+     * hardcoded: a camera inside the room omits nothing (the walls are
+     * the room you stand in), far walls beyond the target are
+     * untouched, and a view through a window hole omits nothing either
+     * (the segments are already split around openings).
+     */
+    internal fun cutawayWallIds(
+        parts: List<LivePart>,
+        room: RoomStructure,
+        camera: LiveCamera
+    ): Set<String> {
+        // Eye inside the room footprint (walls included): no cutaway.
+        val thicknessM = room.wallThicknessMm / 1000f
+        val widthM = room.widthMm / 1000f
+        val depthM = room.depthMm / 1000f
+        val eye = camera.eyeM
+        if (eye[0] in -thicknessM..(widthM + thicknessM) &&
+            eye[2] in -thicknessM..(depthM + thicknessM)
+        ) return emptySet()
+        val ids = HashSet<String>()
+        for (part in parts) {
+            if (!part.label.startsWith("wall_")) continue
+            if (segmentIntersectsBox(camera.eyeM, camera.targetM, part.centerM, part.sizeM)) {
+                ids.add(part.label.substringBefore(':'))
+            }
+        }
+        return ids
+    }
+
+    /**
+     * Slab-method test: does the segment [a]→[b] touch the
+     * axis-aligned box centred at [center] with full [size]?
+     */
+    internal fun segmentIntersectsBox(
+        a: FloatArray,
+        b: FloatArray,
+        center: FloatArray,
+        size: FloatArray
+    ): Boolean {
+        var tMin = 0f
+        var tMax = 1f
+        for (axis in 0..2) {
+            val origin = a[axis]
+            val dir = b[axis] - a[axis]
+            val min = center[axis] - size[axis] / 2f
+            val max = center[axis] + size[axis] / 2f
+            if (abs(dir) < 1e-9f) {
+                if (origin < min || origin > max) return false
+            } else {
+                var t1 = (min - origin) / dir
+                var t2 = (max - origin) / dir
+                if (t1 > t2) {
+                    val tmp = t1
+                    t1 = t2
+                    t2 = tmp
+                }
+                tMin = maxOf(tMin, t1)
+                tMax = minOf(tMax, t2)
+                if (tMin > tMax) return false
+            }
+        }
+        return true
     }
 
     /** 648 little-endian bytes: positions, normals, indices of the unit cube. */
