@@ -20,6 +20,7 @@ import com.example.core.cam.ParametricCabinet
 import com.example.core.cam.StandardMaterialDimensionsConfig
 import com.example.core.cam.StandardMelamineSheetSize
 import com.example.core.command.*
+import com.example.core.filament.live.PhotorealQuality
 import com.example.core.geometry.*
 import com.example.core.math.MathUtils
 import com.example.core.media.BitmapSampling
@@ -180,6 +181,21 @@ class GlobalSettingsController(
         markSettingsTouched()
         holder.stateFlow.update { it.copy(isFilamentLiveEnabled = enabled) }
         scope.launch { settingsRepository.setFilamentLiveEnabled(enabled) }
+    }
+
+    /**
+     * Phase F Slice 1 — photoreal quality tier: update state immediately
+     * and persist, like the Filament flag. The Viewport3D quality chip
+     * cycles LOW → MEDIUM → HIGH → LOW.
+     */
+    fun setPhotorealQuality(quality: PhotorealQuality) {
+        markSettingsTouched()
+        holder.stateFlow.update { it.copy(photorealQuality = quality) }
+        scope.launch { settingsRepository.setPhotorealQuality(quality) }
+    }
+
+    fun cyclePhotorealQuality() {
+        setPhotorealQuality(holder.stateFlow.value.photorealQuality.next())
     }
 
     fun setAutoSaveIntervalSeconds(seconds: Int) {
