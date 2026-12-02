@@ -39,14 +39,6 @@ object FilamentLiveConfig {
     const val FILAMENT_VERSION: String = "1.81.0"
 
     /**
-     * Phase F Slice 1 — default photoreal quality tier (MEDIUM: SSAO +
-     * bloom, no MSAA). A fresh install starts here; the user cycles it
-     * from the quality chip in Viewport3D, and the choice is persisted
-     * in DataStore like the Filament flag.
-     */
-    val DEFAULT_QUALITY: PhotorealQuality = PhotorealQuality.MEDIUM
-
-    /**
      * The live view is used only when the flag is on AND Filament has not
      * failed to initialise. Any init failure means the old view.
      */
