@@ -4,6 +4,8 @@ import com.example.core.filament.live.FilamentLiveSceneMapper
 import com.example.core.filament.live.LiveCamera
 import com.example.core.filament.live.LivePart
 import com.example.core.filament.live.PhotorealQuality
+import com.example.domain.model.FinishCategory
+import com.example.domain.model.MaterialFinish
 import com.example.domain.model.RoomStructure
 import com.example.domain.repository.KitchenProject
 import com.example.presentation.viewmodel.CameraState
@@ -61,6 +63,26 @@ import org.json.JSONObject
  *   the room (dimensions, layout shape, walls + openings) and the sun
  *   (azimuth / elevation / lux) — so Phase C can drive Blender from
  *   either the meshes or the data.
+ * - v1.2 finish identity: EVERY live part carries its finish in its
+ *   node `extras` (`finishId`, `finishName`, `materialClass`), every
+ *   glTF material carries the same triple in its own `extras`, and
+ *   every element in `extras.kitchenElements` carries a `parts` array
+ *   — one entry per box part of that element, keyed by the part
+ *   suffix after the colon in the node name (`carcass`,
+ *   `countertop`, `door`, `handle`, `door-a`, `countertop-b`,
+ *   `ledstrip`, …) with its own finish triple plus centre / size in
+ *   mm. `materialClass` is a closed set — "wood", "marble", "metal",
+ *   "glass", "painted", "stone" — mapped from the catalogue finish
+ *   by [materialClassOf] (same classification the live view's
+ *   procedural textures use); "fabric" is NOT emitted — no finish in
+ *   the catalogue needs it. The room's floor / wall finishes carry
+ *   their class too (`floorMaterialClass`, `wallFinishClass`), and
+ *   `extras.materialClasses` lists the distinct classes actually
+ *   used in this export. The v1.1 fields (`positionMm`,
+ *   `dimensionsMm`, `materialId`, `materialName`,
+ *   `countertopMaterialId/Name`) are unchanged — they were already
+ *   emitted; the v1.1 phone file's missing dims/pos was a key-name
+ *   mismatch on the render side, not missing data.
  *
  * Deliberate v1 limits (see the report, not hidden): hero glTF models
  * (MEDIUM/HIGH islands, stools) are NOT embedded — the export always
@@ -71,7 +93,7 @@ import org.json.JSONObject
  */
 object GltfCloudExporter {
 
-    const val EXPORTER_VERSION = "1.1"
+    const val EXPORTER_VERSION = "1.2"
     const val GENERATOR = "Kitchen3D Studio 2.0 - cloud render export"
 
     // -- Unit cube (24 vertices, flat per-face normals) -----------------------
@@ -149,6 +171,63 @@ object GltfCloudExporter {
     }
 
     /**
+     * v1.2 — the closed material-class set the cloud render's PBR
+     * library keys on. Mirrors the live view's own classification
+     * ([com.example.core.filament.ProceduralTexture.textureKindForFinish]):
+     * wood grain, marble veins and brushed metal are the same finishes
+     * the live view already textures procedurally. Granite / terrazzo /
+     * slate / concrete are "stone" (speckled, no veins); solid acrylic
+     * and matte paints are "painted"; anything glass — a real
+     * transmission-glass part ([LivePart.isGlass]) or a glass finish
+     * id (smoked glass, glass front) — is "glass". A null finish
+     * (hand-built parts only, never from the mapper) falls back to
+     * "painted". "fabric" is deliberately NOT in this set: no finish
+     * in the catalogue needs it.
+     */
+    internal fun materialClassOf(finish: MaterialFinish?, isGlass: Boolean): String {
+        if (isGlass) return "glass"
+        if (finish == null) return "painted"
+        val id = finish.id.lowercase()
+        return when {
+            id.contains("glass") -> "glass"
+            id.contains("granite") || id.contains("terrazzo") ||
+                id.contains("slate") || id.contains("concrete") -> "stone"
+            finish.category == FinishCategory.WOOD -> "wood"
+            finish.category == FinishCategory.STONE -> "marble"
+            finish.category == FinishCategory.METAL -> "metal"
+            id.contains("oak") || id.contains("walnut") || id.contains("ash") ||
+                id.contains("elm") || id.contains("parquet") ||
+                id.contains("herringbone") -> "wood"
+            id.contains("marble") || id.contains("carrara") ||
+                id.contains("calacatta") || id.contains("travertine") ||
+                id.contains("emperador") -> "marble"
+            id.contains("stainless") || id.contains("brass") -> "metal"
+            else -> "painted"
+        }
+    }
+
+    /** v1.2 — one entry of an element's `parts` array in `extras`. */
+    private fun partFinishJson(part: LivePart): JSONObject {
+        val finish = part.finish
+        return JSONObject().apply {
+            put("node", part.label)
+            put("part", part.label.substringAfter(':', part.label))
+            if (finish != null) {
+                put("finishId", finish.id)
+                put("finishName", finish.name)
+            } else {
+                put("finishId", JSONObject.NULL)
+                put("finishName", JSONObject.NULL)
+            }
+            put("materialClass", materialClassOf(finish, part.isGlass))
+            put("centerMm", floatArrayJson(floatArrayOf(part.centerM[0] * 1000f, part.centerM[1] * 1000f, part.centerM[2] * 1000f)))
+            put("sizeMm", floatArrayJson(floatArrayOf(part.sizeM[0] * 1000f, part.sizeM[1] * 1000f, part.sizeM[2] * 1000f)))
+            put("rotationYDeg", part.rotationYDeg.toDouble())
+            put("colorHex", "#%06x".format(part.colorHex and 0xFFFFFF))
+        }
+    }
+
+    /**
      * Builds the complete glTF 2.0 document for [project] as seen from
      * [camera] (built with [FilamentLiveSceneMapper.buildCamera] from
      * the same [cameraState] the live view uses). Pure function of its
@@ -181,16 +260,25 @@ object GltfCloudExporter {
         val parts = sceneParts.parts.filterNot { part ->
             part.label.startsWith("wall_") && part.label.substringBefore(':') in cutawayWallIds
         }
+        // v1.2 — parts grouped by their source id (element id, wall id,
+        // "floor") for the per-element `parts` arrays in extras.
+        val partsBySourceId = parts.groupBy { it.label.substringBefore(':') }
 
         // -- Materials: dedupe live parts by finish --------------------------
         val materialKeys = ArrayList<MaterialKey>()
         val materialIndexByKey = HashMap<MaterialKey, Int>()
+        // v1.2 — first catalogue finish seen for each material key, so
+        // the material's own extras can carry its finish identity.
+        val materialFinishByKey = HashMap<MaterialKey, MaterialFinish>()
         val partMaterialIndex = IntArray(parts.size)
         for (i in parts.indices) {
             val key = materialKeyOf(parts[i])
             val index = materialIndexByKey.getOrPut(key) {
                 materialKeys.add(key)
                 materialKeys.size - 1
+            }
+            if (!materialFinishByKey.containsKey(key)) {
+                parts[i].finish?.let { materialFinishByKey[key] = it }
             }
             partMaterialIndex[i] = index
         }
@@ -257,6 +345,19 @@ object GltfCloudExporter {
                         })
                     }
                     if (key.isGlass) put("alphaMode", "BLEND")
+                    // v1.2 — finish identity of the first part using this
+                    // material (materials dedupe by colour, so several
+                    // finishes could share one key only if their PBR
+                    // triplet is identical; per-part identity lives on
+                    // the nodes and in extras.kitchenElements[].parts).
+                    val firstFinish = materialFinishByKey[key]
+                    if (firstFinish != null) {
+                        put("extras", JSONObject().apply {
+                            put("finishId", firstFinish.id)
+                            put("finishName", firstFinish.name)
+                            put("materialClass", materialClassOf(firstFinish, key.isGlass))
+                        })
+                    }
                 })
             }
         })
@@ -310,6 +411,17 @@ object GltfCloudExporter {
                     put("label", part.label)
                     put("sourceId", part.label.substringBefore(':'))
                     put("kind", "live_part")
+                    // v1.2 — finish identity of THIS part: the carcass
+                    // is wood, its countertop marble, its handle metal.
+                    val finish = part.finish
+                    if (finish != null) {
+                        put("finishId", finish.id)
+                        put("finishName", finish.name)
+                    } else {
+                        put("finishId", JSONObject.NULL)
+                        put("finishName", JSONObject.NULL)
+                    }
+                    put("materialClass", materialClassOf(finish, part.isGlass))
                 })
             })
         }
@@ -354,6 +466,9 @@ object GltfCloudExporter {
         root.put("extras", JSONObject().apply {
             put("generator", GENERATOR)
             put("exporterVersion", EXPORTER_VERSION)
+            put("materialClasses", JSONArray().apply {
+                for (cls in parts.map { materialClassOf(it.finish, it.isGlass) }.distinct().sorted()) put(cls)
+            })
             put("cutawayOmittedWalls", JSONArray().apply {
                 for (id in cutawayWallIds) put(id)
             })
@@ -366,8 +481,10 @@ object GltfCloudExporter {
                 put("layoutShape", project.room.layoutShape.name)
                 put("floorMaterialId", project.room.floorMaterial.id)
                 put("floorMaterialName", project.room.floorMaterial.name)
+                put("floorMaterialClass", materialClassOf(project.room.floorMaterial, false))
                 put("wallFinishId", project.room.wallFinish.id)
                 put("wallFinishName", project.room.wallFinish.name)
+                put("wallFinishClass", materialClassOf(project.room.wallFinish, false))
                 put("walls", JSONArray().apply {
                     for (wall in project.room.walls) {
                         put(JSONObject().apply {
@@ -409,8 +526,19 @@ object GltfCloudExporter {
                         put("dimensionsMm", floatArrayJson(floatArrayOf(element.dimensions.x, element.dimensions.y, element.dimensions.z)))
                         put("materialId", element.material.id)
                         put("materialName", element.material.name)
+                        put("materialClass", materialClassOf(element.material, false))
                         put("countertopMaterialId", element.countertopMaterial?.id ?: JSONObject.NULL)
                         put("countertopMaterialName", element.countertopMaterial?.name ?: JSONObject.NULL)
+                        put("countertopMaterialClass", element.countertopMaterial?.let { materialClassOf(it, false) } ?: JSONObject.NULL)
+                        // v1.2 — one entry per box part of this element,
+                        // each with its own finish triple: the carcass
+                        // keeps the element finish, the countertop the
+                        // countertop finish, the handle stainless steel.
+                        put("parts", JSONArray().apply {
+                            for (part in partsBySourceId[element.id].orEmpty()) {
+                                put(partFinishJson(part))
+                            }
+                        })
                         put("isVisible", element.isVisible)
                     })
                 }

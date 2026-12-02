@@ -109,6 +109,15 @@ data class LivePart(
      * fixed [FilamentLiveMaterial.CLEAR_COAT_ROUGHNESS].
      */
     val clearCoat: Float = 0f,
+    /**
+     * Cloud-export v1.2 — the catalogue finish this part was built
+     * from ([partFromFinish] always sets it). The exporter reads it
+     * to carry finish identity (id + name + material class) per part,
+     * so the cloud render can reproduce real wood / marble / metal
+     * instead of a flat colour. Null only for parts built by hand
+     * (tests) — never for parts from [buildSceneParts].
+     */
+    val finish: MaterialFinish? = null,
 )
 
 enum class LiveLightKind { SUN, LED }
@@ -1385,6 +1394,7 @@ object FilamentLiveSceneMapper {
             emissive = emissive,
             isGlass = isGlass,
             clearCoat = clearCoat.coerceIn(0f, 1f),
+            finish = finish,
         )
     }
 

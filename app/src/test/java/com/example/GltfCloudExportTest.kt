@@ -459,7 +459,7 @@ class GltfCloudExportTest {
         assertTrue(names.any { it.startsWith("wall_west:") })
         // The cutaway is recorded in extras.
         val extras = doc.getJSONObject("extras")
-        assertEquals("1.1", extras.getString("exporterVersion"))
+        assertEquals("1.2", extras.getString("exporterVersion"))
         val omitted = extras.getJSONArray("cutawayOmittedWalls")
         assertEquals(1, omitted.length())
         assertEquals("wall_south", omitted.getString(0))
@@ -548,5 +548,138 @@ class GltfCloudExportTest {
         assertEquals(3600f, templates[3].room.widthMm, 0.001f)
         assertEquals(2600f, templates[3].room.depthMm, 0.001f)
         assertEquals(2600f, templates[3].room.heightMm, 0.001f)
+    }
+
+    @Test
+    fun exporterVersionIs1_2() {
+        val doc = export(sampleProject())
+        assertEquals("1.2", doc.getJSONObject("extras").getString("exporterVersion"))
+        assertEquals("1.2", GltfCloudExporter.EXPORTER_VERSION)
+    }
+
+    @Test
+    fun knownFinishesMapToExpectedMaterialClass() {
+        // Wood: catalogue woods and wood floors.
+        assertEquals("wood", GltfCloudExporter.materialClassOf(MaterialFinish.NATURAL_OAK, false))
+        assertEquals("wood", GltfCloudExporter.materialClassOf(MaterialFinish.WALNUT_DARK, false))
+        assertEquals("wood", GltfCloudExporter.materialClassOf(MaterialFinish.PARQUET_OAK_FLOOR, false))
+        // Marble: veined stones.
+        assertEquals("marble", GltfCloudExporter.materialClassOf(MaterialFinish.CARRARA_MARBLE, false))
+        assertEquals("marble", GltfCloudExporter.materialClassOf(MaterialFinish.CALACATTA_GOLD, false))
+        assertEquals("marble", GltfCloudExporter.materialClassOf(MaterialFinish.MARBLE_WHITE_FLOOR, false))
+        // Stone: speckled / flecked stones, no veins.
+        assertEquals("stone", GltfCloudExporter.materialClassOf(MaterialFinish.BLACK_GRANITE, false))
+        assertEquals("stone", GltfCloudExporter.materialClassOf(MaterialFinish.TERRAZZO, false))
+        assertEquals("stone", GltfCloudExporter.materialClassOf(MaterialFinish.GREY_SLATE_FLOOR, false))
+        // Metal: brushed steel and brass.
+        assertEquals("metal", GltfCloudExporter.materialClassOf(MaterialFinish.STAINLESS_STEEL, false))
+        assertEquals("metal", GltfCloudExporter.materialClassOf(MaterialFinish.BRUSHED_BRASS, false))
+        // Glass: smoked glass, whatever its category says.
+        assertEquals("glass", GltfCloudExporter.materialClassOf(MaterialFinish.SMOKED_GLASS_ALU, false))
+        // Painted: solid acrylic / matte paints.
+        assertEquals("painted", GltfCloudExporter.materialClassOf(MaterialFinish.WHITE_HIGH_GLOSS, false))
+        assertEquals("painted", GltfCloudExporter.materialClassOf(MaterialFinish.CHARCOAL_MATTE, false))
+        assertEquals("painted", GltfCloudExporter.materialClassOf(MaterialFinish.NAVY_BLUE, false))
+        // Any finish becomes glass when the part is a real glass panel.
+        assertEquals("glass", GltfCloudExporter.materialClassOf(MaterialFinish.WHITE_HIGH_GLOSS, true))
+        // A hand-built part with no finish falls back to painted.
+        assertEquals("painted", GltfCloudExporter.materialClassOf(null, false))
+    }
+
+    @Test
+    fun everyExportedPartCarriesFinishIdentity() {
+        val doc = export(sampleProject())
+        val allowed = setOf("wood", "marble", "metal", "glass", "painted", "stone")
+        val nodes = doc.getJSONArray("nodes")
+        var partCount = 0
+        for (i in 0 until nodes.length()) {
+            val node = nodes.getJSONObject(i)
+            if (!node.has("extras")) continue
+            val extras = node.getJSONObject("extras")
+            if (extras.optString("kind") != "live_part") continue
+            partCount++
+            val name = node.optString("name")
+            assertFalse("null finishId on $name", extras.isNull("finishId"))
+            assertTrue("empty finishId on $name", extras.getString("finishId").isNotEmpty())
+            assertFalse("null finishName on $name", extras.isNull("finishName"))
+            assertTrue("empty finishName on $name", extras.getString("finishName").isNotEmpty())
+            assertTrue("unknown class on $name", extras.getString("materialClass") in allowed)
+        }
+        assertTrue(partCount > 0)
+        // The same triple rides on every glTF material.
+        val materials = doc.getJSONArray("materials")
+        assertTrue(materials.length() > 0)
+        for (i in 0 until materials.length()) {
+            val m = materials.getJSONObject(i)
+            assertTrue(m.has("extras"))
+            val e = m.getJSONObject("extras")
+            assertTrue(e.getString("finishId").isNotEmpty())
+            assertTrue(e.getString("finishName").isNotEmpty())
+            assertTrue(e.getString("materialClass") in allowed)
+        }
+    }
+
+    @Test
+    fun elementPartsArraysCarryFinishIdentity() {
+        val doc = export(sampleProject())
+        val allowed = setOf("wood", "marble", "metal", "glass", "painted", "stone")
+        val elements = doc.getJSONObject("extras").getJSONArray("kitchenElements")
+        assertEquals(3, elements.length())
+        for (i in 0 until elements.length()) {
+            val el = elements.getJSONObject(i)
+            val parts = el.getJSONArray("parts")
+            assertTrue("no parts for ${el.getString("id")}", parts.length() > 0)
+            for (j in 0 until parts.length()) {
+                val p = parts.getJSONObject(j)
+                assertFalse(p.isNull("finishId"))
+                assertTrue(p.getString("finishId").isNotEmpty())
+                assertTrue(p.getString("finishName").isNotEmpty())
+                assertTrue(p.getString("materialClass") in allowed)
+                assertEquals(3, p.getJSONArray("centerMm").length())
+                assertEquals(3, p.getJSONArray("sizeMm").length())
+                assertTrue(p.getString("node").startsWith(el.getString("id") + ":"))
+                assertEquals(p.getString("node").substringAfter(':'), p.getString("part"))
+            }
+        }
+        // The sink: oak carcass (wood), black-granite countertop (stone).
+        val sink = elements.getJSONObject(0)
+        assertEquals("wood", sink.getString("materialClass"))
+        assertEquals("stone", sink.getString("countertopMaterialClass"))
+        val sinkParts = sink.getJSONArray("parts")
+        val carcass = (0 until sinkParts.length()).map { sinkParts.getJSONObject(it) }
+            .first { it.getString("part") == "carcass" }
+        assertEquals("oak", carcass.getString("finishId"))
+        assertEquals("wood", carcass.getString("materialClass"))
+        val top = (0 until sinkParts.length()).map { sinkParts.getJSONObject(it) }
+            .first { it.getString("part") == "countertop" }
+        assertEquals("black_granite", top.getString("finishId"))
+        assertEquals("stone", top.getString("materialClass"))
+        // The wall cabinet: white-gloss door (painted), stainless handle (metal).
+        val wallCab = elements.getJSONObject(1)
+        val cabParts = wallCab.getJSONArray("parts")
+        val door = (0 until cabParts.length()).map { cabParts.getJSONObject(it) }
+            .first { it.getString("part") == "door" }
+        assertEquals("white_gloss", door.getString("finishId"))
+        assertEquals("painted", door.getString("materialClass"))
+        val handle = (0 until cabParts.length()).map { cabParts.getJSONObject(it) }
+            .first { it.getString("part") == "handle" }
+        assertEquals("stainless", handle.getString("finishId"))
+        assertEquals("metal", handle.getString("materialClass"))
+    }
+
+    @Test
+    fun roomFinishesCarryMaterialClass() {
+        val doc = export(sampleProject())
+        val room = doc.getJSONObject("extras").getJSONObject("room")
+        assertEquals("floor_parquet", room.getString("floorMaterialId"))
+        assertEquals("wood", room.getString("floorMaterialClass"))
+        assertEquals("white_gloss", room.getString("wallFinishId"))
+        assertEquals("painted", room.getString("wallFinishClass"))
+        val classes = doc.getJSONObject("extras").getJSONArray("materialClasses")
+        val used = (0 until classes.length()).map { classes.getString(it) }
+        assertTrue("wood" in used)
+        assertTrue("stone" in used)
+        assertTrue("metal" in used)
+        assertTrue("painted" in used)
     }
 }
