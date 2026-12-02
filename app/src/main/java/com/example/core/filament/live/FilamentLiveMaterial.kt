@@ -59,7 +59,9 @@ object FilamentLiveMaterial {
                 { type : sampler2d, name : roughnessMap },
                 { type : sampler2d, name : normalMap },
                 { type : float3, name : emissive },
-                { type : float, name : useRealAlbedo }
+                { type : float, name : useRealAlbedo },
+                { type : float, name : clearCoat },
+                { type : float, name : clearCoatRoughness }
             ]
         }
 
@@ -76,7 +78,19 @@ object FilamentLiveMaterial {
                 material.anisotropy = materialParams.anisotropy;
                 material.normal = texture(materialParams.normalMap, uv).rgb;
                 material.emissive = vec4(materialParams.emissive, 1.0);
+                // Phase F Slice 3 — clear-coat top layer: the wet/glossy
+                // look on polished floor and countertop parts (0 for
+                // everything else, so ordinary parts are untouched).
+                material.clearCoat = materialParams.clearCoat;
+                material.clearCoatRoughness = materialParams.clearCoatRoughness;
             }
         }
     """
+
+    /**
+     * Phase F Slice 3 — clear-coat roughness for the glossy parts (a
+     * polished stone / tile top layer). One fixed value: the per-part
+     * variation lives in `clearCoat` (0 = off).
+     */
+    const val CLEAR_COAT_ROUGHNESS: Float = 0.1f
 }

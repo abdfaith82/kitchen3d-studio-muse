@@ -43,6 +43,12 @@ enum class PhotorealQuality {
     }
 }
 
+/** Filament's ScreenSpaceReflectionsOptions defaults (see the 1.81 AAR). */
+const val SSR_THICKNESS: Float = 0.1f
+const val SSR_BIAS: Float = 0.001f
+const val SSR_MAX_DISTANCE: Float = 3.0f
+const val SSR_STRIDE: Float = 2.0f
+
 /** Everything [FilamentKitchenRenderer] needs to apply one tier. */
 data class PhotorealViewSettings(
     /** MSAA sample count (1 = off; Filament clamps to device support). */
@@ -55,6 +61,18 @@ data class PhotorealViewSettings(
     /** Bloom strength (0.1–0.5 is the sane range; threshold stays on). */
     val bloomStrength: Float,
     val vignetteEnabled: Boolean,
+    /**
+     * Phase F Slice 3 — screen-space reflections (HIGH only: the most
+     * expensive single effect) + screen-space refraction (MEDIUM/HIGH:
+     * the transmission-glass material needs it to refract the scene
+     * behind the panel).
+     */
+    val ssrEnabled: Boolean,
+    val ssrThickness: Float,
+    val ssrBias: Float,
+    val ssrMaxDistance: Float,
+    val ssrStride: Float,
+    val refractionEnabled: Boolean,
 )
 
 /** Pure mapping: tier → view settings. Pinned by PhotorealSlice1Test. */
@@ -68,6 +86,12 @@ fun settingsForQuality(quality: PhotorealQuality): PhotorealViewSettings = when 
         bloomEnabled = false,
         bloomStrength = 0.0f,
         vignetteEnabled = false,
+        ssrEnabled = false,
+        ssrThickness = SSR_THICKNESS,
+        ssrBias = SSR_BIAS,
+        ssrMaxDistance = SSR_MAX_DISTANCE,
+        ssrStride = SSR_STRIDE,
+        refractionEnabled = false,
     )
     PhotorealQuality.MEDIUM -> PhotorealViewSettings(
         sampleCount = 1,
@@ -78,6 +102,12 @@ fun settingsForQuality(quality: PhotorealQuality): PhotorealViewSettings = when 
         bloomEnabled = true,
         bloomStrength = 0.35f,
         vignetteEnabled = true,
+        ssrEnabled = false,
+        ssrThickness = SSR_THICKNESS,
+        ssrBias = SSR_BIAS,
+        ssrMaxDistance = SSR_MAX_DISTANCE,
+        ssrStride = SSR_STRIDE,
+        refractionEnabled = true,
     )
     PhotorealQuality.HIGH -> PhotorealViewSettings(
         sampleCount = 4,
@@ -88,5 +118,22 @@ fun settingsForQuality(quality: PhotorealQuality): PhotorealViewSettings = when 
         bloomEnabled = true,
         bloomStrength = 0.45f,
         vignetteEnabled = true,
+        ssrEnabled = true,
+        ssrThickness = SSR_THICKNESS,
+        ssrBias = SSR_BIAS,
+        ssrMaxDistance = SSR_MAX_DISTANCE,
+        ssrStride = SSR_STRIDE,
+        refractionEnabled = true,
     )
 }
+
+/**
+ * Phase F Slice 3 — tier gating for real glass and the glossy
+ * clear-coat. LOW is exactly the Phase B look (bright glossy glass
+ * fronts, no clear-coat); MEDIUM/HIGH get the transmission-glass
+ * material and clear-coated floor/countertop. Mirrors
+ * GltfModelRegistry.detailedPartsEnabled — same tiers, same rule.
+ */
+fun glassEnabled(quality: PhotorealQuality): Boolean = quality != PhotorealQuality.LOW
+
+fun glossEnabled(quality: PhotorealQuality): Boolean = quality != PhotorealQuality.LOW

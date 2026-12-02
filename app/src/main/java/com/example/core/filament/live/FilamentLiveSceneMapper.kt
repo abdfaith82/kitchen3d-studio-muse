@@ -57,11 +57,10 @@ import kotlin.math.sin
  *    windows/doors, so a window stays a hole, not a solid wall.
  *  - No toe-kick recess, no staging props. Slice 4 added textures:
  *    every part carries a procedural texture kind (wood grain, marble
- *    veins, granite flecks, brushed metal) generated once per finish
- *    and a glass-like glossy front for [KitchenElementType.isGlassFront]
- *    types — but true glass transmission still needs a second material
- *    (a later slice), so a vitrine reads as bright glossy glass, not
- *    see-through.
+ *    veins, granite flecks, brushed metal) generated once per finish.
+ *    Phase F Slice 3: a glass-front type ([KitchenElementType.isGlassFront])
+ *    is a real transmission-glass panel on MEDIUM/HIGH ([LivePart.isGlass],
+ *    second Filament material); on LOW it stays the bright glossy panel.
  */
 data class LivePart(
     /** Centre of the part in metres (room corner origin, Y up). */
@@ -95,6 +94,20 @@ data class LivePart(
      * D5 glow. The strip's base colour is black so it reads as light.
      */
     val emissive: FloatArray = floatArrayOf(0f, 0f, 0f),
+    /**
+     * Phase F Slice 3 — true transmission glass (MEDIUM/HIGH only, see
+     * [glassEnabled]): the renderer draws this part with the glass
+     * material instead of the lit one, and it must not cast a solid
+     * shadow. False on LOW — the Phase B glossy panel.
+     */
+    val isGlass: Boolean = false,
+    /**
+     * Phase F Slice 3 — clear-coat strength (0 = off) for the wet/glossy
+     * look on polished floor and countertop parts (MEDIUM/HIGH only,
+     * see [glossEnabled]). The roughness of the coat itself is the
+     * fixed [FilamentLiveMaterial.CLEAR_COAT_ROUGHNESS].
+     */
+    val clearCoat: Float = 0f,
 )
 
 enum class LiveLightKind { SUN, LED }
@@ -182,6 +195,16 @@ object FilamentLiveSceneMapper {
      * up, so the strip glows instead of just looking pale.
      */
     val LED_STRIP_EMISSIVE: FloatArray = floatArrayOf(2.5f, 2.0f, 1.4f)
+
+    /**
+     * Phase F Slice 3 — clear-coat strength for the wet/glossy look on
+     * MEDIUM/HIGH (see [glossEnabled]): the floor reads as polished
+     * tile/marble, the countertop as polished stone. LOW keeps 0 — the
+     * Phase B look. The clear-coat roughness itself is the fixed
+     * [FilamentLiveMaterial.CLEAR_COAT_ROUGHNESS].
+     */
+    const val FLOOR_CLEAR_COAT: Float = 0.6f
+    const val COUNTERTOP_CLEAR_COAT: Float = 0.5f
 
     /** LED strip cross-section: 8 mm tall, 12 mm deep (a real strip profile). */
     const val LED_STRIP_HEIGHT_MM: Float = 8f
@@ -276,7 +299,7 @@ object FilamentLiveSceneMapper {
     ): LiveSceneParts {
         val parts = ArrayList<LivePart>()
         val models = ArrayList<LiveModel>()
-        parts.add(mapFloor(room))
+        parts.add(mapFloor(room, quality))
         parts.addAll(mapWalls(room))
         if (includeCeiling) parts.add(mapCeiling(room))
         for (element in elements) {
@@ -472,7 +495,15 @@ object FilamentLiveSceneMapper {
                 COUNTERTOP_THICKNESS_MM,
                 d + COUNTERTOP_OVERHANG_MM * 2f,
             )
-            parts.add(partFromFinish(topMat, slabCenterMm, slabSizeMm, element.rotationY, true, true, "${element.id}:countertop"))
+            parts.add(
+                partFromFinish(
+                    topMat, slabCenterMm, slabSizeMm, element.rotationY, true, true,
+                    "${element.id}:countertop",
+                    // Phase F Slice 3 — polished-stone clear-coat on
+                    // MEDIUM/HIGH; LOW keeps the plain Phase B slab.
+                    clearCoat = if (glossEnabled(quality)) COUNTERTOP_CLEAR_COAT else 0f,
+                )
+            )
         }
 
         // Cabinet front: a separate door/drawer panel, 18 mm proud of the
@@ -497,6 +528,11 @@ object FilamentLiveSceneMapper {
             }
             val detailedDoor = GltfModelRegistry.detailedPartsEnabled(quality) &&
                 !element.type.isGlassFront && element.type !in DRAWER_TYPES
+            // Phase F Slice 3 — a glass front on MEDIUM/HIGH is a real
+            // transmission-glass panel (see [LivePart.isGlass]): it must
+            // not cast a solid shadow. On LOW it stays the bright glossy
+            // Phase B panel.
+            val glass = element.type.isGlassFront && glassEnabled(quality)
             if (detailedDoor) {
                 parts.addAll(shakerDoorParts(element, panelCenterMm, panelSizeMm))
             } else {
@@ -506,7 +542,7 @@ object FilamentLiveSceneMapper {
                         panelCenterMm,
                         panelSizeMm,
                         element.rotationY,
-                        true,
+                        !glass,
                         true,
                         "${element.id}:door",
                         textureKindOverride = if (element.type.isGlassFront) {
@@ -514,6 +550,7 @@ object FilamentLiveSceneMapper {
                         } else {
                             null
                         },
+                        isGlass = glass,
                     )
                 )
             }
@@ -950,7 +987,7 @@ object FilamentLiveSceneMapper {
         )
     }
 
-    fun mapFloor(room: RoomStructure): LivePart {
+    fun mapFloor(room: RoomStructure, quality: PhotorealQuality = PhotorealQuality.LOW): LivePart {
         // 20 mm slab whose TOP sits at y = 0 (centre at y = -10 mm).
         return partFromFinish(
             room.floorMaterial,
@@ -960,6 +997,8 @@ object FilamentLiveSceneMapper {
             false,
             true,
             "floor",
+            // Phase F Slice 3 — polished-floor clear-coat on MEDIUM/HIGH.
+            clearCoat = if (glossEnabled(quality)) FLOOR_CLEAR_COAT else 0f,
         )
     }
 
@@ -1193,6 +1232,8 @@ object FilamentLiveSceneMapper {
         label: String,
         textureKindOverride: ProceduralTextureKind? = null,
         emissive: FloatArray = floatArrayOf(0f, 0f, 0f),
+        isGlass: Boolean = false,
+        clearCoat: Float = 0f,
     ): LivePart {
         return LivePart(
             centerM = toMeters(centerMm),
@@ -1211,6 +1252,8 @@ object FilamentLiveSceneMapper {
             anisotropy = finish.anisotropy.coerceIn(-1f, 1f),
             bumpDepth = finish.bumpDepth.coerceIn(0f, 1f),
             emissive = emissive,
+            isGlass = isGlass,
+            clearCoat = clearCoat.coerceIn(0f, 1f),
         )
     }
 

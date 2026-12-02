@@ -76,6 +76,14 @@ import java.nio.ShortBuffer
  * set get real albedo/normal/roughness textures with mipmaps; LED-strip
  * parts carry an HDR emissive the bloom picks up; and the view applies
  * the photoreal quality tier ([setQuality]: SSAO + bloom + MSAA).
+ *
+ * Phase F Slice 3 — reflections + glass: the view applies SSR (HIGH
+ * only) and screen-space refraction (MEDIUM/HIGH) in [applyQuality];
+ * glass-front parts ([LivePart.isGlass]) render with the second,
+ * transmission-glass material ([FilamentLiveGlassMaterial]) with a
+ * blend order of 1, falling back to the lit material when the glass
+ * compile failed; floor/countertop parts carry a clear-coat top layer
+ * ([LivePart.clearCoat]) for the wet/glossy look.
  */
 class FilamentKitchenRenderer(
     private val appContext: Context,
@@ -154,6 +162,16 @@ class FilamentKitchenRenderer(
 
     /** Phase F Slice 2 — gltfio loader (null until [ensureEngine] creates it). */
     private var modelLoader: GltfModelLoader? = null
+
+    /**
+     * Phase F Slice 3 — transmission-glass material (null when the
+     * filamat compile failed or the engine is not ready). Glass parts
+     * fall back to the lit material when it is null — glossy, not
+     * see-through — so a failed glass compile can never black out
+     * the view.
+     */
+    private var glassMaterial: Material? = null
+    private val glassInstanceCache = mutableMapOf<String, MaterialInstance>()
 
     /**
      * Phase F Slice 2 — one pooled glTF instance per [LiveModel.label].
@@ -262,6 +280,18 @@ class FilamentKitchenRenderer(
         view.vignetteOptions = View.VignetteOptions().apply {
             enabled = s.vignetteEnabled
         }
+        // Phase F Slice 3 — screen-space reflections (HIGH only: the
+        // most expensive single effect) and screen-space refraction
+        // (MEDIUM/HIGH: the glass material needs it to refract the
+        // scene behind the panel).
+        view.screenSpaceReflectionsOptions = View.ScreenSpaceReflectionsOptions().apply {
+            enabled = s.ssrEnabled
+            thickness = s.ssrThickness
+            bias = s.ssrBias
+            maxDistance = s.ssrMaxDistance
+            stride = s.ssrStride
+        }
+        view.setScreenSpaceRefractionEnabled(s.refractionEnabled)
     }
 
     // -- Lifecycle --------------------------------------------------------------
@@ -333,6 +363,16 @@ class FilamentKitchenRenderer(
                     }
                 }
                 instanceCache.clear()
+                // Phase F Slice 3 — glass material instances + material.
+                for (instance in glassInstanceCache.values) {
+                    try {
+                        engine.destroyMaterialInstance(instance)
+                    } catch (_: Exception) {
+                    }
+                }
+                glassInstanceCache.clear()
+                glassMaterial?.let { engine.destroyMaterial(it) }
+                glassMaterial = null
                 // Phase F Slice 2 — pooled glTF instances first (their
                 // assets die with the loader), then the loader itself.
                 // The loader must die before engine.destroy() — it calls
@@ -490,7 +530,7 @@ class FilamentKitchenRenderer(
         val entity = entities.create()
         val instance = materialInstanceFor(part)
         val half = FilamentLiveSceneMapper.aabbHalfExtentsM(part)
-        RenderableManager.Builder(1)
+        val builder = RenderableManager.Builder(1)
             .boundingBox(
                 Box(
                     part.centerM[0], part.centerM[1], part.centerM[2],
@@ -506,7 +546,11 @@ class FilamentKitchenRenderer(
             .material(0, instance)
             .castShadows(part.castShadows)
             .receiveShadows(part.receiveShadows)
-            .build(engine, entity)
+        // Phase F Slice 3 — glass renders after other transparent
+        // objects (glTF models can carry transparent parts), so a
+        // vitrine never hides behind a model it should be in front of.
+        if (part.isGlass) builder.blendOrder(0, 1)
+        builder.build(engine, entity)
         val transformInstance = transformManager.getInstance(entity)
         transformManager.setTransform(
             transformInstance,
@@ -599,8 +643,14 @@ class FilamentKitchenRenderer(
     }
 
     private fun materialInstanceFor(part: LivePart): MaterialInstance {
+        // Phase F Slice 3 — a glass part uses the transmission material
+        // (or the lit material when the glass compile failed — glossy,
+        // never a hole).
+        if (part.isGlass) {
+            glassMaterial?.let { return glassMaterialInstanceFor(it, part) }
+        }
         val material = material ?: error("material not ready")
-        val key = "${part.colorHex}_${part.roughness}_${part.metallic}_${part.textureKind}_${part.anisotropy}_${part.bumpDepth}_${part.emissive.joinToString(",")}"
+        val key = "${part.colorHex}_${part.roughness}_${part.metallic}_${part.textureKind}_${part.anisotropy}_${part.bumpDepth}_${part.emissive.joinToString(",")}_${part.clearCoat}"
         return instanceCache.getOrPut(key) {
             material.createInstance().apply {
                 // Phase F Slice 1 — a real PBR set carries its own colour,
@@ -625,6 +675,30 @@ class FilamentKitchenRenderer(
                 setParameter("normalMap", textures.normal, sampler)
                 setParameter("emissive", part.emissive[0], part.emissive[1], part.emissive[2])
                 setParameter("useRealAlbedo", if (hasRealSet) 1f else 0f)
+                // Phase F Slice 3 — clear-coat top layer on glossy
+                // floor/countertop parts (0 for everything else).
+                setParameter("clearCoat", part.clearCoat)
+                setParameter("clearCoatRoughness", FilamentLiveMaterial.CLEAR_COAT_ROUGHNESS)
+            }
+        }
+    }
+
+    /**
+     * Phase F Slice 3 — one glass material instance per tint: pale
+     * blue-grey, near-mirror roughness, 95% transmission through an
+     * 18 mm panel (IOR 1.5). The base colour tints the transmitted
+     * light, so a vitrine reads as clear glass, not paint.
+     */
+    private fun glassMaterialInstanceFor(material: Material, part: LivePart): MaterialInstance {
+        val key = "glass_${part.colorHex}"
+        return glassInstanceCache.getOrPut(key) {
+            material.createInstance().apply {
+                val c = FilamentLiveSceneMapper.linearizeColor(part.colorHex)
+                setParameter("baseColor", c[0], c[1], c[2])
+                setParameter("roughness", FilamentLiveGlassMaterial.ROUGHNESS)
+                setParameter("transmission", FilamentLiveGlassMaterial.TRANSMISSION)
+                setParameter("thickness", FilamentLiveGlassMaterial.THICKNESS_M)
+                setParameter("ior", FilamentLiveGlassMaterial.IOR)
             }
         }
     }
@@ -875,6 +949,24 @@ class FilamentKitchenRenderer(
             .payload(materialPackage.buffer)
             .build(engine)
         this.material = material
+
+        // Phase F Slice 3 — transmission-glass material. A failed
+        // compile only disables real glass (parts fall back to the lit
+        // material); it must never fail the whole engine.
+        try {
+            val glassPackage = MaterialBuilder()
+                .name("kitchenLiveGlass")
+                .shading(MaterialBuilder.Shading.LIT)
+                .material(FilamentLiveGlassMaterial.SOURCE)
+                .build()
+            check(glassPackage.isValid) { "filamat could not compile the glass material" }
+            glassMaterial = Material.Builder()
+                .payload(glassPackage.buffer)
+                .build(engine)
+        } catch (e: Exception) {
+            Log.w(TAG, "glass material unavailable, glass falls back to glossy", e)
+            glassMaterial = null
+        }
 
         // Phase F Slice 2 — gltfio model loader. Any failure here leaves
         // the loader null and every model falls back to its box parts,
