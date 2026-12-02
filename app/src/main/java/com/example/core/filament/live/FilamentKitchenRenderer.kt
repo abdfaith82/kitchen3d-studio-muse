@@ -29,6 +29,8 @@ import com.google.android.filament.VertexBuffer
 import com.google.android.filament.View
 import com.google.android.filament.Viewport
 import com.google.android.filament.filamat.MaterialBuilder
+import com.google.android.filament.gltfio.FilamentAsset
+import com.google.android.filament.gltfio.FilamentInstance
 import com.google.android.filament.utils.HDRLoader
 import com.google.android.filament.utils.IBLPrefilterContext
 import com.example.core.filament.ProceduralTexture
@@ -149,6 +151,25 @@ class FilamentKitchenRenderer(
     private var prefilterContext: IBLPrefilterContext? = null
     private var iblCubemap: Texture? = null
     private var iblPrefiltered: Texture? = null
+
+    /** Phase F Slice 2 — gltfio loader (null until [ensureEngine] creates it). */
+    private var modelLoader: GltfModelLoader? = null
+
+    /**
+     * Phase F Slice 2 — one pooled glTF instance per [LiveModel.label].
+     * A placement that survives a rebuild keeps its instance and only
+     * its root transform moves; a placement that disappears loses its
+     * instance (and its asset when nothing else uses it). Model
+     * entities are NOT in [sceneEntities] — the pool owns them.
+     */
+    private data class PooledModel(
+        val modelId: GltfModelId,
+        val asset: FilamentAsset,
+        val instance: FilamentInstance,
+        val rootEntity: Int,
+    )
+
+    private val modelPool = mutableMapOf<String, PooledModel>()
 
     /** Entities created by the last [rebuildSceneParts] (destroyed on rebuild). */
     private val sceneEntities = mutableListOf<Int>()
@@ -312,6 +333,22 @@ class FilamentKitchenRenderer(
                     }
                 }
                 instanceCache.clear()
+                // Phase F Slice 2 — pooled glTF instances first (their
+                // assets die with the loader), then the loader itself.
+                // The loader must die before engine.destroy() — it calls
+                // AssetLoader.destroy() against the live engine.
+                for (pooled in modelPool.values) {
+                    try {
+                        scene?.removeEntities(pooled.instance.entities)
+                    } catch (_: Exception) {
+                    }
+                }
+                modelPool.clear()
+                try {
+                    modelLoader?.destroy()
+                } catch (_: Exception) {
+                }
+                modelLoader = null
                 // Slice 4: destroy the cached textures too (Phase F: the
                 // normal slot joins them; the shared flat normal is
                 // destroyed once, not once per cache entry).
@@ -404,37 +441,13 @@ class FilamentKitchenRenderer(
         }
         sceneEntities.clear()
         val entities = EntityManager.get()
-        val transformManager = engine.transformManager
-
         for (part in parts.parts) {
-            val entity = entities.create()
-            val instance = materialInstanceFor(part)
-            val half = FilamentLiveSceneMapper.aabbHalfExtentsM(part)
-            RenderableManager.Builder(1)
-                .boundingBox(
-                    Box(
-                        part.centerM[0], part.centerM[1], part.centerM[2],
-                        half[0], half[1], half[2],
-                    )
-                )
-                .geometry(
-                    0,
-                    RenderableManager.PrimitiveType.TRIANGLES,
-                    unitVertexBuffer!!,
-                    unitIndexBuffer!!,
-                )
-                .material(0, instance)
-                .castShadows(part.castShadows)
-                .receiveShadows(part.receiveShadows)
-                .build(engine, entity)
-            val transformInstance = transformManager.getInstance(entity)
-            transformManager.setTransform(
-                transformInstance,
-                FilamentLiveSceneMapper.composeTransform(part.centerM, part.sizeM, part.rotationYDeg),
-            )
-            scene.addEntity(entity)
-            sceneEntities.add(entity)
+            createBoxPartEntity(engine, scene, part)
         }
+
+        // Phase F Slice 2 — glTF models (islands, bars, stools) with
+        // box fallback for any asset that failed to load.
+        syncModelPlacements(engine, scene, parts.models)
 
         // Sun (directional, shadow-casting). Recreated per rebuild because
         // LightManager has no set-direction call — the entity is cheap.
@@ -463,6 +476,126 @@ class FilamentKitchenRenderer(
             scene.addEntity(ledEntity)
             sceneEntities.add(ledEntity)
         }
+    }
+
+    /**
+     * Phase F Slice 2 — one box part entity: the shared unit-box
+     * geometry with the part's material instance and transform. Shared
+     * by the rebuild loop and the model-fallback path, so a fallback
+     * box is exactly the box the scene would have drawn anyway.
+     */
+    private fun createBoxPartEntity(engine: Engine, scene: Scene, part: LivePart) {
+        val entities = EntityManager.get()
+        val transformManager = engine.transformManager
+        val entity = entities.create()
+        val instance = materialInstanceFor(part)
+        val half = FilamentLiveSceneMapper.aabbHalfExtentsM(part)
+        RenderableManager.Builder(1)
+            .boundingBox(
+                Box(
+                    part.centerM[0], part.centerM[1], part.centerM[2],
+                    half[0], half[1], half[2],
+                )
+            )
+            .geometry(
+                0,
+                RenderableManager.PrimitiveType.TRIANGLES,
+                unitVertexBuffer!!,
+                unitIndexBuffer!!,
+            )
+            .material(0, instance)
+            .castShadows(part.castShadows)
+            .receiveShadows(part.receiveShadows)
+            .build(engine, entity)
+        val transformInstance = transformManager.getInstance(entity)
+        transformManager.setTransform(
+            transformInstance,
+            FilamentLiveSceneMapper.composeTransform(part.centerM, part.sizeM, part.rotationYDeg),
+        )
+        scene.addEntity(entity)
+        sceneEntities.add(entity)
+    }
+
+    /**
+     * Phase F Slice 2 — reconciles the pooled glTF instances with the
+     * current model placements. A placement whose label is already
+     * pooled keeps its instance and only its root transform moves; a
+     * new label loads (or reuses) the asset and creates an instance; a
+     * label that disappeared loses its instance — and its asset when
+     * nothing else uses it. A placement whose asset failed renders its
+     * fallback box parts instead. When the loader is null (gltfio
+     * unavailable) every placement falls back to boxes.
+     */
+    private fun syncModelPlacements(engine: Engine, scene: Scene, models: List<LiveModel>) {
+        val loader = modelLoader
+        val loadedIds: Set<GltfModelId> = if (loader == null) {
+            emptySet()
+        } else {
+            models.mapNotNull { model ->
+                loader.loadAsset(model.modelId)?.let { model.modelId }
+            }.toSet()
+        }
+        val resolved = GltfModelRegistry.resolvePlacements(models, loadedIds)
+
+        // Remove pooled instances whose label is gone (or whose asset failed).
+        val keepLabels = resolved.toInstance.map { it.label }.toSet()
+        val stale = modelPool.filterKeys { it !in keepLabels }
+        for ((label, pooled) in stale) {
+            modelPool.remove(label)
+            try {
+                scene.removeEntities(pooled.instance.entities)
+            } catch (_: Exception) {
+            }
+            if (modelPool.values.none { it.asset == pooled.asset }) {
+                loader?.destroyAsset(pooled.modelId)
+            }
+        }
+
+        // Fallback box parts for models whose asset failed.
+        for (part in resolved.fallbackParts) {
+            createBoxPartEntity(engine, scene, part)
+        }
+
+        if (loader == null) return
+        val transformManager = engine.transformManager
+        for (model in resolved.toInstance) {
+            val pooled = modelPool[model.label]
+            if (pooled != null) {
+                // Reuse: only the root transform moves.
+                val transform = modelFitTransform(model, pooled.asset)
+                val rootInstance = transformManager.getInstance(pooled.rootEntity)
+                transformManager.setTransform(rootInstance, transform)
+                continue
+            }
+            val asset = loader.loadAsset(model.modelId) ?: continue
+            val instance = loader.createInstance(asset) ?: continue
+            val root = instance.root
+            val transform = modelFitTransform(model, asset)
+            val rootInstance = transformManager.getInstance(root)
+            transformManager.setTransform(rootInstance, transform)
+            scene.addEntities(instance.entities)
+            modelPool[model.label] = PooledModel(model.modelId, asset, instance, root)
+        }
+    }
+
+    /**
+     * Phase F Slice 2 — the root transform for one placed model: the
+     * asset's runtime AABB (authoritative over the registry constants)
+     * is fitted onto the element's size at the element's centre — see
+     * [GltfModelRegistry.fitTransform]. A prop ([LiveModel.fitSizeM]
+     * null) keeps its natural size.
+     */
+    private fun modelFitTransform(model: LiveModel, asset: FilamentAsset): FloatArray {
+        val box = asset.boundingBox
+        val center = box.center
+        val half = box.halfExtent
+        val aabbCenterM = floatArrayOf(center[0], center[1], center[2])
+        val aabbSizeM = floatArrayOf(half[0] * 2f, half[1] * 2f, half[2] * 2f)
+        val fitSizeM = model.fitSizeM
+            ?: floatArrayOf(aabbSizeM[0], aabbSizeM[1], aabbSizeM[2])
+        return GltfModelRegistry.fitTransform(
+            model.centerM, fitSizeM, model.rotationYDeg, aabbCenterM, aabbSizeM,
+        )
     }
 
     private fun materialInstanceFor(part: LivePart): MaterialInstance {
@@ -742,6 +875,16 @@ class FilamentKitchenRenderer(
             .payload(materialPackage.buffer)
             .build(engine)
         this.material = material
+
+        // Phase F Slice 2 — gltfio model loader. Any failure here leaves
+        // the loader null and every model falls back to its box parts,
+        // so a broken gltfio can never black out the view.
+        try {
+            modelLoader = GltfModelLoader(appContext, engine)
+        } catch (e: Exception) {
+            Log.w(TAG, "gltfio loader unavailable, models fall back to boxes", e)
+            modelLoader = null
+        }
 
         // One shared unit-box geometry for the whole kitchen.
         val vertices = directFloatBuffer(FilamentLiveMesh.unitBoxVertices())
