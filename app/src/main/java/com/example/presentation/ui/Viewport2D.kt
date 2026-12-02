@@ -9,9 +9,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -55,6 +57,40 @@ enum class ResizeHandle2D(val labelRes: Int) {
     SOUTH_DEPTH(R.string.vp2_handle_south),
     NORTH_DEPTH(R.string.vp2_handle_north),
     CORNER_SE(R.string.vp2_handle_corner)
+}
+
+/**
+ * 2D fit math shared by the Canvas draw scope and the external-drag ghost
+ * computation — both must map world<->screen identically, so there is one
+ * source of truth instead of two copies that can drift.
+ *
+ * Systemic overlap fix (2026-12-02): the floating HUD (snap row + undo
+ * bar, section 9) sits on top of the canvas, but the plan used to be
+ * fitted dead-centre in the whole canvas, so its top wall and dimension
+ * labels were drawn UNDER the HUD (Abd's screenshot: the labels cut off
+ * behind the snap row). The fit now reserves the HUD height at the top
+ * ([topInsetPx]) and centres the plan in the remaining area, so its top
+ * edge always stays at least a margin below the HUD.
+ */
+internal data class Floorplan2DFit(val baseScale: Float, val originX: Float, val originY: Float)
+
+internal fun computeFloorplan2DFit(
+    canvasW: Float,
+    canvasH: Float,
+    topInsetPx: Float,
+    zoomScale: Float,
+    panOffset: Offset,
+    roomWidthMm: Float,
+    roomDepthMm: Float
+): Floorplan2DFit {
+    val marginPx = 60f
+    val availableW = (canvasW - marginPx * 2f).coerceAtLeast(1f)
+    val availableH = (canvasH - marginPx * 2f - topInsetPx).coerceAtLeast(1f)
+    val baseScale = minOf(availableW / roomWidthMm, availableH / roomDepthMm) * zoomScale
+    val originX = canvasW * 0.5f - (roomWidthMm * 0.5f * baseScale) + panOffset.x
+    // Centre vertically in [topInsetPx + margin, canvasH - margin].
+    val originY = (canvasH + topInsetPx) * 0.5f - (roomDepthMm * 0.5f * baseScale) + panOffset.y
+    return Floorplan2DFit(baseScale, originX, originY)
 }
 
 /**
@@ -178,6 +214,13 @@ fun Viewport2D(
     var viewportOriginInRoot by remember { mutableStateOf(Offset.Zero) }
     var canvasSizePx by remember { mutableStateOf(Offset(1080f, 1920f)) }
 
+    // Systemic overlap fix (2026-12-02) — the floating HUD (section 9:
+    // snap row + undo bar) sits on top of the canvas. Its measured height
+    // is reserved at the top of the fit below, so the plan's top wall and
+    // its dimension labels are never drawn under the HUD (Abd's screenshot
+    // showed the labels cut off behind the snap row).
+    var hudTopInsetPx by remember { mutableFloatStateOf(0f) }
+
     // Precision snapping step in millimeters (defaults to strict 1mm CAD precision)
     var snapGridStepMm by remember { mutableFloatStateOf(1.0f) }
 
@@ -214,22 +257,29 @@ fun Viewport2D(
     val latestRoom by rememberUpdatedState(room)
     val latestZoomScale by rememberUpdatedState(zoomScale)
     val latestPanOffset by rememberUpdatedState(panOffset)
+    val latestHudTopInsetPx by rememberUpdatedState(hudTopInsetPx)
     val latestSnapStepMm by rememberUpdatedState(snapGridStepMm)
 
     // Update live 2D ghost position when dragging an element directly from a menu into the 2D floorplan
     var externalGhostWorldPos2D by remember { mutableStateOf<Vector3?>(null) }
-    LaunchedEffect(externalDragType, externalDragRootOffset, viewportOriginInRoot, canvasSizePx, zoomScale, panOffset, room) {
+    LaunchedEffect(externalDragType, externalDragRootOffset, viewportOriginInRoot, canvasSizePx, zoomScale, panOffset, room, hudTopInsetPx) {
         if (externalDragType != null && externalDragRootOffset != null) {
             val localPt = externalDragRootOffset - viewportOriginInRoot
             val cw = canvasSizePx.x
             val ch = canvasSizePx.y
             if (cw > 1f && ch > 1f && localPt.x in -30f..(cw + 30f) && localPt.y in -30f..(ch + 30f)) {
-                val marginPx = 60f
-                val availableW = (cw - marginPx * 2f).coerceAtLeast(1f)
-                val availableH = (ch - marginPx * 2f).coerceAtLeast(1f)
-                val baseScale = min(availableW / room.widthMm, availableH / room.depthMm) * zoomScale
-                val originX = cw * 0.5f - (room.widthMm * 0.5f * baseScale) + panOffset.x
-                val originY = ch * 0.5f - (room.depthMm * 0.5f * baseScale) + panOffset.y
+                val fit = computeFloorplan2DFit(
+                    canvasW = cw,
+                    canvasH = ch,
+                    topInsetPx = hudTopInsetPx,
+                    zoomScale = zoomScale,
+                    panOffset = panOffset,
+                    roomWidthMm = room.widthMm,
+                    roomDepthMm = room.depthMm
+                )
+                val baseScale = fit.baseScale
+                val originX = fit.originX
+                val originY = fit.originY
                 val worldXMm = ((localPt.x - originX) / baseScale).coerceIn(0f, room.widthMm)
                 val worldZMm = ((localPt.y - originY) / baseScale).coerceIn(0f, room.depthMm)
                 val hit = Vector3(worldXMm, externalDragType.defaultElevationY, worldZMm)
@@ -268,14 +318,18 @@ fun Viewport2D(
             .pointerInput(Unit) {
                 detectDragGestures(
                     onDragStart = { startOffset ->
-                        val canvasW = size.width.toFloat()
-                        val canvasH = size.height.toFloat()
-                        val marginPx = 60f
-                        val availableW = (canvasW - marginPx * 2f).coerceAtLeast(1f)
-                        val availableH = (canvasH - marginPx * 2f).coerceAtLeast(1f)
-                        val baseScale = min(availableW / latestRoom.widthMm, availableH / latestRoom.depthMm) * latestZoomScale
-                        val originX = canvasW * 0.5f - (latestRoom.widthMm * 0.5f * baseScale) + latestPanOffset.x
-                        val originY = canvasH * 0.5f - (latestRoom.depthMm * 0.5f * baseScale) + latestPanOffset.y
+                        val fit = computeFloorplan2DFit(
+                            canvasW = size.width.toFloat(),
+                            canvasH = size.height.toFloat(),
+                            topInsetPx = latestHudTopInsetPx,
+                            zoomScale = latestZoomScale,
+                            panOffset = latestPanOffset,
+                            roomWidthMm = latestRoom.widthMm,
+                            roomDepthMm = latestRoom.depthMm
+                        )
+                        val baseScale = fit.baseScale
+                        val originX = fit.originX
+                        val originY = fit.originY
 
                         fun worldToScreen(xMm: Float, zMm: Float): Offset =
                             Offset(originX + xMm * baseScale, originY + zMm * baseScale)
@@ -417,12 +471,16 @@ fun Viewport2D(
                     onDrag = { change, dragAmount ->
                         change.consume()
                         if (isVirtualRulerActive && activeDraggedRulerPin != null) {
-                            val canvasW = size.width.toFloat()
-                            val canvasH = size.height.toFloat()
-                            val marginPx = 60f
-                            val availableW = (canvasW - marginPx * 2f).coerceAtLeast(1f)
-                            val availableH = (canvasH - marginPx * 2f).coerceAtLeast(1f)
-                            val baseScale = min(availableW / latestRoom.widthMm, availableH / latestRoom.depthMm) * latestZoomScale
+                            val fit = computeFloorplan2DFit(
+                                canvasW = size.width.toFloat(),
+                                canvasH = size.height.toFloat(),
+                                topInsetPx = latestHudTopInsetPx,
+                                zoomScale = latestZoomScale,
+                                panOffset = latestPanOffset,
+                                roomWidthMm = latestRoom.widthMm,
+                                roomDepthMm = latestRoom.depthMm
+                            )
+                            val baseScale = fit.baseScale
                             val mmPerPixel = 1f / baseScale.coerceAtLeast(0.0001f)
                             val dxMm = dragAmount.x * mmPerPixel
                             val dzMm = dragAmount.y * mmPerPixel
@@ -440,12 +498,16 @@ fun Viewport2D(
                             return@detectDragGestures
                         }
                         if ((isDraggingFurniture || isResizingFurniture) && draggingElemId != null) {
-                            val canvasW = size.width.toFloat()
-                            val canvasH = size.height.toFloat()
-                            val marginPx = 60f
-                            val availableW = (canvasW - marginPx * 2f).coerceAtLeast(1f)
-                            val availableH = (canvasH - marginPx * 2f).coerceAtLeast(1f)
-                            val baseScale = min(availableW / latestRoom.widthMm, availableH / latestRoom.depthMm) * latestZoomScale
+                            val fit = computeFloorplan2DFit(
+                                canvasW = size.width.toFloat(),
+                                canvasH = size.height.toFloat(),
+                                topInsetPx = latestHudTopInsetPx,
+                                zoomScale = latestZoomScale,
+                                panOffset = latestPanOffset,
+                                roomWidthMm = latestRoom.widthMm,
+                                roomDepthMm = latestRoom.depthMm
+                            )
+                            val baseScale = fit.baseScale
 
                             // Exact screen-pixel to world-millimeter conversion (cumulative from dragStartPos/dragStartDims)
                             val mmPerPixel = 1f / baseScale.coerceAtLeast(0.0001f)
@@ -512,14 +574,18 @@ fun Viewport2D(
             }
             .pointerInput(state.isFurniturePlacementMode) {
                 detectTapGestures { tapPos ->
-                    val canvasW = size.width.toFloat()
-                    val canvasH = size.height.toFloat()
-                    val marginPx = 60f
-                    val availableW = (canvasW - marginPx * 2f).coerceAtLeast(1f)
-                    val availableH = (canvasH - marginPx * 2f).coerceAtLeast(1f)
-                    val baseScale = min(availableW / latestRoom.widthMm, availableH / latestRoom.depthMm) * latestZoomScale
-                    val originX = canvasW * 0.5f - (latestRoom.widthMm * 0.5f * baseScale) + latestPanOffset.x
-                    val originY = canvasH * 0.5f - (latestRoom.depthMm * 0.5f * baseScale) + latestPanOffset.y
+                    val fit = computeFloorplan2DFit(
+                        canvasW = size.width.toFloat(),
+                        canvasH = size.height.toFloat(),
+                        topInsetPx = latestHudTopInsetPx,
+                        zoomScale = latestZoomScale,
+                        panOffset = latestPanOffset,
+                        roomWidthMm = latestRoom.widthMm,
+                        roomDepthMm = latestRoom.depthMm
+                    )
+                    val baseScale = fit.baseScale
+                    val originX = fit.originX
+                    val originY = fit.originY
 
                     val worldXMm = round((tapPos.x - originX) / baseScale)
                     val worldZMm = round((tapPos.y - originY) / baseScale)
@@ -552,14 +618,21 @@ fun Viewport2D(
             val canvasW = size.width
             val canvasH = size.height
 
-            // Calculate auto-fit scale: room bounds to screen canvas
-            val marginPx = 60f
-            val availableW = canvasW - marginPx * 2f
-            val availableH = canvasH - marginPx * 2f
-
-            val baseScale = min(availableW / room.widthMm, availableH / room.depthMm) * zoomScale
-            val originX = canvasW * 0.5f - (room.widthMm * 0.5f * baseScale) + panOffset.x
-            val originY = canvasH * 0.5f - (room.depthMm * 0.5f * baseScale) + panOffset.y
+            // Calculate auto-fit scale: room bounds to screen canvas.
+            // The floating HUD height is reserved at the top (systemic
+            // overlap fix 2026-12-02) so the plan never slides under it.
+            val fit = computeFloorplan2DFit(
+                canvasW = canvasW,
+                canvasH = canvasH,
+                topInsetPx = hudTopInsetPx,
+                zoomScale = zoomScale,
+                panOffset = panOffset,
+                roomWidthMm = room.widthMm,
+                roomDepthMm = room.depthMm
+            )
+            val baseScale = fit.baseScale
+            val originX = fit.originX
+            val originY = fit.originY
 
             fun worldMmToScreen(xMm: Float, zMm: Float): Offset {
                 return Offset(originX + xMm * baseScale, originY + zMm * baseScale)
@@ -1358,7 +1431,8 @@ fun Viewport2D(
         Column(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 16.dp, top = 76.dp),
+                .padding(start = 16.dp, top = 76.dp)
+                .onGloballyPositioned { hudTopInsetPx = it.size.height.toFloat() },
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             // 9A. 1mm Precision Snapping & Micro-Nudge Row
@@ -1438,8 +1512,15 @@ fun Viewport2D(
             }
 
             // 9B. 2D Command Pattern Undo/Redo & Quick Layout Modification Bar
+            // Systemic overlap fix (2026-12-02): this row holds ~15 pills
+            // (undo/redo/history/shapes/DXF/filler/rotate/duplicate/delete/
+            // align/dimensions/ruler) — far wider than a 360dp phone. It
+            // used to overflow the left edge, so only undo/redo/history
+            // were visible and the rest were unreachable. It now scrolls.
             Row(
                 modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
                     .clip(RoundedCornerShape(12.dp))
                     .background(AppColors.Background.copy(alpha = 0.9f))
                     .border(1.dp, AppColors.Accent.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
