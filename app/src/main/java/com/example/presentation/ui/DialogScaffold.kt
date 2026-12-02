@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -123,11 +124,20 @@ fun DialogScaffold(
 /**
  * Phase C Slice 4 — keep-alive tab host for merged hub dialogs.
  *
- * A hub shows one tab at a time, but the other tabs stay composed at 0 size
- * instead of leaving the composition. That keeps each tab's `remember` /
+ * A hub shows one tab at a time, but the other tabs stay composed instead
+ * of leaving the composition. That keeps each tab's `remember` /
  * `rememberSaveable` state (calculator inputs, nesting settings, video
  * generation polling) alive across tab switches — disposing a tab would
  * reset its inputs and drop an in-flight video job reference.
+ *
+ * The hidden tabs are NEVER measured or laid out (not even at 0 size):
+ * the old `Modifier.size(0.dp)` keep-alive did not hide them — Compose
+ * does not clip children to a 0-size parent, so Text, ScrollableTabRow
+ * and Lazy layouts measured at 0dp still drew at full intrinsic size on
+ * top of the active tab (Render hub overlap bug, 2026-12-02: the
+ * Render Studio tab painted over the Cinematic Pro tab). Skipping
+ * measurement entirely keeps the tab composed (state alive) while it
+ * draws nothing, has no semantics node and cannot take input.
  *
  * Exception: [ImportHubDialog] does NOT use this — its Perspective tab runs
  * a live CameraX preview, and keeping it composed while the Importer tab
@@ -142,7 +152,10 @@ internal fun HubTabContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .then(if (visible) Modifier else Modifier.size(0.dp))
+            .then(
+                if (visible) Modifier
+                else Modifier.layout { _, _ -> layout(0, 0) {} }
+            )
     ) {
         content()
     }
