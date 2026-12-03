@@ -199,33 +199,50 @@ object RealisticKitchenRenderer3D {
                 ArchVizRenderMode.ARCHITECTURAL_CLAY -> Color(0x2864748B)
                 else -> Color(0x33475569)
             }
-            val tileStep = 600f
-            var gx = tileStep
-            while (gx < room.widthMm) {
-                drawLine3D(
-                    Vector3(gx, 1f, 0f),
-                    Vector3(gx, 1f, room.depthMm),
-                    project,
-                    tileGridColor,
-                    1.2f
-                )
-                gx += tileStep
-            }
-            var gz = tileStep
-            while (gz < room.depthMm) {
-                drawLine3D(
-                    Vector3(0f, 1f, gz),
-                    Vector3(room.widthMm, 1f, gz),
-                    project,
-                    tileGridColor,
-                    1.2f
-                )
-                gz += tileStep
+            val floorId = room.floorMaterial.id
+            if (floorId == "floor_parquet") {
+                var row = 0
+                while (row * 140f < room.depthMm) {
+                    val z = row * 140f
+                    val endZ = min(z + 140f, room.depthMm)
+                    drawLine3D(Vector3(0f, 1f, z), Vector3(room.widthMm, 1f, z), project, tileGridColor, 0.9f)
+                    var x = if (row % 2 == 0) 900f else 450f
+                    while (x < room.widthMm) {
+                        drawLine3D(Vector3(x, 1f, z), Vector3(x, 1f, endZ), project, tileGridColor, 0.9f)
+                        x += 900f
+                    }
+                    row++
+                }
+            } else if (floorId != "floor_herringbone" && floorId != "floor_concrete") {
+                val tileStep = 600f
+                var gx = tileStep
+                while (gx < room.widthMm) {
+                    drawLine3D(
+                        Vector3(gx, 1f, 0f),
+                        Vector3(gx, 1f, room.depthMm),
+                        project,
+                        tileGridColor,
+                        1.2f
+                    )
+                    gx += tileStep
+                }
+                var gz = tileStep
+                while (gz < room.depthMm) {
+                    drawLine3D(
+                        Vector3(0f, 1f, gz),
+                        Vector3(room.widthMm, 1f, gz),
+                        project,
+                        tileGridColor,
+                        1.2f
+                    )
+                    gz += tileStep
+                }
+
             }
 
             // Calacatta Gold / Marble Veins on floor tiles (in Photoreal & Night modes)
             if ((archVizMode == ArchVizRenderMode.PHOTOREAL_DAYLIGHT || archVizMode == ArchVizRenderMode.LUXURY_NIGHT_3000K) &&
-                (room.floorMaterial.id.contains("marble") || room.floorMaterial.id.contains("travertine") || room.floorMaterial.roughness <= 0.22f)
+                (room.floorMaterial.id.contains("marble") || room.floorMaterial.id.contains("travertine") || room.floorMaterial.id.contains("emperador"))
             ) {
                 var vx = 180f
                 while (vx < room.widthMm - 360f) {
@@ -324,14 +341,15 @@ object RealisticKitchenRenderer3D {
                         val rz = (room.depthMm / (spotRows + 1)) * r
                         val reflPt = project(Vector3(rx, 2f, rz))?.first
                         if (reflPt != null) {
+                            val edge = project(Vector3(rx + 120f, 2f, rz))?.first ?: continue
+                            val radius = (edge - reflPt).getDistance().coerceAtLeast(0.5f)
                             drawCircle(
-                                color = Color((haloAlpha shl 24) or 0xFEF08A),
-                                radius = if (archVizMode == ArchVizRenderMode.LUXURY_NIGHT_3000K) 42f else 32f,
-                                center = reflPt
-                            )
-                            drawCircle(
-                                color = Color(0x55FFFFFF),
-                                radius = 12f,
+                                brush = Brush.radialGradient(
+                                    colors = listOf(Color((haloAlpha shl 24) or 0xFFF2D5), Color.Transparent),
+                                    center = reflPt,
+                                    radius = radius
+                                ),
+                                radius = radius,
                                 center = reflPt
                             )
                         }

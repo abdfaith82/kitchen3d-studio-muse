@@ -35,7 +35,7 @@ class OffscreenRenderTest {
         var sawProgress = false
         var maxPercent = 0
         val result = OffscreenRenderer4K.renderScene(
-            context = null,
+            context = org.robolectric.RuntimeEnvironment.getApplication(),
             room = room,
             elements = emptyList(),
             cameraEye = Vector3(2100f, 1600f, 5200f),
