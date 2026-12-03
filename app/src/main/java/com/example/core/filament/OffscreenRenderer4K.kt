@@ -228,7 +228,8 @@ object OffscreenRenderer4K {
 
     private data class BoxCollider(
         val aabb: AABB,
-        val material: PbrMaterial
+        val material: PbrMaterial,
+        val hiddenFromCamera: Boolean = false
     )
 
     /**
@@ -267,7 +268,8 @@ object OffscreenRenderer4K {
         val envSH = SphericalHarmonics.createPreset(envPreset)
 
         // 1. Compile 3D Scene Geometry into Spatial Bounding Boxes (Strictly preserving structure + optional countertop staging)
-        val colliders = buildSceneColliders(room, elements, postProcessConfig.includeCountertopStaging)
+        val detail = context?.let { SurfaceDetail(it) }
+        val colliders = buildSceneColliders(room, elements, cameraEye, postProcessConfig.includeCountertopStaging)
 
         // 2. Camera Basis Vectors
         val forward = (cameraTarget - cameraEye).normalized()
@@ -305,6 +307,8 @@ object OffscreenRenderer4K {
         val completedTiles = AtomicInteger(0)
         val lastReportedPercent = AtomicInteger(-1)
 
+        val displayScale = exposure.displayScale
+
         fun traceAt(fx: Float, fy: Float, depthOut: FloatArray? = null): Vector3 {
             val normY = 1.0f - 2.0f * fy / height.toFloat()
             val normX = 2.0f * fx / width.toFloat() - 1.0f
@@ -321,10 +325,10 @@ object OffscreenRenderer4K {
                 sunLight = sunLight,
                 ledStrips = ledStrips,
                 envSH = envSH,
-                exposure = exposure,
+                detail = detail,
                 bounce = 0,
                 depthOut = depthOut
-            )
+            ) * displayScale
         }
 
         coroutineScope {
@@ -579,21 +583,51 @@ object OffscreenRenderer4K {
      * Evaluates procedural 3D surface detail (Calacatta marble veining, natural wood grain fibers,
      * and 600mm porcelain tile grout seams) at the exact 3D hit point.
      */
-    private fun evaluateProceduralSurfaceAlbedo(hit: RayHit): Vector3 {
+    private fun evaluateProceduralSurfaceAlbedo(hit: RayHit, detail: SurfaceDetail?): Vector3 {
         val p = hit.hitPoint
         val id = hit.material.id.lowercase()
         var albedo = hit.material.baseColor
 
-        // 1. 600x600mm Floor Porcelain Tile Grout Seams & Calacatta Marble Veins
-        if (abs(hit.normal.y) > 0.9f && p.y in -5f..5f) {
-            val gx = abs(p.x % 600f)
-            val gz = abs(p.z % 600f)
-            if (gx < 3.0f || gx > 597.0f || gz < 3.0f || gz > 597.0f) {
-                return albedo * 0.42f // Recessed dark grout line
+        val top = abs(hit.normal.y) > 0.9f
+        val u = if (top || abs(hit.normal.z) > 0.9f) p.x else p.z
+        val v = if (top) p.z else p.y
+        val parquet = id == "floor_parquet" || id == "floor_herringbone"
+        if (parquet && top) {
+            val boardWidth = 140f
+            val row = floor(p.z / boardWidth).toInt()
+            val offset = if (row % 2 == 0) 0f else 450f
+            val across = p.z % boardWidth
+            val along = (p.x + offset) % 900f
+            if (id == "floor_parquet") {
+                val joint = if (across < 1.5f || along < 1.5f) 0.68f else 1f
+                val grain = detail?.wood?.sample(along / 980f, across / 520f + row * 0.37f) ?: 1f
+                return albedo * (joint * grain)
             }
-            val wave = sin((p.x * 0.0065f) + (p.z * 0.0052f) + sin(p.x * 0.014f) * 1.6f)
-            val veinMask = (1f - abs(wave)).pow(10f)
-            albedo = albedo * (1f - veinMask * 0.22f) + Vector3(0.76f, 0.62f, 0.36f) * (veinMask * 0.22f)
+            // A 5:1 rectangular herringbone tessellation in diagonal floor coordinates.
+            val x = (p.x + p.z) * 0.707107f / boardWidth
+            val y = (p.z - p.x) * 0.707107f / boardWidth
+            val ix = floor(x).toInt()
+            val iy = floor(y).toInt()
+            val phase = ((ix - iy) % 10 + 10) % 10
+            val horizontal = phase < 5
+            val fx = x - ix
+            val fy = y - iy
+            val a = if (horizontal) phase + fx else 9 - phase + fy
+            val c = if (horizontal) fy else fx
+            val joint = if (c < 0.012f || a < 0.012f) 0.68f else 1f
+            return albedo * (joint * (detail?.wood?.sample(a / 5f, c * 0.3f + (if (horizontal) iy else ix) * 0.37f) ?: 1f))
+        }
+        if (top && p.y in -5f..5f && id != "floor_concrete") {
+            if (abs(p.x % 600f) < 2f || abs(p.z % 600f) < 2f) return albedo * 0.65f
+        }
+        if (detail != null) {
+            when {
+                id.contains("marble") || id.contains("carrara") || id.contains("calacatta") ->
+                    return albedo * detail.marble.sample(u / 1250f, v / 850f)
+                id.contains("granite") -> return albedo * detail.granite.sample(u / 560f, v / 390f)
+                id.contains("oak") || id.contains("walnut") || id.contains("ash") || id.contains("elm") ->
+                    return albedo * detail.wood.sample(v / 1050f, u / 620f)
+            }
         }
 
         // 2. Calacatta / Carrara Marble Countertops & Backsplashes
@@ -672,11 +706,14 @@ object OffscreenRenderer4K {
             (normal * 0.7071f + bitangent * 0.7071f).normalized(),
             (normal * 0.7071f - bitangent * 0.7071f).normalized()
         )
-        var hits = 0
+        val origin = point + normal * 2f
+        var occlusion = 0f
         for (d in dirs) {
-            if (intersectScene(Ray(point + normal * 2.0f, d), colliders, maxDist = 500f) != null) hits++
+            val blocker = intersectScene(Ray(origin, d), colliders, maxDist = 500f) ?: continue
+            val proximity = 1f - blocker.distance / 500f
+            occlusion += proximity * proximity * (1f - blocker.material.transmission)
         }
-        return 1f - 0.55f * (hits / 4f)
+        return 1f - 0.55f * (occlusion / dirs.size)
     }
 
     /**
@@ -771,22 +808,22 @@ object OffscreenRenderer4K {
         sunLight: DirectionalSunLight,
         ledStrips: List<LedSpotLight>,
         envSH: SphericalHarmonics,
-        exposure: CameraExposure,
+        detail: SurfaceDetail?,
         bounce: Int,
         depthOut: FloatArray? = null
     ): Vector3 {
-        val hit = intersectScene(ray, colliders) ?: run {
+        val hit = intersectScene(ray, colliders, cameraRay = bounce == 0) ?: run {
             // Environment background / sky radiance
             if (bounce == 0) depthOut?.let { it[0] = Float.MAX_VALUE }
             val dirY = ray.direction.y.coerceIn(0f, 1f)
             val skyColor = Vector3(0.5f, 0.7f, 1.0f) * dirY + Vector3(0.9f, 0.95f, 1.0f) * (1f - dirY)
-            return skyColor * (0.2f * exposure.displayScale)
+            return skyColor * 0.2f
         }
         // v1.13 (DoF) — the primary hit distance, for the depth buffer.
         if (bounce == 0) depthOut?.let { it[0] = hit.distance }
 
         val mat = hit.material
-        val surfaceAlbedo = evaluateProceduralSurfaceAlbedo(hit)
+        val surfaceAlbedo = evaluateProceduralSurfaceAlbedo(hit, detail)
         val n = hit.normal
         val v = -ray.direction
         val nDotV = n.dot(v).coerceAtLeast(0.001f)
@@ -857,7 +894,12 @@ object OffscreenRenderer4K {
         ledStrips.forEach { led ->
             val atten = led.computeAttenuation(hit.hitPoint, n)
             if (atten > 0.001f) {
-                val toLed = (led.positionMm - hit.hitPoint).normalized()
+                val origin = hit.hitPoint + n * 2f
+                val lightDelta = led.positionMm - origin
+                val distance = lightDelta.length()
+                val toLed = lightDelta / distance
+                val blocker = intersectScene(Ray(origin, toLed), colliders, maxDist = distance - 5f)
+                if (blocker != null && blocker.material.transmission < 0.5f && blocker.material.emissiveIntensity == 0f) return@forEach
                 val h = (v + toLed).normalized()
                 val nDotH = n.dot(h).coerceAtLeast(0f)
                 val vDotH = v.dot(h).coerceAtLeast(0f)
@@ -903,7 +945,7 @@ object OffscreenRenderer4K {
                     sunLight = sunLight,
                     ledStrips = ledStrips,
                     envSH = envSH,
-                    exposure = exposure,
+                    detail = detail,
                     bounce = bounce + 1
                 )
                 // Add subtle Fresnel glass surface reflection on tinted glass cabinets & jars
@@ -911,7 +953,7 @@ object OffscreenRenderer4K {
                 val glassReflColor = Vector3(0.95f, 0.97f, 1.0f) * glassFresnel
                 finalRgb = finalRgb * (1f - mat.transmission) + refrColor * mat.transmission + glassReflColor
             }
-        } else if ((mat.roughness <= 0.22f || mat.clearcoat >= 0.6f) && bounce < 1) {
+        } else if ((mat.roughness <= 0.22f || mat.clearcoat >= 0.6f || mat.metallic >= 0.65f) && bounce < 1) {
             // 5. Specular Mirror & Clearcoat Reflection Bounce on Glossy Floors, Veined Marble Countertops, Acrylic & Stainless Appliances
             val reflDir = (ray.direction - n * (2.0f * ray.direction.dot(n))).normalized()
             val reflRay = Ray(hit.hitPoint + n * 2.5f, reflDir)
@@ -921,19 +963,15 @@ object OffscreenRenderer4K {
                 sunLight = sunLight,
                 ledStrips = ledStrips,
                 envSH = envSH,
-                exposure = exposure,
+                detail = detail,
                 bounce = bounce + 1
             )
-            val fresnelWeight = (0.14f + (1f - mat.roughness) * 0.20f + mat.clearcoat * 0.08f).coerceIn(0f, 0.38f)
-            finalRgb = finalRgb * (1f - fresnelWeight) + reflColor * fresnelWeight
+            val f0 = PbrShadingMath.computeF0(surfaceAlbedo, mat.metallic, mat.reflectance)
+            val fresnelWeight = PbrShadingMath.fresnelSchlick(nDotV, f0) * (1f - mat.roughness)
+            finalRgb = finalRgb * (Vector3.ONE - fresnelWeight) + reflColor * fresnelWeight
         }
 
-        // v1.12 — scale by the display-referred factor, NOT the Filament
-        // photometric multiplier: the light terms above are display-referred
-        // (sun ≈ lux/10000), so the photometric value (≈0.0009) crushed
-        // every render to near-black. displayScale is 1.0 at the default
-        // camera settings and follows aperture/shutter/ISO/EV from there.
-        return finalRgb * exposure.displayScale
+        return finalRgb
     }
 
     /**
@@ -942,27 +980,22 @@ object OffscreenRenderer4K {
     private fun intersectScene(
         ray: Ray,
         colliders: List<BoxCollider>,
-        maxDist: Float = Float.MAX_VALUE
+        maxDist: Float = Float.MAX_VALUE,
+        cameraRay: Boolean = false
     ): RayHit? {
         var closestDist = maxDist
-        var closestHit: RayHit? = null
-
+        var closest: BoxCollider? = null
         for (collider in colliders) {
-            val dist = intersectAabb(ray, collider.aabb)
-            if (dist != null && dist in 0.1f..closestDist) {
+            if (cameraRay && collider.hiddenFromCamera) continue
+            val dist = intersectAabb(ray, collider.aabb) ?: continue
+            if (dist >= 0.1f && dist <= closestDist) {
                 closestDist = dist
-                val hitPoint = ray.origin + ray.direction * dist
-                val normal = collider.aabb.getNormalAt(hitPoint)
-                closestHit = RayHit(
-                    distance = dist,
-                    hitPoint = hitPoint,
-                    normal = normal,
-                    material = collider.material
-                )
+                closest = collider
             }
         }
-
-        return closestHit
+        val collider = closest ?: return null
+        val point = ray.origin + ray.direction * closestDist
+        return RayHit(closestDist, point, collider.aabb.getNormalAt(point), collider.material)
     }
 
     /**
@@ -1007,6 +1040,7 @@ object OffscreenRenderer4K {
     private fun buildSceneColliders(
         room: RoomStructure,
         elements: List<KitchenElement>,
+        cameraEye: Vector3,
         includeStagingProps: Boolean = true
     ): List<BoxCollider> {
         val colliders = mutableListOf<BoxCollider>()
@@ -1023,9 +1057,9 @@ object OffscreenRenderer4K {
                     nameAr = room.floorMaterial.name,
                     nameEn = room.floorMaterial.id,
                     baseColor = PbrMaterial.hexToLinearRgb(room.floorMaterial.colorHex),
-                    roughness = room.floorMaterial.roughness.coerceAtMost(0.14f),
+                    roughness = room.floorMaterial.roughness,
                     metallic = room.floorMaterial.metallic,
-                    clearcoat = 0.88f,
+                    clearcoat = (1f - room.floorMaterial.roughness / 0.30f).coerceIn(0f, 1f),
                     clearcoatRoughness = 0.05f
                 )
             )
@@ -1038,6 +1072,7 @@ object OffscreenRenderer4K {
                     min = Vector3(0f, room.heightMm, 0f),
                     max = Vector3(room.widthMm, room.heightMm + 20f, room.depthMm)
                 ),
+                hiddenFromCamera = cameraEye.y >= room.heightMm,
                 material = PbrMaterial(
                     id = "ceiling",
                     nameAr = "سقف جبس بورد أبيض",
@@ -1073,13 +1108,20 @@ object OffscreenRenderer4K {
                         min = Vector3(sp.x - 45f, sp.y - 4f, sp.z - 45f),
                         max = Vector3(sp.x + 45f, sp.y + 2f, sp.z + 45f)
                     ),
+                    hiddenFromCamera = cameraEye.y >= room.heightMm,
                     material = ceilingSpotlightEmitterMat
                 )
             )
         }
 
         // 3. Walls with dynamic cutouts + Veined Calacatta Marble Backsplash Cladding (y = 850..1450mm)
-        room.walls.forEach { wall ->
+        room.walls.filter { it.isEnabled }.forEach { wall ->
+            val outside = when (wall.side) {
+                WallSide.NORTH -> cameraEye.z <= 0f
+                WallSide.SOUTH -> cameraEye.z >= room.depthMm
+                WallSide.WEST -> cameraEye.x <= 0f
+                WallSide.EAST -> cameraEye.x >= room.widthMm
+            }
             val solidBlocks = WallGeometryCutter.decomposeWall(wall)
             solidBlocks.forEach { block ->
                 val centerPos = WallGeometryCutter.localBlockToWorldCenter(
@@ -1096,6 +1138,7 @@ object OffscreenRenderer4K {
                 colliders.add(
                     BoxCollider(
                         aabb = AABB(min = centerPos - half, max = centerPos + half),
+                        hiddenFromCamera = outside,
                         material = PbrMaterial(
                             id = "wall_${wall.id}",
                             nameAr = "جدار ناصع",
@@ -1106,28 +1149,21 @@ object OffscreenRenderer4K {
                         )
                     )
                 )
+                // Fit cladding only to solid wall, including sill and lintel cuts.
+                val low = max(850f, block.bottomElevationMm)
+                val high = min(1450f, block.topElevationMm)
+                if (high > low && (wall.side == WallSide.NORTH || wall.side == WallSide.WEST)) {
+                    val start = block.startOffsetMm
+                    val end = start + block.lengthMm
+                    val slab = if (wall.side == WallSide.NORTH) {
+                        AABB(Vector3(start, low, 0f), Vector3(end, high, 14f))
+                    } else {
+                        AABB(Vector3(0f, low, start), Vector3(14f, high, end))
+                    }
+                    colliders.add(BoxCollider(slab, PbrMaterial.POLISHED_CARRARA_MARBLE, outside))
+                }
             }
         }
-
-        // Calacatta Veined Marble Backsplash Slab on North & West walls (between base countertops and upper cabinets)
-        colliders.add(
-            BoxCollider(
-                aabb = AABB(
-                    min = Vector3(20f, 850f, 2f),
-                    max = Vector3(room.widthMm - 20f, 1450f, 14f)
-                ),
-                material = PbrMaterial.POLISHED_CARRARA_MARBLE
-            )
-        )
-        colliders.add(
-            BoxCollider(
-                aabb = AABB(
-                    min = Vector3(2f, 850f, 20f),
-                    max = Vector3(14f, 1450f, room.depthMm - 20f)
-                ),
-                material = PbrMaterial.POLISHED_CARRARA_MARBLE
-            )
-        )
 
         // 4. Kitchen Elements (Toe-kicks, Carcasses, Countertops, Smoked Glass Doors, Emissive LED Strips, Staging Props)
         val blackPlinthMat = PbrMaterial(
@@ -1179,9 +1215,8 @@ object OffscreenRenderer4K {
             val aabb = obb.toAABB()
 
             val pbrMat = when (el.material.id) {
-                "carrara", "calacatta_gold" -> PbrMaterial.POLISHED_CARRARA_MARBLE
+                "carrara" -> PbrMaterial.POLISHED_CARRARA_MARBLE
                 "stainless" -> PbrMaterial.BRUSHED_STAINLESS_STEEL
-                "brass" -> PbrMaterial.MIRROR_CHROME
                 "oak" -> PbrMaterial.CARVED_NATURAL_OAK
                 "walnut" -> PbrMaterial.DARK_WALNUT_SATIN
                 else -> PbrMaterial(
@@ -1304,20 +1339,16 @@ object OffscreenRenderer4K {
                     min = Vector3(aabb.min.x - 18f, aabb.max.y, aabb.min.z - 18f),
                     max = Vector3(aabb.max.x + 18f, topMaxY, aabb.max.z + 22f)
                 )
-                val topPbr = if (topMat.id == "black_granite") {
-                    PbrMaterial(
-                        id = "black_granite_pbr",
-                        nameAr = "جرانيت جالاكسي أسود لامع",
-                        nameEn = "Polished Black Galaxy Granite",
-                        baseColor = Vector3(0.03f, 0.035f, 0.04f),
-                        roughness = 0.08f,
-                        metallic = 0.15f,
-                        clearcoat = 1.0f,
-                        clearcoatRoughness = 0.04f
-                    )
-                } else {
-                    PbrMaterial.POLISHED_CARRARA_MARBLE
-                }
+                val topPbr = PbrMaterial(
+                    id = topMat.id,
+                    nameAr = topMat.name,
+                    nameEn = topMat.id,
+                    baseColor = PbrMaterial.hexToLinearRgb(topMat.colorHex),
+                    roughness = topMat.roughness,
+                    metallic = topMat.metallic,
+                    clearcoat = (1f - topMat.roughness / 0.30f).coerceIn(0f, 1f),
+                    clearcoatRoughness = (topMat.roughness * 0.5f).coerceAtLeast(0.04f)
+                )
                 colliders.add(BoxCollider(aabb = topAabb, material = topPbr))
 
                 // Subtle 3D Countertop Staging Props (Minimalist Kettle, Small Indoor Plant, Glass Canister Jars)
