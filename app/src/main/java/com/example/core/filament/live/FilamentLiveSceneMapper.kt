@@ -269,6 +269,70 @@ object FilamentLiveSceneMapper {
         metallic = 0.0f,
     )
 
+    /**
+     * Cloud-export v1.3 — the visible LED strip finish, shared by
+     * [mapLedStrips] and the ceiling-cove LEDs ([ceilingCoveParts]):
+     * a black body whose glow comes from the HDR emissive passed to
+     * [partFromFinish]. (Same values [mapLedStrips] built inline.)
+     */
+    val LED_STRIP_FINISH: MaterialFinish = MaterialFinish(
+        id = "live_led_strip",
+        name = "شريط LED (عرض حي)",
+        category = com.example.domain.model.FinishCategory.SOLID_COLOR,
+        colorHex = 0xFF000000,
+        roughness = 0.4f,
+        metallic = 0.0f,
+    )
+
+    /**
+     * Cloud-export v1.3 — white gypsum ceiling finish, shared by
+     * [mapCeiling] and the ceiling tray ([ceilingCoveParts]).
+     * (Same values [mapCeiling] built inline.)
+     */
+    val CEILING_FINISH: MaterialFinish = MaterialFinish(
+        id = "live_ceiling",
+        name = "سقف جبس بورد أبيض",
+        category = com.example.domain.model.FinishCategory.SOLID_COLOR,
+        colorHex = 0xFFF2F2F5,
+        roughness = 0.78f,
+        metallic = 0.0f,
+    )
+
+    /** Cloud-export v1.3 — oven glass inset panel thickness. */
+    const val OVEN_GLASS_THICKNESS_MM: Float = 8f
+
+    /** Cloud-export v1.3 — cooktop burner disc: 180 mm square, 6 mm thick. */
+    const val BURNER_SIZE_MM: Float = 180f
+    const val BURNER_THICKNESS_MM: Float = 6f
+
+    /**
+     * Cloud-export v1.3 — backsplash band (the Canvas view's
+     * `renderCeilingAndBacksplashLighting` slab): y 850–1450 mm on the
+     * north, west and east walls, 8 mm thick, 4 mm proud of the wall's
+     * inner face. No backsplash finish exists in [RoomStructure], so
+     * the slab uses black granite — the dark slab the Canvas view
+     * draws (0xFF1F242D) — never the wall finish.
+     */
+    const val BACKSPLASH_BOTTOM_MM: Float = 850f
+    const val BACKSPLASH_TOP_MM: Float = 1450f
+    const val BACKSPLASH_THICKNESS_MM: Float = 8f
+    const val BACKSPLASH_PROUD_MM: Float = 4f
+
+    /**
+     * Cloud-export v1.3 — ceiling cove treatment (the Canvas view's
+     * gypsum tray + linear LED channels + recessed spots, same
+     * function): tray margin 550 mm at y = height − 40 mm, LED
+     * rectangle margin 770 mm at y = height − 42 mm, spots 100 mm
+     * squares just under the ceiling. All positions are functions of
+     * the real room width / depth / height — no invented layout.
+     */
+    const val CEILING_TRAY_MARGIN_MM: Float = 550f
+    const val CEILING_TRAY_DROP_MM: Float = 40f
+    const val CEILING_TRAY_THICKNESS_MM: Float = 12f
+    const val CEILING_COVE_MARGIN_MM: Float = 770f
+    const val CEILING_COVE_DROP_MM: Float = 42f
+    const val CEILING_SPOT_SIZE_MM: Float = 100f
+
     private val CABINET_CATEGORIES: Set<ElementCategory> = setOf(
         ElementCategory.BASE_CABINET,
         ElementCategory.WALL_CABINET,
@@ -1097,6 +1161,124 @@ object FilamentLiveSceneMapper {
         return parts
     }
 
+    /**
+     * Cloud-export v1.3 — the MEDIUM/HIGH appliance + fixture detail
+     * assemblies for one element, at HIGH tier, WITHOUT the carcass /
+     * door / countertop boxes [mapElement] already emits at LOW: the
+     * faucet ([faucetParts], HIGH-only), fridge split doors, range-hood
+     * canopy + chimney + light, chandelier and linear LED panel. The
+     * cloud export calls this per element so the render gets the same
+     * detail the live view shows on HIGH, while the LOW boxes — and
+     * the v1.1/v1.2 export contract — stay untouched. Each helper
+     * returns emptyList() when its type or tier does not apply.
+     */
+    fun fineDetailParts(element: KitchenElement): List<LivePart> {
+        val parts = ArrayList<LivePart>()
+        parts.addAll(fridgeDetailParts(element, PhotorealQuality.HIGH))
+        parts.addAll(rangeHoodDetailParts(element, PhotorealQuality.HIGH))
+        parts.addAll(chandelierDetailParts(element, PhotorealQuality.HIGH))
+        parts.addAll(ceilingPanelDetailParts(element, PhotorealQuality.HIGH))
+        parts.addAll(faucetParts(element, PhotorealQuality.HIGH))
+        return parts
+    }
+
+    /**
+     * Cloud-export v1.3 — oven glass door: a dark glass inset panel on
+     * the door front of an under-oven / built-in oven / microwave.
+     * Geometry mirrors the Canvas view's oven front
+     * (`RealisticKitchenRenderer3D`, oven branch): the inner glass
+     * quad spans ±0.32 of the width and ±0.18 of the height around the
+     * element centre — 0.64w × 0.36h here. It sits proud of the door
+     * front (door panel face + 4 mm; an appliance with no door part
+     * uses the carcass front face instead), 8 mm thick, real
+     * transmission glass ([LivePart.isGlass], BLEND in the export) in
+     * smoked glass — the brown-black door glass of Abd's screenshot.
+     */
+    fun ovenGlassParts(element: KitchenElement): List<LivePart> {
+        if (element.type != KitchenElementType.BASE_UNDER_OVEN &&
+            element.type != KitchenElementType.BUILTIN_OVEN &&
+            element.type != KitchenElementType.BUILTIN_MICROWAVE
+        ) return emptyList()
+        val w = element.dimensions.x
+        val h = element.dimensions.y
+        val d = element.dimensions.z
+        val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
+        val frontDir = Vector3(sin(theta), 0f, cos(theta))
+        // A cabinet type gets a door panel in [mapElement]; an
+        // appliance does not, so its glass sits on the carcass face.
+        val doorFaceMm = if (element.type.category in CABINET_CATEGORIES) {
+            d * 0.5f + DOOR_PANEL_THICKNESS_MM
+        } else {
+            d * 0.5f
+        }
+        val centerMm = Vector3(
+            element.position.x,
+            element.position.y + h * 0.5f,
+            element.position.z,
+        ) + (frontDir * (doorFaceMm + OVEN_GLASS_THICKNESS_MM * 0.5f))
+        return listOf(
+            partFromFinish(
+                MaterialFinish.SMOKED_GLASS_ALU,
+                centerMm,
+                Vector3(w * 0.64f, h * 0.36f, OVEN_GLASS_THICKNESS_MM),
+                element.rotationY,
+                false,
+                true,
+                "${element.id}:oven-glass",
+                isGlass = true,
+            )
+        )
+    }
+
+    /**
+     * Cloud-export v1.3 — cooktop burners: flat dark discs on the
+     * cooktop's top face. Count and layout mirror the Canvas view
+     * (`RealisticKitchenRenderer3D`, cooktop branch), which is itself
+     * the type's own data — induction is "4 عيون", gas 90 is
+     * "5 شعلات": induction 4 at (±0.24w, ±0.20d), gas 5 at
+     * (−0.30, ±0.20), (0, 0), (+0.30, ±0.20) of width / depth. One
+     * 180 × 6 mm black-granite slab per burner (the exporter has only
+     * a unit-cube mesh, so a disc reads as a flat square plate); the
+     * count — 4, never 5, for induction — is what the render needs.
+     */
+    fun cooktopBurnerParts(element: KitchenElement): List<LivePart> {
+        val offsets: List<Pair<Float, Float>> = when (element.type) {
+            KitchenElementType.COOKTOP_INDUCTION -> listOf(
+                Pair(-0.24f, -0.20f),
+                Pair(-0.24f, 0.20f),
+                Pair(0.24f, -0.20f),
+                Pair(0.24f, 0.20f),
+            )
+            KitchenElementType.COOKTOP_GAS_90 -> listOf(
+                Pair(-0.30f, -0.20f),
+                Pair(-0.30f, 0.20f),
+                Pair(0f, 0f),
+                Pair(0.30f, -0.20f),
+                Pair(0.30f, 0.20f),
+            )
+            else -> return emptyList()
+        }
+        val w = element.dimensions.x
+        val h = element.dimensions.y
+        val d = element.dimensions.z
+        val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
+        val frontDir = Vector3(sin(theta), 0f, cos(theta))
+        val rightDir = Vector3(cos(theta), 0f, -sin(theta))
+        val topYmm = element.position.y + h + BURNER_THICKNESS_MM * 0.5f
+        return offsets.mapIndexed { index, (u, v) ->
+            partFromFinish(
+                MaterialFinish.BLACK_GRANITE,
+                Vector3(element.position.x, topYmm, element.position.z) +
+                    (rightDir * (u * w)) + (frontDir * (v * d)),
+                Vector3(BURNER_SIZE_MM, BURNER_THICKNESS_MM, BURNER_SIZE_MM),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:burner-$index",
+            )
+        }
+    }
+
     // -- Room -------------------------------------------------------------------
 
     /**
@@ -1110,14 +1292,7 @@ object FilamentLiveSceneMapper {
      */
     fun mapCeiling(room: RoomStructure): LivePart {
         return partFromFinish(
-            MaterialFinish(
-                id = "live_ceiling",
-                name = "سقف جبس بورد أبيض",
-                category = com.example.domain.model.FinishCategory.SOLID_COLOR,
-                colorHex = 0xFFF2F2F5,
-                roughness = 0.78f,
-                metallic = 0.0f,
-            ),
+            CEILING_FINISH,
             Vector3(room.widthMm * 0.5f, room.heightMm + 10f, room.depthMm * 0.5f),
             Vector3(room.widthMm, 20f, room.depthMm),
             0f,
@@ -1125,6 +1300,161 @@ object FilamentLiveSceneMapper {
             true,
             "ceiling",
         )
+    }
+
+    /**
+     * Cloud-export v1.3 — backsplash slab: the Canvas view's dark band
+     * (y 850–1450 mm) on the north, west and east walls — the wall
+     * behind the counter run. One 8 mm box per solid wall run, 4 mm
+     * proud of the wall's inner face, split around window/door
+     * openings by the same [wallSolidRuns] the walls use, so the slab
+     * never crosses a window (a north window's sill at 1000 mm leaves
+     * only the 850–1000 mm strip under it). No backsplash finish
+     * exists in [RoomStructure]: the slab is black granite, the dark
+     * slab the Canvas view draws. The south wall gets none — the
+     * Canvas view draws none there either.
+     */
+    fun backsplashParts(room: RoomStructure): List<LivePart> {
+        val parts = ArrayList<LivePart>()
+        for (wall in room.walls) {
+            if (!wall.isEnabled) continue
+            if (wall.side != WallSide.NORTH && wall.side != WallSide.WEST &&
+                wall.side != WallSide.EAST
+            ) continue
+            var index = 0
+            for (run in wallSolidRuns(wall)) {
+                val start = run[0]
+                val end = run[1]
+                val bottom = max(run[2], BACKSPLASH_BOTTOM_MM)
+                val top = minOf(run[3], BACKSPLASH_TOP_MM)
+                if (end - start <= 0f || top - bottom <= 0f) continue
+                val mid = (start + end) * 0.5f
+                val midY = (bottom + top) * 0.5f
+                val centerMm: Vector3
+                val sizeMm: Vector3
+                when (wall.side) {
+                    WallSide.NORTH -> {
+                        centerMm = Vector3(mid, midY, BACKSPLASH_PROUD_MM)
+                        sizeMm = Vector3(end - start, top - bottom, BACKSPLASH_THICKNESS_MM)
+                    }
+                    WallSide.WEST -> {
+                        centerMm = Vector3(BACKSPLASH_PROUD_MM, midY, mid)
+                        sizeMm = Vector3(BACKSPLASH_THICKNESS_MM, top - bottom, end - start)
+                    }
+                    else -> { // EAST
+                        centerMm = Vector3(room.widthMm - BACKSPLASH_PROUD_MM, midY, mid)
+                        sizeMm = Vector3(BACKSPLASH_THICKNESS_MM, top - bottom, end - start)
+                    }
+                }
+                val sideName = wall.side.name.lowercase()
+                parts.add(
+                    partFromFinish(
+                        MaterialFinish.BLACK_GRANITE,
+                        centerMm, sizeMm, 0f, true, true,
+                        "backsplash-$sideName:seg-$index",
+                    )
+                )
+                index++
+            }
+        }
+        return parts
+    }
+
+    /**
+     * Cloud-export v1.3 — ceiling cove treatment: the Canvas view's
+     * gypsum tray + linear LED channels + recessed spotlights
+     * (`renderCeilingAndBacksplashLighting`, section B), as boxes.
+     * The tray is a thin gypsum slab (room minus the 550 mm margin,
+     * top at height − 40 mm); the cove LEDs are four emissive boxes
+     * forming a rectangle (770 mm margin, at height − 42 mm, the same
+     * 8 × 12 mm strip profile as [mapLedStrips]); the spots are eight
+     * 100 mm emissive squares at the Canvas view's own positions, just
+     * under the ceiling. The tray and the LED rectangle appear only
+     * when the room is big enough for their margins — the same guards
+     * the Canvas view uses — so a small room exports no degenerate
+     * slivers. The Linear project has no wall cabinets and no island,
+     * so it has no under-cabinet LED strips at all; this cove is the
+     * only LED the Linear render gets, and it comes from the real room
+     * dimensions, not from invented strips.
+     */
+    fun ceilingCoveParts(room: RoomStructure): List<LivePart> {
+        val parts = ArrayList<LivePart>()
+        val w = room.widthMm
+        val d = room.depthMm
+        val h = room.heightMm
+        if (w > CEILING_TRAY_MARGIN_MM * 2f && d > CEILING_TRAY_MARGIN_MM * 2f) {
+            parts.add(
+                partFromFinish(
+                    CEILING_FINISH,
+                    Vector3(w * 0.5f, h - CEILING_TRAY_DROP_MM - CEILING_TRAY_THICKNESS_MM * 0.5f, d * 0.5f),
+                    Vector3(w - CEILING_TRAY_MARGIN_MM * 2f, CEILING_TRAY_THICKNESS_MM, d - CEILING_TRAY_MARGIN_MM * 2f),
+                    0f, true, true, "ceiling-tray",
+                )
+            )
+        }
+        if (w > CEILING_COVE_MARGIN_MM * 2f && d > CEILING_COVE_MARGIN_MM * 2f) {
+            val yMm = h - CEILING_COVE_DROP_MM
+            val runX = w - CEILING_COVE_MARGIN_MM * 2f
+            val runZ = d - CEILING_COVE_MARGIN_MM * 2f
+            parts.add(
+                partFromFinish(
+                    LED_STRIP_FINISH,
+                    Vector3(w * 0.5f, yMm, CEILING_COVE_MARGIN_MM),
+                    Vector3(runX, LED_STRIP_HEIGHT_MM, LED_STRIP_DEPTH_MM),
+                    0f, false, true, "ceiling-cove-led-n",
+                    emissive = LED_STRIP_EMISSIVE,
+                )
+            )
+            parts.add(
+                partFromFinish(
+                    LED_STRIP_FINISH,
+                    Vector3(w * 0.5f, yMm, d - CEILING_COVE_MARGIN_MM),
+                    Vector3(runX, LED_STRIP_HEIGHT_MM, LED_STRIP_DEPTH_MM),
+                    0f, false, true, "ceiling-cove-led-s",
+                    emissive = LED_STRIP_EMISSIVE,
+                )
+            )
+            parts.add(
+                partFromFinish(
+                    LED_STRIP_FINISH,
+                    Vector3(CEILING_COVE_MARGIN_MM, yMm, d * 0.5f),
+                    Vector3(LED_STRIP_DEPTH_MM, LED_STRIP_HEIGHT_MM, runZ - LED_STRIP_DEPTH_MM * 2f),
+                    0f, false, true, "ceiling-cove-led-w",
+                    emissive = LED_STRIP_EMISSIVE,
+                )
+            )
+            parts.add(
+                partFromFinish(
+                    LED_STRIP_FINISH,
+                    Vector3(w - CEILING_COVE_MARGIN_MM, yMm, d * 0.5f),
+                    Vector3(LED_STRIP_DEPTH_MM, LED_STRIP_HEIGHT_MM, runZ - LED_STRIP_DEPTH_MM * 2f),
+                    0f, false, true, "ceiling-cove-led-e",
+                    emissive = LED_STRIP_EMISSIVE,
+                )
+            )
+        }
+        val spotPositions = listOf(
+            Vector3(w * 0.20f, h - 10f, 350f),
+            Vector3(w * 0.50f, h - 10f, 350f),
+            Vector3(w * 0.80f, h - 10f, 350f),
+            Vector3(350f, h - 10f, d * 0.35f),
+            Vector3(350f, h - 10f, d * 0.70f),
+            Vector3(w - 350f, h - 10f, d * 0.35f),
+            Vector3(w - 350f, h - 10f, d * 0.70f),
+            Vector3(w * 0.50f, h - 45f, d * 0.50f),
+        )
+        for ((index, spot) in spotPositions.withIndex()) {
+            parts.add(
+                partFromFinish(
+                    LED_LIGHT_FINISH,
+                    spot,
+                    Vector3(CEILING_SPOT_SIZE_MM, LED_STRIP_HEIGHT_MM, CEILING_SPOT_SIZE_MM),
+                    0f, false, true, "ceiling-spot-$index",
+                    emissive = LED_STRIP_EMISSIVE,
+                )
+            )
+        }
+        return parts
     }
 
     fun mapFloor(room: RoomStructure, quality: PhotorealQuality = PhotorealQuality.LOW): LivePart {
@@ -1158,23 +1488,7 @@ object FilamentLiveSceneMapper {
      */
     fun mapWallSegments(room: RoomStructure, wall: Wall): List<LivePart> {
         val t = wall.thicknessMm
-        val lengthMm = wall.lengthMm
-        val heightMm = wall.heightMm
-        val openings = wall.openings.sortedBy { it.offsetMm }
-        // Solid runs along the wall axis: (startMm, endMm, bottomMm, topMm).
-        val runs = ArrayList<FloatArray>()
-        var cursor = 0f
-        for (opening in openings) {
-            val off = opening.offsetMm.coerceIn(0f, lengthMm)
-            val end = (opening.offsetMm + opening.widthMm).coerceIn(0f, lengthMm)
-            if (off > cursor) runs.add(floatArrayOf(cursor, off, 0f, heightMm))
-            val sill = opening.sillHeightMm.coerceIn(0f, heightMm)
-            val top = (opening.sillHeightMm + opening.heightMm).coerceIn(0f, heightMm)
-            if (sill > 0f) runs.add(floatArrayOf(off, end, 0f, sill))
-            if (top < heightMm) runs.add(floatArrayOf(off, end, top, heightMm))
-            cursor = max(cursor, end)
-        }
-        if (cursor < lengthMm) runs.add(floatArrayOf(cursor, lengthMm, 0f, heightMm))
+        val runs = wallSolidRuns(wall)
 
         val parts = ArrayList<LivePart>()
         var index = 0
@@ -1212,6 +1526,34 @@ object FilamentLiveSceneMapper {
             index++
         }
         return parts
+    }
+
+    /**
+     * Cloud-export v1.3 — solid runs of one wall along its axis:
+     * (startMm, endMm, bottomMm, topMm), split around the wall's
+     * openings. Extracted unchanged from [mapWallSegments] so the
+     * backsplash ([backsplashParts]) can reuse the exact same runs
+     * clamped to its band instead of re-deriving them.
+     */
+    fun wallSolidRuns(wall: Wall): List<FloatArray> {
+        val lengthMm = wall.lengthMm
+        val heightMm = wall.heightMm
+        val openings = wall.openings.sortedBy { it.offsetMm }
+        // Solid runs along the wall axis: (startMm, endMm, bottomMm, topMm).
+        val runs = ArrayList<FloatArray>()
+        var cursor = 0f
+        for (opening in openings) {
+            val off = opening.offsetMm.coerceIn(0f, lengthMm)
+            val end = (opening.offsetMm + opening.widthMm).coerceIn(0f, lengthMm)
+            if (off > cursor) runs.add(floatArrayOf(cursor, off, 0f, heightMm))
+            val sill = opening.sillHeightMm.coerceIn(0f, heightMm)
+            val top = (opening.sillHeightMm + opening.heightMm).coerceIn(0f, heightMm)
+            if (sill > 0f) runs.add(floatArrayOf(off, end, 0f, sill))
+            if (top < heightMm) runs.add(floatArrayOf(off, end, top, heightMm))
+            cursor = max(cursor, end)
+        }
+        if (cursor < lengthMm) runs.add(floatArrayOf(cursor, lengthMm, 0f, heightMm))
+        return runs
     }
 
     // -- Lights -----------------------------------------------------------------
@@ -1276,14 +1618,7 @@ object FilamentLiveSceneMapper {
      */
     fun mapLedStrips(elements: List<KitchenElement>): List<LivePart> {
         val strips = ArrayList<LivePart>()
-        val stripFinish = MaterialFinish(
-            id = "live_led_strip",
-            name = "شريط LED (عرض حي)",
-            category = com.example.domain.model.FinishCategory.SOLID_COLOR,
-            colorHex = 0xFF000000,
-            roughness = 0.4f,
-            metallic = 0.0f,
-        )
+        val stripFinish = LED_STRIP_FINISH
         for (element in elements) {
             val w = element.dimensions.x
             val h = element.dimensions.y

@@ -170,6 +170,18 @@ class GltfCloudExportTest {
         return JSONObject(gltf)
     }
 
+    private fun nodeNamed(doc: JSONObject, name: String): JSONObject? {
+        val nodes = doc.getJSONArray("nodes")
+        return (0 until nodes.length())
+            .map { nodes.getJSONObject(it) }
+            .firstOrNull { it.optString("name") == name }
+    }
+
+    private fun nodeNames(doc: JSONObject): List<String> {
+        val nodes = doc.getJSONArray("nodes")
+        return (0 until nodes.length()).map { nodes.getJSONObject(it).optString("name") }
+    }
+
     /** Rotates vector [v] by unit quaternion [q] (x, y, z, w). */
     private fun rotateByQuat(q: DoubleArray, v: DoubleArray): DoubleArray {
         val (x, y, z, w) = q
@@ -459,7 +471,7 @@ class GltfCloudExportTest {
         assertTrue(names.any { it.startsWith("wall_west:") })
         // The cutaway is recorded in extras.
         val extras = doc.getJSONObject("extras")
-        assertEquals("1.2", extras.getString("exporterVersion"))
+        assertEquals("1.3", extras.getString("exporterVersion"))
         val omitted = extras.getJSONArray("cutawayOmittedWalls")
         assertEquals(1, omitted.length())
         assertEquals("wall_south", omitted.getString(0))
@@ -551,10 +563,10 @@ class GltfCloudExportTest {
     }
 
     @Test
-    fun exporterVersionIs1_2() {
+    fun exporterVersionIs1_3() {
         val doc = export(sampleProject())
-        assertEquals("1.2", doc.getJSONObject("extras").getString("exporterVersion"))
-        assertEquals("1.2", GltfCloudExporter.EXPORTER_VERSION)
+        assertEquals("1.3", doc.getJSONObject("extras").getString("exporterVersion"))
+        assertEquals("1.3", GltfCloudExporter.EXPORTER_VERSION)
     }
 
     @Test
@@ -665,6 +677,173 @@ class GltfCloudExportTest {
             .first { it.getString("part") == "handle" }
         assertEquals("stainless", handle.getString("finishId"))
         assertEquals("metal", handle.getString("materialClass"))
+    }
+
+    @Test
+    fun linearTemplateExportsAllFineDetails() {
+        // The Linear template is the project Abd screenshotted: sink +
+        // faucet, under-oven with brown glass door, induction cooktop
+        // with red burners, grey fridge, blue window, ceiling LED cove
+        // strips, black backsplash band. Every one of those details
+        // must now be a real node in the export.
+        val template = KitchenProjectRepositoryImpl.createLinearTemplate()
+        val doc = export(template)
+        val names = nodeNames(doc)
+
+        // Faucet: the live view's HIGH gooseneck, 4 stainless boxes.
+        for (part in listOf("faucet-base", "faucet-riser", "faucet-spout", "faucet-tip")) {
+            assertTrue("missing lin_sink:$part", "lin_sink:$part" in names)
+        }
+        val faucetBase = nodeNamed(doc, "lin_sink:faucet-base")!!
+        assertEquals("metal", faucetBase.getJSONObject("extras").getString("materialClass"))
+        assertEquals("stainless", faucetBase.getJSONObject("extras").getString("finishId"))
+
+        // Oven glass: dark glass inset on the under-oven door.
+        val glass = nodeNamed(doc, "lin_under_oven:oven-glass")
+        assertNotNull("missing oven glass", glass)
+        glass!!
+        assertEquals("glass", glass.getJSONObject("extras").getString("materialClass"))
+        assertEquals("smoked_glass", glass.getJSONObject("extras").getString("finishId"))
+        // The glass panel's material is BLEND (real glass, like glass
+        // fronts). Meshes are built one per material in order, so the
+        // node mesh index IS the material index.
+        val glassMat = doc.getJSONArray("materials").getJSONObject(glass.getInt("mesh"))
+        assertEquals("BLEND", glassMat.getString("alphaMode"))
+
+        // Cooktop burners: exactly 4 for induction.
+        val burners = names.filter { it.startsWith("lin_cooktop:burner-") }
+        assertEquals(4, burners.size)
+        val burner0 = nodeNamed(doc, "lin_cooktop:burner-0")!!
+        assertEquals("stone", burner0.getJSONObject("extras").getString("materialClass"))
+        assertEquals("black_granite", burner0.getJSONObject("extras").getString("finishId"))
+
+        // Fridge detail: FROST gets split doors at HIGH tier.
+        assertTrue(names.any { it.startsWith("lin_fridge:fridge-door-") })
+
+        // Ceiling: slab bottom sits exactly at the room height.
+        val ceiling = nodeNamed(doc, "ceiling")
+        assertNotNull("missing ceiling", ceiling)
+        ceiling!!
+        val ct = jsonArrayDoubles(ceiling, "translation")
+        val cs = jsonArrayDoubles(ceiling, "scale")
+        assertEquals(2.6, ct[1] - cs[1] / 2.0, 0.001) // bottom = room height 2600 mm
+        assertEquals(0.02, cs[1], 0.001)
+
+        // Backsplash: north band present, split around the window.
+        assertTrue(names.any { it.startsWith("backsplash-north:seg-") })
+        assertTrue(names.any { it.startsWith("backsplash-west:seg-") })
+        assertTrue(names.any { it.startsWith("backsplash-east:seg-") })
+
+        // Ceiling cove: LED rectangle + tray + 8 spots (room is big enough).
+        assertEquals(4, names.count { it.startsWith("ceiling-cove-led-") })
+        assertNotNull(nodeNamed(doc, "ceiling-tray"))
+        assertEquals(8, names.count { it.startsWith("ceiling-spot-") })
+
+        // The Linear project has NO wall cabinets and NO island, so it
+        // has NO under-cabinet LED strips — and none is invented.
+        assertEquals(0, names.count { it.endsWith(":ledstrip") })
+
+        // Extras summary agrees with the nodes.
+        val fine = doc.getJSONObject("extras").getJSONObject("fineDetails")
+        assertEquals(4, fine.getInt("faucetCount"))
+        assertEquals(1, fine.getInt("ovenGlassCount"))
+        assertEquals(4, fine.getInt("burnerCount"))
+        assertEquals(0, fine.getInt("underCabinetLedStripCount"))
+        assertEquals(4, fine.getInt("ceilingCoveLedCount"))
+        assertEquals(8, fine.getInt("ceilingSpotCount"))
+        assertEquals(2600.0, fine.getDouble("ceilingBottomMm"), 0.001)
+        assertEquals(850.0, fine.getDouble("backsplashBottomMm"), 0.001)
+        assertEquals(1450.0, fine.getDouble("backsplashTopMm"), 0.001)
+    }
+
+    @Test
+    fun ovenGlassAndBurnersOnlyForMatchingTypes() {
+        // The sample project has a sink but no oven and no cooktop:
+        // no oven glass, no burners — the details are type-gated.
+        val doc = export(sampleProject())
+        val names = nodeNames(doc)
+        assertFalse(names.any { it.endsWith(":oven-glass") })
+        assertFalse(names.any { it.contains(":burner-") })
+        // ...but the sink DOES get its faucet.
+        assertNotNull(nodeNamed(doc, "base_sink_1:faucet-base"))
+        // ...and the wall cabinet DOES get its under-cabinet LED strip
+        // (already in the export since v1.2 via mapLedStrips).
+        assertNotNull(nodeNamed(doc, "wall_cab_1:ledstrip"))
+    }
+
+    @Test
+    fun gasCooktopHasFiveBurners() {
+        val base = sampleProject()
+        val project = KitchenProject(
+            id = "gas-1",
+            name = "Gas test",
+            room = base.room,
+            elements = listOf(
+                KitchenElement(
+                    id = "gas_1",
+                    name = "Gas 90",
+                    type = KitchenElementType.COOKTOP_GAS_90,
+                    position = Vector3(1000f, 850f, 600f),
+                    rotationY = 0f,
+                    dimensions = Vector3(900f, 60f, 520f),
+                    material = MaterialFinish.BLACK_GRANITE
+                )
+            )
+        )
+        val doc = export(project)
+        assertEquals(5, nodeNames(doc).count { it.startsWith("gas_1:burner-") })
+    }
+
+    @Test
+    fun backsplashDoesNotBlockWindow() {
+        // The Linear north wall has a window at x 1500–2700 mm, sill
+        // 1000 mm: no backsplash segment may cover the window area
+        // (x 1500–2700, y 1000–1450).
+        val doc = export(KitchenProjectRepositoryImpl.createLinearTemplate())
+        val nodes = doc.getJSONArray("nodes")
+        for (i in 0 until nodes.length()) {
+            val node = nodes.getJSONObject(i)
+            if (!node.optString("name").startsWith("backsplash-north:")) continue
+            val t = jsonArrayDoubles(node, "translation")
+            val s = jsonArrayDoubles(node, "scale")
+            val xMin = t[0] - s[0] / 2.0
+            val xMax = t[0] + s[0] / 2.0
+            val yMin = t[1] - s[1] / 2.0
+            val yMax = t[1] + s[1] / 2.0
+            assertFalse(
+                "backsplash covers window: $xMin..$xMax x $yMin..$yMax",
+                xMin < 1.5 && xMax > 2.7 && yMin < 1.45 && yMax > 1.0
+            )
+        }
+        // The strip under the window sill IS there: 850–1000 mm tall.
+        val underSill = (0 until nodes.length())
+            .map { nodes.getJSONObject(it) }
+            .firstOrNull {
+                it.optString("name").startsWith("backsplash-north:") &&
+                    jsonArrayDoubles(it, "translation")[0] in 1.5..2.7
+            }
+        assertNotNull("missing under-sill backsplash strip", underSill)
+        underSill!!
+        assertEquals(0.15, jsonArrayDoubles(underSill, "scale")[1], 0.001)
+    }
+
+    @Test
+    fun ceilingHeightEqualsRoomHeight() {
+        // Sample project room height is 2700 mm: the ceiling slab's
+        // bottom face sits exactly there, top at 2720 mm.
+        val doc = export(sampleProject())
+        val ceiling = nodeNamed(doc, "ceiling")
+        assertNotNull(ceiling)
+        ceiling!!
+        val t = jsonArrayDoubles(ceiling, "translation")
+        val s = jsonArrayDoubles(ceiling, "scale")
+        assertEquals(2.7, t[1] - s[1] / 2.0, 0.001)
+        assertEquals(
+            2700.0,
+            doc.getJSONObject("extras").getJSONObject("fineDetails")
+                .getDouble("ceilingBottomMm"),
+            0.001
+        )
     }
 
     @Test

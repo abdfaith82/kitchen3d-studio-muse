@@ -84,6 +84,26 @@ import org.json.JSONObject
  *   emitted; the v1.1 phone file's missing dims/pos was a key-name
  *   mismatch on the render side, not missing data.
  *
+ * v1.3 fine details: the LOW boxes above PLUS the live view's own
+ * detail geometry — the ceiling slab
+ * ([FilamentLiveSceneMapper.mapCeiling], bottom at the real room
+ * height), the MEDIUM/HIGH detail assemblies at HIGH tier
+ * ([FilamentLiveSceneMapper.fineDetailParts]: faucet, fridge doors,
+ * hood, chandelier, LED panel), the oven glass inset
+ * ([FilamentLiveSceneMapper.ovenGlassParts]), cooktop burners
+ * ([FilamentLiveSceneMapper.cooktopBurnerParts]), the backsplash band
+ * ([FilamentLiveSceneMapper.backsplashParts]) and the ceiling cove
+ * LEDs + tray + spots ([FilamentLiveSceneMapper.ceilingCoveParts]).
+ * Under-cabinet LED strips were already in the LOW parts via
+ * [FilamentLiveSceneMapper.mapLedStrips]; a project with no wall
+ * cabinets and no island (the Linear template) has none, and none is
+ * invented — its only LED is the ceiling cove, driven by the real
+ * room dimensions. `extras.fineDetails` counts each detail so the
+ * render side can verify the export. WARNING for the render side:
+ * the ceiling slab is solid, so from the default orbit camera (above
+ * the room) it hides the interior — hide node "ceiling" for the
+ * exterior orbit shot, keep it for interior shots.
+ *
  * Deliberate v1 limits (see the report, not hidden): hero glTF models
  * (MEDIUM/HIGH islands, stools) are NOT embedded — the export always
  * uses LOW-quality box parts, so every element is present as a box and
@@ -93,7 +113,7 @@ import org.json.JSONObject
  */
 object GltfCloudExporter {
 
-    const val EXPORTER_VERSION = "1.2"
+    const val EXPORTER_VERSION = "1.3"
     const val GENERATOR = "Kitchen3D Studio 2.0 - cloud render export"
 
     // -- Unit cube (24 vertices, flat per-face normals) -----------------------
@@ -251,13 +271,34 @@ object GltfCloudExporter {
             includeCeiling = false,
             quality = PhotorealQuality.LOW
         )
+        // v1.3 — fine details, from the same live-view geometry the
+        // export already mirrors: the ceiling slab ([mapCeiling],
+        // bottom at the real room height), the MEDIUM/HIGH detail
+        // assemblies at HIGH tier ([fineDetailParts]: faucet, fridge
+        // doors, hood, chandelier, LED panel), the oven glass inset
+        // ([ovenGlassParts]), cooktop burners ([cooktopBurnerParts]),
+        // the backsplash band ([backsplashParts]) and the ceiling cove
+        // LEDs + tray + spots ([ceilingCoveParts]). Under-cabinet LED
+        // strips were already in the LOW parts via [mapLedStrips]; a
+        // project with no wall cabinets and no island (the Linear
+        // template) has none — the cove is its only LED, and nothing
+        // is invented to fill the gap.
+        val detailParts = ArrayList<LivePart>()
+        detailParts.add(FilamentLiveSceneMapper.mapCeiling(project.room))
+        for (element in project.elements) {
+            detailParts.addAll(FilamentLiveSceneMapper.fineDetailParts(element))
+            detailParts.addAll(FilamentLiveSceneMapper.ovenGlassParts(element))
+            detailParts.addAll(FilamentLiveSceneMapper.cooktopBurnerParts(element))
+        }
+        detailParts.addAll(FilamentLiveSceneMapper.backsplashParts(project.room))
+        detailParts.addAll(FilamentLiveSceneMapper.ceilingCoveParts(project.room))
         // Phase C follow-up — dollhouse cutaway: omit the wall segments
         // on the camera side (the exported eye sits outside the room
         // for the default orbit view, so the near walls would hide the
         // island). Derived from the exported camera, never hardcoded
         // to one wall; a camera inside the room omits nothing.
         val cutawayWallIds = cutawayWallIds(sceneParts.parts, project.room, camera)
-        val parts = sceneParts.parts.filterNot { part ->
+        val parts = (sceneParts.parts + detailParts).filterNot { part ->
             part.label.startsWith("wall_") && part.label.substringBefore(':') in cutawayWallIds
         }
         // v1.2 — parts grouped by their source id (element id, wall id,
@@ -471,6 +512,20 @@ object GltfCloudExporter {
             })
             put("cutawayOmittedWalls", JSONArray().apply {
                 for (id in cutawayWallIds) put(id)
+            })
+            // v1.3 — fine-detail summary so the render side can verify
+            // the export without counting nodes by hand.
+            put("fineDetails", JSONObject().apply {
+                put("faucetCount", parts.count { it.label.contains(":faucet-") })
+                put("ovenGlassCount", parts.count { it.label.endsWith(":oven-glass") })
+                put("burnerCount", parts.count { it.label.contains(":burner-") })
+                put("underCabinetLedStripCount", parts.count { it.label.endsWith(":ledstrip") })
+                put("ceilingCoveLedCount", parts.count { it.label.startsWith("ceiling-cove-led-") })
+                put("ceilingSpotCount", parts.count { it.label.startsWith("ceiling-spot-") })
+                put("ceilingBottomMm", project.room.heightMm.toDouble())
+                put("backsplashBottomMm", FilamentLiveSceneMapper.BACKSPLASH_BOTTOM_MM.toDouble())
+                put("backsplashTopMm", FilamentLiveSceneMapper.BACKSPLASH_TOP_MM.toDouble())
+                put("note", "Node 'ceiling' is a solid slab: from the default orbit camera (above the room) it hides the interior - hide it for the exterior orbit shot, keep it for interior shots.")
             })
             put("units", "meters")
             put("projectName", project.name)
