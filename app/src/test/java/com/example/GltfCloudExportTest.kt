@@ -471,7 +471,7 @@ class GltfCloudExportTest {
         assertTrue(names.any { it.startsWith("wall_west:") })
         // The cutaway is recorded in extras.
         val extras = doc.getJSONObject("extras")
-        assertEquals("1.3", extras.getString("exporterVersion"))
+        assertEquals("1.4", extras.getString("exporterVersion"))
         val omitted = extras.getJSONArray("cutawayOmittedWalls")
         assertEquals(1, omitted.length())
         assertEquals("wall_south", omitted.getString(0))
@@ -563,10 +563,114 @@ class GltfCloudExportTest {
     }
 
     @Test
-    fun exporterVersionIs1_3() {
+    fun exporterVersionIs1_4() {
         val doc = export(sampleProject())
-        assertEquals("1.3", doc.getJSONObject("extras").getString("exporterVersion"))
-        assertEquals("1.3", GltfCloudExporter.EXPORTER_VERSION)
+        assertEquals("1.4", doc.getJSONObject("extras").getString("exporterVersion"))
+        assertEquals("1.4", GltfCloudExporter.EXPORTER_VERSION)
+    }
+
+    @Test
+    fun chandelierExportsNoCarcassBox() {
+        // v1.4 — the royal (L-shape) template is the project Abd
+        // exported: its chandelier is 600x550x600 brushed brass at
+        // (2200, 2120, 1900). In v1.3 the generic LOW carcass box
+        // made it a big brass block dominating the render; the live
+        // view's chandelier has no body box at all (mount + rod +
+        // bar + 3 shades + 3 bulbs), so the export omits the carcass
+        // node entirely and keeps only the detail parts + ledstrip.
+        val template = KitchenProjectRepositoryImpl.createLShapedTemplate()
+        val doc = export(template)
+        val names = nodeNames(doc)
+
+        // No carcass node for the chandelier, and no chandelier node
+        // carries the old 600x550x600 box (scale 0.6 / 0.55 / 0.6 m).
+        assertTrue("chandelier carcass node still exported",
+            nodeNamed(doc, "ceiling_chandelier_1:carcass") == null)
+        val chandelierNodes = names.filter { it.startsWith("ceiling_chandelier_1:") }
+            .mapNotNull { nodeNamed(doc, it) }
+        assertFalse(chandelierNodes.isEmpty())
+        for (node in chandelierNodes) {
+            val s = jsonArrayDoubles(node, "scale")
+            assertFalse("600x550x600 box still exported on ${node.optString("name")}",
+                kotlin.math.abs(s[0] - 0.6) < 0.001 &&
+                    kotlin.math.abs(s[1] - 0.55) < 0.001 &&
+                    kotlin.math.abs(s[2] - 0.6) < 0.001)
+        }
+
+        // All 9 live-view chandelier parts are present, with the live
+        // view's real dims (mm -> m). Chandelier top = 2120 + 550 =
+        // 2670; bar at 2120 + 120 = 2240; shades at bar - 70 = 2170;
+        // bulbs at bar - 140 = 2100; shade/bulb x offsets +-180.
+        val mount = nodeNamed(doc, "ceiling_chandelier_1:chandelier-mount")
+        assertNotNull("missing chandelier mount", mount)
+        mount!!
+        assertEquals(2.2, jsonArrayDoubles(mount, "translation")[0], 0.001)
+        assertEquals(2.65, jsonArrayDoubles(mount, "translation")[1], 0.001)
+        assertEquals(1.9, jsonArrayDoubles(mount, "translation")[2], 0.001)
+        assertEquals(0.08, jsonArrayDoubles(mount, "scale")[0], 0.001)
+        assertEquals(0.04, jsonArrayDoubles(mount, "scale")[1], 0.001)
+        assertEquals(0.08, jsonArrayDoubles(mount, "scale")[2], 0.001)
+        assertEquals("metal", mount.getJSONObject("extras").getString("materialClass"))
+        assertEquals("stainless", mount.getJSONObject("extras").getString("finishId"))
+
+        val rod = nodeNamed(doc, "ceiling_chandelier_1:chandelier-rod")!!
+        assertEquals(2.455, jsonArrayDoubles(rod, "translation")[1], 0.001)
+        assertEquals(0.024, jsonArrayDoubles(rod, "scale")[0], 0.001)
+        assertEquals(0.43, jsonArrayDoubles(rod, "scale")[1], 0.001)
+        assertEquals(0.024, jsonArrayDoubles(rod, "scale")[2], 0.001)
+
+        val bar = nodeNamed(doc, "ceiling_chandelier_1:chandelier-bar")!!
+        assertEquals(2.24, jsonArrayDoubles(bar, "translation")[1], 0.001)
+        assertEquals(0.54, jsonArrayDoubles(bar, "scale")[0], 0.001)
+        assertEquals(0.024, jsonArrayDoubles(bar, "scale")[1], 0.001)
+        assertEquals(0.024, jsonArrayDoubles(bar, "scale")[2], 0.001)
+
+        val shadeXs = doubleArrayOf(2.02, 2.2, 2.38)
+        for (i in -1..1) {
+            val shade = nodeNamed(doc, "ceiling_chandelier_1:chandelier-shade-$i")
+            assertNotNull("missing shade $i", shade)
+            shade!!
+            assertEquals(shadeXs[i + 1], jsonArrayDoubles(shade, "translation")[0], 0.001)
+            assertEquals(2.17, jsonArrayDoubles(shade, "translation")[1], 0.001)
+            assertEquals(0.14, jsonArrayDoubles(shade, "scale")[0], 0.001)
+            assertEquals(0.12, jsonArrayDoubles(shade, "scale")[1], 0.001)
+            assertEquals(0.14, jsonArrayDoubles(shade, "scale")[2], 0.001)
+            assertEquals("metal", shade.getJSONObject("extras").getString("materialClass"))
+            val bulb = nodeNamed(doc, "ceiling_chandelier_1:chandelier-bulb-$i")
+            assertNotNull("missing bulb $i", bulb)
+            bulb!!
+            assertEquals(shadeXs[i + 1], jsonArrayDoubles(bulb, "translation")[0], 0.001)
+            assertEquals(2.10, jsonArrayDoubles(bulb, "translation")[1], 0.001)
+            assertEquals(0.06, jsonArrayDoubles(bulb, "scale")[0], 0.001)
+            assertEquals(0.04, jsonArrayDoubles(bulb, "scale")[1], 0.001)
+            assertEquals(0.06, jsonArrayDoubles(bulb, "scale")[2], 0.001)
+        }
+
+        // The ledstrip is kept exactly as v1.3.
+        assertTrue("missing chandelier ledstrip",
+            "ceiling_chandelier_1:ledstrip" in names)
+
+        // The element's parts array in extras agrees: 10 parts
+        // (9 chandelier detail parts + ledstrip), no carcass.
+        val elements = doc.getJSONObject("extras").getJSONArray("kitchenElements")
+        val chandelierEl = (0 until elements.length())
+            .map { elements.getJSONObject(it) }
+            .first { it.getString("id") == "ceiling_chandelier_1" }
+        val elParts = chandelierEl.getJSONArray("parts")
+        assertEquals(10, elParts.length())
+        val partNames = (0 until elParts.length())
+            .map { elParts.getJSONObject(it).getString("part") }
+        assertFalse("carcass in chandelier parts array", "carcass" in partNames)
+        for (part in listOf("chandelier-mount", "chandelier-rod", "chandelier-bar",
+            "chandelier-shade--1", "chandelier-shade-0", "chandelier-shade-1",
+            "chandelier-bulb--1", "chandelier-bulb-0", "chandelier-bulb-1", "ledstrip")) {
+            assertTrue("missing part $part", part in partNames)
+        }
+
+        // Extras summary agrees with the nodes.
+        val fine = doc.getJSONObject("extras").getJSONObject("fineDetails")
+        assertEquals(9, fine.getInt("chandelierPartCount"))
+        assertTrue(fine.getBoolean("chandelierCarcassOmitted"))
     }
 
     @Test

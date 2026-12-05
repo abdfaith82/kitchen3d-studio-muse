@@ -5,6 +5,7 @@ import com.example.core.filament.live.LiveCamera
 import com.example.core.filament.live.LivePart
 import com.example.core.filament.live.PhotorealQuality
 import com.example.domain.model.FinishCategory
+import com.example.domain.model.KitchenElementType
 import com.example.domain.model.MaterialFinish
 import com.example.domain.model.RoomStructure
 import com.example.domain.repository.KitchenProject
@@ -104,6 +105,21 @@ import org.json.JSONObject
  * the room) it hides the interior — hide node "ceiling" for the
  * exterior orbit shot, keep it for interior shots.
  *
+ * v1.4 chandelier body: the v2 royal stills showed the chandelier as
+ * a big brass block dominating the frame. Cause: the generic LOW
+ * carcass box ([FilamentLiveSceneMapper.mapElement] emits one
+ * full-dimensions box per element) gave CEILING_CHANDELIER_MODERN a
+ * 600x550x600 brass box, while the live view's own chandelier
+ * geometry ([FilamentLiveSceneMapper.chandelierDetailParts]: mount +
+ * rod + bar + 3 shades + 3 bulbs) and the Canvas renderer
+ * ([RealisticKitchenRenderer3D.renderChandelier3D]: top plate + 3
+ * cords + globes) have NO body box at all. So for
+ * CEILING_CHANDELIER_MODERN the carcass node is OMITTED entirely —
+ * no slimmer replacement body is invented; the mount (80x40x80
+ * stainless, at the ceiling) is the canopy. Mount / rod / bar /
+ * shades / bulbs / ledstrip are kept exactly as v1.3, and every
+ * other element's export is unchanged.
+ *
  * Deliberate v1 limits (see the report, not hidden): hero glTF models
  * (MEDIUM/HIGH islands, stools) are NOT embedded — the export always
  * uses LOW-quality box parts, so every element is present as a box and
@@ -113,7 +129,7 @@ import org.json.JSONObject
  */
 object GltfCloudExporter {
 
-    const val EXPORTER_VERSION = "1.3"
+    const val EXPORTER_VERSION = "1.4"
     const val GENERATOR = "Kitchen3D Studio 2.0 - cloud render export"
 
     // -- Unit cube (24 vertices, flat per-face normals) -----------------------
@@ -298,8 +314,19 @@ object GltfCloudExporter {
         // island). Derived from the exported camera, never hardcoded
         // to one wall; a camera inside the room omits nothing.
         val cutawayWallIds = cutawayWallIds(sceneParts.parts, project.room, camera)
+        // v1.4 — chandelier carcass omission (see the file header):
+        // the live view's chandelier has no body box, so the generic
+        // LOW carcass (full element dims — 600x550x600 brass in the
+        // royal project) is dropped for CEILING_CHANDELIER_MODERN
+        // only. The detail parts (mount/rod/bar/shades/bulbs) and the
+        // ledstrip stay; every other element keeps its carcass.
+        val chandelierIds = project.elements
+            .filter { it.type == KitchenElementType.CEILING_CHANDELIER_MODERN }
+            .map { it.id }
+            .toSet()
         val parts = (sceneParts.parts + detailParts).filterNot { part ->
-            part.label.startsWith("wall_") && part.label.substringBefore(':') in cutawayWallIds
+            (part.label.startsWith("wall_") && part.label.substringBefore(':') in cutawayWallIds) ||
+                (part.label.substringAfter(':') == "carcass" && part.label.substringBefore(':') in chandelierIds)
         }
         // v1.2 — parts grouped by their source id (element id, wall id,
         // "floor") for the per-element `parts` arrays in extras.
@@ -522,6 +549,11 @@ object GltfCloudExporter {
                 put("underCabinetLedStripCount", parts.count { it.label.endsWith(":ledstrip") })
                 put("ceilingCoveLedCount", parts.count { it.label.startsWith("ceiling-cove-led-") })
                 put("ceilingSpotCount", parts.count { it.label.startsWith("ceiling-spot-") })
+                // v1.4 — chandelier detail count (mount + rod + bar +
+                // 3 shades + 3 bulbs = 9); the carcass node is omitted
+                // for chandeliers, so it is counted separately here.
+                put("chandelierPartCount", parts.count { it.label.contains(":chandelier-") })
+                put("chandelierCarcassOmitted", true)
                 put("ceilingBottomMm", project.room.heightMm.toDouble())
                 put("backsplashBottomMm", FilamentLiveSceneMapper.BACKSPLASH_BOTTOM_MM.toDouble())
                 put("backsplashTopMm", FilamentLiveSceneMapper.BACKSPLASH_TOP_MM.toDouble())
