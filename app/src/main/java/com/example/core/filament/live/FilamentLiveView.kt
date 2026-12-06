@@ -89,6 +89,9 @@ fun FilamentLiveView(
             sunIntensityLux = state.sunIntensityLux,
             includeCeiling = state.cameraMode == CameraMode.FIRST_PERSON_WALK,
             quality = state.photorealQuality,
+            // Live-view chandelier fix (2026-12-06): the chandelier's
+            // real parts render at LOW too (its carcass is skipped).
+            chandelierDetailsAtLow = true,
         )
     }
     val camera = remember(

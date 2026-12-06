@@ -378,6 +378,13 @@ object FilamentLiveSceneMapper {
         // adds detailed doors + glTF hero models + stools; HIGH adds
         // the faucet and a third stool on wide islands.
         quality: PhotorealQuality = PhotorealQuality.LOW,
+        // Live-view chandelier fix (2026-12-06): the live view passes
+        // true so the chandelier's real parts render at LOW too (its
+        // carcass is skipped at every tier). The cloud export leaves
+        // this false: it builds the scene at LOW and adds the parts
+        // via [fineDetailParts] at HIGH, so passing true there would
+        // double them.
+        chandelierDetailsAtLow: Boolean = false,
     ): LiveSceneParts {
         val parts = ArrayList<LivePart>()
         val models = ArrayList<LiveModel>()
@@ -385,7 +392,7 @@ object FilamentLiveSceneMapper {
         parts.addAll(mapWalls(room))
         if (includeCeiling) parts.add(mapCeiling(room))
         for (element in elements) {
-            parts.addAll(mapElement(element, quality))
+            parts.addAll(mapElement(element, quality, chandelierDetailsAtLow))
             models.addAll(mapModelsForElement(element, quality))
         }
         // Phase F Slice 2 — bar stools along the seating overhang of
@@ -544,6 +551,11 @@ object FilamentLiveSceneMapper {
         // (single door panel + one handle); MEDIUM/HIGH add the
         // detailed assemblies below.
         quality: PhotorealQuality = PhotorealQuality.LOW,
+        // Live-view chandelier fix (2026-12-06): the live view passes
+        // true so the chandelier's real parts render at LOW too — see
+        // [buildSceneParts]. The cloud export leaves this false (it
+        // adds the parts via [fineDetailParts] at HIGH).
+        chandelierDetailsAtLow: Boolean = false,
     ): List<LivePart> {
         // Phase F Slice 2 — a model-backed element (island / breakfast
         // bar) renders nothing here: the GLB is the whole element, and
@@ -578,7 +590,15 @@ object FilamentLiveSceneMapper {
                     )
                 )
             }
-        } else {
+        } else if (element.type != KitchenElementType.CEILING_CHANDELIER_MODERN) {
+            // Live-view chandelier fix (2026-12-06): no generic carcass
+            // for the chandelier — the 600x550x600 brass box is the gold
+            // box Abd sees in-app. [chandelierDetailParts] renders the
+            // real parts at every tier in the live view, so skipping the
+            // box never leaves a hole. Same pattern as the v1.4
+            // cloud-export fix, which omits the carcass node; the
+            // exporter filters it out anyway, so this skip leaves the
+            // v1.4 export byte-identical.
             parts.add(partFromFinish(element.material, centerMm, Vector3(w, h, d), element.rotationY, true, true, "${element.id}:carcass"))
         }
 
@@ -780,11 +800,13 @@ object FilamentLiveSceneMapper {
         }
 
         // Phase F Slice 2 — appliance / fixture detail (MEDIUM/HIGH,
-        // faucet HIGH-only). Each helper returns emptyList() when its
-        // type or tier does not apply, so the dispatch stays flat.
+        // faucet HIGH-only; chandelier at every tier in the live view
+        // — see [chandelierDetailParts]). Each helper returns
+        // emptyList() when its type or tier does not apply, so the
+        // dispatch stays flat.
         parts.addAll(fridgeDetailParts(element, quality))
         parts.addAll(rangeHoodDetailParts(element, quality))
-        parts.addAll(chandelierDetailParts(element, quality))
+        parts.addAll(chandelierDetailParts(element, quality, chandelierDetailsAtLow))
         parts.addAll(ceilingPanelDetailParts(element, quality))
         parts.addAll(faucetParts(element, quality))
         return parts
@@ -990,13 +1012,22 @@ object FilamentLiveSceneMapper {
     }
 
     /**
-     * Phase F Slice 2 — pendant/chandelier detail (MEDIUM/HIGH): a
-     * ceiling mount + a drop rod + a horizontal bar + 3 shades, each
-     * with an emissive bulb (the visible source; illumination comes
-     * from [mapLeds]).
+     * Phase F Slice 2 — pendant/chandelier detail: a ceiling mount +
+     * a drop rod + a horizontal bar + 3 shades, each with an emissive
+     * bulb (the visible source; illumination comes from [mapLeds]).
+     * Live-view chandelier fix (2026-12-06): the carcass is skipped
+     * for chandeliers, so these parts are the whole body — the live
+     * view passes [includeAtLow] so they render at LOW too, or the
+     * chandelier would vanish entirely there. The cloud export
+     * leaves it false (it adds them via [fineDetailParts] at HIGH
+     * and would double them otherwise).
      */
-    private fun chandelierDetailParts(element: KitchenElement, quality: PhotorealQuality): List<LivePart> {
-        if (!GltfModelRegistry.detailedPartsEnabled(quality)) return emptyList()
+    private fun chandelierDetailParts(
+        element: KitchenElement,
+        quality: PhotorealQuality,
+        includeAtLow: Boolean = false,
+    ): List<LivePart> {
+        if (!includeAtLow && !GltfModelRegistry.detailedPartsEnabled(quality)) return emptyList()
         if (element.type != KitchenElementType.CEILING_CHANDELIER_MODERN) return emptyList()
         val parts = ArrayList<LivePart>()
         val w = element.dimensions.x

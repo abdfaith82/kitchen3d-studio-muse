@@ -391,6 +391,40 @@ class PhotorealSlice2Test {
     }
 
     @Test
+    fun `chandelier - no carcass and nine detail parts on LOW MEDIUM and HIGH`() {
+        // Live-view chandelier fix (2026-12-06): the generic carcass
+        // (the 600x550x600 brass box = the gold box Abd sees in-app)
+        // is skipped for chandeliers, and the real parts render at
+        // every tier — at LOW they used to be MEDIUM/HIGH-only, so
+        // the chandelier was just the box there.
+        val chandelier = element(
+            "chand", KitchenElementType.CEILING_CHANDELIER_MODERN,
+            position = Vector3(2000f, 2100f, 2000f),
+            dimensions = Vector3(600f, 550f, 600f),
+        )
+        for (quality in listOf(PhotorealQuality.LOW, PhotorealQuality.MEDIUM, PhotorealQuality.HIGH)) {
+            val parts = FilamentLiveSceneMapper.mapElement(
+                chandelier, quality, chandelierDetailsAtLow = true,
+            )
+            assertTrue("carcass present on $quality", parts.none { it.label == "chand:carcass" })
+            assertEquals("detail part count on $quality", 9, parts.count { it.label.contains(":chandelier-") })
+            assertEquals("total part count on $quality", 9, parts.size)
+            assertTrue(parts.any { it.label == "chand:chandelier-mount" })
+            assertTrue(parts.any { it.label == "chand:chandelier-rod" })
+            assertTrue(parts.any { it.label == "chand:chandelier-bar" })
+            assertEquals(3, parts.count { it.label.contains(":chandelier-shade-") })
+            assertEquals(3, parts.count { it.label.contains(":chandelier-bulb-") })
+        }
+        // Exporter path (flag false): at LOW the carcass is skipped
+        // but the detail parts stay out — the export adds them via
+        // fineDetailParts at HIGH, so the v1.4 export is unchanged.
+        val lowExportParts = FilamentLiveSceneMapper.mapElement(chandelier, PhotorealQuality.LOW)
+        assertTrue(lowExportParts.none { it.label == "chand:carcass" })
+        assertEquals(0, lowExportParts.count { it.label.contains(":chandelier-") })
+        assertEquals(0, lowExportParts.size)
+    }
+
+    @Test
     fun `linear LED panel gets an emissive bottom on MEDIUM`() {
         val panel = element(
             "led", KitchenElementType.CEILING_LINEAR_LED_PANEL,
