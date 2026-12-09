@@ -192,6 +192,12 @@ fun settingsForQuality(quality: PhotorealQuality): PhotorealViewSettings = when 
     )
 }
 
+/** Real transmission glass on MEDIUM/HIGH; glossy pane on LOW. */
+fun glassEnabled(quality: PhotorealQuality): Boolean = quality != PhotorealQuality.LOW
+
+/** Clear-coat gloss on MEDIUM/HIGH; Phase B look on LOW. */
+fun glossEnabled(quality: PhotorealQuality): Boolean = quality != PhotorealQuality.LOW
+
 /**
  * Realism fixes — tier gating for the new detail assemblies. Mirrors
  * [glassEnabled] / [glossEnabled]: LOW is exactly the Phase B look
