@@ -16,20 +16,31 @@ import com.example.domain.model.RoomStructure
 import com.example.domain.repository.KitchenProject
 import com.example.presentation.viewmodel.CameraState
 import com.example.core.camera.CameraMode
+import com.example.core.filament.live.LiveCamera
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
- * Pre-export validator (Phase C) — pure JVM, no Android, no Robolectric.
+ * Pre-export validator (Phase C) — mostly pure JVM, no Android.
  *
  * Covers the rules the Blender add-on (tools/blender/kitchen_validator.py)
  * mirrors: naming, duplicate labels, unapplied scale / location /
  * rotation (checked separately), roughness out of range, empty project.
  * The validator must LIST every problem and never silently succeed
  * while the scene is ambiguous.
+ *
+ * The class runs under Robolectric (like GltfCloudExportTest) because
+ * the two end-to-end tests call GltfCloudExporter.exportScene, which
+ * builds org.json — an Android stub ("Stub!" RuntimeException) in a
+ * plain JVM test.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class ExportValidatorTest {
 
     private fun oakFinish(roughness: Float = 0.55f): MaterialFinish {
@@ -108,6 +119,26 @@ class ExportValidatorTest {
         )
     }
 
+    // A real camera for the default room (same orbit view the
+    // end-to-end tests use): without one the validator correctly
+    // reports a missing-camera issue, which the "clean" / exact-count
+    // tests below must not trip over.
+    private fun testCamera(): LiveCamera {
+        return FilamentLiveSceneMapper.buildCamera(
+            room = RoomStructure(),
+            cameraMode = CameraMode.ORBIT,
+            yawDeg = 35f,
+            pitchDeg = 30f,
+            zoom = 1f,
+            panXMm = 0f,
+            panYMm = 0f,
+            walkPositionMm = Vector3(2500f, 1600f, 2500f),
+            walkLookYawDeg = 0f,
+            walkLookPitchDeg = 0f,
+            isTweening = false
+        )
+    }
+
     private fun issuesOfCategory(
         issues: List<ExportValidator.ExportIssue>,
         category: ExportIssueCategory
@@ -117,7 +148,11 @@ class ExportValidatorTest {
 
     @Test
     fun cleanProjectHasNoIssues() {
-        val issues = ExportValidator.validateExport(project(listOf(element())), listOf(part()))
+        val issues = ExportValidator.validateExport(
+            project(listOf(element())),
+            listOf(part()),
+            camera = testCamera()
+        )
         assertTrue("expected no issues, got $issues", issues.isEmpty())
     }
 
@@ -211,7 +246,11 @@ class ExportValidatorTest {
         val tooSmooth = part(label = "base_1:carcass", roughness = 0.01f)
         val tooRough = part(label = "base_1:door", roughness = 1.5f)
         val issues = issuesOfCategory(
-            ExportValidator.validateExport(project(listOf(element())), listOf(tooSmooth, tooRough)),
+            ExportValidator.validateExport(
+                project(listOf(element())),
+                listOf(tooSmooth, tooRough),
+                camera = testCamera()
+            ),
             ExportIssueCategory.EXPORT_SETTINGS
         )
         assertEquals(2, issues.size)
@@ -219,7 +258,8 @@ class ExportValidatorTest {
         // Boundary values are accepted.
         val boundary = ExportValidator.validateExport(
             project(listOf(element())),
-            listOf(part(roughness = 0.04f), part(label = "base_1:door", roughness = 1.0f))
+            listOf(part(roughness = 0.04f), part(label = "base_1:door", roughness = 1.0f)),
+            camera = testCamera()
         )
         assertTrue(boundary.none { it.category == ExportIssueCategory.EXPORT_SETTINGS })
     }
@@ -288,13 +328,21 @@ class ExportValidatorTest {
     fun glassFinishOnNonGlassPartIsFlagged() {
         val glassy = part(finish = glassFinish(), isGlass = false)
         val issues = issuesOfCategory(
-            ExportValidator.validateExport(project(listOf(element())), listOf(glassy)),
+            ExportValidator.validateExport(
+                project(listOf(element())),
+                listOf(glassy),
+                camera = testCamera()
+            ),
             ExportIssueCategory.EXPORT_SETTINGS
         )
         assertTrue(issues.any { it.messageEn.contains("OPAQUE") })
         // A real glass part is fine.
         val realGlass = part(finish = glassFinish(), isGlass = true)
-        val clean = ExportValidator.validateExport(project(listOf(element())), listOf(realGlass))
+        val clean = ExportValidator.validateExport(
+            project(listOf(element())),
+            listOf(realGlass),
+            camera = testCamera()
+        )
         assertTrue(clean.none { it.category == ExportIssueCategory.EXPORT_SETTINGS })
     }
 

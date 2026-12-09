@@ -448,8 +448,14 @@ object ExportValidator {
             // Glass finish that is NOT a glass part: the exporter emits
             // BLEND only for isGlass parts, so this finish would export
             // OPAQUE (alpha not BLEND) and render as a solid panel.
+            // Window panes are excluded: the cloud export builds at LOW,
+            // where the pane is deliberately a glossy panel
+            // (glassEnabled(LOW) is false — see FilamentLiveSceneMapper
+            // windowParts), not a mistake to warn about on every export.
             val finish = part.finish
-            if (finish != null && !part.isGlass && finish.id.lowercase().contains("glass")) {
+            if (finish != null && !part.isGlass && finish.id.lowercase().contains("glass") &&
+                ":window-glass-" !in part.label
+            ) {
                 issues.add(
                     ExportIssue(
                         category = ExportIssueCategory.EXPORT_SETTINGS,
