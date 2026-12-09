@@ -64,7 +64,7 @@ class ExportValidatorTest {
         return KitchenElement(
             id = id,
             name = name,
-            type = KitchenElementType.BASE_CABINET,
+            type = KitchenElementType.BASE_SINGLE_DOOR,
             position = position,
             rotationY = rotationY,
             dimensions = dimensions,
