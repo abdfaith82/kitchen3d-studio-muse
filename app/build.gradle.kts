@@ -18,8 +18,8 @@ android {
     applicationId = "com.aistudio.kitchendesigner.wovqp"
     minSdk = 24
     targetSdk = 36
-    versionCode = 22
-    versionName = "2.0"
+    versionCode = 23
+    versionName = "2.1"
 
     // Phase B Slice 3 — drop x86/x86_64 native libs: Filament ships all
     // four ABIs and the x86 ones are dead weight on Abd's phones

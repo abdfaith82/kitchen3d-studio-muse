@@ -34,6 +34,7 @@ import com.google.android.filament.gltfio.FilamentInstance
 import com.google.android.filament.utils.HDRLoader
 import com.google.android.filament.utils.IBLPrefilterContext
 import com.example.core.filament.ProceduralTexture
+import com.example.core.filament.ProceduralTextureKind
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -805,7 +806,15 @@ class FilamentKitchenRenderer(
                 )
             }
         }
-        val key = "${part.colorHex}_${part.textureKind}_${part.bumpDepth}"
+        // Realism fix (a) — per-element texture seed: WOOD/MARBLE are
+        // the only kinds whose procedural sampling reads the seed, so
+        // only they get a seeded cache entry; every other kind keeps
+        // one shared texture per finish (seed 0) instead of one entry
+        // per element for identical pixels.
+        val effectiveSeed = if (part.textureKind == ProceduralTextureKind.WOOD ||
+            part.textureKind == ProceduralTextureKind.MARBLE
+        ) part.textureSeed else 0
+        val key = "${part.colorHex}_${part.textureKind}_${part.bumpDepth}_$effectiveSeed"
         return textureCache.getOrPut(key) {
             val engine = engine ?: error("engine not ready")
             val finish = com.example.domain.model.MaterialFinish(
@@ -819,8 +828,8 @@ class FilamentKitchenRenderer(
                 bumpDepth = part.bumpDepth,
             )
             val size = ProceduralTexture.TEXTURE_SIZE_PX
-            val baseBytes = ProceduralTexture.generateBaseColorTexture(part.textureKind, finish, size)
-            val roughBytes = ProceduralTexture.generateRoughnessTexture(part.textureKind, finish, size)
+            val baseBytes = ProceduralTexture.generateBaseColorTexture(part.textureKind, finish, size, effectiveSeed)
+            val roughBytes = ProceduralTexture.generateRoughnessTexture(part.textureKind, finish, size, effectiveSeed)
             CachedTextures(
                 baseColor = uploadTexture(engine, baseBytes, size),
                 roughness = uploadTexture(engine, roughBytes, size),

@@ -51,9 +51,12 @@ import com.example.domain.model.KitchenElement
 import com.example.domain.model.KitchenElementType
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
+import com.example.core.export.ExportValidator
 import com.example.core.export.GltfCloudExporter
 import com.example.core.export.ShareExportHelper
 import com.example.core.filament.live.FilamentLiveSceneMapper
+import com.example.core.filament.live.LiveCamera
+import com.example.domain.repository.KitchenProject
 import com.example.presentation.viewmodel.*
 import java.io.File
 import java.text.SimpleDateFormat
@@ -103,7 +106,70 @@ fun KitchenStudioScreen(
     var pendingSmartLayout by remember {
         mutableStateOf<Pair<com.example.core.geometry.SmartLayoutEngine.SmartLayoutConfig, List<KitchenElement>>?>(null)
     }
+    // Phase C — pre-export validation: the issues the validator found
+    // before a cloud glTF export; non-null while the validation dialog
+    // is open. The export itself waits until the user picks a fix,
+    // exports anyway, or cancels.
+    var cloudExportIssues by remember { mutableStateOf<List<ExportValidator.ExportIssue>?>(null) }
     var exportStudioInitialTab by rememberSaveable(stateSaver = enumStateSaver(ExportTab.entries)) { mutableStateOf(ExportTab.PDF_BLUEPRINT) }
+
+    // Phase C — the live camera the cloud export uses (same camera the
+    // live view uses). Declared before handleTopBarAction: local
+    // functions must be declared before they are used.
+    fun buildCloudExportCamera(): LiveCamera {
+        return FilamentLiveSceneMapper.buildCamera(
+            room = state.project.room,
+            cameraMode = cameraState.cameraMode,
+            yawDeg = cameraState.cameraYaw,
+            pitchDeg = cameraState.cameraPitch,
+            zoom = cameraState.cameraZoom,
+            panXMm = cameraState.cameraPanX,
+            panYMm = cameraState.cameraPanY,
+            walkPositionMm = cameraState.walkCameraPosition,
+            walkLookYawDeg = cameraState.walkLookYaw,
+            walkLookPitchDeg = cameraState.walkLookPitch,
+            isTweening = cameraState.isCameraTweening
+        )
+    }
+
+    // Phase C — writes the cloud glTF and opens the share sheet. The
+    // caller validates first ([GltfCloudExporter.validateForExport])
+    // and passes the issues so they are recorded in extras.validation.
+    // `project` may be a fixed copy (naming / settings auto-fix), not
+    // necessarily the saved project.
+    fun exportCloudGltf(
+        project: KitchenProject,
+        camera: LiveCamera,
+        confirmedWithWarnings: Boolean,
+        issues: List<ExportValidator.ExportIssue>
+    ) {
+        try {
+            val gltf = GltfCloudExporter.exportScene(
+                project = project,
+                camera = camera,
+                cameraState = cameraState,
+                sunAzimuthDeg = state.sunAzimuthDeg,
+                sunElevationDeg = state.sunElevationDeg,
+                sunIntensityLux = state.sunIntensityLux,
+                validationIssues = issues,
+                exportConfirmedWithWarnings = confirmedWithWarnings
+            )
+            val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
+            val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+            val cleanName = project.name.replace("\\s+".toRegex(), "_")
+            val gltfFile = File(exportDir, "${cleanName}_CLOUD_RENDER_$timeStamp.gltf")
+            gltfFile.writeText(gltf)
+            ShareExportHelper.shareFile(
+                context = context,
+                file = gltfFile,
+                mimeType = ShareExportHelper.MIME_GLTF,
+                dialogTitle = "مشاركة ملف glTF للرندر السحابي"
+            )
+        } catch (e: Exception) {
+            android.util.Log.e("CloudGltfExport", "glTF export failed", e)
+            Toast.makeText(context, "تعذّر تصدير ملف glTF للرندر السحابي", Toast.LENGTH_LONG).show()
+        }
+    }
 
     // Phase C Slice 1 — single dispatcher for every top-bar action (see
     // TopBarActions.kt). Each branch performs exactly what the old
@@ -156,43 +222,27 @@ fun KitchenStudioScreen(
             // view uses, same scene parts; writes a .gltf file to the
             // exports cache dir and opens the share sheet (a Downloads
             // copy is saved too, via ShareExportHelper).
+            // Phase C — the validator runs BEFORE writing anything: if
+            // it finds issues, the dialog opens (cloudExportIssues)
+            // and the export waits for the user's choice.
             TopBarActionIds.CLOUD_GLTF_EXPORT -> {
                 try {
-                    val liveCamera = FilamentLiveSceneMapper.buildCamera(
-                        room = state.project.room,
-                        cameraMode = cameraState.cameraMode,
-                        yawDeg = cameraState.cameraYaw,
-                        pitchDeg = cameraState.cameraPitch,
-                        zoom = cameraState.cameraZoom,
-                        panXMm = cameraState.cameraPanX,
-                        panYMm = cameraState.cameraPanY,
-                        walkPositionMm = cameraState.walkCameraPosition,
-                        walkLookYawDeg = cameraState.walkLookYaw,
-                        walkLookPitchDeg = cameraState.walkLookPitch,
-                        isTweening = cameraState.isCameraTweening
-                    )
-                    val gltf = GltfCloudExporter.exportScene(
+                    val liveCamera = buildCloudExportCamera()
+                    val issues = GltfCloudExporter.validateForExport(
                         project = state.project,
                         camera = liveCamera,
-                        cameraState = cameraState,
                         sunAzimuthDeg = state.sunAzimuthDeg,
                         sunElevationDeg = state.sunElevationDeg,
                         sunIntensityLux = state.sunIntensityLux
                     )
-                    val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
-                    val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-                    val cleanName = state.project.name.replace("\\s+".toRegex(), "_")
-                    val gltfFile = File(exportDir, "${cleanName}_CLOUD_RENDER_$timeStamp.gltf")
-                    gltfFile.writeText(gltf)
-                    ShareExportHelper.shareFile(
-                        context = context,
-                        file = gltfFile,
-                        mimeType = ShareExportHelper.MIME_GLTF,
-                        dialogTitle = "مشاركة ملف glTF للرندر السحابي"
-                    )
+                    if (issues.isEmpty()) {
+                        exportCloudGltf(state.project, liveCamera, false, emptyList())
+                    } else {
+                        cloudExportIssues = issues
+                    }
                 } catch (e: Exception) {
-                    android.util.Log.e("CloudGltfExport", "glTF export failed", e)
-                    Toast.makeText(context, "تعذّر تصدير ملف glTF للرندر السحابي", Toast.LENGTH_LONG).show()
+                    android.util.Log.e("CloudGltfExport", "glTF export validation failed", e)
+                    Toast.makeText(context, "تعذّر التحقق قبل تصدير ملف glTF للرندر السحابي", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -1374,6 +1424,106 @@ fun KitchenStudioScreen(
                 TextButton(onClick = { pendingSmartLayout = null }) {
                     Text(stringResource(R.string.common_cancel))
                 }
+            },
+            containerColor = AppColors.Background,
+            textContentColor = Color.White,
+            titleContentColor = Color.White
+        )
+    }
+
+    // Phase C — pre-export validation dialog: issues grouped by
+    // category, one fix button per fixable class. Safe auto-fixes
+    // (naming, export settings) apply to the exported copy only, then
+    // re-validate before exporting; transforms and collection
+    // placement get guidance text, never a blind auto-fix.
+    val pendingValidationIssues = cloudExportIssues
+    if (pendingValidationIssues != null) {
+        val groupedIssues = pendingValidationIssues.groupBy { it.category }
+        val hasNamingFix = pendingValidationIssues.any { it.fixAction == ExportValidator.ExportFixAction.FIX_NAMING }
+        val hasSettingsFix = pendingValidationIssues.any { it.fixAction == ExportValidator.ExportFixAction.FIX_EXPORT_SETTINGS }
+        val hasTransformIssues = groupedIssues.containsKey(ExportValidator.ExportIssueCategory.UNAPPLIED_TRANSFORM)
+        val hasCollectionIssues = groupedIssues.containsKey(ExportValidator.ExportIssueCategory.COLLECTION_PLACEMENT)
+        AlertDialog(
+            onDismissRequest = { cloudExportIssues = null },
+            title = { Text("فحص ما قبل التصدير: ${pendingValidationIssues.size} مشكلة", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    for ((category, categoryIssues) in groupedIssues) {
+                        val categoryTitle = when (category) {
+                            ExportValidator.ExportIssueCategory.NAMING -> "التسمية"
+                            ExportValidator.ExportIssueCategory.UNAPPLIED_TRANSFORM -> "تحويلات غير مطبّقة"
+                            ExportValidator.ExportIssueCategory.COLLECTION_PLACEMENT -> "موضع المجموعة"
+                            ExportValidator.ExportIssueCategory.EXPORT_SETTINGS -> "إعدادات التصدير"
+                            ExportValidator.ExportIssueCategory.MISSING_OR_DUPLICATE_PART -> "أجزاء مفقودة أو مكررة"
+                        }
+                        Text(categoryTitle, fontWeight = FontWeight.Bold)
+                        for (issue in categoryIssues) {
+                            Text("• ${issue.label}: ${issue.messageAr}", fontSize = 13.sp)
+                        }
+                    }
+                    if (hasTransformIssues) {
+                        Text(
+                            "إرشاد — التحويلات: لا تُطبَّق كل التحويلات دفعة واحدة. " +
+                                "قرّب المواضع لأقرب مليمتر، وأدر العناصر لمضاعفات 90°، " +
+                                "وصحّح الأبعاد الصفرية أو الكسرية من محرر الأبعاد.",
+                            fontSize = 13.sp
+                        )
+                    }
+                    if (hasCollectionIssues) {
+                        Text(
+                            "إرشاد — المجموعة: العنصر المخفي تُصدَّر أجزاؤه وتظهر في الرندر — " +
+                                "أظهره أو احذفه. الجزء اليتيم بلا عنصر مطابق يجب إعادة بنائه من عنصر موجود.",
+                            fontSize = 13.sp
+                        )
+                    }
+                    if (hasNamingFix) {
+                        Button(onClick = {
+                            val fixedProject = ExportValidator.fixNaming(state.project)
+                            val camera = buildCloudExportCamera()
+                            val remaining = GltfCloudExporter.validateForExport(
+                                project = fixedProject,
+                                camera = camera,
+                                sunAzimuthDeg = state.sunAzimuthDeg,
+                                sunElevationDeg = state.sunElevationDeg,
+                                sunIntensityLux = state.sunIntensityLux
+                            )
+                            cloudExportIssues = null
+                            exportCloudGltf(fixedProject, camera, true, remaining)
+                        }) { Text("إصلاح التسميات والتصدير") }
+                    }
+                    if (hasSettingsFix) {
+                        Button(onClick = {
+                            val fixedProject = ExportValidator.fixExportSettings(state.project)
+                            val camera = buildCloudExportCamera()
+                            val remaining = GltfCloudExporter.validateForExport(
+                                project = fixedProject,
+                                camera = camera,
+                                sunAzimuthDeg = state.sunAzimuthDeg,
+                                sunElevationDeg = state.sunElevationDeg,
+                                sunIntensityLux = state.sunIntensityLux
+                            )
+                            cloudExportIssues = null
+                            exportCloudGltf(fixedProject, camera, true, remaining)
+                        }) { Text("إصلاح الإعدادات والتصدير") }
+                    }
+                    Text(
+                        "ملاحظة: الإصلاحات تُطبَّق على نسخة التصدير فقط، والمشروع المحفوظ لا يتغيّر.",
+                        fontSize = 12.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val camera = buildCloudExportCamera()
+                    cloudExportIssues = null
+                    exportCloudGltf(state.project, camera, true, pendingValidationIssues)
+                }) { Text("تصدير رغم التحذيرات") }
+            },
+            dismissButton = {
+                TextButton(onClick = { cloudExportIssues = null }) { Text("إلغاء") }
             },
             containerColor = AppColors.Background,
             textContentColor = Color.White,

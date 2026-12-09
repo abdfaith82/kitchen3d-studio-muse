@@ -105,6 +105,14 @@ import org.json.JSONObject
  * the room) it hides the interior — hide node "ceiling" for the
  * exterior orbit shot, keep it for interior shots.
  *
+ * v1.5 texture seed + validation: every node and every entry of
+ * `extras.kitchenElements[].parts` carries `textureSeed` (the
+ * deterministic per-element seed from [FilamentLiveSceneMapper],
+ * 0 = legacy) so the Blender driver can offset its wood/marble
+ * sampling per element; `extras.validation` (added by the
+ * pre-export validator) reports the validation issues found for
+ * this export. Node/material format is otherwise v1.4-identical.
+ *
  * v1.4 chandelier body: the v2 royal stills showed the chandelier as
  * a big brass block dominating the frame. Cause: the generic LOW
  * carcass box ([FilamentLiveSceneMapper.mapElement] emits one
@@ -129,7 +137,7 @@ import org.json.JSONObject
  */
 object GltfCloudExporter {
 
-    const val EXPORTER_VERSION = "1.4"
+    const val EXPORTER_VERSION = "1.5"
     const val GENERATOR = "Kitchen3D Studio 2.0 - cloud render export"
 
     // -- Unit cube (24 vertices, flat per-face normals) -----------------------
@@ -260,24 +268,38 @@ object GltfCloudExporter {
             put("sizeMm", floatArrayJson(floatArrayOf(part.sizeM[0] * 1000f, part.sizeM[1] * 1000f, part.sizeM[2] * 1000f)))
             put("rotationYDeg", part.rotationYDeg.toDouble())
             put("colorHex", "#%06x".format(part.colorHex and 0xFFFFFF))
+            // v1.5 — per-element texture seed (FNV-1a of the element
+            // id, 0 = legacy shared texture): the Blender driver
+            // offsets its wood/marble sampling by it so adjacent
+            // cabinets do not repeat the same grain tile.
+            put("textureSeed", part.textureSeed)
         }
     }
 
+    /** The parts an export would write, plus the cutaway wall ids derived from the camera. */
+    internal data class BuiltExportParts(
+        val parts: List<LivePart>,
+        val cutawayWallIds: Set<String>
+    )
+
     /**
-     * Builds the complete glTF 2.0 document for [project] as seen from
-     * [camera] (built with [FilamentLiveSceneMapper.buildCamera] from
-     * the same [cameraState] the live view uses). Pure function of its
-     * inputs — safe to call from a unit test. Never throws for an empty
-     * project: floor + walls + camera are still exported.
+     * Builds exactly the parts [exportScene] writes: the LOW scene
+     * parts ([FilamentLiveSceneMapper.buildSceneParts]) PLUS the v1.3
+     * fine details, minus the dollhouse-cutaway walls and minus the
+     * v1.4 chandelier carcass. Extracted so [validateForExport] (and
+     * the screen) can validate precisely what would be exported,
+     * without writing a file.
+     *
+     * [camera] is nullable: with no camera there is no cutaway (no
+     * wall is omitted) and the validator flags the missing camera.
      */
-    fun exportScene(
+    internal fun buildExportParts(
         project: KitchenProject,
-        camera: LiveCamera,
-        cameraState: CameraState,
+        camera: LiveCamera?,
         sunAzimuthDeg: Float,
         sunElevationDeg: Float,
         sunIntensityLux: Float
-    ): String {
+    ): BuiltExportParts {
         val sceneParts = FilamentLiveSceneMapper.buildSceneParts(
             room = project.room,
             elements = project.elements,
@@ -313,7 +335,11 @@ object GltfCloudExporter {
         // for the default orbit view, so the near walls would hide the
         // island). Derived from the exported camera, never hardcoded
         // to one wall; a camera inside the room omits nothing.
-        val cutawayWallIds = cutawayWallIds(sceneParts.parts, project.room, camera)
+        val cutawayIds = if (camera != null) {
+            cutawayWallIds(sceneParts.parts, project.room, camera)
+        } else {
+            emptySet()
+        }
         // v1.4 — chandelier carcass omission (see the file header):
         // the live view's chandelier has no body box, so the generic
         // LOW carcass (full element dims — 600x550x600 brass in the
@@ -325,12 +351,72 @@ object GltfCloudExporter {
             .map { it.id }
             .toSet()
         val parts = (sceneParts.parts + detailParts).filterNot { part ->
-            (part.label.startsWith("wall_") && part.label.substringBefore(':') in cutawayWallIds) ||
+            (part.label.startsWith("wall_") && part.label.substringBefore(':') in cutawayIds) ||
                 (part.label.substringAfter(':') == "carcass" && part.label.substringBefore(':') in chandelierIds)
         }
+        return BuiltExportParts(parts = parts, cutawayWallIds = cutawayIds)
+    }
+
+    /**
+     * Runs [ExportValidator] on exactly the parts [exportScene] would
+     * write for this project + camera. Call this BEFORE writing the
+     * .gltf; pass the result to [exportScene] as `validationIssues`
+     * (with `exportConfirmedWithWarnings = true` when the user chose
+     * to export despite the warnings) so the file records it.
+     */
+    fun validateForExport(
+        project: KitchenProject,
+        camera: LiveCamera?,
+        sunAzimuthDeg: Float,
+        sunElevationDeg: Float,
+        sunIntensityLux: Float
+    ): List<ExportValidator.ExportIssue> {
+        val built = buildExportParts(
+            project = project,
+            camera = camera,
+            sunAzimuthDeg = sunAzimuthDeg,
+            sunElevationDeg = sunElevationDeg,
+            sunIntensityLux = sunIntensityLux
+        )
+        return ExportValidator.validateExport(project, built.parts, camera)
+    }
+
+    /**
+     * Builds the complete glTF 2.0 document for [project] as seen from
+     * [camera] (built with [FilamentLiveSceneMapper.buildCamera] from
+     * the same [cameraState] the live view uses). Pure function of its
+     * inputs — safe to call from a unit test. Never throws for an empty
+     * project: floor + walls + camera are still exported.
+     */
+    fun exportScene(
+        project: KitchenProject,
+        camera: LiveCamera,
+        cameraState: CameraState,
+        sunAzimuthDeg: Float,
+        sunElevationDeg: Float,
+        sunIntensityLux: Float,
+        // Pre-export validation (ExportValidator): the issues found
+        // before this export, recorded in extras.validation so the
+        // Blender side can see them. Empty by default — direct callers
+        // that skip validation keep the old behaviour; the screen
+        // always passes the validator's result. Node / material
+        // format is otherwise byte-identical to v1.4.
+        validationIssues: List<ExportValidator.ExportIssue> = emptyList(),
+        exportConfirmedWithWarnings: Boolean = false
+    ): String {
+        val built = buildExportParts(
+            project = project,
+            camera = camera,
+            sunAzimuthDeg = sunAzimuthDeg,
+            sunElevationDeg = sunElevationDeg,
+            sunIntensityLux = sunIntensityLux
+        )
+        val parts = built.parts
         // v1.2 — parts grouped by their source id (element id, wall id,
         // "floor") for the per-element `parts` arrays in extras.
         val partsBySourceId = parts.groupBy { it.label.substringBefore(':') }
+        // Dollhouse cutaway ids, for extras.
+        val cutawayWallIds = built.cutawayWallIds
 
         // -- Materials: dedupe live parts by finish --------------------------
         val materialKeys = ArrayList<MaterialKey>()
@@ -490,6 +576,8 @@ object GltfCloudExporter {
                         put("finishName", JSONObject.NULL)
                     }
                     put("materialClass", materialClassOf(finish, part.isGlass))
+                    // v1.5 — per-element texture seed (see partFinishJson).
+                    put("textureSeed", part.textureSeed)
                 })
             })
         }
@@ -539,6 +627,27 @@ object GltfCloudExporter {
             })
             put("cutawayOmittedWalls", JSONArray().apply {
                 for (id in cutawayWallIds) put(id)
+            })
+            // Pre-export validation (ExportValidator): what the
+            // validator found before this export, so the Blender side
+            // can see it. The only extras addition over v1.4 — nodes
+            // and materials are byte-identical otherwise.
+            put("validation", JSONObject().apply {
+                put("issueCount", validationIssues.size)
+                put("confirmedWithWarnings", exportConfirmedWithWarnings)
+                put("categories", JSONArray().apply {
+                    for (category in validationIssues.map { it.category.name }.distinct().sorted()) put(category)
+                })
+                put("issues", JSONArray().apply {
+                    for (issue in validationIssues) {
+                        put(JSONObject().apply {
+                            put("category", issue.category.name)
+                            put("label", issue.label)
+                            put("messageEn", issue.messageEn)
+                            put("fixable", issue.fixable)
+                        })
+                    }
+                })
             })
             // v1.3 — fine-detail summary so the render side can verify
             // the export without counting nodes by hand.

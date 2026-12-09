@@ -471,7 +471,7 @@ class GltfCloudExportTest {
         assertTrue(names.any { it.startsWith("wall_west:") })
         // The cutaway is recorded in extras.
         val extras = doc.getJSONObject("extras")
-        assertEquals("1.4", extras.getString("exporterVersion"))
+        assertEquals("1.5", extras.getString("exporterVersion"))
         val omitted = extras.getJSONArray("cutawayOmittedWalls")
         assertEquals(1, omitted.length())
         assertEquals("wall_south", omitted.getString(0))
@@ -563,10 +563,10 @@ class GltfCloudExportTest {
     }
 
     @Test
-    fun exporterVersionIs1_4() {
+    fun exporterVersionIs1_5() {
         val doc = export(sampleProject())
-        assertEquals("1.4", doc.getJSONObject("extras").getString("exporterVersion"))
-        assertEquals("1.4", GltfCloudExporter.EXPORTER_VERSION)
+        assertEquals("1.5", doc.getJSONObject("extras").getString("exporterVersion"))
+        assertEquals("1.5", GltfCloudExporter.EXPORTER_VERSION)
     }
 
     @Test

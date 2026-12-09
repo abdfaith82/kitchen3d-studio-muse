@@ -206,7 +206,11 @@ class PhotorealSlice3Test {
             listOf(element("cab1", KitchenElementType.BASE_SINGLE_DOOR)),
             42f, 55f, quality = PhotorealQuality.HIGH,
         )
-        assertTrue(scene.parts.none { it.isGlass })
+        // Realism fix (b): the room's north window now carries its own
+        // real glass pane at HIGH — that is the only glass allowed
+        // here; no glass-front *element* is in this scene.
+        assertTrue(scene.parts.none { it.isGlass && !it.label.contains(":window-glass-") })
+        assertTrue(scene.parts.any { it.label.contains(":window-glass-") && it.isGlass })
         assertTrue(scene.parts.isNotEmpty())
     }
 }

@@ -193,15 +193,26 @@ fun settingsForQuality(quality: PhotorealQuality): PhotorealViewSettings = when 
 }
 
 /**
- * Phase F Slice 3 — tier gating for real glass and the glossy
- * clear-coat. LOW is exactly the Phase B look (bright glossy glass
- * fronts, no clear-coat); MEDIUM/HIGH get the transmission-glass
- * material and clear-coated floor/countertop. Mirrors
- * GltfModelRegistry.detailedPartsEnabled — same tiers, same rule.
+ * Realism fixes — tier gating for the new detail assemblies. Mirrors
+ * [glassEnabled] / [glossEnabled]: LOW is exactly the Phase B look
+ * (plain boxes, no extra parts); MEDIUM/HIGH add the drawer fronts,
+ * the sink basin and the lit niche interiors; HIGH alone adds the
+ * window's exterior sky glow and the niche's second (bounce) light.
+ * The window frame + glass pane are NOT gated here — they exist at
+ * every tier (see [FilamentLiveSceneMapper.windowParts]); only the
+ * glass's real transparency follows [glassEnabled].
  */
-fun glassEnabled(quality: PhotorealQuality): Boolean = quality != PhotorealQuality.LOW
+fun drawerDetailEnabled(quality: PhotorealQuality): Boolean = quality != PhotorealQuality.LOW
 
-fun glossEnabled(quality: PhotorealQuality): Boolean = quality != PhotorealQuality.LOW
+fun sinkBasinEnabled(quality: PhotorealQuality): Boolean = quality != PhotorealQuality.LOW
+
+fun nicheDetailEnabled(quality: PhotorealQuality): Boolean = quality != PhotorealQuality.LOW
+
+/** HIGH-only exterior sky glow behind the window glass. */
+fun windowExteriorGlowEnabled(quality: PhotorealQuality): Boolean = quality == PhotorealQuality.HIGH
+
+/** HIGH-only second (bounce) light strip inside each niche cell. */
+fun nicheSecondLightEnabled(quality: PhotorealQuality): Boolean = quality == PhotorealQuality.HIGH
 
 /**
  * Phase F Slice 4 — DOF is really on only when the tier supports it

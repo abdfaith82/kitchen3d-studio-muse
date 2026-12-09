@@ -9,8 +9,10 @@ import com.example.domain.model.ElementCategory
 import com.example.domain.model.KitchenElement
 import com.example.domain.model.KitchenElementType
 import com.example.domain.model.MaterialFinish
+import com.example.domain.model.OpeningType
 import com.example.domain.model.RoomStructure
 import com.example.domain.model.Wall
+import com.example.domain.model.WallOpening
 import com.example.domain.model.WallSide
 import kotlin.math.abs
 import kotlin.math.cos
@@ -118,6 +120,22 @@ data class LivePart(
      * (tests) — never for parts from [buildSceneParts].
      */
     val finish: MaterialFinish? = null,
+    /**
+     * Realism fix (a) — per-element texture seed: a deterministic
+     * hash of the source element id ([ProceduralTexture.seedForId]),
+     * set by [partFromFinish]. Adjacent oak cabinets get different
+     * seeds so the same Perlin tile does not repeat door to door.
+     * 0 = legacy shared texture (hand-built parts, tests). The seed
+     * only changes what the eye sees once the texture is generated
+     * with it: the live renderer must pass it to
+     * [ProceduralTexture.generateBaseColorTexture] /
+     * [ProceduralTexture.generateRoughnessTexture] and key the cached
+     * texture by it (WOOD/MARBLE only), and the cloud driver must
+     * offset its wood sampling by it — neither consumer is in this
+     * file, so until they read it the seed is carried, not yet
+     * applied. See the realism report for the follow-up.
+     */
+    val textureSeed: Int = 0,
 )
 
 enum class LiveLightKind { SUN, LED }
@@ -301,6 +319,88 @@ object FilamentLiveSceneMapper {
     /** Cloud-export v1.3 — oven glass inset panel thickness. */
     const val OVEN_GLASS_THICKNESS_MM: Float = 8f
 
+    /**
+     * Realism fixes — drawer fronts (c): applied panels on the flat
+     * door, 6 mm proud, with a 10 mm gap between fronts and an 8 mm
+     * margin around the bank, so a 4-drawer unit reads as four fronts
+     * instead of one flat door. The flat door stays as the backing —
+     * the gaps show it, which is what reads as the panel line.
+     */
+    const val DRAWER_FRONT_GAP_MM: Float = 10f
+    const val DRAWER_FRONT_MARGIN_MM: Float = 8f
+    const val DRAWER_FRONT_THICKNESS_MM: Float = 6f
+
+    /**
+     * Realism fixes — sink basin (d): the basin rim sits on the
+     * countertop (a true cutout would need the LOW export slab split,
+     * which the exporter cannot remove — see [sinkBasinParts]); the
+     * inner bottom sits 2 mm below the rim top, so the darker inset
+     * reads as a recess from above. Basin depth is faked by the step,
+     * not by a hole — documented, not hidden.
+     */
+    const val SINK_BASIN_DEPTH_MM: Float = 8f
+    const val SINK_BASIN_INNER_DROP_MM: Float = 2f
+
+    /**
+     * Realism fixes — window (b): 60 mm frame border around the
+     * opening, 10 mm proud of each wall face; 8 mm glass pane in the
+     * wall plane; HIGH-only sky-glow plane 30 mm outside the outer
+     * wall face.
+     */
+    const val WINDOW_FRAME_WIDTH_MM: Float = 60f
+    const val WINDOW_FRAME_PROUD_MM: Float = 10f
+    const val WINDOW_GLASS_THICKNESS_MM: Float = 8f
+    const val WINDOW_SKY_OFFSET_MM: Float = 30f
+
+    /**
+     * Realism fixes — sink basin finishes (d): darker stainless than
+     * the catalogue steel, so the basin reads as a recess against the
+     * black-granite countertop; the inner bottom is darker still.
+     * Both are METAL, so the cloud export classes them "metal".
+     */
+    val SINK_BASIN_FINISH: MaterialFinish = MaterialFinish(
+        id = "live_sink_basin",
+        name = "حوض ستانلس غامق (عرض حي)",
+        category = com.example.domain.model.FinishCategory.METAL,
+        colorHex = 0xFF6B7683,
+        roughness = 0.35f,
+        metallic = 0.85f,
+    )
+    val SINK_BASIN_INNER_FINISH: MaterialFinish = MaterialFinish(
+        id = "live_sink_basin_inner",
+        name = "قاع حوض غامق (عرض حي)",
+        category = com.example.domain.model.FinishCategory.METAL,
+        colorHex = 0xFF39424D,
+        roughness = 0.45f,
+        metallic = 0.70f,
+    )
+
+    /**
+     * Realism fixes — window sky glow (b, HIGH only): a pale sky-blue
+     * emissive plane outside the window. Softer than the LED strips
+     * (no bloom blow-out, just a bright backdrop instead of a flat
+     * grey-green rectangle). The pane itself is the glass material
+     * ([GLASS_FRONT_FINISH], roughness 0.05 — inside the v2.0 test
+     * rule [0.04, 1.0]).
+     */
+    val WINDOW_SKY_FINISH: MaterialFinish = MaterialFinish(
+        id = "live_window_sky",
+        name = "سماء خارج النافذة (عرض حي)",
+        category = com.example.domain.model.FinishCategory.SOLID_COLOR,
+        colorHex = 0xFFBFD9E8,
+        roughness = 1.0f,
+        metallic = 0.0f,
+    )
+    val WINDOW_SKY_EMISSIVE: FloatArray = floatArrayOf(1.1f, 1.35f, 1.6f)
+
+    /**
+     * Realism fixes — niche bounce light (e, HIGH only): a dimmer
+     * warm strip at the bottom of each niche cell, the second light
+     * bounce. Half the main strip's HDR values, so it lifts the cell
+     * without a second bloom source.
+     */
+    val NICHE_BOUNCE_EMISSIVE: FloatArray = floatArrayOf(1.2f, 1.0f, 0.7f)
+
     /** Cloud-export v1.3 — cooktop burner disc: 180 mm square, 6 mm thick. */
     const val BURNER_SIZE_MM: Float = 180f
     const val BURNER_THICKNESS_MM: Float = 6f
@@ -390,6 +490,11 @@ object FilamentLiveSceneMapper {
         val models = ArrayList<LiveModel>()
         parts.add(mapFloor(room, quality))
         parts.addAll(mapWalls(room))
+        // Realism fix (b) — the window is a hole in the wall segments;
+        // the frame + glass pane fill it at every tier (the pane is
+        // real transmission glass on MEDIUM/HIGH, a glossy pane on
+        // LOW), so the export gets it too via this LOW build.
+        parts.addAll(windowParts(room, quality))
         if (includeCeiling) parts.add(mapCeiling(room))
         for (element in elements) {
             parts.addAll(mapElement(element, quality, chandelierDetailsAtLow))
@@ -809,6 +914,13 @@ object FilamentLiveSceneMapper {
         parts.addAll(chandelierDetailParts(element, quality, chandelierDetailsAtLow))
         parts.addAll(ceilingPanelDetailParts(element, quality))
         parts.addAll(faucetParts(element, quality))
+        // Realism fixes — each helper returns emptyList() when its
+        // type or tier does not apply, so the dispatch stays flat.
+        // The same helpers run at HIGH inside [fineDetailParts], which
+        // is how the LOW-built cloud export gets them.
+        parts.addAll(drawerFrontParts(element, quality))
+        parts.addAll(sinkBasinParts(element, quality))
+        parts.addAll(nicheDetailParts(element, quality))
         return parts
     }
 
@@ -1193,6 +1305,358 @@ object FilamentLiveSceneMapper {
     }
 
     /**
+     * Realism fix (c) — drawer fronts (MEDIUM/HIGH): applied panels
+     * on the flat door, one per drawer, in the element's own finish.
+     * The count comes from the type; a [KitchenElement.customDivisionsCount]
+     * of 2+ overrides it. The flat door stays as the backing, so the
+     * 10 mm gaps between the applied panels read as panel lines — and
+     * the export, which keeps its LOW flat door and adds these via
+     * [fineDetailParts], shows the same fronts. Single-front pullouts
+     * need no division and get nothing.
+     */
+    fun drawerFrontCount(element: KitchenElement): Int {
+        if (element.customDivisionsCount >= 2) return element.customDivisionsCount
+        return when (element.type) {
+            KitchenElementType.BASE_2_DEEP_DRAWERS -> 2
+            KitchenElementType.BASE_3_DRAWERS,
+            KitchenElementType.BASE_3_DRAWERS_90 -> 3
+            KitchenElementType.BASE_4_DRAWERS -> 4
+            KitchenElementType.BASE_MICROWAVE_DRAWER_60 -> 2
+            else -> 0
+        }
+    }
+
+    fun drawerFrontParts(element: KitchenElement, quality: PhotorealQuality): List<LivePart> {
+        if (!drawerDetailEnabled(quality)) return emptyList()
+        if (element.type !in DRAWER_TYPES) return emptyList()
+        if (element.type.category !in CABINET_CATEGORIES) return emptyList()
+        if (CornerCabinetGeometry.wingBoxes(element) != null) return emptyList()
+        val count = drawerFrontCount(element)
+        if (count < 2) return emptyList()
+        val w = element.dimensions.x
+        val h = element.dimensions.y
+        val d = element.dimensions.z
+        if (w - 30f < 100f || h - 40f < 100f) return emptyList()
+        val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
+        val frontDir = Vector3(sin(theta), 0f, cos(theta))
+        // The flat door spans y+20..y+h-20 and its front face is at
+        // d/2+18; the applied fronts sit 6 mm proud of that face.
+        val panelW = w - 30f - DRAWER_FRONT_MARGIN_MM * 2f
+        val totalH = h - 40f - DRAWER_FRONT_MARGIN_MM * 2f
+        val frontH = (totalH - (count - 1) * DRAWER_FRONT_GAP_MM) / count
+        if (frontH < 50f) return emptyList()
+        val parts = ArrayList<LivePart>()
+        for (i in 0 until count) {
+            val yMm = element.position.y + 20f + DRAWER_FRONT_MARGIN_MM + frontH * 0.5f +
+                i * (frontH + DRAWER_FRONT_GAP_MM)
+            val centerMm = Vector3(element.position.x, yMm, element.position.z) +
+                (frontDir * (d * 0.5f + DOOR_PANEL_THICKNESS_MM + DRAWER_FRONT_THICKNESS_MM * 0.5f))
+            parts.add(
+                partFromFinish(
+                    element.material,
+                    centerMm,
+                    Vector3(panelW, frontH, DRAWER_FRONT_THICKNESS_MM),
+                    element.rotationY,
+                    true,
+                    true,
+                    "${element.id}:drawer-front-$i",
+                )
+            )
+        }
+        return parts
+    }
+
+    /**
+     * Realism fix (d) — sink basin (MEDIUM/HIGH): a dark-stainless
+     * rim on the countertop with a darker inner bottom 2 mm below the
+     * rim top, so the basin reads as a recess from above. Only for
+     * the three sink types — never invented where no sink exists.
+     * A true cutout is impossible here without splitting the
+     * countertop slab: the slab is emitted at LOW by [mapElement]
+     * and the export cannot remove it, so a basin box sunk below the
+     * slab would be invisible. The inset-on-top is the same visual
+     * language as the cooktop burner plates ([cooktopBurnerParts]).
+     */
+    fun sinkBasinParts(element: KitchenElement, quality: PhotorealQuality): List<LivePart> {
+        if (!sinkBasinEnabled(quality)) return emptyList()
+        if (element.type != KitchenElementType.BASE_SINK_UNIT &&
+            element.type != KitchenElementType.BASE_SINK_VENTED_100 &&
+            element.type != KitchenElementType.BASE_CORNER_SINK_105
+        ) return emptyList()
+        val w = element.dimensions.x
+        val h = element.dimensions.y
+        val d = element.dimensions.z
+        val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
+        val frontDir = Vector3(sin(theta), 0f, cos(theta))
+        val topY = element.position.y + h +
+            if (element.countertopMaterial != null) COUNTERTOP_THICKNESS_MM else 0f
+        // Slightly toward the back, under the faucet spout.
+        val centerMm = Vector3(element.position.x, topY, element.position.z) -
+            (frontDir * (d * 0.08f))
+        val parts = ArrayList<LivePart>()
+        parts.add(
+            partFromFinish(
+                SINK_BASIN_FINISH,
+                centerMm + Vector3(0f, SINK_BASIN_DEPTH_MM * 0.5f, 0f),
+                Vector3(w * 0.60f, SINK_BASIN_DEPTH_MM, d * 0.55f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:sink-basin",
+            )
+        )
+        parts.add(
+            partFromFinish(
+                SINK_BASIN_INNER_FINISH,
+                centerMm + Vector3(0f, (SINK_BASIN_DEPTH_MM - SINK_BASIN_INNER_DROP_MM) * 0.5f, 0f),
+                Vector3(w * 0.48f, SINK_BASIN_DEPTH_MM - SINK_BASIN_INNER_DROP_MM, d * 0.43f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:sink-basin-bottom",
+            )
+        )
+        return parts
+    }
+
+    /**
+     * Realism fix (e) — niche interiors (MEDIUM/HIGH): the glass
+     * door is transparent on MEDIUM/HIGH, but behind it the carcass
+     * front was a flat dark face, so niches read as black holes. The
+     * interior is built on the carcass front face, inside the 18 mm
+     * glass-door slab zone: a pale ivory back panel (the interior
+     * face, lit instead of dark), divider bars forming the cells, and
+     * one warm emissive LED strip per cell (the light contribution,
+     * reusing [LED_STRIP_FINISH] / [LED_STRIP_EMISSIVE]). HIGH adds a
+     * second, dimmer strip at the bottom of each cell (the bounce).
+     *
+     * Box-world limit, documented: shelves cannot protrude through
+     * the glass door, so vitrine shelves are edge strips on the back
+     * panel, not protruding boards — they read as shelf fronts
+     * through the glass, which is all a unit-cube scene can carry.
+     */
+    fun nicheDetailParts(element: KitchenElement, quality: PhotorealQuality): List<LivePart> {
+        if (!nicheDetailEnabled(quality)) return emptyList()
+        return when (element.type) {
+            KitchenElementType.TALL_NICHE_DISPLAY_COLUMN -> nicheColumnParts(element, quality)
+            KitchenElementType.PENINSULA_LIT_NICHES -> peninsulaNicheParts(element, quality)
+            KitchenElementType.TALL_GLASS_VITRINE_LED,
+            KitchenElementType.TALL_DOUBLE_VITRINE_LED -> vitrineInteriorParts(element, quality)
+            else -> emptyList()
+        }
+    }
+
+    /**
+     * One horizontal niche LED strip: 8 mm tall, 8 mm deep, centred
+     * 10 mm proud of the carcass front face (6..14 mm — inside the
+     * 18 mm glass-door slab). It never casts shadows: it IS a light
+     * source, and the matching illumination comes from [mapLeds] /
+     * the bloom on its HDR emissive.
+     */
+    private fun nicheLedStrip(
+        centerMm: Vector3,
+        widthMm: Float,
+        rotationYDeg: Float,
+        label: String,
+        emissive: FloatArray,
+    ): LivePart {
+        return partFromFinish(
+            LED_STRIP_FINISH,
+            centerMm,
+            Vector3(widthMm, LED_STRIP_HEIGHT_MM, 8f),
+            rotationYDeg,
+            false,
+            true,
+            label,
+            emissive = emissive,
+        )
+    }
+
+    private fun nicheColumnParts(element: KitchenElement, quality: PhotorealQuality): List<LivePart> {
+        val parts = ArrayList<LivePart>()
+        val w = element.dimensions.x
+        val h = element.dimensions.y
+        val d = element.dimensions.z
+        val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
+        val frontDir = Vector3(sin(theta), 0f, cos(theta))
+        // Ivory back panel: 6 mm proud of the carcass face (0..6 mm).
+        parts.add(
+            partFromFinish(
+                MaterialFinish.WALL_WARM_IVORY,
+                Vector3(element.position.x, element.position.y + h * 0.5f, element.position.z) +
+                    (frontDir * (d * 0.5f + 3f)),
+                Vector3(w - 60f, h - 80f, 6f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:niche-back",
+            )
+        )
+        // 4 cells over y+40..y+h-40; dividers proud of the back panel (6..12 mm).
+        val cellH = (h - 80f) / 4f
+        for (i in 1..3) {
+            val yMm = element.position.y + 40f + cellH * i
+            parts.add(
+                partFromFinish(
+                    element.material,
+                    Vector3(element.position.x, yMm, element.position.z) +
+                        (frontDir * (d * 0.5f + 9f)),
+                    Vector3(w - 60f, 30f, 6f),
+                    element.rotationY,
+                    true,
+                    true,
+                    "${element.id}:niche-divider-$i",
+                )
+            )
+        }
+        for (cell in 0 until 4) {
+            val cellTop = element.position.y + 40f + cellH * (cell + 1)
+            val cellBottom = element.position.y + 40f + cellH * cell
+            val stripCenter = Vector3(element.position.x, cellTop - 14f, element.position.z) +
+                (frontDir * (d * 0.5f + 10f))
+            parts.add(
+                nicheLedStrip(stripCenter, w - 120f, element.rotationY, "${element.id}:niche-led-$cell", LED_STRIP_EMISSIVE)
+            )
+            if (nicheSecondLightEnabled(quality)) {
+                val bounceCenter = Vector3(element.position.x, cellBottom + 14f, element.position.z) +
+                    (frontDir * (d * 0.5f + 10f))
+                parts.add(
+                    nicheLedStrip(bounceCenter, w - 120f, element.rotationY, "${element.id}:niche-led-bounce-$cell", NICHE_BOUNCE_EMISSIVE)
+                )
+            }
+        }
+        return parts
+    }
+
+    private fun peninsulaNicheParts(element: KitchenElement, quality: PhotorealQuality): List<LivePart> {
+        val parts = ArrayList<LivePart>()
+        val w = element.dimensions.x
+        val h = element.dimensions.y
+        val d = element.dimensions.z
+        val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
+        val frontDir = Vector3(sin(theta), 0f, cos(theta))
+        val rightDir = Vector3(cos(theta), 0f, -sin(theta))
+        parts.add(
+            partFromFinish(
+                MaterialFinish.WALL_WARM_IVORY,
+                Vector3(element.position.x, element.position.y + h * 0.5f, element.position.z) +
+                    (frontDir * (d * 0.5f + 3f)),
+                Vector3(w - 60f, h - 80f, 6f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:niche-back",
+            )
+        )
+        // 3 cells across the width; vertical dividers proud of the back panel.
+        val cellW = (w - 60f) / 3f
+        for (i in 1..2) {
+            val xOff = -(w - 60f) * 0.5f + cellW * i
+            parts.add(
+                partFromFinish(
+                    element.material,
+                    Vector3(element.position.x, element.position.y + h * 0.5f, element.position.z) +
+                        (rightDir * xOff) + (frontDir * (d * 0.5f + 9f)),
+                    Vector3(30f, h - 80f, 6f),
+                    element.rotationY,
+                    true,
+                    true,
+                    "${element.id}:niche-divider-$i",
+                )
+            )
+        }
+        for (cell in 0 until 3) {
+            val xOff = -(w - 60f) * 0.5f + cellW * (cell + 0.5f)
+            val stripCenter = Vector3(element.position.x, element.position.y + h - 40f - 14f, element.position.z) +
+                (rightDir * xOff) + (frontDir * (d * 0.5f + 10f))
+            parts.add(
+                nicheLedStrip(stripCenter, cellW - 40f, element.rotationY, "${element.id}:niche-led-$cell", LED_STRIP_EMISSIVE)
+            )
+            if (nicheSecondLightEnabled(quality)) {
+                val bounceCenter = Vector3(element.position.x, element.position.y + 40f + 14f, element.position.z) +
+                    (rightDir * xOff) + (frontDir * (d * 0.5f + 10f))
+                parts.add(
+                    nicheLedStrip(bounceCenter, cellW - 40f, element.rotationY, "${element.id}:niche-led-bounce-$cell", NICHE_BOUNCE_EMISSIVE)
+                )
+            }
+        }
+        return parts
+    }
+
+    private fun vitrineInteriorParts(element: KitchenElement, quality: PhotorealQuality): List<LivePart> {
+        val parts = ArrayList<LivePart>()
+        val w = element.dimensions.x
+        val h = element.dimensions.y
+        val d = element.dimensions.z
+        val theta = Math.toRadians(element.rotationY.toDouble()).toFloat()
+        val frontDir = Vector3(sin(theta), 0f, cos(theta))
+        val rightDir = Vector3(cos(theta), 0f, -sin(theta))
+        parts.add(
+            partFromFinish(
+                MaterialFinish.WALL_WARM_IVORY,
+                Vector3(element.position.x, element.position.y + h * 0.5f, element.position.z) +
+                    (frontDir * (d * 0.5f + 3f)),
+                Vector3(w - 60f, h - 80f, 6f),
+                element.rotationY,
+                true,
+                true,
+                "${element.id}:niche-back",
+            )
+        )
+        // Shelf edge strips (see [nicheDetailParts] for why they do
+        // not protrude): three horizontal oak bars on the back panel.
+        for ((index, fraction) in listOf(0 to 0.28f, 1 to 0.52f, 2 to 0.76f)) {
+            parts.add(
+                partFromFinish(
+                    element.material,
+                    Vector3(element.position.x, element.position.y + h * fraction, element.position.z) +
+                        (frontDir * (d * 0.5f + 9f)),
+                    Vector3(w - 60f, 24f, 6f),
+                    element.rotationY,
+                    true,
+                    true,
+                    "${element.id}:vitrine-shelf-$index",
+                )
+            )
+        }
+        // Vertical LED strip down the right interior side; HIGH adds
+        // the left side too.
+        val stripY = element.position.y + h * 0.5f
+        val stripH = h - 120f
+        val rightCenter = Vector3(element.position.x, stripY, element.position.z) +
+            (rightDir * (w * 0.5f - 50f)) + (frontDir * (d * 0.5f + 10f))
+        parts.add(
+            partFromFinish(
+                LED_STRIP_FINISH,
+                rightCenter,
+                Vector3(12f, stripH, 8f),
+                element.rotationY,
+                false,
+                true,
+                "${element.id}:vitrine-led",
+                emissive = LED_STRIP_EMISSIVE,
+            )
+        )
+        if (nicheSecondLightEnabled(quality)) {
+            val leftCenter = Vector3(element.position.x, stripY, element.position.z) +
+                (rightDir * -(w * 0.5f - 50f)) + (frontDir * (d * 0.5f + 10f))
+            parts.add(
+                partFromFinish(
+                    LED_STRIP_FINISH,
+                    leftCenter,
+                    Vector3(12f, stripH, 8f),
+                    element.rotationY,
+                    false,
+                    true,
+                    "${element.id}:vitrine-led-2",
+                    emissive = LED_STRIP_EMISSIVE,
+                )
+            )
+        }
+        return parts
+    }
+
+    /**
      * Cloud-export v1.3 — the MEDIUM/HIGH appliance + fixture detail
      * assemblies for one element, at HIGH tier, WITHOUT the carcass /
      * door / countertop boxes [mapElement] already emits at LOW: the
@@ -1202,6 +1666,13 @@ object FilamentLiveSceneMapper {
      * detail the live view shows on HIGH, while the LOW boxes — and
      * the v1.1/v1.2 export contract — stay untouched. Each helper
      * returns emptyList() when its type or tier does not apply.
+     *
+     * Realism fixes — the same rule extends to the drawer fronts
+     * ([drawerFrontParts]), the sink basin ([sinkBasinParts]) and the
+     * lit niche interiors ([nicheDetailParts]): all three are
+     * MEDIUM+ in the live view, so they ride into the export here at
+     * HIGH. The window frame + glass do NOT ride here — they are
+     * already in the LOW build via [windowParts] in [buildSceneParts].
      */
     fun fineDetailParts(element: KitchenElement): List<LivePart> {
         val parts = ArrayList<LivePart>()
@@ -1210,6 +1681,9 @@ object FilamentLiveSceneMapper {
         parts.addAll(chandelierDetailParts(element, PhotorealQuality.HIGH))
         parts.addAll(ceilingPanelDetailParts(element, PhotorealQuality.HIGH))
         parts.addAll(faucetParts(element, PhotorealQuality.HIGH))
+        parts.addAll(drawerFrontParts(element, PhotorealQuality.HIGH))
+        parts.addAll(sinkBasinParts(element, PhotorealQuality.HIGH))
+        parts.addAll(nicheDetailParts(element, PhotorealQuality.HIGH))
         return parts
     }
 
@@ -1587,6 +2061,138 @@ object FilamentLiveSceneMapper {
         return runs
     }
 
+    /**
+     * Realism fix (b) — window depth, at every tier: the wall
+     * segments leave a bare hole, so a window read as a flat
+     * grey-green rectangle. Each WINDOW opening (doors are skipped)
+     * gets a 60 mm frame border proud of both wall faces, a single
+     * 8 mm glass pane in the wall plane — real transmission glass on
+     * MEDIUM/HIGH ([glassEnabled]), a glossy pale pane on LOW — and,
+     * on HIGH only, a pale emissive sky plane outside the wall, the
+     * exterior light contribution instead of a flat backdrop. The
+     * glass never casts shadows: the sun-through-window model needs
+     * the sun to pass through it. Labels start with the wall id, so
+     * the exporter's cutaway drops a cutaway wall's window with it.
+     * Called from [buildSceneParts], so the LOW cloud export gets
+     * the frame + pane too (the exporter classes the pane "glass" by
+     * its finish id, and the frame "painted").
+     */
+    fun windowParts(room: RoomStructure, quality: PhotorealQuality = PhotorealQuality.LOW): List<LivePart> {
+        val parts = ArrayList<LivePart>()
+        for (wall in room.walls) {
+            if (!wall.isEnabled) continue
+            for (opening in wall.openings) {
+                if (opening.type != OpeningType.WINDOW) continue
+                parts.addAll(windowOpeningParts(room, wall, opening, quality))
+            }
+        }
+        return parts
+    }
+
+    private fun windowOpeningParts(
+        room: RoomStructure,
+        wall: Wall,
+        opening: WallOpening,
+        quality: PhotorealQuality,
+    ): List<LivePart> {
+        val w = opening.widthMm
+        val h = opening.heightMm
+        if (w <= 0f || h <= 0f) return emptyList()
+        val t = wall.thicknessMm
+        val off = opening.offsetMm
+        val sill = opening.sillHeightMm
+        val parts = ArrayList<LivePart>()
+        // Local helpers, declared before use: map an along-wall
+        // coordinate to a world centre, and an (along, y, normal)
+        // size triple to a world size. NORTH/SOUTH run along X,
+        // WEST/EAST along Z; `normal` is the offset from the wall's
+        // centre plane (0 = in the wall, negative = toward the
+        // room's north/west outside).
+        fun centerFor(along: Float, y: Float, normal: Float): Vector3 = when (wall.side) {
+            WallSide.NORTH -> Vector3(along, y, -t * 0.5f + normal)
+            WallSide.SOUTH -> Vector3(along, y, room.depthMm + t * 0.5f + normal)
+            WallSide.WEST -> Vector3(-t * 0.5f + normal, y, along)
+            WallSide.EAST -> Vector3(room.widthMm + t * 0.5f + normal, y, along)
+        }
+        fun sizeFor(alongSize: Float, ySize: Float, thick: Float): Vector3 = when (wall.side) {
+            WallSide.NORTH, WallSide.SOUTH -> Vector3(alongSize, ySize, thick)
+            WallSide.WEST, WallSide.EAST -> Vector3(thick, ySize, alongSize)
+        }
+        val frameThick = t + WINDOW_FRAME_PROUD_MM * 2f
+        val frameLabel = "${wall.id}:window-frame-${opening.id}"
+        // Sill + head: clamped to the wall length, so a window near a
+        // corner does not grow a frame past the room corner.
+        val sillStart = maxOf(0f, off - WINDOW_FRAME_WIDTH_MM)
+        val sillEnd = minOf(wall.lengthMm, off + w + WINDOW_FRAME_WIDTH_MM)
+        if (sillEnd > sillStart) {
+            val railSize = sizeFor(sillEnd - sillStart, WINDOW_FRAME_WIDTH_MM, frameThick)
+            val railCenterY = sill - WINDOW_FRAME_WIDTH_MM * 0.5f
+            parts.add(
+                partFromFinish(
+                    MaterialFinish.WHITE_HIGH_GLOSS,
+                    centerFor((sillStart + sillEnd) * 0.5f, railCenterY, 0f),
+                    railSize, 0f, true, true, "$frameLabel-sill",
+                )
+            )
+            parts.add(
+                partFromFinish(
+                    MaterialFinish.WHITE_HIGH_GLOSS,
+                    centerFor((sillStart + sillEnd) * 0.5f, sill + h + WINDOW_FRAME_WIDTH_MM * 0.5f, 0f),
+                    railSize, 0f, true, true, "$frameLabel-head",
+                )
+            )
+        }
+        // Jambs: skipped when the opening touches a corner (the frame
+        // merges into the corner instead of sticking out past it).
+        if (off >= WINDOW_FRAME_WIDTH_MM) {
+            parts.add(
+                partFromFinish(
+                    MaterialFinish.WHITE_HIGH_GLOSS,
+                    centerFor(off - WINDOW_FRAME_WIDTH_MM * 0.5f, sill + h * 0.5f, 0f),
+                    sizeFor(WINDOW_FRAME_WIDTH_MM, h, frameThick),
+                    0f, true, true, "$frameLabel-jamb-l",
+                )
+            )
+        }
+        if (off + w + WINDOW_FRAME_WIDTH_MM <= wall.lengthMm) {
+            parts.add(
+                partFromFinish(
+                    MaterialFinish.WHITE_HIGH_GLOSS,
+                    centerFor(off + w + WINDOW_FRAME_WIDTH_MM * 0.5f, sill + h * 0.5f, 0f),
+                    sizeFor(WINDOW_FRAME_WIDTH_MM, h, frameThick),
+                    0f, true, true, "$frameLabel-jamb-r",
+                )
+            )
+        }
+        // Glass pane: roughness 0.05 (GLASS_FRONT_FINISH — inside the
+        // v2.0 test rule [0.04, 1.0]), real transmission glass on
+        // MEDIUM/HIGH, glossy pane on LOW; never shadow-casting.
+        parts.add(
+            partFromFinish(
+                GLASS_FRONT_FINISH,
+                centerFor(off + w * 0.5f, sill + h * 0.5f, 0f),
+                sizeFor(w, h, WINDOW_GLASS_THICKNESS_MM),
+                0f, false, true, "${wall.id}:window-glass-${opening.id}",
+                isGlass = glassEnabled(quality),
+            )
+        )
+        // HIGH-only exterior sky glow, just outside the outer face.
+        if (windowExteriorGlowEnabled(quality)) {
+            val outward = if (wall.side == WallSide.NORTH || wall.side == WallSide.WEST) -1f else 1f
+            val skyNormal = outward * (t * 0.5f + WINDOW_SKY_OFFSET_MM + WINDOW_GLASS_THICKNESS_MM * 0.5f)
+            parts.add(
+                partFromFinish(
+                    WINDOW_SKY_FINISH,
+                    centerFor(off + w * 0.5f, sill + h * 0.5f, skyNormal),
+                    sizeFor(w, h, WINDOW_GLASS_THICKNESS_MM),
+                    0f, false, false, "${wall.id}:window-sky-${opening.id}",
+                    emissive = WINDOW_SKY_EMISSIVE,
+                )
+            )
+        }
+        return parts
+    }
+
     // -- Lights -----------------------------------------------------------------
 
     /**
@@ -1761,6 +2367,12 @@ object FilamentLiveSceneMapper {
             isGlass = isGlass,
             clearCoat = clearCoat.coerceIn(0f, 1f),
             finish = finish,
+            // Realism fix (a): one seed per source element, so the
+            // same oak finish does not tile identically on adjacent
+            // cabinets. The label's element id is everything before
+            // the first ':' ("cab1:door-stile-l" -> "cab1"); labels
+            // without an id ("ceiling-tray") hash as themselves.
+            textureSeed = ProceduralTexture.seedForId(label.substringBefore(':')),
         )
     }
 

@@ -57,6 +57,29 @@ object ProceduralTexture {
     // -- Noise core -----------------------------------------------------------
 
     /**
+     * Realism fix (a) — deterministic per-element texture seed.
+     *
+     * The Phase C royal render showed every oak door with the same
+     * vertical stripe tiling: one 500 mm texture tile per part, the
+     * same seed everywhere. A seed derived from the element id (FNV-1a,
+     * stable across runs and platforms — never [String.hashCode], whose
+     * algorithm is an implementation detail) offsets the Perlin
+     * sampling per element, so adjacent cabinets read as different
+     * boards. Never random per frame: the same id always gives the
+     * same seed. 0 is reserved for "legacy / no offset" and never
+     * returned.
+     */
+    fun seedForId(id: String): Int {
+        var h = 0x811c9dc5.toInt()
+        for (ch in id) {
+            h = h xor ch.code
+            h *= 0x01000193.toInt()
+        }
+        val seed = h and 0x7FFFFFFF
+        return if (seed == 0) 1 else seed
+    }
+
+    /**
      * Deterministic 0..1 hash of an integer lattice point. Integer
      * arithmetic wraps, but the output never repeats on any scale a
      * kitchen can reach (no period below 2^31 lattice steps).
@@ -201,12 +224,20 @@ object ProceduralTexture {
      * RGBA modulation texture for [finish], one tile per metre. The same
      * noise functions as the exporter, sampled at (u * 1000 mm,
      * v * 1000 mm), so the live view and the 4K export agree on grain.
+     *
+     * Realism fix (a): [seed] is a per-element offset (see
+     * [seedForId], carried on the part as `textureSeed`); 0 is the
+     * legacy shared texture, byte-identical to the unseeded call.
+     * Only WOOD and MARBLE honour the offset — the two kinds whose
+     * tiling repeats visibly door to door; other kinds ignore it so a
+     * renderer that keys textures by seed does not multiply textures
+     * for finishes that never repeat.
      */
-    fun generateBaseColorTexture(finish: MaterialFinish, size: Int = TEXTURE_SIZE_PX): ByteArray =
-        generateBaseColorTexture(textureKindForFinish(finish), finish, size)
+    fun generateBaseColorTexture(finish: MaterialFinish, size: Int = TEXTURE_SIZE_PX, seed: Int = 0): ByteArray =
+        generateBaseColorTexture(textureKindForFinish(finish), finish, size, seed)
 
     /** Same as [generateBaseColorTexture] but with an explicit [kind] (the renderer already knows it). */
-    fun generateBaseColorTexture(kind: ProceduralTextureKind, finish: MaterialFinish, size: Int = TEXTURE_SIZE_PX): ByteArray {
+    fun generateBaseColorTexture(kind: ProceduralTextureKind, finish: MaterialFinish, size: Int = TEXTURE_SIZE_PX, seed: Int = 0): ByteArray {
         val bytes = ByteArray(size * size * 4)
         var i = 0
         for (y in 0 until size) {
@@ -216,7 +247,7 @@ object ProceduralTexture {
                     (y.toFloat() / size) * TILE_MM,
                     0f,
                 )
-                val (r, g, b) = modulationFor(kind, finish, p)
+                val (r, g, b) = modulationFor(kind, finish, p, seed)
                 bytes[i++] = (r.coerceIn(0f, 1f) * 255f).toInt().toByte()
                 bytes[i++] = (g.coerceIn(0f, 1f) * 255f).toInt().toByte()
                 bytes[i++] = (b.coerceIn(0f, 1f) * 255f).toInt().toByte()
@@ -227,11 +258,11 @@ object ProceduralTexture {
     }
 
     /** Grey roughness texture for [finish] (same layout as [generateBaseColorTexture]). */
-    fun generateRoughnessTexture(finish: MaterialFinish, size: Int = TEXTURE_SIZE_PX): ByteArray =
-        generateRoughnessTexture(textureKindForFinish(finish), finish, size)
+    fun generateRoughnessTexture(finish: MaterialFinish, size: Int = TEXTURE_SIZE_PX, seed: Int = 0): ByteArray =
+        generateRoughnessTexture(textureKindForFinish(finish), finish, size, seed)
 
     /** Same as [generateRoughnessTexture] but with an explicit [kind]. */
-    fun generateRoughnessTexture(kind: ProceduralTextureKind, finish: MaterialFinish, size: Int = TEXTURE_SIZE_PX): ByteArray {
+    fun generateRoughnessTexture(kind: ProceduralTextureKind, finish: MaterialFinish, size: Int = TEXTURE_SIZE_PX, seed: Int = 0): ByteArray {
         val bytes = ByteArray(size * size * 4)
         var i = 0
         for (y in 0 until size) {
@@ -241,7 +272,7 @@ object ProceduralTexture {
                     (y.toFloat() / size) * TILE_MM,
                     0f,
                 )
-                val v = roughnessFor(kind, finish, p).coerceIn(0.04f, 1f)
+                val v = roughnessFor(kind, finish, p, seed).coerceIn(0.04f, 1f)
                 val byte = (v * 255f).toInt().toByte()
                 bytes[i++] = byte
                 bytes[i++] = byte
@@ -253,14 +284,14 @@ object ProceduralTexture {
     }
 
     /** Base-colour modulation (r, g, b), each ~1.0, for one texel. */
-    internal fun modulationFor(kind: ProceduralTextureKind, finish: MaterialFinish, p: Vector3): Triple<Float, Float, Float> {
+    internal fun modulationFor(kind: ProceduralTextureKind, finish: MaterialFinish, p: Vector3, seed: Int = 0): Triple<Float, Float, Float> {
         return when (kind) {
             ProceduralTextureKind.WOOD -> {
-                val f = woodGrainFactor(p, finish.bumpDepth)
+                val f = woodGrainFactor(p, finish.bumpDepth, SEED_WOOD + seed)
                 Triple(f, f, f)
             }
             ProceduralTextureKind.MARBLE -> {
-                val (primary, secondary, fine) = marbleVeins(p)
+                val (primary, secondary, fine) = marbleVeins(p, SEED_MARBLE + seed)
                 // Gold veins (primary + fine), grey veins (secondary) —
                 // the same tints the exporter blends into the albedo.
                 val r = 1f - primary * 0.30f * 0.24f - secondary * 0.22f * 0.55f - fine * 0.14f * 0.24f
@@ -292,16 +323,16 @@ object ProceduralTexture {
     }
 
     /** Absolute roughness (0..1) for one texel. */
-    internal fun roughnessFor(kind: ProceduralTextureKind, finish: MaterialFinish, p: Vector3): Float {
+    internal fun roughnessFor(kind: ProceduralTextureKind, finish: MaterialFinish, p: Vector3, seed: Int = 0): Float {
         val base = finish.roughness.coerceIn(0.04f, 1f)
         // Relief deepens the roughness contrast: a carved oak door reads
         // rougher in its grooves than on its ridges; a polished marble
         // slab barely varies at all.
         val relief = 0.30f + 0.70f * finish.bumpDepth.coerceIn(0f, 1f)
         return when (kind) {
-            ProceduralTextureKind.WOOD -> base * (1f + (woodGrainFactor(p, finish.bumpDepth) - 0.90f) * relief)
+            ProceduralTextureKind.WOOD -> base * (1f + (woodGrainFactor(p, finish.bumpDepth, SEED_WOOD + seed) - 0.90f) * relief)
             ProceduralTextureKind.MARBLE -> {
-                val (primary, _, _) = marbleVeins(p)
+                val (primary, _, _) = marbleVeins(p, SEED_MARBLE + seed)
                 base * (1f - primary * 0.15f)
             }
             ProceduralTextureKind.GRANITE -> base * (1f + graniteFleck(p) * 0.20f)
