@@ -7,6 +7,9 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * v2.3 — Gemini quick preview client tests.
@@ -15,7 +18,14 @@ import org.junit.Test
  * image models need billing enabled); these tests cover the pure parts:
  * the request bodies, the response parsing and the error mapping.
  * A sample image payload is a 1x1 transparent PNG, base64-encoded.
+ *
+ * Robolectric is required: `org.json.JSONObject` and
+ * `android.util.Base64` live in android.jar, whose methods are stubs
+ * that throw RuntimeException("Stub!") in a plain JVM unit test — the
+ * first CI run failed exactly that way (8 of 10 tests).
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class GeminiImagePreviewClientTest {
 
     private val samplePngBase64 =
