@@ -49,8 +49,10 @@ import org.json.JSONObject
  *   (local +X maps to (cos, 0, -sin)), so a node quaternion
  *   (0, sin(t/2), 0, cos(t/2)) reproduces the live orientation exactly.
  * - Materials carry the finish's linear base colour, metallic and
- *   roughness; glass parts export as BLEND with 0.45 alpha; LED strips
- *   carry their warm emissive colour (HDR values clamped to 1.0).
+ *   roughness; glass parts — a real glass part OR any part whose
+ *   finish is a glass finish (v1.6, [isExportGlass]) — export as
+ *   BLEND with 0.45 alpha; LED strips carry their warm emissive
+ *   colour (HDR values clamped to 1.0).
  * - The camera is a real glTF perspective camera at the live eye
  *   position looking at the live target, with the app's yaw / pitch /
  *   zoom / mode in `extras` so the Blender side can reproduce the view.
@@ -113,6 +115,26 @@ import org.json.JSONObject
  * pre-export validator) reports the validation issues found for
  * this export. Node/material format is otherwise v1.4-identical.
  *
+ * v1.6 glass finishes export BLEND (bug proven by Abd's v1.5 file):
+ * the v2.1 validator flagged 8 EXPORT_SETTINGS issues — parts with
+ * a glass finish (live_glass_front / smoked_glass) that are not
+ * glass parts and exported OPAQUE instead of BLEND — and the only
+ * BLEND material in that file was material 14, the oven-glass inset.
+ * Root cause: the material key used only [LivePart.isGlass], but the
+ * export builds at LOW quality, where glassEnabled(LOW) is false, so
+ * glass-front doors and window panes are glossy panels
+ * (isGlass = false) — correct for the live view, wrong for a cloud
+ * render. Only the oven-glass inset sets isGlass = true
+ * unconditionally. Since v1.6 the export's glass decision is
+ * [isExportGlass]: a part exports BLEND whenever its material class
+ * is "glass" — a real transmission-glass part OR any part whose
+ * finish id is a glass finish — regardless of part type (door,
+ * carcass, shelf, window pane). The window pane gets the same
+ * treatment: the export is a render source, not the LOW live view,
+ * so a window must be transparent in Blender too; there is no
+ * window-glass exemption any more (the validator's old exemption
+ * for ":window-glass-" parts is removed with it).
+ *
  * v1.4 chandelier body: the v2 royal stills showed the chandelier as
  * a big brass block dominating the frame. Cause: the generic LOW
  * carcass box ([FilamentLiveSceneMapper.mapElement] emits one
@@ -137,7 +159,7 @@ import org.json.JSONObject
  */
 object GltfCloudExporter {
 
-    const val EXPORTER_VERSION = "1.5"
+    const val EXPORTER_VERSION = "1.6"
     const val GENERATOR = "Kitchen3D Studio 2.0 - cloud render export"
 
     // -- Unit cube (24 vertices, flat per-face normals) -----------------------
@@ -190,9 +212,31 @@ object GltfCloudExporter {
         val isGlass: Boolean
     )
 
+    /**
+     * v1.6 — the export's glass decision, and the single source of
+     * truth for it. A part exports BLEND when its material class is
+     * "glass": a real transmission-glass part ([LivePart.isGlass]) OR
+     * any part whose finish id is a glass finish (live_glass_front,
+     * smoked_glass — the only glass finish ids in the catalogue; both
+     * contain "glass", which is exactly what [materialClassOf] keys
+     * on). The decision is the same classification the node's and
+     * material's `extras.materialClass` already carried, so a part
+     * can no longer claim to be "glass" in extras while its material
+     * is OPAQUE. [ExportValidator] uses this same predicate, so the
+     * two can never drift apart again.
+     */
+    internal fun isExportGlass(part: LivePart): Boolean {
+        return materialClassOf(part.finish, part.isGlass) == "glass"
+    }
+
     private fun materialKeyOf(part: LivePart): MaterialKey {
         // LED emissive is HDR (2.5 / 2.0 / 1.4); glTF emissiveFactor is
         // 0..1, so clamp — the strip still reads as a warm light source.
+        // v1.6: the key's isGlass is the export glass decision
+        // ([isExportGlass]), not the live view's isGlass — a
+        // glass-finish door / carcass / shelf / window pane gets the
+        // BLEND glass material (alpha 0.45, low roughness) whatever
+        // its part type; a non-glass finish still gets OPAQUE.
         return MaterialKey(
             colorHex = part.colorHex,
             metallic = part.metallic,
@@ -200,7 +244,7 @@ object GltfCloudExporter {
             emissiveR = part.emissive[0].coerceIn(0f, 1f),
             emissiveG = part.emissive[1].coerceIn(0f, 1f),
             emissiveB = part.emissive[2].coerceIn(0f, 1f),
-            isGlass = part.isGlass
+            isGlass = isExportGlass(part)
         )
     }
 

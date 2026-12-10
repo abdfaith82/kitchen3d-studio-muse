@@ -21,6 +21,12 @@
 # - Export settings: no meshes, no camera, roughness outside the
 #   v2.0 PBR range, or a glass material that exports OPAQUE instead
 #   of BLEND all produce a render that looks wrong with no error.
+#   Since app v2.2 (exporter v1.6) a fresh app export cannot have
+#   the glass case any more — every glass finish exports BLEND
+#   (GltfCloudExporter.isExportGlass) — so this check now flags
+#   only already-exported pre-v1.6 files, and the permanent fix is
+#   a re-export with app v2.2+ (the local fix button still sets
+#   BLEND on the material in this scene).
 # - Extra rule (from the v2 report, not in the Kotlin validator):
 #   meshes with no UV layer (no TEXCOORD_0) sample one constant
 #   texel, so wood/marble textures render as flat colour. The app's
@@ -74,7 +80,7 @@ ROTATION_EPSILON_DEG = 0.001
 # Scale tolerance: 1.0 is "applied".
 SCALE_EPSILON = 1e-6
 
-EXPORTER_VERSION = "1.4"
+EXPORTER_VERSION = "1.6"
 
 CATEGORIES = (
     "NAMING",
@@ -231,10 +237,38 @@ def check_collection_placement(obj, export_collection_name, issues):
             ))
 
 
+def _is_glass_finish(*sources):
+    """True when any of the given Blender data-blocks carries a glass
+    finish identity in the glTF extras the app writes: node extras
+    (finishId / materialClass) land on the object as custom
+    properties, material extras on the material. Mirrors the v1.6
+    rule (GltfCloudExporter.isExportGlass): materialClass == "glass",
+    i.e. a real glass part or a finish id containing "glass"
+    (live_glass_front, smoked_glass). Defensive: a scene without
+    those properties simply returns False."""
+    for source in sources:
+        if source is None:
+            continue
+        try:
+            material_class = source.get("materialClass")
+            if material_class is not None and str(material_class).lower() == "glass":
+                return True
+            finish_id = source.get("finishId")
+            if finish_id is not None and "glass" in str(finish_id).lower():
+                return True
+        except Exception:
+            continue
+    return False
+
+
 def check_materials(obj, issues):
     """Roughness outside [0.04, 1.0]; glass materials that would export
     OPAQUE instead of BLEND; mesh with no material assigned.
-    Mirrors ExportValidator.checkExportSettings (roughness / glass)."""
+    Mirrors ExportValidator.checkExportSettings (roughness / glass).
+    v1.6: a fresh app export cannot have the glass case (the exporter
+    writes BLEND for every glass finish), so this now flags only
+    already-exported pre-v1.6 files — fixed permanently by
+    re-exporting with app v2.2+."""
     if obj.type != "MESH":
         return
     if not obj.data.materials:
@@ -270,12 +304,20 @@ def check_materials(obj, issues):
                     ))
                 transmission = bsdf.inputs["Transmission Weight"].default_value \
                     if "Transmission Weight" in bsdf.inputs else 0.0
-                is_glass = transmission > 0.0 or "glass" in slot.name.lower()
+                # v1.6: the finish identity in the glTF extras counts
+                # too — a pre-v1.6 export named its opaque glass
+                # materials finish_d7e3ea_2 / finish_1e252d_6, with no
+                # "glass" in the name and no transmission, so the name
+                # check alone would miss exactly the 8 parts from
+                # Abd's v1.5 file. A window pane is glass here as well:
+                # no exemption, mirroring the app side.
+                is_glass = transmission > 0.0 or "glass" in slot.name.lower() or \
+                    _is_glass_finish(obj, slot)
                 if is_glass and slot.blend_method != "BLEND":
                     issues.append(make_issue(
                         "EXPORT_SETTINGS", obj.name,
-                        'Glass material "%s" on "%s" uses blend method %s, not BLEND — it will export OPAQUE and render as a solid panel.' % (slot.name, obj.name, slot.blend_method),
-                        'المادة الزجاجية «%s» على «%s» تستخدم طريقة مزج %s بدلاً من BLEND — ستُصدَّر معتمة.' % (slot.name, obj.name, slot.blend_method),
+                        'Glass material "%s" on "%s" uses blend method %s, not BLEND — it will export OPAQUE and render as a solid panel. Fixed permanently by re-exporting with app v2.2 (exporter v1.6), which exports every glass finish as BLEND; or apply Fix Export Settings here.' % (slot.name, obj.name, slot.blend_method),
+                        'المادة الزجاجية «%s» على «%s» تستخدم طريقة مزج %s بدلاً من BLEND — ستُصدَّر معتمة. الحل الدائم: إعادة التصدير من التطبيق v2.2 (المصدِّر v1.6)؛ أو طبّق «إصلاح إعدادات التصدير» هنا.' % (slot.name, obj.name, slot.blend_method),
                         True, "FIX_EXPORT_SETTINGS",
                     ))
 
@@ -386,17 +428,29 @@ def fix_naming(scene, dry_run=True):
 def fix_export_settings(scene, dry_run=True):
     """Clamp Principled roughness into [0.04, 1.0] and set glass
     materials to BLEND. Returns a list of human-readable change notes.
-    Mirrors ExportValidator.fixExportSettings."""
+    Mirrors ExportValidator.fixExportSettings. Materials are reached
+    through the mesh objects that use them first, so the finish
+    identity in the object's glTF extras can identify a glass
+    material (see check_materials) — a pre-v1.6 opaque glass material
+    has no "glass" in its name, and the check flags it from the
+    object's extras; the fix must see the same identity or the button
+    would preview nothing for a flagged material. Materials no mesh
+    uses are fixed afterwards from their own extras only."""
     changes = []
-    for mat in bpy.data.materials:
+    seen = set()
+
+    def fix_one(mat, obj):
+        if mat is None or id(mat) in seen:
+            return
+        seen.add(id(mat))
         if not mat.use_nodes:
-            continue
+            return
         bsdf = next(
             (n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"),
             None,
         )
         if bsdf is None:
-            continue
+            return
         roughness = bsdf.inputs["Roughness"].default_value
         if roughness < ROUGHNESS_MIN or roughness > ROUGHNESS_MAX:
             clamped = min(max(roughness, ROUGHNESS_MIN), ROUGHNESS_MAX)
@@ -405,11 +459,29 @@ def fix_export_settings(scene, dry_run=True):
                 bsdf.inputs["Roughness"].default_value = clamped
         transmission = bsdf.inputs["Transmission Weight"].default_value \
             if "Transmission Weight" in bsdf.inputs else 0.0
-        is_glass = transmission > 0.0 or "glass" in mat.name.lower()
+        # v1.6: the finish identity in the glTF extras counts too
+        # (see check_materials) — a pre-v1.6 opaque glass material
+        # has no "glass" in its name.
+        is_glass = transmission > 0.0 or "glass" in mat.name.lower() or \
+            _is_glass_finish(obj, mat)
         if is_glass and mat.blend_method != "BLEND":
             changes.append('Material "%s": blend method %s -> BLEND' % (mat.name, mat.blend_method))
             if not dry_run:
                 mat.blend_method = "BLEND"
+
+    # Materials through their using objects first (object extras
+    # carry the finish identity), then any material no mesh uses.
+    for obj in bpy.data.objects:
+        if getattr(obj, "type", None) != "MESH":
+            continue
+        try:
+            materials = list(obj.data.materials)
+        except Exception:
+            continue
+        for mat in materials:
+            fix_one(mat, obj)
+    for mat in bpy.data.materials:
+        fix_one(mat, None)
     return changes
 
 

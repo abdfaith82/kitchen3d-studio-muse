@@ -57,7 +57,7 @@ versa — keep the two in sync when a rule changes.
 | EXPORT_SETTINGS | No mesh objects in the scene | Manual |
 | EXPORT_SETTINGS | No camera in the scene | Manual |
 | EXPORT_SETTINGS | Material roughness outside `[0.04, 1.0]` | Fix Export Settings |
-| EXPORT_SETTINGS | Glass material with blend method ≠ `BLEND` | Fix Export Settings |
+| EXPORT_SETTINGS | Glass material with blend method ≠ `BLEND` (finish is glass: transmission > 0, "glass" in the name, or `finishId`/`materialClass` = glass in the glTF extras — a pre-v1.6 export named its opaque glass materials `finish_d7e3ea_2` / `finish_1e252d_6`, so the extras check is what catches them) | Fix Export Settings, or re-export with app v2.2 (exporter v1.6), which exports every glass finish as `BLEND` |
 | EXPORT_SETTINGS | Mesh with no UV layer — no `TEXCOORD_0`, textures render as one flat colour (royal v2 root cause) | Manual — add UV map |
 | MISSING_OR_DUPLICATE_PART | Mesh with no material / empty material slot | Manual |
 | MISSING_OR_DUPLICATE_PART | Mesh with no polygons | Manual |
@@ -72,6 +72,14 @@ succeeds while the scene is ambiguous.
 - Blender CPU rendering is a working video route for this user.
 - Muse Video generation is NOT available for this account in its
   region and returns 403 — do not present it as a working route.
-- The in-app exporter (v1.4) writes `extras.validation` into the
+- The in-app exporter (v1.6) writes `extras.validation` into the
   `.gltf` (issue count + categories + per-issue messages); this
   add-on reads the same shape in its manifest.
+- v1.6 glass rule (app v2.2): the exporter writes `BLEND` (alpha
+  0.45) for every part whose finish is glass — a real glass part or
+  a finish id containing "glass" (`live_glass_front`,
+  `smoked_glass`) — whatever the part type (door, carcass, shelf,
+  window pane). The in-app validator no longer flags glass
+  finishes, because a fresh export cannot get them wrong; this
+  add-on still flags already-exported pre-v1.6 files, where the
+  permanent fix is a re-export with app v2.2+.

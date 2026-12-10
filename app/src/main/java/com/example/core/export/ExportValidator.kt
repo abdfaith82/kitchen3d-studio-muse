@@ -33,10 +33,16 @@ import kotlin.math.abs
  *   renders visibly in Blender, and an orphan part (no matching
  *   element in extras.kitchenElements) has no finish identity.
  * - Export settings: an empty project, a room with a zero dimension,
- *   a missing camera, roughness outside the range the v2.0 PBR
- *   pipeline accepts, or a glass finish that would export OPAQUE
- *   instead of BLEND all produce a render that looks wrong with no
- *   error anywhere.
+ *   a missing camera, or roughness outside the range the v2.0 PBR
+ *   pipeline accepts all produce a render that looks wrong with no
+ *   error anywhere. A glass finish used to belong here too — v2.1
+ *   flagged 8 glass-finish parts that exported OPAQUE — but since
+ *   exporter v1.6 (app v2.2) the exporter treats every glass finish
+ *   as BLEND ([GltfCloudExporter.isExportGlass]), so the rule can no
+ *   longer fire on a fresh export and is gone from this validator
+ *   (see the note in [checkExportSettings]); the Blender-side check
+ *   still flags already-exported (pre-v1.6) files and tells the user
+ *   to re-export.
  */
 object ExportValidator {
 
@@ -445,28 +451,27 @@ object ExportValidator {
                     )
                 )
             }
-            // Glass finish that is NOT a glass part: the exporter emits
-            // BLEND only for isGlass parts, so this finish would export
-            // OPAQUE (alpha not BLEND) and render as a solid panel.
-            // Window panes are excluded: the cloud export builds at LOW,
-            // where the pane is deliberately a glossy panel
-            // (glassEnabled(LOW) is false — see FilamentLiveSceneMapper
-            // windowParts), not a mistake to warn about on every export.
-            val finish = part.finish
-            if (finish != null && !part.isGlass && finish.id.lowercase().contains("glass") &&
-                ":window-glass-" !in part.label
-            ) {
-                issues.add(
-                    ExportIssue(
-                        category = ExportIssueCategory.EXPORT_SETTINGS,
-                        label = part.label,
-                        messageAr = "الجزء «${part.label}» تشطيبه زجاج (${finish.id}) لكنه ليس جزء زجاج — سيُصدَّر معتماً (OPAQUE) بدلاً من شفاف (BLEND)؛ بدّل التشطيب أو حوّل الجزء لزجاج حقيقي.",
-                        messageEn = "Part \"${part.label}\" has a glass finish (${finish.id}) but is not a glass part — it will export OPAQUE instead of BLEND; change the finish or make it a real glass part.",
-                        fixable = false,
-                        fixAction = ExportFixAction.NONE
-                    )
-                )
-            }
+            // v2.2 / exporter v1.6 — NO glass rule any more, on purpose.
+            // Before v1.6 this flagged every glass-finish part that was
+            // not a glass part (8 issues in Abd's v1.5 file, all
+            // fixable:false, so the dialog could only offer "export
+            // despite warnings"). The exporter now derives BLEND from
+            // the same finish classification
+            // ([GltfCloudExporter.isExportGlass]: materialClass ==
+            // "glass"), so a glass finish CANNOT export OPAQUE any
+            // more — the issue is fixed by re-exporting, not by a
+            // button in this dialog. Keeping the rule would mean
+            // flagging parts the exporter already handles, and
+            // re-adding a window-glass exemption would re-introduce
+            // the silent inconsistency the v2.1 code had (the pane
+            // used the same opaque material 2 as the flagged doors
+            // but was exempted). Window panes get the BLEND
+            // treatment too: the export is a render source, not the
+            // LOW live view, so a window must be transparent in
+            // Blender. The Blender-side check
+            // (tools/blender/kitchen_validator.py, check_materials)
+            // still flags already-exported pre-v1.6 files, where the
+            // fix IS a re-export with app v2.2+.
         }
     }
 

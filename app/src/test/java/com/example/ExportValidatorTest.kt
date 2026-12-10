@@ -12,13 +12,19 @@ import com.example.domain.model.FinishCategory
 import com.example.domain.model.KitchenElement
 import com.example.domain.model.KitchenElementType
 import com.example.domain.model.MaterialFinish
+import com.example.domain.model.OpeningType
 import com.example.domain.model.RoomStructure
+import com.example.domain.model.Wall
+import com.example.domain.model.WallOpening
+import com.example.domain.model.WallSide
 import com.example.domain.repository.KitchenProject
 import com.example.presentation.viewmodel.CameraState
 import com.example.core.camera.CameraMode
 import com.example.core.filament.live.LiveCamera
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,6 +66,18 @@ class ExportValidatorTest {
             category = FinishCategory.METAL,
             colorHex = 0xFF888888,
             roughness = 0.1f
+        )
+    }
+
+    // The second glass finish id in the catalogue (the live view's
+    // glass-front door finish): pale blue-grey, roughness 0.05.
+    private fun liveGlassFrontFinish(): MaterialFinish {
+        return MaterialFinish(
+            id = "live_glass_front",
+            name = "Glass front",
+            category = FinishCategory.METAL,
+            colorHex = 0xFFD7E3EA,
+            roughness = 0.05f
         )
     }
 
@@ -325,25 +343,204 @@ class ExportValidatorTest {
     }
 
     @Test
-    fun glassFinishOnNonGlassPartIsFlagged() {
-        val glassy = part(finish = glassFinish(), isGlass = false)
-        val issues = issuesOfCategory(
-            ExportValidator.validateExport(
-                project(listOf(element())),
-                listOf(glassy),
-                camera = testCamera()
-            ),
-            ExportIssueCategory.EXPORT_SETTINGS
+    fun glassFinishPartsAreNoLongerFlagged() {
+        // v2.2 / exporter v1.6: a glass finish exports BLEND whatever
+        // the part type, so NONE of the 8 shapes from Abd's v1.5 file
+        // may be flagged any more — door, carcass, shelf, window pane.
+        // (The old test asserted the opposite; the rule is gone
+        // because the exporter now guarantees BLEND for glass
+        // finishes — see ExportValidator.checkExportSettings.)
+        val parts = listOf(
+            part(label = "niche_col_1:door", finish = liveGlassFrontFinish()),
+            part(label = "tall_vitrine_1:carcass", finish = glassFinish()),
+            part(label = "tall_vitrine_1:door", finish = liveGlassFrontFinish()),
+            part(label = "wall_sink_1:carcass", finish = glassFinish()),
+            part(label = "wall_sink_1:door", finish = liveGlassFrontFinish()),
+            part(label = "tall_vitrine_1:vitrine-shelf-0", finish = glassFinish()),
+            part(label = "tall_vitrine_1:vitrine-shelf-1", finish = glassFinish()),
+            part(label = "tall_vitrine_1:vitrine-shelf-2", finish = glassFinish()),
+            part(label = "wall_north:window-glass-win_north_1", finish = liveGlassFrontFinish())
         )
-        assertTrue(issues.any { it.messageEn.contains("OPAQUE") })
-        // A real glass part is fine.
-        val realGlass = part(finish = glassFinish(), isGlass = true)
-        val clean = ExportValidator.validateExport(
+        val issues = ExportValidator.validateExport(
             project(listOf(element())),
-            listOf(realGlass),
+            parts,
             camera = testCamera()
         )
-        assertTrue(clean.none { it.category == ExportIssueCategory.EXPORT_SETTINGS })
+        assertTrue(
+            "expected no glass issues, got $issues",
+            issues.none { it.category == ExportIssueCategory.EXPORT_SETTINGS }
+        )
+    }
+
+    @Test
+    fun exportGlassDecisionCoversEveryGlassPartShape() {
+        // v2.2 / exporter v1.6: the export's glass decision is the
+        // finish's material class, not the live view's isGlass flag —
+        // the export builds at LOW, where glassEnabled(LOW) is false.
+        assertTrue(GltfCloudExporter.isExportGlass(part(label = "x:door", finish = glassFinish())))
+        assertTrue(GltfCloudExporter.isExportGlass(part(label = "x:carcass", finish = glassFinish())))
+        assertTrue(
+            GltfCloudExporter.isExportGlass(
+                part(label = "x:vitrine-shelf-0", finish = glassFinish())
+            )
+        )
+        assertTrue(
+            GltfCloudExporter.isExportGlass(
+                part(label = "wall_north:window-glass-win_1", finish = liveGlassFrontFinish())
+            )
+        )
+        // A real glass part (oven-glass inset) is still glass.
+        assertTrue(GltfCloudExporter.isExportGlass(part(finish = glassFinish(), isGlass = true)))
+        // A non-glass finish still exports OPAQUE, even on a door.
+        assertFalse(GltfCloudExporter.isExportGlass(part(label = "x:door", finish = oakFinish())))
+        assertFalse(GltfCloudExporter.isExportGlass(part(finish = null)))
+    }
+
+    // A room with a real north window, a glass-front wall cabinet, a
+    // smoked-glass vitrine and an oak base cabinet as the OPAQUE
+    // control — the shapes of Abd's v1.5 file, rebuilt end to end.
+    private fun glassProject(): KitchenProject {
+        val walls = listOf(
+            Wall(
+                id = "wall_north",
+                side = WallSide.NORTH,
+                lengthMm = 4200f,
+                heightMm = 2700f,
+                thicknessMm = 150f,
+                openings = listOf(
+                    WallOpening("win_north_1", OpeningType.WINDOW, 1500f, 1200f, 1100f, 1000f)
+                )
+            ),
+            Wall("wall_east", WallSide.EAST, 3600f, 2700f, 150f, openings = emptyList()),
+            Wall("wall_south", WallSide.SOUTH, 4200f, 2700f, 150f, openings = emptyList()),
+            Wall("wall_west", WallSide.WEST, 3600f, 2700f, 150f, openings = emptyList())
+        )
+        val room = RoomStructure(
+            widthMm = 4200f,
+            depthMm = 3600f,
+            heightMm = 2700f,
+            wallThicknessMm = 150f,
+            walls = walls
+        )
+        return KitchenProject(
+            id = "proj-1",
+            name = "Glass test kitchen",
+            room = room,
+            elements = listOf(
+                element(),
+                KitchenElement(
+                    id = "wall_glass_1",
+                    name = "Glass wall 60",
+                    type = KitchenElementType.WALL_GLASS_DOOR,
+                    position = Vector3(2000f, 1450f, 300f),
+                    rotationY = 90f,
+                    dimensions = Vector3(600f, 720f, 350f),
+                    material = MaterialFinish.WHITE_HIGH_GLOSS
+                ),
+                KitchenElement(
+                    id = "tall_vitrine_1",
+                    name = "Vitrine",
+                    type = KitchenElementType.TALL_DOUBLE_VITRINE_LED,
+                    position = Vector3(3500f, 0f, 300f),
+                    rotationY = 180f,
+                    dimensions = Vector3(600f, 2100f, 600f),
+                    material = MaterialFinish.SMOKED_GLASS_ALU
+                )
+            )
+        )
+    }
+
+    private fun glassCameraState(): CameraState {
+        return CameraState(
+            cameraMode = CameraMode.ORBIT,
+            cameraYaw = 35f,
+            cameraPitch = 30f,
+            cameraZoom = 1f,
+            cameraPanX = 0f,
+            cameraPanY = 0f,
+            walkCameraPosition = Vector3(2500f, 1600f, 2500f),
+            walkLookYaw = 0f,
+            walkLookPitch = 0f,
+            isWalkSprinting = false,
+            walkCollisionFeedback = null,
+            isCameraTweening = false,
+            isCameraAutoRotate = false,
+            activeCameraPreset = null
+        )
+    }
+
+    private fun exportDoc(project: KitchenProject): JSONObject {
+        val state = glassCameraState()
+        val camera = FilamentLiveSceneMapper.buildCamera(
+            room = project.room,
+            cameraMode = state.cameraMode,
+            yawDeg = state.cameraYaw,
+            pitchDeg = state.cameraPitch,
+            zoom = state.cameraZoom,
+            panXMm = state.cameraPanX,
+            panYMm = state.cameraPanY,
+            walkPositionMm = state.walkCameraPosition,
+            walkLookYawDeg = state.walkLookYaw,
+            walkLookPitchDeg = state.walkLookPitch,
+            isTweening = state.isCameraTweening
+        )
+        return JSONObject(
+            GltfCloudExporter.exportScene(
+                project = project,
+                camera = camera,
+                cameraState = state,
+                sunAzimuthDeg = 42f,
+                sunElevationDeg = 55f,
+                sunIntensityLux = 100_000f
+            )
+        )
+    }
+
+    private fun materialOfNode(doc: JSONObject, nodeName: String): JSONObject {
+        val nodes = doc.getJSONArray("nodes")
+        val node = (0 until nodes.length())
+            .map { nodes.getJSONObject(it) }
+            .firstOrNull { it.optString("name") == nodeName }
+        assertNotNull("missing node $nodeName", node)
+        node!!
+        val mesh = doc.getJSONArray("meshes").getJSONObject(node.getInt("mesh"))
+        val materialIndex = mesh.getJSONArray("primitives").getJSONObject(0).getInt("material")
+        return doc.getJSONArray("materials").getJSONObject(materialIndex)
+    }
+
+    @Test
+    fun glassFinishPartsExportBlend() {
+        // End to end through the real part builder + exporter: every
+        // glass-finish part in Abd's v1.5 file must now be BLEND with
+        // alpha 0.45, and the oak carcass must stay OPAQUE.
+        val doc = exportDoc(glassProject())
+        for (nodeName in listOf(
+            "wall_glass_1:door",
+            "tall_vitrine_1:carcass",
+            "tall_vitrine_1:vitrine-shelf-0",
+            "wall_north:window-glass-win_north_1"
+        )) {
+            val material = materialOfNode(doc, nodeName)
+            assertEquals("$nodeName must export BLEND", "BLEND", material.optString("alphaMode", "OPAQUE"))
+            val alpha = material.getJSONObject("pbrMetallicRoughness")
+                .getJSONArray("baseColorFactor").getDouble(3)
+            assertEquals("$nodeName alpha must be 0.45", 0.45, alpha, 0.001)
+        }
+        val oakMaterial = materialOfNode(doc, "base_1:carcass")
+        assertEquals("oak carcass must stay OPAQUE", "OPAQUE", oakMaterial.optString("alphaMode", "OPAQUE"))
+        // And the validator finds no export-settings issue in this
+        // project any more (the 8 v1.5 issues are gone on a fresh export).
+        val issues = GltfCloudExporter.validateForExport(
+            project = glassProject(),
+            camera = testCamera(),
+            sunAzimuthDeg = 42f,
+            sunElevationDeg = 55f,
+            sunIntensityLux = 100_000f
+        )
+        assertTrue(
+            "expected no export-settings issues, got $issues",
+            issues.none { it.category == ExportIssueCategory.EXPORT_SETTINGS }
+        )
     }
 
     @Test
@@ -442,7 +639,7 @@ class ExportValidatorTest {
         assertTrue(gltf.contains("\"issueCount\": 0"))
         assertTrue(gltf.contains("\"confirmedWithWarnings\": false"))
         // Node/material format unchanged apart from the v1.5 extras.
-        assertTrue(gltf.contains("\"exporterVersion\": \"1.5\""))
+        assertTrue(gltf.contains("\"exporterVersion\": \"1.6\""))
     }
 
     @Test
