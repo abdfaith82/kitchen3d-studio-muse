@@ -50,6 +50,9 @@ fun FilamentLiveView(
     state: KitchenEditorUiState,
     onFilamentFailed: (String) -> Unit,
     modifier: Modifier = Modifier,
+    // v2.3 — Gemini quick preview captures this SurfaceView with
+    // PixelCopy; the callback fires once when the view is created.
+    onSurfaceViewReady: ((SurfaceView) -> Unit)? = null,
 ) {
     // Phase F Slice 1 — the renderer needs the application context for
     // the bundled HDRI + PBR texture assets (hoisted above remember:
@@ -147,6 +150,7 @@ fun FilamentLiveView(
             factory = { ctx ->
                 SurfaceView(ctx).also { surfaceView ->
                     surfaceView.holder.addCallback(renderer)
+                    onSurfaceViewReady?.invoke(surfaceView)
                 }
             },
             modifier = Modifier.fillMaxSize(),

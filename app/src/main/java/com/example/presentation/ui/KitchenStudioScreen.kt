@@ -1,5 +1,6 @@
 package com.example.presentation.ui
 
+import android.view.SurfaceView
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -112,6 +113,11 @@ fun KitchenStudioScreen(
     // is open. The export itself waits until the user picks a fix,
     // exports anyway, or cancels.
     var cloudExportIssues by remember { mutableStateOf<List<ExportValidator.ExportIssue>?>(null) }
+    // v2.3 — Gemini quick preview: the live Filament SurfaceView, handed
+    // up from FilamentLiveView through Viewport3D for PixelCopy capture,
+    // and the dialog visibility flag.
+    var liveSurfaceView by remember { mutableStateOf<SurfaceView?>(null) }
+    var showGeminiQuickPreview by remember { mutableStateOf(false) }
     var exportStudioInitialTab by rememberSaveable(stateSaver = enumStateSaver(ExportTab.entries)) { mutableStateOf(ExportTab.PDF_BLUEPRINT) }
 
     // Phase C — the live camera the cloud export uses (same camera the
@@ -246,6 +252,9 @@ fun KitchenStudioScreen(
                     Toast.makeText(context, "تعذّر التحقق قبل تصدير ملف glTF للرندر السحابي", Toast.LENGTH_LONG).show()
                 }
             }
+            // v2.3 — Gemini quick preview: the dialog itself checks the
+            // key, captures the live view and calls the API.
+            TopBarActionIds.GEMINI_QUICK_PREVIEW -> showGeminiQuickPreview = true
         }
     }
 
@@ -585,6 +594,7 @@ fun KitchenStudioScreen(
                         filamentLiveEnabled = state.isFilamentLiveEnabled,
                         panelsHidden = panelsHidden,
                         onToggleFilamentLive = { viewModel.setFilamentLiveEnabled(!state.isFilamentLiveEnabled) },
+                        onLiveSurfaceViewReady = { liveSurfaceView = it },
                         onCyclePhotorealQuality = { viewModel.cyclePhotorealQuality() },
                         onToggleDof = { viewModel.toggleDofEnabled() },
                         onApplyCinematicPreset = { viewModel.applyCinematicPreset() },
@@ -702,6 +712,7 @@ fun KitchenStudioScreen(
                             filamentLiveEnabled = state.isFilamentLiveEnabled,
                         panelsHidden = panelsHidden,
                             onToggleFilamentLive = { viewModel.setFilamentLiveEnabled(!state.isFilamentLiveEnabled) },
+                            onLiveSurfaceViewReady = { liveSurfaceView = it },
                             onCyclePhotorealQuality = { viewModel.cyclePhotorealQuality() },
                             onToggleDof = { viewModel.toggleDofEnabled() },
                             onApplyCinematicPreset = { viewModel.applyCinematicPreset() },
@@ -1429,6 +1440,16 @@ fun KitchenStudioScreen(
             containerColor = AppColors.Background,
             textContentColor = Color.White,
             titleContentColor = Color.White
+        )
+    }
+
+    // v2.3 — Gemini quick preview dialog: captures the live view with
+    // PixelCopy, sends only the screenshot to Gemini and shows the
+    // returned photorealistic image (an AI preview, not an accurate render).
+    if (showGeminiQuickPreview) {
+        GeminiQuickPreviewDialog(
+            surfaceView = liveSurfaceView,
+            onDismiss = { showGeminiQuickPreview = false }
         )
     }
 

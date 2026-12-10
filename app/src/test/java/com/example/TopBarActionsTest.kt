@@ -20,8 +20,8 @@ import org.junit.Test
  * action, so the old bar held 34 DISTINCT actions.
  *
  * New bar: 4 core controls (Undo, Redo, Clean Canvas, live cost badge) +
- * 32 overflow-menu items = 36 (the old 34 + the v2.0 camera-reset action
- * + the Phase B cloud-render glTF export).
+ * 33 overflow-menu items = 37 (the old 34 + the v2.0 camera-reset action
+ * + the Phase B cloud-render glTF export + the v2.3 Gemini quick preview).
  * These tests fail the build if any action is dropped, duplicated, or
  * moved out of the core/menu split.
  */
@@ -53,7 +53,17 @@ class TopBarActionsTest {
     fun totalActionCountEqualsOldCount() {
         val actions = buildTopBarActions(input())
         assertEquals(TopBarActionIds.TOTAL_ACTION_COUNT, actions.size)
-        assertEquals(36, actions.size)
+        assertEquals(37, actions.size)
+    }
+
+    @Test
+    fun geminiQuickPreviewActionPresentInMenu() {
+        // v2.3 — the quick preview must stay reachable from the top bar.
+        val actions = buildTopBarActions(input())
+        val preview = actions.first { it.id == TopBarActionIds.GEMINI_QUICK_PREVIEW }
+        assertFalse("Gemini quick preview is a menu item, not a core button", preview.isCore)
+        assertEquals("معاينة سريعة بجيميناي", preview.labelText)
+        assertTrue(preview.testTag.isNotBlank())
     }
 
     @Test
@@ -85,7 +95,7 @@ class TopBarActionsTest {
         val actions = buildTopBarActions(input())
         val coreCount = actions.count { it.isCore }
         val menuCount = actions.count { !it.isCore }
-        assertEquals(32, menuCount)
+        assertEquals(33, menuCount)
         assertEquals("old count == core + menu", actions.size, coreCount + menuCount)
         assertEquals(TopBarActionIds.TOTAL_ACTION_COUNT, coreCount + menuCount)
     }

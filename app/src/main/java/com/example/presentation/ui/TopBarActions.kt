@@ -67,9 +67,14 @@ object TopBarActionIds {
     const val EXPORT_JSON = "export_json"
     const val EXPORT_STUDIO = "export_studio"
     const val CLOUD_GLTF_EXPORT = "export_cloud_gltf"
+    // v2.3 — Gemini quick preview: captures the live Filament view and
+    // turns the screenshot into a photorealistic image via Gemini image
+    // generation. An AI preview, never an accurate render — the dialog
+    // labels it so, and only the screenshot leaves the device.
+    const val GEMINI_QUICK_PREVIEW = "gemini_quick_preview"
 
     /** Distinct actions in the OLD top bar (see file header). */
-    const val TOTAL_ACTION_COUNT = 36
+    const val TOTAL_ACTION_COUNT = 37
 
     /** The 4 core controls that stay visible in the bar (badge included). */
     val CORE_IDS: List<String> = listOf(UNDO, REDO, CLEAN_CANVAS, LIVE_COST_BADGE)
@@ -116,7 +121,9 @@ object TopBarActionIds {
         EXPORT_STUDIO,
         // Phase B — cloud-render glTF export (36th action: the old 34 +
         // the v2.0 camera-reset + this export).
-        CLOUD_GLTF_EXPORT
+        CLOUD_GLTF_EXPORT,
+        // v2.3 — Gemini quick preview (37th action).
+        GEMINI_QUICK_PREVIEW
     )
 }
 
@@ -469,6 +476,15 @@ fun buildTopBarActions(
             tint = AppColors.CyanBright,
             testTag = "top_bar_export_cloud_gltf_btn",
             onClick = click(TopBarActionIds.CLOUD_GLTF_EXPORT)
+        ),
+        TopBarActionDescriptor(
+            id = TopBarActionIds.GEMINI_QUICK_PREVIEW,
+            // Same no-new-string rule as CLOUD_GLTF_EXPORT above.
+            labelText = "معاينة سريعة بجيميناي",
+            icon = Icons.Default.AutoAwesome,
+            tint = AppColors.WarningLight,
+            testTag = "top_bar_gemini_quick_preview_btn",
+            onClick = click(TopBarActionIds.GEMINI_QUICK_PREVIEW)
         )
     )
 }

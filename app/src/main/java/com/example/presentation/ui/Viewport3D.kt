@@ -127,6 +127,9 @@ fun Viewport3D(
     // default false = old Canvas view) + its toggle callback.
     filamentLiveEnabled: Boolean = false,
     onToggleFilamentLive: (() -> Unit)? = null,
+    // v2.3 — Gemini quick preview: the live SurfaceView, forwarded from
+    // FilamentLiveView so the screen can PixelCopy it.
+    onLiveSurfaceViewReady: ((android.view.SurfaceView) -> Unit)? = null,
     // Phase F Slice 1 — cycles the photoreal quality tier (LOW/MEDIUM/HIGH).
     onCyclePhotorealQuality: (() -> Unit)? = null,
     // Phase F Slice 4 — DOF toggle + cinematic preset (HIGH + DOF on).
@@ -1274,6 +1277,7 @@ fun Viewport3D(
             FilamentLiveView(
                 state = state,
                 onFilamentFailed = { filamentLiveFailed = true },
+                onSurfaceViewReady = onLiveSurfaceViewReady,
             )
         }
 
